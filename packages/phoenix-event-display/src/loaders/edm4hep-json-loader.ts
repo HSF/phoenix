@@ -295,14 +295,15 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
         typeof ipTrackState?.D0 === 'number' &&
         Number.isFinite(ipTrackState.D0)
       ) {
-        trackParams.d0 = ipTrackState.D0;
+        // EDM4hep lengths are in mm; scale them like the track positions.
+        trackParams.d0 = ipTrackState.D0 * 0.1;
       }
 
       if (
         typeof ipTrackState?.Z0 === 'number' &&
         Number.isFinite(ipTrackState.Z0)
       ) {
-        trackParams.z0 = ipTrackState.Z0;
+        trackParams.z0 = ipTrackState.Z0 * 0.1;
       }
 
       categories[category].push(trackParams);

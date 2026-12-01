@@ -294,8 +294,9 @@ describe('Edm4hepJsonLoader', () => {
 
     expect(track.phi).toBe(1.2);
     expect(track.eta).toBeCloseTo(Math.asinh(1.5));
-    expect(track.d0).toBe(3);
-    expect(track.z0).toBe(4);
+    // D0 and Z0 are in mm and scaled to the same units as the positions
+    expect(track.d0).toBeCloseTo(0.3);
+    expect(track.z0).toBeCloseTo(0.4);
   });
 
   it('should leave track metadata unset when no IP state exists', () => {
