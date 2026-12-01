@@ -51,11 +51,26 @@ export class RendererManager {
         const sceneColor = scene.background;
         scene.background = null;
 
-        // A fixed overlay only freezes the camera (see ThreeManager.fixOverlayView);
-        // the scene is still rendered so that new events show up.
-        this.getOverlayRenderer().render(scene, camera);
+        if (!this.isFixedOverlay()) {
+          this.getOverlayRenderer().render(scene, camera);
+        }
         scene.background = sceneColor;
       }
+    }
+  }
+
+  /**
+   * Render the overlay once, even if it is fixed.
+   * @param scene The event display scene to render.
+   * @param camera Camera for render.
+   */
+  public renderOverlayOnce(scene: Scene, camera: Camera) {
+    const overlayRenderer = this.getOverlayRenderer();
+    if (overlayRenderer && !overlayRenderer.domElement.hidden) {
+      const sceneColor = scene.background;
+      scene.background = null;
+      overlayRenderer.render(scene, camera);
+      scene.background = sceneColor;
     }
   }
 

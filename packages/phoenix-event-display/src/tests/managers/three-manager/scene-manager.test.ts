@@ -510,4 +510,55 @@ describe('SceneManager', () => {
       expect(disabledParams.extendedPos.length).toBe(0);
     });
   });
+
+  describe('visibility snapshot', () => {
+    const addCollection = (type: string, name: string) => {
+      const typeGroup =
+        sceneManager.getEventData().getObjectByName(type) ?? new Group();
+      typeGroup.name = type;
+      const collection = new Group();
+      collection.name = name;
+      collection.add(new Mesh(new BoxGeometry(), new MeshBasicMaterial()));
+      typeGroup.add(collection);
+      sceneManager.getEventData().add(typeGroup);
+      return collection;
+    };
+
+    it('should apply the recorded visibility to a rebuilt collection and restore it', () => {
+      const first = addCollection('Tracks', 'Hidden');
+      sceneManager.objectVisibility(first, false);
+      const snapshot = sceneManager.captureVisibilitySnapshot();
+
+      // A new event rebuilds all objects, all visible again
+      sceneManager.clearEventData();
+      const rebuilt = addCollection('Tracks', 'Hidden');
+      const other = addCollection('Tracks', 'Other');
+      expect(rebuilt.visible).toBe(true);
+
+      const restore = sceneManager.applyVisibilitySnapshot(snapshot);
+      expect(rebuilt.visible).toBe(false);
+      expect(rebuilt.children[0].layers.isEnabled(0)).toBe(false);
+      // Collections that were not recorded are left alone
+      expect(other.visible).toBe(true);
+
+      restore();
+      expect(rebuilt.visible).toBe(true);
+      expect(rebuilt.children[0].layers.isEnabled(0)).toBe(true);
+    });
+
+    it('should keep the geometries as they were when the snapshot was taken', () => {
+      const geometry = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+      sceneManager.getGeometries().add(geometry);
+      const snapshot = sceneManager.captureVisibilitySnapshot();
+
+      sceneManager.objectVisibility(geometry, false);
+      const restore = sceneManager.applyVisibilitySnapshot(snapshot);
+      expect(geometry.visible).toBe(true);
+      expect(geometry.layers.isEnabled(0)).toBe(true);
+
+      restore();
+      expect(geometry.visible).toBe(false);
+      expect(geometry.layers.isEnabled(0)).toBe(false);
+    });
+  });
 });
