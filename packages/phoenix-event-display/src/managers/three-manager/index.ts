@@ -34,6 +34,11 @@ import { EffectsManager } from './effects-manager';
 import { StateManager } from '../state-manager';
 import { LoadingManager } from '../loading-manager';
 import { ActiveVariable } from '../../helpers/active-variable';
+import {
+  type PictureLayout,
+  overlayBackgroundColors,
+  overlayRectInPicture,
+} from '../../helpers/screenshot-overlay';
 import { ColorManager } from './color-manager';
 import { XRManager, XRSessionType } from './xr/xr-manager';
 import { VRManager } from './xr/vr-manager';
@@ -1692,10 +1697,72 @@ export class ThreeManager {
     renderer.setSize(originalWidth, originalHeight, false);
     this.render();
 
+    this.drawOverlayOnScreenShot(ctxOut, {
+      viewWidth: targetWidth,
+      viewHeight: targetHeight,
+      shiftX,
+      shiftY,
+    });
+
     output.toBlob((blob) => {
       if (!blob) return;
       this.saveBlob(blob, 'screencapture.png');
     });
+  }
+
+  /**
+   * Draws the overlay view into a screenshot, if it is shown, over the same
+   * part of the view as it covers on screen.
+   * @param context The 2D context of the screenshot canvas.
+   * @param layout Where the main view ends up in the screenshot.
+   */
+  private drawOverlayOnScreenShot(
+    context: CanvasRenderingContext2D,
+    layout: PictureLayout,
+  ) {
+    const overlayRenderer = this.rendererManager.getOverlayRenderer();
+    const overlayCamera = this.controlsManager.getOverlayCamera();
+    if (!overlayRenderer || !overlayCamera) return;
+
+    const overlayCanvas = overlayRenderer.domElement;
+    if (overlayCanvas.hidden || !overlayCanvas.isConnected) return;
+
+    const viewRect = this.rendererManager
+      .getMainRenderer()
+      .domElement.getBoundingClientRect();
+    const overlayRect = overlayCanvas.getBoundingClientRect();
+    if (
+      !viewRect.width ||
+      !viewRect.height ||
+      !overlayRect.width ||
+      !overlayRect.height
+    ) {
+      return;
+    }
+
+    // Render the overlay right before copying it: the drawing buffer of a
+    // WebGL canvas can't be read back once it has been shown on screen.
+    // Like on screen, the overlay is drawn without the scene background.
+    const scene = this.sceneManager.getScene();
+    const sceneBackground = scene.background;
+    scene.background = null;
+    this.sceneManager.updateLights(overlayCamera);
+    overlayRenderer.render(scene, overlayCamera);
+    scene.background = sceneBackground;
+    this.sceneManager.updateLights(this.controlsManager.getMainCamera());
+
+    const rect = overlayRectInPicture(viewRect, overlayRect, layout);
+    for (const color of overlayBackgroundColors(overlayCanvas)) {
+      context.fillStyle = color;
+      context.fillRect(rect.left, rect.top, rect.width, rect.height);
+    }
+    context.drawImage(
+      overlayCanvas,
+      rect.left,
+      rect.top,
+      rect.width,
+      rect.height,
+    );
   }
 
   /**
