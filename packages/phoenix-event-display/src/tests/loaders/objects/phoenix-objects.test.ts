@@ -483,7 +483,10 @@ describe('PhoenixObjects', () => {
       z: -2000,
     };
 
-    const caloCell = PhoenixObjects.getCaloCell({ ...cellParams }) as Mesh;
+    const caloCell = PhoenixObjects.getCaloCell({
+      ...cellParams,
+      uuid: 'test',
+    }) as Mesh;
     expect(caloCell.position.z).toBeCloseTo(-2000);
 
     const instancedMesh = PhoenixObjects.getCaloCellsInstanced([
