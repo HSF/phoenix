@@ -18,6 +18,8 @@ import {
   getObjectColor,
 } from '../../../managers/three-manager/color-manager';
 import { SceneManager } from '../../../managers/three-manager/scene-manager';
+import { EVENT_DATA_TYPE_COLORS } from '../../../helpers/constants';
+import { PhoenixObjects } from '../../../loaders/objects/phoenix-objects';
 
 describe('getObjectColor', () => {
   it('should read the color of a mesh', () => {
@@ -152,5 +154,98 @@ describe('ColorManager', () => {
     colorManager.collectionColor('Jets', '#0adb2d');
 
     expect(jetMaterial.uniforms.jetColor.value.getHexString()).toBe('0adb2d');
+  });
+
+  describe('colorTracksByVertex', () => {
+    const createVertexTrackScene = (vertexParamsList: any[]) => {
+      const scene = new Scene();
+      const eventData = new Group();
+      eventData.name = SceneManager.EVENT_DATA_ID;
+
+      const verticesGroup = new Group();
+      verticesGroup.name = 'Vertices';
+      const tracksGroup = new Group();
+      tracksGroup.name = 'Tracks';
+
+      const tracks: Line[] = [];
+      vertexParamsList.forEach((vertexParams, index) => {
+        verticesGroup.add(PhoenixObjects.getVertex(vertexParams));
+        const track = new Line(
+          new BufferGeometry(),
+          new LineBasicMaterial({ color: EVENT_DATA_TYPE_COLORS.Tracks }),
+        );
+        track.userData = { index };
+        tracksGroup.add(track);
+        tracks.push(track);
+      });
+
+      eventData.add(verticesGroup);
+      eventData.add(tracksGroup);
+      scene.add(eventData);
+
+      const colorManager = new ColorManager({
+        getScene: () => scene,
+      } as unknown as SceneManager);
+
+      return { colorManager, tracks };
+    };
+
+    it('should assign distinct colors when vertices only have the default material color', () => {
+      const { colorManager, tracks } = createVertexTrackScene([
+        {
+          pos: [0, 0, 0],
+          linkedTrackCollection: ['Tracks'],
+          linkedTracks: [[0]],
+        },
+        {
+          pos: [1, 1, 1],
+          linkedTrackCollection: ['Tracks'],
+          linkedTracks: [[1]],
+        },
+      ]);
+
+      const coloredCount = colorManager.colorTracksByVertex('Tracks');
+
+      expect(coloredCount).toBe(2);
+      const track0Color = getObjectColor(tracks[0])?.getHexString();
+      const track1Color = getObjectColor(tracks[1])?.getHexString();
+      expect(track0Color).toBeDefined();
+      expect(track1Color).toBeDefined();
+      expect(track0Color).not.toBe(
+        EVENT_DATA_TYPE_COLORS.Vertices.getHexString(),
+      );
+      expect(track0Color).not.toBe(track1Color);
+    });
+
+    it('should preserve a user-modified vertex material color', () => {
+      const { colorManager, tracks } = createVertexTrackScene([
+        {
+          pos: [0, 0, 0],
+          linkedTrackCollection: ['Tracks'],
+          linkedTracks: [[0]],
+        },
+      ]);
+
+      colorManager.collectionColor('Vertices', '#0adb2d');
+      colorManager.colorTracksByVertex('Tracks');
+
+      expect(getObjectColor(tracks[0])?.getHexString()).toBe('0adb2d');
+    });
+
+    it('should prefer explicit userData.color over material color', () => {
+      const { colorManager, tracks } = createVertexTrackScene([
+        {
+          pos: [0, 0, 0],
+          color: '#ff0000',
+          linkedTrackCollection: ['Tracks'],
+          linkedTracks: [[0]],
+        },
+      ]);
+
+      colorManager.collectionColor('Vertices', '#0adb2d');
+      colorManager.colorTracksByVertex('Tracks');
+
+      expect(getObjectColor(tracks[0])?.getHexString()).toBe('ff0000');
+    });
   });
 });

@@ -9,6 +9,7 @@ import {
   type ShaderMaterial,
 } from 'three';
 import { SceneManager } from './scene-manager';
+import { EVENT_DATA_TYPE_COLORS } from '../../helpers/constants';
 
 /**
  * Color manager for three.js functions related to coloring of objects.
@@ -150,16 +151,20 @@ export class ColorManager {
       }
 
       const collectionIndex = linkedTrackCollection.indexOf(collectionName);
-      // Use explicit vertex color if set in event data, otherwise the current
-      // material color (e.g. set by the user via the UI), otherwise deterministic
-      // distinct color per vertex (golden ratio hue steps).
+      // Use explicit vertex color if set in event data, otherwise a user-modified
+      // material color (ignoring the default vertex collection color assigned at
+      // load time), otherwise a deterministic distinct color per vertex.
       const materialColor =
         vertexObject instanceof Mesh
           ? ((vertexObject.material as any)?.color as Color | undefined)
           : undefined;
+      const customMaterialColor =
+        materialColor && !materialColor.equals(EVENT_DATA_TYPE_COLORS.Vertices)
+          ? materialColor
+          : undefined;
       const vertexColor =
         vertexObject.userData.color ??
-        materialColor ??
+        customMaterialColor ??
         new Color().setHSL((vertexIndex * 0.618034) % 1, 0.9, 0.55);
 
       setColorForObject(vertexObject, vertexColor);
