@@ -74,22 +74,27 @@ export class URLOptionsManager {
 
     let file: string, type: string;
 
-    if (
-      (!this.urlOptions.get('file') && this.urlOptions.get('type')) ||
-      (this.urlOptions.get('file') && !this.urlOptions.get('type'))
-    ) {
+    const isZipFile = (path: string) =>
+      path.endsWith('.zip') || path.endsWith('.phnxzip');
+    const urlFile = this.urlOptions.get('file') ?? '';
+    // The type of a zip archive is known from its extension, so it is optional
+    const urlType =
+      this.urlOptions.get('type')?.toLowerCase() ||
+      (isZipFile(urlFile) ? 'zip' : '');
+
+    if ((!urlFile && urlType) || (urlFile && !urlType)) {
       console.log(
         'WARNING - if you set one of type or file, then you need to set both!',
       );
       console.log('WARNING - reverting to defaults!');
     }
 
-    if (!this.urlOptions.get('file') || !this.urlOptions.get('type')) {
+    if (!urlFile || !urlType) {
       file = defaultEventPath;
       type = defaultEventType;
     } else {
-      file = this.urlOptions.get('file') ?? '';
-      type = this.urlOptions.get('type')?.toLowerCase() ?? '';
+      file = urlFile;
+      type = urlType;
       console.log(
         'Default file(',
         defaultEventPath,
@@ -98,7 +103,7 @@ export class URLOptionsManager {
       );
     }
 
-    if (!type && (file.endsWith('.zip') || file.endsWith('.phnxzip'))) {
+    if (!type && isZipFile(file)) {
       type = 'zip';
     }
 

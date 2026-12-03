@@ -265,4 +265,64 @@ describe('URLOptionsManager', () => {
       );
     });
   });
+  describe('applyEventOptions file type', () => {
+    /** Build a manager for the given query string and stub the loaders. */
+    const setUpManager = (query: string) => {
+      const display: any = {
+        getLoadingManager: () => ({
+          addLoadableItem: jest.fn(),
+          itemLoaded: jest.fn(),
+          addLoadListenerWithCheck: jest.fn(),
+        }),
+        getInfoLogger: () => ({ add: jest.fn() }),
+      };
+      window.fetch = jest.fn() as any;
+      const manager: any = new URLOptionsManager(display, configuration);
+      manager.urlOptions = new URLSearchParams(query);
+      for (const handler of [
+        'handleJSONEvent',
+        'handleJiveXMLEvent',
+        'handleZipFileEvents',
+      ]) {
+        jest.spyOn(manager, handler).mockResolvedValue(undefined);
+      }
+      jest.spyOn(console, 'log').mockImplementation(() => {});
+      return manager;
+    };
+
+    it.each(['events.zip', 'events.phnxzip'])(
+      'should load a %s file from the URL without a type',
+      (fileName) => {
+        const manager = setUpManager(`?file=https://example.com/${fileName}`);
+
+        manager.applyEventOptions('default.json', 'json');
+
+        expect(manager.handleZipFileEvents).toHaveBeenCalledWith(
+          `https://example.com/${fileName}`,
+        );
+        expect(manager.handleJSONEvent).not.toHaveBeenCalled();
+      },
+    );
+
+    it('should still use the default event for a non-zip file without a type', () => {
+      const manager = setUpManager('?file=https://example.com/events.json');
+
+      manager.applyEventOptions('default.json', 'json');
+
+      expect(manager.handleJSONEvent).toHaveBeenCalledWith('default.json');
+      expect(manager.handleZipFileEvents).not.toHaveBeenCalled();
+    });
+
+    it('should use the type from the URL over the file extension', () => {
+      const manager = setUpManager(
+        '?file=https://example.com/events.zip&type=jivexml',
+      );
+
+      manager.applyEventOptions('default.json', 'json');
+
+      expect(manager.handleJiveXMLEvent).toHaveBeenCalledWith(
+        'https://example.com/events.zip',
+      );
+    });
+  });
 });
