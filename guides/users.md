@@ -166,8 +166,8 @@ http://localhost:4200/#/atlas?<option_1>=<option_1_value>&<option_2>=<option_2_v
 
 Available options are:
 
-   * **file** : path or URL to the event data file you want to load (requires `type` option)
-   * **type** : type of the event data file (for example, `jivexml` or `json`)
+   * **file** : path or URL to the event data file you want to load (requires `type` option, except for `.zip` and `.phnxzip` files)
+   * **type** : type of the event data file (`json`, `jivexml` or `zip`)
    * **config** : path or URL to the config or state file (this is the JSON file you get when you save state from the Phoenix menu)
    * **hideWidgets** : hide all overlay widgets including Phoenix menu and iconbar
 
