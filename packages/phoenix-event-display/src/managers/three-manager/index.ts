@@ -48,6 +48,7 @@ import { ARManager } from './xr/ar-manager';
 import { XRUIManager } from './xr/ui/xr-ui-manager';
 import { XRUIDomPointer } from './xr/ui/xr-ui-dom-pointer';
 import { PrettySymbols } from '../../helpers/pretty-symbols';
+import { RenderScheduler } from './render-scheduler';
 import type { GeometryUIParameters } from '../../lib/types/geometry-ui-parameters';
 
 /** Owner of the highlight of the object selected in XR. */
@@ -112,6 +113,27 @@ export class ThreeManager {
   private stateManager: StateManager;
   /** Loop to run for each frame of animation. */
   private animationLoop: () => void;
+  /** Decides which animation frames have to be drawn. */
+  private renderScheduler = new RenderScheduler();
+  /** Camera positions, rotations and projections at the last frame, to notice camera changes. */
+  private lastCameraState: number[] = [];
+  /** Listener that draws new frames after user input or a resize. */
+  private renderRequestHandler: (() => void) | null = null;
+  /** Browser events after which the picture may change. */
+  private static readonly RENDER_REQUEST_EVENTS = [
+    'pointerdown',
+    'pointermove',
+    'pointerup',
+    'wheel',
+    'keydown',
+    'keyup',
+    'input',
+    'change',
+    'resize',
+    'touchstart',
+    'touchmove',
+    'touchend',
+  ];
   /** Loop to run for each frame to update stats. */
   private uiLoop: () => void;
   /** Function to check if the object intersected with raycaster is an event data */
@@ -179,6 +201,7 @@ export class ThreeManager {
    * @param configuration Configuration to customize different aspects.
    */
   public init(configuration: Configuration) {
+    this.renderScheduler.enabled = configuration.renderOnDemand ?? true;
     // Set the clipping planes
     this.clipPlanes = [
       // these 2 planes are used internally for the clipping functionnality
@@ -266,11 +289,14 @@ export class ThreeManager {
 
   /**
    * Updates controls
+   * @returns If the controls moved a camera.
    */
-  public updateControls() {
-    this.controlsManager.getMainControls().update();
-    this.controlsManager.getOverlayControls()?.update();
+  public updateControls(): boolean {
+    const mainChanged = this.controlsManager.getMainControls().update();
+    const overlayChanged =
+      this.controlsManager.getOverlayControls()?.update() ?? false;
     // this.controlsManager.updateSync();
+    return mainChanged || overlayChanged;
   }
 
   /**
@@ -279,13 +305,110 @@ export class ThreeManager {
    */
   public setAnimationLoop(uiLoop: () => void) {
     this.uiLoop = uiLoop;
+    this.addRenderRequestListeners();
     this.animationLoop = () => {
       this.uiLoop();
-      this.updateControls();
+      const controlsChanged = this.updateControls();
+      const changing = this.isPictureChanging() || controlsChanged;
+      if (!this.renderScheduler.shouldRender(performance.now(), changing)) {
+        // The next frame time must not include the frames that were not drawn.
+        this.now_0 = null;
+        return;
+      }
       this.sceneManager.alignText(this.controlsManager.getMainCamera());
       this.render();
     };
     this.rendererManager.getMainRenderer().setAnimationLoop(this.animationLoop);
+  }
+
+  /**
+   * Draw new frames for a change that the event display does not notice by itself,
+   * e.g. when objects of the scene are changed directly.
+   */
+  public requestRender() {
+    this.renderScheduler.requestRender();
+  }
+
+  /**
+   * Set whether frames are only drawn when the picture changes.
+   * @param renderOnDemand If false, every animation frame is drawn.
+   */
+  public setRenderOnDemand(renderOnDemand: boolean) {
+    this.renderScheduler.enabled = renderOnDemand;
+    this.requestRender();
+  }
+
+  /**
+   * Check if the picture changes from one frame to the next by itself.
+   * @returns If a camera moved, an animation is playing, a hover is waiting to be
+   * processed or the selection outline is pulsing.
+   */
+  private isPictureChanging(): boolean {
+    const cameraChanged = this.updateCameraState();
+    return (
+      cameraChanged ||
+      this.tweenGroup.getAll().some((tween) => tween.isPlaying()) ||
+      (this.selectionManager?.hasPendingIntersection() ?? false) ||
+      (this.effectsManager?.isAnimating() ?? false)
+    );
+  }
+
+  /**
+   * Store the state of the cameras and check if it changed since the last frame.
+   * @returns If a camera moved, turned or changed its projection.
+   */
+  private updateCameraState(): boolean {
+    const state: number[] = [];
+    for (const camera of [
+      this.controlsManager.getMainCamera(),
+      this.controlsManager.getOverlayCamera(),
+    ]) {
+      if (camera) {
+        state.push(
+          ...camera.position.toArray(),
+          ...camera.quaternion.toArray(),
+          ...camera.projectionMatrix.elements,
+        );
+      }
+    }
+    const changed =
+      state.length !== this.lastCameraState.length ||
+      state.some((value, i) => value !== this.lastCameraState[i]);
+    this.lastCameraState = state;
+    return changed;
+  }
+
+  /**
+   * Draw new frames after user input or a resize, which may change the picture.
+   */
+  private addRenderRequestListeners() {
+    if (this.renderRequestHandler) {
+      return;
+    }
+    this.renderRequestHandler = () => this.requestRender();
+    for (const type of ThreeManager.RENDER_REQUEST_EVENTS) {
+      window.addEventListener(type, this.renderRequestHandler, {
+        capture: true,
+        passive: true,
+      });
+    }
+    document.addEventListener('visibilitychange', this.renderRequestHandler);
+  }
+
+  /**
+   * Remove the listeners added by addRenderRequestListeners.
+   */
+  private removeRenderRequestListeners() {
+    if (!this.renderRequestHandler) {
+      return;
+    }
+    for (const type of ThreeManager.RENDER_REQUEST_EVENTS) {
+      window.removeEventListener(type, this.renderRequestHandler, {
+        capture: true,
+      });
+    }
+    document.removeEventListener('visibilitychange', this.renderRequestHandler);
+    this.renderRequestHandler = null;
   }
 
   /**
@@ -1091,6 +1214,7 @@ export class ThreeManager {
     const { object } = geometryUIParameters;
     object.visible = initiallyVisible;
     geometries.add(object);
+    this.requestRender();
 
     return geometryUIParameters;
   }
@@ -1128,6 +1252,7 @@ export class ThreeManager {
       geometries.add(object);
       this.infoLogger.add(name, 'Loaded GLTF scene');
     }
+    this.requestRender();
 
     return allGeometriesUIParameters;
   }
@@ -1147,6 +1272,7 @@ export class ThreeManager {
     const object = this.importManager.parseOBJGeometry(geometry, name);
     object.visible = initiallyVisible;
     geometries.add(object);
+    this.requestRender();
 
     return { object: object };
   }
@@ -1165,6 +1291,7 @@ export class ThreeManager {
       this.sceneManager.getGeometries().add(object);
       this.infoLogger.add(file.name, 'Parsed GLTF geometry');
     }
+    this.requestRender();
 
     return allGeometriesUIParameters;
   }
@@ -1187,6 +1314,8 @@ export class ThreeManager {
     for (const typeGroup of [...(eventData?.children ?? [])]) {
       this.sceneManager.getEventData().attach(typeGroup);
     }
+
+    this.requestRender();
 
     return loadedGeometries;
   }
@@ -1216,6 +1345,7 @@ export class ThreeManager {
     );
     object.visible = initiallyVisible;
     geometries.add(object);
+    this.requestRender();
 
     return { object };
   }
@@ -1320,6 +1450,7 @@ export class ThreeManager {
    * to disposed mesh objects in the OutlinePass.
    */
   public clearEventData() {
+    this.requestRender();
     if (this.selectionManager) {
       this.selectionManager.clearAllSelections();
     }
@@ -1966,6 +2097,7 @@ export class ThreeManager {
     const mainRenderer = this.rendererManager.getMainRenderer();
     mainRenderer.xr.setAnimationLoop(null);
     mainRenderer.xr.enabled = false;
+    this.requestRender();
 
     xrManager.endXRSession();
   }
@@ -2318,6 +2450,7 @@ export class ThreeManager {
       this.clearXRSelection();
       this.xrUIManager.dispose();
     }
+    this.removeRenderRequestListeners();
 
     // Remove keyboard listener
     if (this.keydownHandler) {

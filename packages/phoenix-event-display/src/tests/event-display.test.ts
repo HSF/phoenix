@@ -148,6 +148,7 @@ describe('EventDisplay', () => {
       eventDisplay.graphicsLibrary = {
         clearEventData: jest.fn(),
         refreshFixedOverlay: () => calls.push('refresh overlay'),
+        requestRender: jest.fn(),
       };
 
       eventDisplay.buildEventDataFromJSON({});
@@ -718,6 +719,7 @@ describe('EventDisplay', () => {
       eventDisplay.graphicsLibrary = {
         clearEventData: jest.fn(),
         refreshFixedOverlay: jest.fn(),
+        requestRender: jest.fn(),
       };
     });
 
@@ -809,6 +811,7 @@ describe('EventDisplay', () => {
       eventDisplay.graphicsLibrary = {
         clearEventData: jest.fn(),
         refreshFixedOverlay: jest.fn(),
+        requestRender: jest.fn(),
       };
     });
 
