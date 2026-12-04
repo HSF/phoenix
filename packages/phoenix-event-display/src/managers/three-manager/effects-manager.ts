@@ -243,6 +243,17 @@ export class EffectsManager {
   }
 
   /**
+   * Check if an effect changes the picture on every frame.
+   * @returns If the selection outline is pulsing.
+   */
+  public isAnimating(): boolean {
+    return (
+      this.selectionOutlinePass !== null &&
+      this.currentState === EffectsState.SELECTED
+    );
+  }
+
+  /**
    * Get performance statistics for the outline system.
    * @returns Object containing performance metrics.
    */
