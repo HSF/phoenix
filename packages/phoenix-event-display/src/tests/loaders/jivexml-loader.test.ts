@@ -46,6 +46,25 @@ describe('JiveXMLLoader', () => {
     });
   });
 
+  describe('getCaloClusters', () => {
+    it('should keep the transverse energy of clusters as et', () => {
+      const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">
+        <Cluster count="2" storeGateKey="SomeClusters">
+          <et>25.0 40.0</et>
+          <eta>0.5 -1.5</eta>
+          <phi>0.1 2.0</phi>
+        </Cluster>
+      </Event>`;
+
+      const loader = new JiveXMLLoader();
+      loader.process(xml);
+      const clusters = loader.getEventData().CaloClusters.SomeClusters;
+
+      expect(clusters.map((c) => c.et)).toEqual([25000, 40000]);
+      expect(clusters.map((c) => c.energy)).toEqual([25000, 40000]);
+    });
+  });
+
   describe('getVertices', () => {
     const getEventData = () => {
       const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">

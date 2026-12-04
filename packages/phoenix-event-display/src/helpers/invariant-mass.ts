@@ -97,13 +97,24 @@ export function fourMomentumFromTrack(
 
 /**
  * Extract a 4-momentum vector from a calorimeter cluster.
- * Clusters have energy, eta, phi (treated as massless).
+ * Clusters have energy (or transverse energy et), eta, phi (treated as massless).
  */
 export function fourMomentumFromCluster(userData: any): FourMomentum | null {
   const energy = userData.energy;
+  const et = userData.et;
   const eta = userData.eta;
   const phi = userData.phi;
-  if (energy == null || eta == null || phi == null) return null;
+  if (eta == null || phi == null) return null;
+
+  if (et != null) {
+    return {
+      E: et * Math.cosh(eta),
+      px: et * Math.cos(phi),
+      py: et * Math.sin(phi),
+      pz: et * Math.sinh(eta),
+    };
+  }
+  if (energy == null) return null;
 
   const theta = 2 * Math.atan(Math.exp(-eta));
   const px = energy * Math.sin(theta) * Math.cos(phi);
