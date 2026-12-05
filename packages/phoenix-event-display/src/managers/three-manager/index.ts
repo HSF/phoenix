@@ -27,7 +27,7 @@ import { RendererManager } from './renderer-manager';
 import { ExportManager } from './export-manager';
 import { ImportManager } from './import-manager';
 import { SelectionManager } from './selection-manager';
-import { SceneManager } from './scene-manager';
+import { SceneManager, VisibilitySnapshot } from './scene-manager';
 import { AnimationsManager, type AnimationPreset } from './animations-manager';
 import { InfoLogger } from '../../helpers/info-logger';
 import { EffectsManager } from './effects-manager';
@@ -59,6 +59,8 @@ export class ThreeManager {
   private sceneManager: SceneManager;
   /** Manager for three.js renderers. */
   private rendererManager: RendererManager;
+  /** What the overlay showed when it was fixed (undefined if not fixed). */
+  private fixedOverlayVisibility?: VisibilitySnapshot;
   /** Manager for three.js controls. */
   private controlsManager: ControlsManager;
   /** Manager for export operations. */
@@ -1127,6 +1129,39 @@ export class ThreeManager {
    */
   public fixOverlayView(fixed: boolean) {
     this.rendererManager.setFixOverlay(fixed);
+    // Remember what the overlay was showing so that it can be refreshed
+    // with a new event without following later changes of the main view.
+    this.fixedOverlayVisibility = fixed
+      ? this.sceneManager.captureVisibilitySnapshot()
+      : undefined;
+  }
+
+  /**
+   * Redraw a fixed overlay once, so that it shows the current event.
+   * The overlay keeps its camera and the visibility it had when it was fixed.
+   * Does nothing if the overlay is not fixed.
+   */
+  public refreshFixedOverlay() {
+    const camera = this.controlsManager.getOverlayCamera();
+    if (
+      !this.rendererManager.isFixedOverlay() ||
+      !this.fixedOverlayVisibility ||
+      !camera
+    ) {
+      return;
+    }
+    const restoreVisibility = this.sceneManager.applyVisibilitySnapshot(
+      this.fixedOverlayVisibility,
+    );
+    try {
+      this.sceneManager.updateLights(camera);
+      this.rendererManager.renderOverlayOnce(
+        this.sceneManager.getScene(),
+        camera,
+      );
+    } finally {
+      restoreVisibility();
+    }
   }
 
   /**

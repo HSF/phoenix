@@ -379,6 +379,8 @@ export class EventDisplay {
         this.infoLogger,
       );
     }
+    // A fixed overlay only draws again when asked to, so show the new event
+    this.graphicsLibrary.refreshFixedOverlay();
     this.onDisplayedEventChange.forEach((callback) => callback(eventData));
     // Reload the event data state in Phoenix menu
     this.ui.loadEventFolderPhoenixMenuState();
