@@ -305,10 +305,19 @@ export class SceneManager {
     return () => restore.reverse().forEach((undo) => undo());
   }
 
+  /**
+   * Get the current visibility of an object.
+   * @param object Object to read the visibility of.
+   * @returns The `visible` flag and layers mask of the object.
+   */
   private getVisibilityState(object: Object3D): VisibilityState {
     return { visible: object.visible, mask: object.layers.mask };
   }
 
+  /**
+   * Call a function for every collection in the event data.
+   * @param callback Receives the `type > collection` key and the collection.
+   */
   private forEachEventDataCollection(
     callback: (key: string, collection: Object3D) => void,
   ) {
