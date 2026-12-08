@@ -209,7 +209,7 @@ export class EventAutoloader {
     let text: string;
     if (isZip) {
       const buf = await res.arrayBuffer();
-      text = await this.unzip(buf);
+      text = await this.unzip(buf, fileUrl);
     } else {
       text = await res.text();
     }
@@ -240,25 +240,22 @@ export class EventAutoloader {
     };
   }
 
-  /** Minimal zip extraction using the browser's DecompressionStream (Chrome 80+/FF 113+). */
-  private async unzip(buffer: ArrayBuffer): Promise<string> {
-    // Try native DecompressionStream first (no extra dependency)
-    if (typeof DecompressionStream !== 'undefined') {
-      try {
-        const ds = new DecompressionStream('deflate-raw');
-        const writer = ds.writable.getWriter();
-        writer.write(buffer);
-        writer.close();
-        const out = await new Response(ds.readable).arrayBuffer();
-        return new TextDecoder().decode(out);
-      } catch {
-        // fall through to JSZip path
-      }
-    }
-    // Fallback: dynamic import of JSZip (already a project dependency)
+  /**
+   * Returns the contents of the first file in a zip archive.
+   * @param buffer The zip archive.
+   * @param fileUrl URL the archive was fetched from, for error messages.
+   */
+  private async unzip(buffer: ArrayBuffer, fileUrl: string): Promise<string> {
+    // A zip archive is a container (headers, central directory) around its
+    // compressed entries, so it has to be read with a zip library rather than
+    // inflated as a whole with DecompressionStream.
     const JSZip = (await import('jszip')).default;
     const zip = await JSZip.loadAsync(buffer);
-    const firstFile = Object.values(zip.files)[0];
+    // Skip folder entries, e.g. "events/" in an archive of "events/event.json"
+    const firstFile = Object.values(zip.files).find((entry) => !entry.dir);
+    if (!firstFile) {
+      throw new Error(`Zip archive ${fileUrl} does not contain any file`);
+    }
     return firstFile.async('string');
   }
 }

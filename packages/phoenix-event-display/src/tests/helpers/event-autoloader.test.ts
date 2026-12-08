@@ -1,6 +1,7 @@
 /**
  * @jest-environment jsdom
  */
+import JSZip from 'jszip';
 import { EventAutoloader } from '../../helpers/event-autoloader';
 
 describe('EventAutoloader', () => {
@@ -119,5 +120,74 @@ describe('EventAutoloader', () => {
 
     expect(onError).toHaveBeenCalledTimes(1);
     expect(onError.mock.calls[0][0].message).toContain('503');
+  });
+  describe('zipped event files', () => {
+    // JSZip schedules its work with timers
+    beforeEach(() => {
+      jest.useRealTimers();
+    });
+
+    /** Autoloader for a listing with a single `event.json.zip` file. */
+    const setUpZipListing = (zipData: ArrayBuffer) => {
+      const onEvent = jest.fn();
+      const onError = jest.fn();
+      global.fetch = jest.fn().mockImplementation(async (url: string) => {
+        if (url === 'https://example.com/events/') {
+          return {
+            ok: true,
+            text: async () => '<a href="event.json.zip">event.json.zip</a>',
+          };
+        }
+        return { ok: true, arrayBuffer: async () => zipData };
+      });
+      const autoloader = new EventAutoloader({
+        source: { type: 'apache-listing', url: 'https://example.com/events/' },
+        onEvent,
+        onError,
+      });
+      return { autoloader, onEvent, onError };
+    };
+
+    it('should load a zipped event file', async () => {
+      const zip = new JSZip();
+      zip.file('event.json', JSON.stringify({ event: 1 }));
+      const { autoloader, onEvent, onError } = setUpZipListing(
+        await zip.generateAsync({ type: 'arraybuffer' }),
+      );
+
+      await (autoloader as any).poll();
+
+      expect(onError).not.toHaveBeenCalled();
+      expect(onEvent).toHaveBeenCalledWith({ event: 1 });
+    });
+
+    it('should load a zipped event file stored in a folder', async () => {
+      // e.g. created with `zip -r event.json.zip events/`, where the folder
+      // is the first entry of the archive
+      const zip = new JSZip();
+      zip.folder('events')!.file('event.json', JSON.stringify({ event: 1 }));
+      const { autoloader, onEvent, onError } = setUpZipListing(
+        await zip.generateAsync({ type: 'arraybuffer' }),
+      );
+
+      await (autoloader as any).poll();
+
+      expect(onError).not.toHaveBeenCalled();
+      expect(onEvent).toHaveBeenCalledWith({ event: 1 });
+    });
+
+    it('should report an archive without any file as an error', async () => {
+      const zip = new JSZip();
+      zip.folder('events');
+      const { autoloader, onEvent, onError } = setUpZipListing(
+        await zip.generateAsync({ type: 'arraybuffer' }),
+      );
+
+      await (autoloader as any).poll();
+
+      expect(onEvent).not.toHaveBeenCalled();
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(onError.mock.calls[0][0].message).toContain('event.json.zip');
+    });
   });
 });
