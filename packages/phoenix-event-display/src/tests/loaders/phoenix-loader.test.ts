@@ -144,4 +144,30 @@ describe('PhoenixLoader', () => {
       phoenixLoader.addLabelToEventObject(label, collectionName, index),
     ).toBe('Hits > hitsCollection > 0');
   });
+
+  it('should respect eventDataType when provided and keep untyped fallback', () => {
+    const loader = new PhoenixLoader();
+    (loader as any).eventData = {
+      Tracks: { shared: [{ pos: [0, 0, 0] }] },
+      Vertices: { shared: [{ pos: [1, 1, 1] }] },
+    };
+
+    // Typed lookup hits the requested type rather than the first match
+    expect(loader.addLabelToEventObject('vLabel', 'shared', 0, 'Vertices')).toBe(
+      'Vertices > shared > 0',
+    );
+    expect(loader.getLabelsObject().Vertices.shared[0]).toBe('vLabel');
+    expect(loader.getLabelsObject().Tracks).toBeUndefined();
+
+    // Missing type returns 'Unknown' instead of falling back to another type
+    expect(loader.addLabelToEventObject('jLabel', 'shared', 0, 'Jets')).toBe(
+      'Unknown',
+    );
+
+    // Untyped call keeps old behaviour (first matching type)
+    expect(loader.addLabelToEventObject('tLabel', 'shared', 0)).toBe(
+      'Tracks > shared > 0',
+    );
+    expect(loader.getLabelsObject().Tracks.shared[0]).toBe('tLabel');
+  });
 });
