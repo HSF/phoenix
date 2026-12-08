@@ -10,6 +10,7 @@ describe('ThreeManager fixed overlay', () => {
   let sceneManager: any;
   let rendererManager: any;
   let camera: PerspectiveCamera;
+  let overlayControls: { enabled: boolean };
   let calls: string[];
 
   beforeEach(() => {
@@ -32,7 +33,11 @@ describe('ThreeManager fixed overlay', () => {
     threeManager = Object.create(ThreeManager.prototype);
     threeManager.sceneManager = sceneManager;
     threeManager.rendererManager = rendererManager;
-    threeManager.controlsManager = { getOverlayCamera: () => camera };
+    overlayControls = { enabled: true };
+    threeManager.controlsManager = {
+      getOverlayCamera: () => camera,
+      getOverlayControls: () => overlayControls,
+    };
   });
 
   it('should draw the new event once with the recorded visibility', () => {
@@ -48,6 +53,14 @@ describe('ThreeManager fixed overlay', () => {
     );
     // Main view visibility is back after the single overlay frame
     expect(calls).toEqual(['render', 'restore']);
+  });
+
+  it('should only allow moving the overlay camera while it is not fixed', () => {
+    threeManager.fixOverlayView(true);
+    expect(overlayControls.enabled).toBe(false);
+
+    threeManager.fixOverlayView(false);
+    expect(overlayControls.enabled).toBe(true);
   });
 
   it('should not draw the overlay if it is not fixed', () => {

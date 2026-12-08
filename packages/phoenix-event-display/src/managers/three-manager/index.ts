@@ -276,7 +276,11 @@ export class ThreeManager {
     // Update TWEEN animations
     this.tweenGroup.update(now);
 
-    if (this.controlsManager.isOverlayLinked())
+    // A fixed overlay keeps its camera, even if it was also linked
+    if (
+      this.controlsManager.isOverlayLinked() &&
+      !this.rendererManager.isFixedOverlay()
+    )
       this.controlsManager.syncOverlayFromMain();
 
     if (this.controlsManager.getOverlayCamera()) {
@@ -1129,6 +1133,11 @@ export class ThreeManager {
    */
   public fixOverlayView(fixed: boolean) {
     this.rendererManager.setFixOverlay(fixed);
+    // Stop the user from moving the camera of a fixed overlay
+    const overlayControls = this.controlsManager.getOverlayControls();
+    if (overlayControls) {
+      overlayControls.enabled = !fixed;
+    }
     // Remember what the overlay was showing so that it can be refreshed
     // with a new event without following later changes of the main view.
     this.fixedOverlayVisibility = fixed
