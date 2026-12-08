@@ -153,9 +153,9 @@ describe('PhoenixLoader', () => {
     };
 
     // Typed lookup hits the requested type rather than the first match
-    expect(loader.addLabelToEventObject('vLabel', 'shared', 0, 'Vertices')).toBe(
-      'Vertices > shared > 0',
-    );
+    expect(
+      loader.addLabelToEventObject('vLabel', 'shared', 0, 'Vertices'),
+    ).toBe('Vertices > shared > 0');
     expect(loader.getLabelsObject().Vertices.shared[0]).toBe('vLabel');
     expect(loader.getLabelsObject().Tracks).toBeUndefined();
 
@@ -169,5 +169,52 @@ describe('PhoenixLoader', () => {
       'Tracks > shared > 0',
     );
     expect(loader.getLabelsObject().Tracks.shared[0]).toBe('tLabel');
+  });
+
+  describe('jet magnitude cuts', () => {
+    const jet = (magnitude: { [field: string]: number }) => ({
+      eta: 0.5,
+      phi: 1.2,
+      coneR: 0.4,
+      ...magnitude,
+    });
+
+    /** Loads one jet collection and returns the cut fields offered for it. */
+    const loadJetCutFields = (magnitude: { [field: string]: number }) => {
+      const loader = new PhoenixLoader();
+      const infoLogger = new InfoLogger();
+      const threeManager = new ThreeManager(infoLogger);
+      const uiManager = new UIManager(threeManager);
+      jest
+        .spyOn(threeManager, 'addEventDataTypeGroup')
+        .mockReturnValue(new Group());
+      const addCollection = jest
+        .spyOn(uiManager, 'addCollection')
+        .mockImplementation(() => {});
+
+      loader.buildEventData(
+        { Jets: { jetCollection: [jet(magnitude)] } },
+        threeManager,
+        uiManager,
+        infoLogger,
+      );
+
+      const jetCall = addCollection.mock.calls.find(
+        ([typeName]) => typeName === 'Jets',
+      );
+      return jetCall[2].map((cut) => cut.field);
+    };
+
+    it('should offer an energy cut for jets which provide energy', () => {
+      expect(loadJetCutFields({ energy: 50000 })).toContain('energy');
+    });
+
+    it('should offer an et cut for jets which only provide et', () => {
+      expect(loadJetCutFields({ et: 50000 })).toContain('et');
+    });
+
+    it('should offer a pt cut for jets which only provide pt', () => {
+      expect(loadJetCutFields({ pt: 50000 })).toContain('pt');
+    });
   });
 });

@@ -9,6 +9,7 @@ import {
   type ShaderMaterial,
 } from 'three';
 import { SceneManager } from './scene-manager';
+import { normalizeVertexLinks } from '../../helpers/vertex-utils';
 
 /**
  * Color manager for three.js functions related to coloring of objects.
@@ -140,16 +141,20 @@ export class ColorManager {
 
     let coloredTracks = 0;
     vertexObjects.forEach((vertexObject, vertexIndex) => {
-      const { linkedTrackCollection, linkedTracks } = vertexObject.userData;
-      if (
-        !trackCollection ||
-        !linkedTrackCollection?.includes(collectionName) ||
-        !linkedTracks
-      ) {
+      const { linkedTrackCollection, linkedTracks } = normalizeVertexLinks(
+        vertexObject.userData,
+      );
+      if (!trackCollection || !linkedTrackCollection || !linkedTracks) {
         return;
       }
 
       const collectionIndex = linkedTrackCollection.indexOf(collectionName);
+      if (collectionIndex === -1) {
+        return;
+      }
+
+      const tracksToColor = linkedTracks[collectionIndex] ?? [];
+
       // Use explicit vertex color if set in event data, otherwise the current
       // material color (e.g. set by the user via the UI), otherwise deterministic
       // distinct color per vertex (golden ratio hue steps).
@@ -163,7 +168,7 @@ export class ColorManager {
         new Color().setHSL((vertexIndex * 0.618034) % 1, 0.9, 0.55);
 
       setColorForObject(vertexObject, vertexColor);
-      linkedTracks[collectionIndex].forEach((trackIndex: number) => {
+      tracksToColor.forEach((trackIndex: number) => {
         const track =
           tracksByIndex.get(trackIndex) ?? trackCollection.children[trackIndex];
         track?.traverse((trackObject) => {

@@ -86,7 +86,7 @@ Tracks is a list of Track objects with the following attributes :
 * `pos` - list of positions along the track, each given as a triplet [x, y, z]
 * `dparams` (opt) - perigee parameters of the track: 5 floats matching [d0, z0, phi, theta, qOverP]. If `pos` is missing or has fewer than 3 positions, the track is extrapolated from `dparams` using a Runge-Kutta propagator
 * `color` (opt) - Color to draw the track.
-* `linewidth` (opt) - width of the track line (default 2)
+* `linewidth` (opt) - width of the track line (default 2). This can be scaled for a whole collection with the "Line width scale" option of the collection (see [Track line width](./track-line-width.md))
 * `phi`, `eta`, `d0`, `z0` (opt) - parameters of the track, used for cuts. If not given, they are derived from `dparams` (or, for `phi`/`eta`, from the first two positions of `pos`)
 * `dca`, `angle` (opt) - distance of closest approach and polar angle in degrees, used for cuts. If not given, they are derived from the parameters above
 * `chi2`, `dof`, `pT` (opt) - used for cuts
@@ -99,7 +99,7 @@ Jets are a list of Jet objects with the following attributes :
 * `eta` - eta direction
 * `phi`- phi direction
 * `theta` (opt) - if not given, eta is used to calculate theta
-* `energy`, `et`, `pt` (opt) - magnitude of the Jets, used to set its length. If more than one is given, `energy` is used first, then `et`, then `pt`
+* `energy`, `et`, `pt` (opt) - magnitude of the Jets, used to set its length. If more than one is given, `energy` is used first, then `et`, then `pt`. A cut is offered for each of these fields the collection provides
 * `coneR` (opt) - the radius of the jet cone. If not given, radius is 10% of the length
 * `color` (opt) - Color to draw the jet.
 * `origin_X`, `origin_Y`, `origin_Z` (opt) - origin of the jet (defaults to [0, 0, 0])
@@ -173,8 +173,10 @@ Vertices are a list of Vertex objects with the following attributes :
 * `color` (opt) - Color to draw the vertex.
 * `size` (opt) - radius of the displayed sphere (default 3)
 * `vertexType` (opt) - type of the vertex, used for cuts
-* `linkedTracks` (opt) - list of indices of the tracks associated with this vertex
-* `linkedTrackCollection` (opt) - name of the Tracks collection the `linkedTracks` indices refer to
+* `linkedTracks` (opt) - indices of the tracks associated with this vertex. Can be either a list of track indices (`number[]`) for a single collection, or a list of index lists (`number[][]`) matching each entry in `linkedTrackCollection`
+* `linkedTrackCollection` (opt) - name (`string`) or list of names (`string[]`) of the `Tracks` collection(s) the `linkedTracks` indices refer to
+
+For example, linking to a single collection can be written as `linkedTrackCollection: "Tracks", linkedTracks: [0, 1]`, and linking to multiple collections as `linkedTrackCollection: ["Tracks", "GSFTracks"], linkedTracks: [[0, 1], [3]]`.
 
 If `linkedTracks` and `linkedTrackCollection` are given, the linked Tracks collection gets a `Color by` &rarr; `Vertex` option which colors each vertex and its associated tracks with a distinct color.
 

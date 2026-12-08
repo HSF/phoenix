@@ -134,6 +134,7 @@ export class DatGUIMenuUI implements PhoenixUI<GUI> {
     // A new folder for the object is added to the 'Geometry' folder
     this.guiParameters[name] = {
       show: visible,
+      slice: object.userData?.clippingEnabled !== false,
       color: color ?? '#000000',
       x: 0,
       y: 0,
@@ -166,6 +167,15 @@ export class DatGUIMenuUI implements PhoenixUI<GUI> {
       .listen();
     showMenu.onChange((value) =>
       this.sceneManager.objectVisibility(object, value),
+    );
+
+    // A boolean toggle for including/excluding the object from slicing (clipping)
+    const sliceMenu = objFolder
+      .add(this.guiParameters[name], 'slice')
+      .name('Slice')
+      .listen();
+    sliceMenu.onChange((value) =>
+      this.three.setGeometryClipping(object, value),
     );
     // Scale slider
     const scaleMenu = objFolder
@@ -341,6 +351,7 @@ export class DatGUIMenuUI implements PhoenixUI<GUI> {
       color: 0x000000,
       extendTracks: false,
       extendRadius: 1500,
+      lineWidthScale: 1,
       randomColor: () =>
         this.three.getColorManager().collectionColorRandom(collectionName),
       resetCut: () =>
@@ -391,6 +402,15 @@ export class DatGUIMenuUI implements PhoenixUI<GUI> {
           this.three.extendCollectionTracks(collectionName, value, true);
         }
       });
+    if (eventDataType === 'Tracks') {
+      // Option to scale the line width of the tracks
+      collFolder
+        .add(this.guiParameters[collectionName], 'lineWidthScale', 0.1, 10, 0.1)
+        .name('Line width scale')
+        .onChange((value: number) =>
+          this.three.setCollectionLineWidthScale(collectionName, value),
+        );
+    }
     collFolder
       .add(this.guiParameters[collectionName], 'randomColor')
       .name('Random Color');

@@ -61,7 +61,12 @@ export function getDefaultObjectTypeConfigs(): ObjectTypeConfig[] {
       cuts: [
         new Cut('phi', -pi, pi, 0.01),
         new Cut('eta', -5.0, 5.0, 0.1),
+        // A jet's magnitude can be given as 'energy', 'et' or 'pt'. Only the
+        // cuts whose field is in the collection are shown, so each file gets a
+        // cut for the magnitude it provides.
         new Cut('energy', 0, 600000, 100),
+        new Cut('et', 0, 600000, 100),
+        new Cut('pt', 0, 600000, 100),
       ],
       scaleConfig: {
         key: 'jetsScale',

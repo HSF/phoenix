@@ -11,6 +11,7 @@ import { LoadingManager } from '../managers/loading-manager';
 import { StateManager } from '../managers/state-manager';
 import { CoordinateHelper } from '../helpers/coordinate-helper';
 import { parseColor } from '../helpers/color-utils';
+import { normalizeVertexLinks } from '../helpers/vertex-utils';
 import { getObjectColor } from '../managers/three-manager/color-manager';
 import { getLabelTitle } from '../helpers/labels';
 import { DatGUIMenuUI } from '../managers/ui-manager/dat-gui-ui';
@@ -332,11 +333,16 @@ export class PhoenixLoader implements EventDataLoader {
     const vertexCollections = this.eventData?.Vertices ?? {};
     const hasLinkedVertices = Object.values(vertexCollections).some(
       (vertexCollection) =>
-        vertexCollection?.some(
-          (vertex) =>
-            vertex.linkedTrackCollection?.includes(collectionName) &&
-            vertex.linkedTracks?.length,
-        ),
+        vertexCollection?.some((vertex) => {
+          const { linkedTrackCollection, linkedTracks } =
+            normalizeVertexLinks(vertex);
+          const collectionIndex =
+            linkedTrackCollection?.indexOf(collectionName) ?? -1;
+          return (
+            collectionIndex !== -1 &&
+            Boolean(linkedTracks?.[collectionIndex]?.length)
+          );
+        }),
     );
     if (hasLinkedVertices) {
       colorByOptions.push(ColorByOptionKeys.VERTEX);

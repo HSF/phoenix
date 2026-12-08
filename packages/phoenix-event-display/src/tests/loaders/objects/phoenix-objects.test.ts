@@ -383,6 +383,19 @@ describe('PhoenixObjects', () => {
     expect(vertexParams).toMatchObject(vertexObject.userData);
   });
 
+  it('should normalize legacy 1D linkedTracks and linkedTrackCollection on Vertex userData', () => {
+    const vertexObject = PhoenixObjects.getVertex({
+      x: 1,
+      y: 2,
+      z: 3,
+      linkedTrackCollection: 'Tracks',
+      linkedTracks: [0, 2],
+    }) as Mesh;
+
+    expect(vertexObject.userData.linkedTrackCollection).toEqual(['Tracks']);
+    expect(vertexObject.userData.linkedTracks).toEqual([[0, 2]]);
+  });
+
   it('should get the planar calo cells from parameters and get it as an object', () => {
     const caloCellsObj = [
       {

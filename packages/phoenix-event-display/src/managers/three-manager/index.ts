@@ -371,6 +371,9 @@ export class ThreeManager {
 
     if (this.isVisible == null) {
       this.isVisible = (elem) => {
+        if (elem.object?.userData?.clippingEnabled === false) {
+          return true;
+        }
         let visible = false;
         if (this.clipPlanes.length > 0) {
           if (this.clipIntersection) {
@@ -773,6 +776,39 @@ export class ThreeManager {
   }
 
   /**
+   * Sets whether a specific geometry object is affected by clipping planes (slicing).
+   * @param object The geometry Object3D to include in or exclude from clipping.
+   * @param clippingEnabled Whether clipping should be enabled (true) or disabled (false) for this geometry.
+   */
+  public setGeometryClipping(object: Object3D, clippingEnabled: boolean) {
+    if (!object) {
+      return;
+    }
+    object.userData = {
+      ...object.userData,
+      clippingEnabled,
+    };
+    object.traverse((child) => {
+      child.userData = {
+        ...child.userData,
+        clippingEnabled,
+      };
+      if (child instanceof Mesh && child.material) {
+        const materials = Array.isArray(child.material)
+          ? child.material
+          : [child.material];
+        for (const material of materials) {
+          if (material instanceof Material) {
+            material.clippingPlanes = clippingEnabled ? this.clipPlanes : [];
+            material.clipIntersection = this.clipIntersection;
+            material.needsUpdate = true;
+          }
+        }
+      }
+    });
+  }
+
+  /**
    * Rotate clipping planes according to the starting and opening angles.
    * @param startingAngle The starting angle of clipping.
    * @param openingAngle The opening angle of clipping.
@@ -1166,6 +1202,24 @@ export class ThreeManager {
     }
 
     this.sceneManager.extendCollectionTracks(collectionName, radius, enable);
+  }
+
+  /**
+   * Scale the line width of all the tracks in a track collection.
+   * Clears selections first so OutlinePass doesn't reference stale geometry.
+   *
+   * @param collectionName Name of the track collection to change the line width of.
+   * @param scale Factor to multiply the line width of the tracks with.
+   */
+  public setCollectionLineWidthScale(collectionName: string, scale: number) {
+    if (this.selectionManager) {
+      this.selectionManager.clearAllSelections();
+    }
+    if (this.effectsManager) {
+      this.effectsManager.setHoverOutline(null);
+    }
+
+    this.sceneManager.setCollectionLineWidthScale(collectionName, scale);
   }
 
   /**
