@@ -780,11 +780,17 @@ export class JiveXMLLoader extends PhoenixLoader {
 
       const phi = this.getNumberArrayFromHTML(clusterColl, 'phi');
       const eta = this.getNumberArrayFromHTML(clusterColl, 'eta');
-      const energy = this.getNumberArrayFromHTML(clusterColl, 'et');
+      const et = this.getNumberArrayFromHTML(clusterColl, 'et');
 
       const temp = []; // Ugh
       for (let i = 0; i < numOfClusters; i++) {
-        temp.push({ phi: phi[i], eta: eta[i], energy: energy[i] * 1000.0 });
+        // JiveXML only has the transverse energy, which is also used to draw the cluster.
+        temp.push({
+          phi: phi[i],
+          eta: eta[i],
+          energy: et[i] * 1000.0,
+          et: et[i] * 1000.0,
+        });
       }
       const key = clusterColl.getAttribute('storeGateKey');
       if (key) eventData.CaloClusters[key] = temp;
