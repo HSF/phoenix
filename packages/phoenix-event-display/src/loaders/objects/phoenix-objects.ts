@@ -30,6 +30,7 @@ import {
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import { EVENT_DATA_TYPE_COLORS } from '../../helpers/constants';
 import { parseColor } from '../../helpers/color-utils';
+import { normalizeVertexLinks } from '../../helpers/vertex-utils';
 import { RKHelper } from '../../helpers/rk-helper';
 import { CoordinateHelper } from '../../helpers/coordinate-helper';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -1037,6 +1038,14 @@ export class PhoenixObjects {
       sphere.position.z = vertexParams.z;
     }
     sphere.userData = Object.assign({}, vertexParams);
+    const { linkedTrackCollection, linkedTracks } =
+      normalizeVertexLinks(vertexParams);
+    if (linkedTrackCollection !== undefined) {
+      sphere.userData.linkedTrackCollection = linkedTrackCollection;
+    }
+    if (linkedTracks !== undefined) {
+      sphere.userData.linkedTracks = linkedTracks;
+    }
     sphere.name = 'Vertex';
     // Setting uuid for selection from collections info
     vertexParams.uuid = sphere.uuid;

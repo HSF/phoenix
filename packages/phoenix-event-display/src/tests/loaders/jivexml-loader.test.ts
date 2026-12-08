@@ -1,7 +1,11 @@
 /**
  * @jest-environment jsdom
  */
+import { Group, Scene } from 'three';
 import { JiveXMLLoader } from '../../loaders/jivexml-loader';
+import { PhoenixObjects } from '../../loaders/objects/phoenix-objects';
+import { ColorManager } from '../../managers/three-manager/color-manager';
+import { type SceneManager } from '../../managers/three-manager/scene-manager';
 
 describe('JiveXMLLoader', () => {
   describe('getTracks', () => {
@@ -97,6 +101,62 @@ describe('JiveXMLLoader', () => {
       expect(vertex.x).toBeCloseTo(track.pos[0][0]);
       expect(vertex.y).toBeCloseTo(track.pos[0][1]);
       expect(vertex.z).toBeCloseTo(track.pos[0][2]);
+    });
+
+    it('should color tracks by vertex for JiveXML data', () => {
+      const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">
+        <Track count="3" storeGateKey="InDetTrackParticles_xAOD">
+          <chi2>1.0 1.5 2.0</chi2>
+          <numDoF>3 4 5</numDoF>
+          <pt>10.0 -15.0 20.0</pt>
+          <d0>0.0 0.1 -0.1</d0>
+          <z0>0.0 1.0 -1.0</z0>
+          <phi0>0.5 1.0 1.5</phi0>
+          <cotTheta>1.0 0.5 -0.5</cotTheta>
+          <numPolyline>3 3 3</numPolyline>
+          <polylineX>0.0 3.0 6.0 0.0 2.0 4.0 0.0 1.0 2.0</polylineX>
+          <polylineY>0.0 2.0 4.0 0.0 3.0 6.0 0.0 -2.0 -4.0</polylineY>
+          <polylineZ>0.0 1.0 2.0 1.0 2.0 3.0 -1.0 -2.0 -3.0</polylineZ>
+        </Track>
+        <RVx count="2" storeGateKey="Vertices_xAOD">
+          <chi2>1.0 2.0</chi2>
+          <numTracks>2 1</numTracks>
+          <primVxCand>1 0</primVxCand>
+          <sgkey>InDetTrackParticles_xAOD InDetTrackParticles_xAOD</sgkey>
+          <tracks>0 2 1</tracks>
+          <vertexType>1 3</vertexType>
+          <x>0.0 0.0</x>
+          <y>0.0 0.0</y>
+          <z>0.0 0.1</z>
+        </RVx>
+      </Event>`;
+
+      const loader = new JiveXMLLoader();
+      loader.process(xml);
+      const eventData = loader.getEventData();
+
+      const scene = new Scene();
+      const tracks = new Group();
+      tracks.name = 'InDetTrackParticles_xAOD';
+      eventData.Tracks.InDetTrackParticles_xAOD.forEach(
+        (p: any, index: number) =>
+          tracks.add(PhoenixObjects.getTrack({ ...p, index })),
+      );
+
+      const vertices = new Group();
+      vertices.name = 'Vertices';
+      eventData.Vertices.Vertices_xAOD.forEach((p: any) =>
+        vertices.add(PhoenixObjects.getVertex(p)),
+      );
+      scene.add(tracks, vertices);
+
+      const colorManager = new ColorManager({
+        getScene: () => scene,
+      } as unknown as SceneManager);
+
+      expect(colorManager.colorTracksByVertex('InDetTrackParticles_xAOD')).toBe(
+        3,
+      );
     });
   });
 });

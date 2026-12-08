@@ -173,8 +173,10 @@ Vertices are a list of Vertex objects with the following attributes :
 * `color` (opt) - Color to draw the vertex.
 * `size` (opt) - radius of the displayed sphere (default 3)
 * `vertexType` (opt) - type of the vertex, used for cuts
-* `linkedTracks` (opt) - list of indices of the tracks associated with this vertex
-* `linkedTrackCollection` (opt) - name of the Tracks collection the `linkedTracks` indices refer to
+* `linkedTracks` (opt) - indices of the tracks associated with this vertex. Can be either a list of track indices (`number[]`) for a single collection, or a list of index lists (`number[][]`) matching each entry in `linkedTrackCollection`
+* `linkedTrackCollection` (opt) - name (`string`) or list of names (`string[]`) of the `Tracks` collection(s) the `linkedTracks` indices refer to
+
+For example, linking to a single collection can be written as `linkedTrackCollection: "Tracks", linkedTracks: [0, 1]`, and linking to multiple collections as `linkedTrackCollection: ["Tracks", "GSFTracks"], linkedTracks: [[0, 1], [3]]`.
 
 If `linkedTracks` and `linkedTrackCollection` are given, the linked Tracks collection gets a `Color by` &rarr; `Vertex` option which colors each vertex and its associated tracks with a distinct color.
 

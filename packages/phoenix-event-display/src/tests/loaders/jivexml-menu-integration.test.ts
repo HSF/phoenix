@@ -95,6 +95,72 @@ describe('JiveXML to Phoenix menu integration', () => {
     ]);
   });
 
+  it('should not match track collections by substring when checking vertex links', () => {
+    const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">
+      <Track count="1" storeGateKey="InDetTracks">
+        <chi2>1.0</chi2>
+        <numDoF>3</numDoF>
+        <pt>10.0</pt>
+        <d0>0.1</d0>
+        <z0>1.0</z0>
+        <phi0>0.5</phi0>
+        <cotTheta>1.0</cotTheta>
+      </Track>
+      <Track count="1" storeGateKey="CombinedInDetTracks">
+        <chi2>1.0</chi2>
+        <numDoF>3</numDoF>
+        <pt>10.0</pt>
+        <d0>0.1</d0>
+        <z0>1.0</z0>
+        <phi0>0.5</phi0>
+        <cotTheta>1.0</cotTheta>
+      </Track>
+      <RVx count="1" storeGateKey="TestVertices">
+        <x>0.1</x><y>0.2</y><z>0.3</z>
+        <chi2>1.0</chi2>
+        <primVxCand>1</primVxCand>
+        <vertexType>1</vertexType>
+        <numTracks>1</numTracks>
+        <sgkey>CombinedInDetTracks</sgkey>
+        <tracks>0</tracks>
+      </RVx>
+    </Event>`;
+
+    const three = new ThreeManager(new InfoLogger());
+    (three.addEventDataTypeGroup as jest.Mock).mockImplementation(
+      () => new Group(),
+    );
+    (three.getSceneManager as jest.Mock).mockReturnValue({
+      collectionFilter: jest.fn(),
+      scaleJets: jest.fn(),
+      scaleChildObjects: jest.fn(),
+      scaleInstancedObjects: jest.fn(),
+    });
+
+    const phoenixMenuRoot = new PhoenixMenuNode('Phoenix Menu');
+    const phoenixMenuUI = new PhoenixMenuUI(phoenixMenuRoot, three);
+    phoenixMenuUI.addEventDataFolder();
+
+    const ui = new UIManager(three);
+    (ui as any).uiMenus = [phoenixMenuUI];
+
+    const loader = new JiveXMLLoader();
+    loader.process(xml);
+    const eventData = loader.getEventData();
+    loader.buildEventData(eventData, three, ui, new InfoLogger());
+
+    const getColorByOptions = (collectionName: string) => {
+      const collectionNode = phoenixMenuRoot.findInTree(collectionName);
+      const select = collectionNode
+        ?.findInTree('Color Options')
+        ?.configs.find((config) => config.type === 'select') as ConfigSelect;
+      return select?.options;
+    };
+
+    expect(getColorByOptions('CombinedInDetTracks')).toContain('Vertex');
+    expect(getColorByOptions('InDetTracks')).not.toContain('Vertex');
+  });
+
   it('should show the color the tracks are actually drawn with', () => {
     // JiveXML tracks carry no color of their own, so they are drawn in the
     // default color for tracks - which is what the menu has to show.
