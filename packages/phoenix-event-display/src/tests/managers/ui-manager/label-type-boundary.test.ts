@@ -8,7 +8,7 @@ import { UIManager } from '../../../managers/ui-manager';
 
 jest.mock('../../../helpers/file');
 
-describe('UIManager loadLabels eventDataType', () => {
+describe('UIManager loadLabelsFile eventDataType', () => {
   it('passes eventDataType to addLabelToEventObject and skips unknown targets', () => {
     jest.clearAllMocks();
     const loader = new PhoenixLoader();
@@ -21,6 +21,7 @@ describe('UIManager loadLabels eventDataType', () => {
       addLabelToObject: jest.fn(),
     } as unknown as ThreeManager;
     const ui = new UIManager(three);
+    (ui as any).configuration = { eventDataLoader: loader };
     const addLabelSpy = jest.spyOn(ui, 'addLabel').mockImplementation();
     const warnSpy = jest.spyOn(console, 'warn').mockImplementation();
 
@@ -30,7 +31,7 @@ describe('UIManager loadLabels eventDataType', () => {
     });
     jest.mocked(loadFile).mockImplementation((cb) => cb(saved));
 
-    ui.loadLabels({ eventDataLoader: loader });
+    (ui as any).loadLabelsFile();
 
     expect(addLabelSpy).toHaveBeenCalledTimes(1);
     expect(addLabelSpy).toHaveBeenCalledWith('Vertices > shared > 0');
