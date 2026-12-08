@@ -577,26 +577,30 @@ export class PhoenixLoader implements EventDataLoader {
    * @param label Label to be saved.
    * @param collection Collection the event object is a part of.
    * @param indexInCollection Event object's index in collection.
+   * @param eventDataType Optional event data type to restrict lookup.
    * @returns A unique label ID string.
    */
   public addLabelToEventObject(
     label: string,
     collection: string,
     indexInCollection: number,
+    eventDataType?: string,
   ): string {
     const data = this.eventData as Record<string, any>;
-    for (const eventDataType in data) {
-      if (data?.[eventDataType]?.[collection]) {
-        this.labelsObject[eventDataType] =
-          this.labelsObject[eventDataType] || {};
-        this.labelsObject[eventDataType][collection] =
-          this.labelsObject[eventDataType][collection] || {};
-
-        this.labelsObject[eventDataType][collection][indexInCollection] = label;
-        const tmp = data[eventDataType][collection][indexInCollection];
-        tmp.labelText = label;
-        return getLabelTitle(eventDataType, collection, indexInCollection);
-      }
+    const type =
+      eventDataType !== undefined
+        ? eventDataType
+        : Object.keys(data ?? {}).find((t) => data?.[t]?.[collection]);
+    const target = type
+      ? data?.[type]?.[collection]?.[indexInCollection]
+      : undefined;
+    if (type && target) {
+      this.labelsObject[type] = this.labelsObject[type] || {};
+      this.labelsObject[type][collection] =
+        this.labelsObject[type][collection] || {};
+      this.labelsObject[type][collection][indexInCollection] = label;
+      target.labelText = label;
+      return getLabelTitle(type, collection, indexInCollection);
     }
     return 'Unknown';
   }
