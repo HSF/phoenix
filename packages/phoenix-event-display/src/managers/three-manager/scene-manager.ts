@@ -34,6 +34,15 @@ import { CoordinateHelper } from '../../helpers/coordinate-helper';
 import { RKHelper } from '../../helpers/rk-helper';
 import HelvetikerFont from './fonts/helvetiker_regular.typeface.json';
 
+/** Visibility of an object: its `visible` flag and its layers. */
+export type VisibilityState = { visible: boolean; mask: number };
+
+/** Visibility of geometries (by uuid) and event data collections (by name). */
+export type VisibilitySnapshot = {
+  geometries: Map<string, VisibilityState>;
+  eventData: Map<string, VisibilityState>;
+};
+
 /**
  * Manager for managing functions of the three.js scene.
  */
@@ -231,6 +240,91 @@ export class SceneManager {
           child.layers.disable(1);
         }
       });
+    }
+  }
+
+  /**
+   * Record which geometries and event data collections are currently shown.
+   * Geometries are keyed by uuid (they survive event changes), event data by
+   * `type > collection` name (those objects are rebuilt for every event).
+   * @returns A snapshot to be passed to `applyVisibilitySnapshot`.
+   */
+  public captureVisibilitySnapshot(): VisibilitySnapshot {
+    const snapshot: VisibilitySnapshot = {
+      geometries: new Map(),
+      eventData: new Map(),
+    };
+    this.getGeometries().traverse((object) => {
+      snapshot.geometries.set(object.uuid, this.getVisibilityState(object));
+    });
+    this.forEachEventDataCollection((key, object) => {
+      snapshot.eventData.set(key, this.getVisibilityState(object));
+    });
+    return snapshot;
+  }
+
+  /**
+   * Temporarily apply a visibility snapshot to the scene.
+   * Objects that are not part of the snapshot are left untouched.
+   * @param snapshot Snapshot taken with `captureVisibilitySnapshot`.
+   * @returns A function that restores the visibility the scene had before.
+   */
+  public applyVisibilitySnapshot(snapshot: VisibilitySnapshot): () => void {
+    const restore: (() => void)[] = [];
+    const set = (object: Object3D, state: VisibilityState) => {
+      const previous = this.getVisibilityState(object);
+      restore.push(() => {
+        object.visible = previous.visible;
+        object.layers.mask = previous.mask;
+      });
+      object.visible = state.visible;
+      object.layers.mask = state.mask;
+    };
+
+    this.getGeometries().traverse((object) => {
+      const state = snapshot.geometries.get(object.uuid);
+      if (state) {
+        set(object, state);
+      }
+    });
+    this.forEachEventDataCollection((key, object) => {
+      const state = snapshot.eventData.get(key);
+      if (!state) {
+        return;
+      }
+      // Like objectVisibility, the layers apply to the whole collection
+      // while `visible` is only set on the collection itself.
+      object.traverse((child) =>
+        set(child, {
+          visible: child === object ? state.visible : child.visible,
+          mask: state.mask,
+        }),
+      );
+    });
+
+    return () => restore.reverse().forEach((undo) => undo());
+  }
+
+  /**
+   * Get the current visibility of an object.
+   * @param object Object to read the visibility of.
+   * @returns The `visible` flag and layers mask of the object.
+   */
+  private getVisibilityState(object: Object3D): VisibilityState {
+    return { visible: object.visible, mask: object.layers.mask };
+  }
+
+  /**
+   * Call a function for every collection in the event data.
+   * @param callback Receives the `type > collection` key and the collection.
+   */
+  private forEachEventDataCollection(
+    callback: (key: string, collection: Object3D) => void,
+  ) {
+    for (const type of this.getEventData().children) {
+      for (const collection of type.children) {
+        callback(`${type.name} > ${collection.name}`, collection);
+      }
     }
   }
 

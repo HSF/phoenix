@@ -382,6 +382,9 @@ export class EventDisplay {
     this.onDisplayedEventChange.forEach((callback) => callback(eventData));
     // Reload the event data state in Phoenix menu
     this.ui.loadEventFolderPhoenixMenuState();
+    // A fixed overlay only draws again when asked to, so show the new event,
+    // once the menu state and cuts have been applied to it
+    this.graphicsLibrary.refreshFixedOverlay();
     this.triggerStateChange();
   }
 

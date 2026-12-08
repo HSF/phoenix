@@ -60,6 +60,21 @@ export class RendererManager {
   }
 
   /**
+   * Render the overlay once, even if it is fixed.
+   * @param scene The event display scene to render.
+   * @param camera Camera for render.
+   */
+  public renderOverlayOnce(scene: Scene, camera: Camera) {
+    const overlayRenderer = this.getOverlayRenderer();
+    if (overlayRenderer && !overlayRenderer.domElement.hidden) {
+      const sceneColor = scene.background;
+      scene.background = null;
+      overlayRenderer.render(scene, camera);
+      scene.background = sceneColor;
+    }
+  }
+
+  /**
    * Set up the renderer with the DOM.
    * @param elementId ID of the wrapper element.
    */

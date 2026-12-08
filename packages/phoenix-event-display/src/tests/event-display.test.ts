@@ -47,6 +47,30 @@ describe('EventDisplay', () => {
     });
   });
 
+  describe('buildEventDataFromJSON', () => {
+    it('should refresh a fixed overlay after the menu state and cuts are applied', () => {
+      const calls: string[] = [];
+      const eventDisplay: any = Object.create(EventDisplay.prototype);
+      eventDisplay.configuration = {};
+      eventDisplay.onDisplayedEventChange = [];
+      eventDisplay.resetLabels = jest.fn();
+      eventDisplay.triggerStateChange = jest.fn();
+      eventDisplay.ui = {
+        addEventDataFolder: jest.fn(),
+        addLabelsFolder: jest.fn(),
+        loadEventFolderPhoenixMenuState: () => calls.push('menu state'),
+      };
+      eventDisplay.graphicsLibrary = {
+        clearEventData: jest.fn(),
+        refreshFixedOverlay: () => calls.push('refresh overlay'),
+      };
+
+      eventDisplay.buildEventDataFromJSON({});
+
+      expect(calls).toEqual(['menu state', 'refresh overlay']);
+    });
+  });
+
   describe('parseZipEventData', () => {
     let eventDisplay: any;
     let mockInfoLogger: any;
