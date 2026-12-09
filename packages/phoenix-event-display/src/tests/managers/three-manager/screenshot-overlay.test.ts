@@ -1,7 +1,6 @@
 /**
  * @jest-environment jsdom
  */
-import { Color, PerspectiveCamera, Scene } from 'three';
 import { ThreeManager } from '../../../managers/three-manager/index';
 
 /** Gives an element a fixed bounding rectangle, as jsdom has no layout. */
@@ -30,11 +29,8 @@ describe('ThreeManager screenshot overlay', () => {
 
   let mainCanvas: HTMLCanvasElement;
   let overlayCanvas: HTMLCanvasElement;
-  let scene: Scene;
-  let mainCamera: PerspectiveCamera;
-  let overlayCamera: PerspectiveCamera;
   let overlayRender: jest.Mock;
-  let updateLights: jest.Mock;
+  let fixedOverlay: boolean;
   let context: {
     fillStyle: string;
     fillRect: jest.Mock;
@@ -57,14 +53,8 @@ describe('ThreeManager screenshot overlay', () => {
     setRect(mainCanvas, 0, 0, 1000, 500);
     setRect(overlayCanvas, 600, 300, 200, 100);
 
-    scene = new Scene();
-    scene.background = new Color(0x123456);
-    mainCamera = new PerspectiveCamera();
-    overlayCamera = new PerspectiveCamera();
-
-    // Check the scene is drawn without its background, like on screen.
-    overlayRender = jest.fn(() => expect(scene.background).toBeNull());
-    updateLights = jest.fn();
+    overlayRender = jest.fn();
+    fixedOverlay = false;
     context = { fillStyle: '', fillRect: jest.fn(), drawImage: jest.fn() };
 
     fakeThreeManager = {
@@ -74,14 +64,7 @@ describe('ThreeManager screenshot overlay', () => {
           domElement: overlayCanvas,
           render: overlayRender,
         }),
-      },
-      controlsManager: {
-        getMainCamera: () => mainCamera,
-        getOverlayCamera: () => overlayCamera,
-      },
-      sceneManager: {
-        getScene: () => scene,
-        updateLights,
+        isFixedOverlay: () => fixedOverlay,
       },
     };
   });
@@ -94,7 +77,6 @@ describe('ThreeManager screenshot overlay', () => {
   it('should draw the overlay over the part of the picture it covers on screen', () => {
     drawOverlay();
 
-    expect(overlayRender).toHaveBeenCalledWith(scene, overlayCamera);
     expect(context.fillRect).toHaveBeenCalledWith(1200, 600, 400, 200);
     expect(context.drawImage).toHaveBeenCalledWith(
       overlayCanvas,
@@ -109,13 +91,21 @@ describe('ThreeManager screenshot overlay', () => {
     );
   });
 
-  it('should restore the scene background and the main camera lights', () => {
-    const background = scene.background;
+  it('should copy a fixed overlay as it is on screen, without rendering it again', () => {
+    fixedOverlay = true;
 
     drawOverlay();
 
-    expect(scene.background).toBe(background);
-    expect(updateLights).toHaveBeenLastCalledWith(mainCamera);
+    // A fixed overlay is a frozen snapshot: rendering the live scene would
+    // replace it, both in the picture and on screen.
+    expect(overlayRender).not.toHaveBeenCalled();
+    expect(context.drawImage).toHaveBeenCalledWith(
+      overlayCanvas,
+      1200,
+      600,
+      400,
+      200,
+    );
   });
 
   it('should not draw the overlay when it is hidden', () => {

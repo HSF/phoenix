@@ -1721,8 +1721,7 @@ export class ThreeManager {
     layout: PictureLayout,
   ) {
     const overlayRenderer = this.rendererManager.getOverlayRenderer();
-    const overlayCamera = this.controlsManager.getOverlayCamera();
-    if (!overlayRenderer || !overlayCamera) return;
+    if (!overlayRenderer) return;
 
     const overlayCanvas = overlayRenderer.domElement;
     if (overlayCanvas.hidden || !overlayCanvas.isConnected) return;
@@ -1740,17 +1739,9 @@ export class ThreeManager {
       return;
     }
 
-    // Render the overlay right before copying it: the drawing buffer of a
-    // WebGL canvas can't be read back once it has been shown on screen.
-    // Like on screen, the overlay is drawn without the scene background.
-    const scene = this.sceneManager.getScene();
-    const sceneBackground = scene.background;
-    scene.background = null;
-    this.sceneManager.updateLights(overlayCamera);
-    overlayRenderer.render(scene, overlayCamera);
-    scene.background = sceneBackground;
-    this.sceneManager.updateLights(this.controlsManager.getMainCamera());
-
+    // The overlay canvas is copied as it is on screen, without rendering it
+    // again: a fixed overlay is a frozen snapshot which can differ from the
+    // live scene. Its renderer preserves the drawing buffer, so this works.
     const rect = overlayRectInPicture(viewRect, overlayRect, layout);
     for (const color of overlayBackgroundColors(overlayCanvas)) {
       context.fillStyle = color;
