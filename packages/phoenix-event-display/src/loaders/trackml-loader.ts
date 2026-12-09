@@ -32,6 +32,7 @@ export class TrackmlLoader extends PhoenixLoader {
     let values;
     // format is: hit_id,x,y,z,volume_id,layer_id,module_id
     for (let line = 1; line < data.length; line++) {
+      if (!data[line].trim()) continue;
       values = data[line].split(',');
       this.hitData[values[0]] = [
         parseFloat(values[1]),
@@ -52,6 +53,7 @@ export class TrackmlLoader extends PhoenixLoader {
     let values;
     // format is: particle_id,vx,vy,vz,px,py,pz,q,nhits
     for (let line = 1; line < data.length; line++) {
+      if (!data[line].trim()) continue;
       values = data[line].split(',');
       this.particleData.push({
         particle_id: parseInt(values[0]),
@@ -80,6 +82,7 @@ export class TrackmlLoader extends PhoenixLoader {
     let values;
     // format is: hit_id,particle_id,tx,ty,tz,tpx,tpy,tpz,weight
     for (let line = 1; line < data.length; line++) {
+      if (!data[line].trim()) continue;
       values = data[line].split(',');
       this.truthData[values[0]] = [
         values[1],
@@ -108,18 +111,18 @@ export class TrackmlLoader extends PhoenixLoader {
 
     if (this.hitData) {
       eventData.Hits.Reconstructed = [] as any[];
-      let mod = Math.round(this.hitData.length / 5000);
+      // Use Object.values to skip sparse/undefined slots when hit_id values are non-contiguous.
+      const hitsList = Object.values(this.hitData) as number[][];
+      let mod = Math.round(hitsList.length / 5000);
       if (mod < 1) {
         mod = 1;
       }
-      let count = 0;
-      for (let i = 1; i < this.hitData.length; i++) {
+      for (let i = 0; i < hitsList.length; i++) {
         if (i % mod) {
           continue;
         }
-        eventData.Hits.Reconstructed[count++] = [
-          [this.hitData[i][0], this.hitData[i][1], this.hitData[i][2]],
-        ];
+        const hit = hitsList[i];
+        eventData.Hits.Reconstructed.push([[hit[0], hit[1], hit[2]]]);
       }
     }
     console.log(
@@ -128,39 +131,42 @@ export class TrackmlLoader extends PhoenixLoader {
     );
 
     if (this.truthData) {
+      const particleById = new Map<number, any>();
       if (this.particleData) {
         for (let i = 0; i < this.particleData.length; i++) {
           // Add the relevant data from particle, such as first hit position - we'll add the particle_id because we need it later.
-          eventData.Tracks.Particles[i] = {
+          const particleEntry = {
             particle_id: this.particleData[i].particle_id,
             pos: [this.particleData[i].vertex_pos],
             mom: this.particleData[i].mom,
           };
-          // console.log('Just added: ', event_data.Tracks.Particles[i-1]);
+          eventData.Tracks.Particles[i] = particleEntry;
+          particleById.set(particleEntry.particle_id, particleEntry);
         }
       }
-      let hitId;
-      let particleId;
-      const stepSize = parseInt(String(this.truthData.length / 10));
-      for (let i = 1; i < this.truthData.length; i++) {
-        // Now add the truth data - i.e. add the truth hits which match a particle to the particle (unsorted for the moment)
-        hitId = i;
-        particleId = parseInt(this.truthData[i][0]);
-        for (let j = 0; j < eventData.Tracks.Particles.length; j++) {
-          // console.log(event_data.Tracks.Particles[j]);
-          if (eventData.Tracks.Particles[j].particle_id === particleId) {
-            // Found matching particle - add the truth hit position to the particles positions
-            eventData.Tracks.Particles[j].pos.push([
-              parseFloat(this.truthData[i][1]),
-              parseFloat(this.truthData[i][2]),
-              parseFloat(this.truthData[i][3]),
-            ]);
-          }
+
+      // truthData is keyed by hit_id, so iterate over Object.values instead of .length (undefined on plain objects).
+      const truthEntries = Object.values(this.truthData) as string[][];
+      const stepSize = Math.max(1, Math.floor(truthEntries.length / 10));
+      const infoEl =
+        typeof document !== 'undefined' ? document.getElementById('info') : null;
+
+      for (let i = 0; i < truthEntries.length; i++) {
+        const entry = truthEntries[i];
+        const particleId = parseInt(entry[0], 10);
+        const particle = particleById.get(particleId);
+        if (particle) {
+          // Found matching particle - add the truth hit position to the particle's positions
+          particle.pos.push([
+            parseFloat(entry[1]),
+            parseFloat(entry[2]),
+            parseFloat(entry[3]),
+          ]);
         }
-        if (i % stepSize === 0) {
-          document.getElementById('info')!.innerHTML =
+        if (infoEl && i % stepSize === 0) {
+          infoEl.innerHTML =
             'Processed ' +
-            (100 * i) / this.truthData.length +
+            (100 * i) / truthEntries.length +
             '% of event data.';
         }
       }

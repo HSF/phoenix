@@ -81,7 +81,7 @@ export class TracksMesh extends BufferGeometry {
       this.positions.push(p.x, p.y, p.z);
       this.side.push(1, -1);
       this.track_id.push(id, id);
-      this.colors.push(col.r, col.g, col.b);
+      // Push 2 RGB entries per point to match the 2 vertices emitted (side +1 and -1).
       this.colors.push(col.r, col.g, col.b);
       this.colors.push(col.r, col.g, col.b);
       this.linewidths.push(linewidth, linewidth);
@@ -110,9 +110,10 @@ export class TracksMesh extends BufferGeometry {
    * Process the track mesh.
    */
   process() {
+    // `position.count` is the vertex count (3 floats per vertex), so compare against `positions.length / 3`.
     if (
       !this._attributes ||
-      this._attributes.position.count !== this.positions.length
+      this._attributes.position.count !== this.positions.length / 3
     ) {
       this._attributes = {
         position: new BufferAttribute(new Float32Array(this.positions), 3),
