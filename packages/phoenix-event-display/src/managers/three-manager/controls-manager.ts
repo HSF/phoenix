@@ -146,7 +146,10 @@ export class ControlsManager {
    * @param controls Orbit controls to be set as main.
    */
   private setMainControls(controls: OrbitControls) {
-    if (this.mainControls) controls.autoRotate = this.mainControls.autoRotate;
+    if (this.mainControls && this.mainControls !== controls) {
+      controls.autoRotate = this.mainControls.autoRotate;
+      this.mainControls.dispose();
+    }
     this.mainControls = controls;
   }
 
@@ -155,8 +158,12 @@ export class ControlsManager {
    * @param controls Orbit controls to be set for overlay.
    */
   private setOverlayControls(controls: OrbitControls) {
-    if (this.secondaryControls)
-      controls.autoRotate = this.mainControls.autoRotate;
+    if (this.secondaryControls && this.secondaryControls !== controls) {
+      if (this.mainControls) {
+        controls.autoRotate = this.mainControls.autoRotate;
+      }
+      this.secondaryControls.dispose();
+    }
     this.secondaryControls = controls;
   }
 
@@ -823,5 +830,7 @@ export class ControlsManager {
       );
       this.controlsChangeHandler = null;
     }
+    this.mainControls?.dispose();
+    this.secondaryControls?.dispose();
   }
 }
