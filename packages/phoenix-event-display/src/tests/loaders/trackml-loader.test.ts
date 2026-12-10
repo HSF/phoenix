@@ -54,4 +54,56 @@ describe('TrackmlLoader', () => {
       Tracks: { Particles: [] },
     });
   });
+
+  it('should handle sparse hit_ids without crashing', () => {
+    const hits = [
+      'hit_id,x,y,z,volume_id,layer_id,module_id',
+      '10,1,2,3,8,2,1',
+      '25,4,5,6,8,2,2',
+      '',
+    ].join('\n');
+
+    trackmlLoader.processHits(hits);
+    const eventData = trackmlLoader.getEventData('1000');
+
+    expect(eventData.Hits.Reconstructed).toEqual([[[1, 2, 3]], [[4, 5, 6]]]);
+  });
+
+  it('should attach truth hit positions to matching particles', () => {
+    const particles = [
+      'particle_id,vx,vy,vz,px,py,pz,q,nhits',
+      '101,0,0,0,1,2,3,1,2',
+      '202,0,0,1,4,5,6,-1,1',
+    ].join('\n');
+    const truth = [
+      'hit_id,particle_id,tx,ty,tz,tpx,tpy,tpz,weight',
+      '10,101,10,20,30,1,2,3,1',
+      '25,101,11,21,31,1,2,3,1',
+      '30,202,40,50,60,4,5,6,1',
+    ].join('\n');
+
+    trackmlLoader.processParticles(particles);
+    trackmlLoader.processTruth(truth);
+    const eventData = trackmlLoader.getEventData('1000');
+
+    expect(eventData.Tracks.Particles).toEqual([
+      {
+        particle_id: 101,
+        pos: [
+          [0, 0, 0],
+          [10, 20, 30],
+          [11, 21, 31],
+        ],
+        mom: [1, 2, 3],
+      },
+      {
+        particle_id: 202,
+        pos: [
+          [0, 0, 1],
+          [40, 50, 60],
+        ],
+        mom: [4, 5, 6],
+      },
+    ]);
+  });
 });
