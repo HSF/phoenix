@@ -266,7 +266,7 @@ export class TracksMaterial extends ShaderMaterial {
         },
       ),
       vertexShader: tracks_vert,
-      fragmentShader: tracks_vert,
+      fragmentShader: tracks_frag,
     });
     this.isTracksMaterial = true;
 
