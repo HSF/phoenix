@@ -1,14 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialogRef } from '@angular/material/dialog';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { URLOptionsManager } from 'phoenix-event-display';
 import { PhoenixUIModule } from '../../../phoenix-ui.module';
 import { EventDisplayService } from '../../../../services/event-display.service';
 
 import { ShareLinkDialogComponent } from './share-link-dialog.component';
 
+// jsdom does not draw the QR code on a canvas.
+jest.mock('qrcode', () => ({ toCanvas: jest.fn() }));
+
 describe('ShareLinkDialogComponent', () => {
   let component: ShareLinkDialogComponent;
   let fixture: ComponentFixture<ShareLinkDialogComponent>;
+  const originalUrl = window.location.href;
 
   const mockDialogRef = {
     close: jest.fn(),
@@ -40,18 +45,43 @@ describe('ShareLinkDialogComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  function openDialog(path = originalUrl) {
+    window.history.replaceState(null, '', path);
     fixture = TestBed.createComponent(ShareLinkDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }
+
+  function displayedLinks() {
+    fixture.detectChanges();
+    const [share, embed] =
+      fixture.nativeElement.querySelectorAll('.share-box span');
+    const html = new DOMParser().parseFromString(
+      embed.textContent,
+      'text/html',
+    );
+    return [
+      new URL(share.textContent),
+      new URL(html.querySelector('iframe').src),
+    ];
+  }
+
+  function openLink(url: URL) {
+    window.history.replaceState(null, '', url.href);
+    return new URLOptionsManager(
+      TestBed.inject(EventDisplayService),
+      {},
+    ).getURLOptions();
+  }
 
   afterEach(() => {
     component.onClose();
     fixture.destroy();
+    window.history.replaceState(null, '', originalUrl);
   });
 
   it('should create', () => {
+    openDialog();
     expect(component).toBeTruthy();
     expect(component.baseLink).toBeTruthy();
     expect(component.shareLink).toBeTruthy();
@@ -59,6 +89,7 @@ describe('ShareLinkDialogComponent', () => {
   });
 
   it('should set options value and update share link', () => {
+    openDialog();
     jest.spyOn(component, 'onOptionsChange');
 
     component.setOptionValue('test_option', 'test_option_value');
@@ -72,6 +103,7 @@ describe('ShareLinkDialogComponent', () => {
   });
 
   it('should update copy status', () => {
+    openDialog();
     // document.execCommand is obsolete now, needs a new alternative probably navigator.clipboard.writeText
     document.execCommand = jest.fn();
     //jest.spyOn(document, 'execCommand');
@@ -82,5 +114,86 @@ describe('ShareLinkDialogComponent', () => {
 
     expect(element.innerText).toBe('COPIED');
     //expect(document.execCommand).toHaveBeenCalledWith('copy');
+  });
+
+  it.each([
+    ['/atlas#replay=%2B%2F8%3D', '/atlas'],
+    ['/phoenix/#/atlas?replay=recording', '/phoenix/#/atlas'],
+    ['/atlas?replay=legacy#tracks', '/atlas#tracks'],
+  ])('opens ordinary Share and Embed links from %s', (source, target) => {
+    openDialog(source);
+    const [share, embed] = displayedLinks();
+    expect(share.href).toBe(new URL(target, originalUrl).href);
+    expect(openLink(embed).getAll('embed')).toEqual(['true']);
+    embed.searchParams.delete('embed'); // The embed menu's "Open in Phoenix" action.
+    expect(embed.href).toBe(share.href);
+  });
+
+  it.each([false, true])(
+    'keeps event options when both links are opened (hash route: %s)',
+    (hashRoute) => {
+      const options = {
+        file: 'events.json?run=42&tag=A+B',
+        type: 'json',
+        config: 'detector.json',
+        state: '+/8=',
+        hideWidgets: 'true',
+        session: '/example.phnxreplay',
+      };
+      const query = new URLSearchParams(options);
+      const source = hashRoute
+        ? `/phoenix/?replay=legacy&embed=true#/atlas?${query}&replay=inline&embed=true#tracks`
+        : `/phoenix/atlas?${query}&replay=legacy&embed=true#replay=inline`;
+      openDialog(source);
+      expect(window.location.href).toBe(new URL(source, originalUrl).href);
+      expect(fixture.nativeElement.querySelector('#eventDataFile').value).toBe(
+        options.file,
+      );
+      expect(fixture.nativeElement.querySelector('#eventDataType').value).toBe(
+        options.type,
+      );
+      expect(fixture.nativeElement.querySelector('#configuration').value).toBe(
+        options.config,
+      );
+      const checkboxes =
+        fixture.nativeElement.querySelectorAll('mat-checkbox input');
+      expect(checkboxes[0].checked).toBe(true);
+      expect(checkboxes[1].checked).toBe(true);
+
+      const [share, embed] = displayedLinks();
+      for (const url of [share, embed]) {
+        expect(url.pathname).toBe(hashRoute ? '/phoenix/' : '/phoenix/atlas');
+        expect(url.hash).toBe(hashRoute ? `#/atlas?${query}#tracks` : '');
+        const received = openLink(url);
+        expect(received.has('replay')).toBe(false);
+        expect(received.getAll('embed')).toEqual(url === embed ? ['true'] : []);
+        for (const [name, value] of Object.entries(options)) {
+          expect(received.getAll(name)).toEqual([value]);
+        }
+      }
+    },
+  );
+
+  it('edits and clears hash-route options while keeping the outer query and anchor', async () => {
+    openDialog(
+      '/phoenix/?file=outer.json&tag=a&tag=b#/atlas?file=inner.json&type=json&hideWidgets=true&state=saved&replay=inline#tracks',
+    );
+    expect(component.urlOptions.file).toBe('outer.json');
+    component.setOptionValue('file', '');
+    component.setOptionValue('type', 'jivexml');
+    component.setOptionValue('config', 'display.json');
+    component.setOptionValue('hideWidgets', false);
+    await component.toggleViewState(false);
+
+    for (const url of displayedLinks()) {
+      expect(url.searchParams.getAll('tag')).toEqual(['a', 'b']);
+      expect(url.hash).toBe('#/atlas?type=jivexml&config=display.json#tracks');
+      const received = openLink(url);
+      expect(received.has('file')).toBe(false);
+      expect(received.has('state')).toBe(false);
+      expect(received.has('hideWidgets')).toBe(false);
+      expect(received.get('type')).toBe('jivexml');
+      expect(received.get('config')).toBe('display.json');
+    }
   });
 });
