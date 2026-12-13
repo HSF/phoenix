@@ -18,9 +18,10 @@
       <select
         class="form-control"
         id="eventDataType"
+        [value]="urlOptions.type"
         (input)="setOptionValue('type', $event.target.value)"
       >
-        <option selected value="">Select</option>
+        <option value="">Select</option>
         <option value="jivexml">JiveXML</option>
         <option value="json">JSON</option>
       </select>
@@ -45,7 +46,10 @@
       </mat-checkbox>
     </div>
     <div class="form-group">
-      <mat-checkbox (change)="toggleViewState($event.checked)">
+      <mat-checkbox
+        [checked]="!!urlOptions.state"
+        (change)="toggleViewState($event.checked)"
+      >
         Include current view state (camera, visibility, clipping)
       </mat-checkbox>
     </div>
