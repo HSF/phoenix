@@ -28,6 +28,8 @@ export const phoenixURLOptions = {
 export class URLOptionsManager {
   /** Variable containing all URL search parameters. */
   private urlOptions: URLSearchParams;
+  /** Inline replay carried in the fragment, if present. */
+  private readonly fragmentReplay: string | null;
 
   /**
    * Constructor for the URL options manager.
@@ -38,10 +40,25 @@ export class URLOptionsManager {
     private eventDisplay: EventDisplay,
     private configuration: Configuration,
   ) {
-    const queryIndex = window.location.href.indexOf('?');
-    this.urlOptions = new URLSearchParams(
-      queryIndex !== -1 ? window.location.href.substring(queryIndex) : '',
-    );
+    const { search, hash } = window.location;
+    this.urlOptions = new URLSearchParams(search);
+
+    let fragment = hash.slice(1);
+    if (fragment.startsWith('/')) {
+      // Hash-routed links put their options after the route: /#/atlas?file=...
+      const route = fragment.split('#', 1)[0];
+      const queryStart = route.indexOf('?');
+      fragment = queryStart < 0 ? '' : route.slice(queryStart + 1);
+      new URLSearchParams(fragment).forEach((value, key) => {
+        this.urlOptions.append(key, value);
+      });
+    }
+
+    // Angular can serialize an escaped Base64 '+' as a literal '+' in a fragment.
+    // Protect it from the form-style space conversion in URLSearchParams.
+    this.fragmentReplay = new URLSearchParams(
+      fragment.replace(/\+/g, '%2B'),
+    ).get('replay');
   }
 
   /**
@@ -307,8 +324,8 @@ export class URLOptionsManager {
   }
 
   /**
-   * Apply session replay options from the URL: `?replay=<base64>` for
-   * inline sessions, `?session=<url>` for remote `.phnxreplay` JSON files.
+   * Apply an inline replay from `#replay=<base64>` or a legacy `?replay=<base64>`
+   * link, or load a remote `.phnxreplay` JSON file from `?session=<url>`.
    *
    * The payload is decoded and validated, then STAGED as pending; it does not
    * auto-play. Link-supplied content is untrusted, so the floating pill shows
@@ -316,7 +333,7 @@ export class URLOptionsManager {
    * the load listener so the event/config/state apply first.
    */
   private applySessionReplayOption() {
-    const replayParam = this.urlOptions.get('replay');
+    const replayParam = this.fragmentReplay || this.urlOptions.get('replay');
     const sessionParam = this.urlOptions.get('session');
     if (!replayParam && !sessionParam) return;
 
