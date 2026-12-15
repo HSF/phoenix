@@ -88,7 +88,7 @@ export class Cut {
   cutPassed(value: number): boolean {
     return (
       (!this.maxCutActive || value <= this.maxValue) &&
-      (!this.minCutActive || value > this.minValue)
+      (!this.minCutActive || value >= this.minValue)
     );
   }
 
