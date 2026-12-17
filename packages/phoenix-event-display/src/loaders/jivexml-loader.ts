@@ -306,8 +306,8 @@ export class JiveXMLLoader extends PhoenixLoader {
         track.pT = Math.abs(pT[i]) * 1000; // JiveXML uses GeV
         const momentum = track.pT / Math.sin(theta);
         track.dparams = [
-          d0[i],
-          z0[i],
+          d0[i] * 10.0, // JiveXML uses cm, like the polylines
+          z0[i] * 10.0,
           phi0[i],
           theta,
           Math.sign(pT[i]) / momentum,
