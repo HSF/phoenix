@@ -1109,6 +1109,14 @@ export class SelectionManager {
   // Public methods for programmatic access to selection state
 
   /**
+   * Check if a mouse move is waiting to be processed by processStackedIntersection.
+   * @returns If a hover still has to be processed.
+   */
+  public hasPendingIntersection(): boolean {
+    return this.latestMouseEvent !== null;
+  }
+
+  /**
    * Get all currently selected objects.
    * @returns Set of selected mesh objects
    */

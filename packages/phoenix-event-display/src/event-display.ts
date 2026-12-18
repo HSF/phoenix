@@ -383,6 +383,7 @@ export class EventDisplay {
     // Reload the event data state in Phoenix menu
     this.ui.loadEventFolderPhoenixMenuState();
     this.triggerStateChange();
+    this.graphicsLibrary.requestRender();
   }
 
   /**
