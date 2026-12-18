@@ -48,6 +48,14 @@ describe('JiveXMLLoader', () => {
       expect(forward.eta).toBeCloseTo(0.8814, 4);
       expect(backward.eta).toBeCloseTo(-0.8814, 4);
     });
+
+    it('should convert d0 and z0 from cm to mm', () => {
+      const [forward] = getTracks();
+
+      // JiveXML writes d0 = 0.1 cm and z0 = 1.0 cm
+      expect(forward.dparams[0]).toBeCloseTo(1.0);
+      expect(forward.dparams[1]).toBeCloseTo(10.0);
+    });
   });
 
   describe('getVertices', () => {
