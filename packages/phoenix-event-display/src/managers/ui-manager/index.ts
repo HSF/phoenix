@@ -624,7 +624,17 @@ export class UIManager {
                 label,
                 collection,
                 Number(labelIndex),
+                eventDataType,
               );
+              if (labelId === 'Unknown') {
+                console.warn(
+                  'Skipping label with no target in the current event:',
+                  eventDataType,
+                  collection,
+                  labelIndex,
+                );
+                continue;
+              }
               this.addLabel(labelId);
               this.three.addLabelToObject(label, objectUuid, labelId);
             }

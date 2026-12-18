@@ -35,6 +35,7 @@ export interface EventDataLoader {
     label: string,
     collection: string,
     indexInCollection: number,
+    eventDataType?: string,
   ): string;
 
   /** Get the labels object. */
