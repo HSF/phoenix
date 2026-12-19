@@ -76,6 +76,24 @@
   }
 }
 
+// Note about results that fall outside the axis range
+.histogram-outside {
+  font-size: 0.75rem;
+  color: var(--phoenix-text-color-secondary);
+  padding: 0 0.2rem;
+
+  // Take no space while empty but stay in the accessibility tree. display: none
+  // would remove the live region, so its first message might not be announced.
+  &:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 // Footer — single row with stats left, actions right
 .histogram-footer {
   display: flex;

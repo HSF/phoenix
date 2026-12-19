@@ -6,7 +6,7 @@
 >
   <div class="histogram-container" *ngIf="showHistogram">
     <!-- Empty state guidance -->
-    <div class="histogram-empty" *ngIf="entries === 0">
+    <div class="histogram-empty" *ngIf="entries === 0 && outOfRange === 0">
       <span class="empty-hint">{{
         config.emptyText || 'Waiting for data...'
       }}</span>
@@ -28,6 +28,15 @@
         }}</span>
       </div>
     </div>
+
+    <!-- Results hidden by the axis range. Always rendered and empty when there
+         are none, so a screen reader sees the first change. -->
+    <div
+      class="histogram-outside"
+      role="status"
+      aria-live="polite"
+      [textContent]="outOfRangeNote"
+    ></div>
 
     <!-- Footer: stats + actions -->
     <div class="histogram-footer">
