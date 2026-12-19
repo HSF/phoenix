@@ -32,6 +32,7 @@ describe('PlaygroundComponent', () => {
     getThreeManager: jest.fn().mockReturnThis(),
     getPresetViews: jest.fn().mockReturnThis().mockReturnValue([]),
     getDarkTheme: jest.fn().mockReturnThis(),
+    getAutoRotate: jest.fn().mockReturnValue(false),
     setOverlayRenderer: jest.fn().mockReturnThis(),
     allowSelection: jest.fn().mockReturnThis(),
     getInfoLogger: jest.fn().mockReturnThis(),

@@ -371,7 +371,6 @@ export class UIManager {
       dark = true;
     }
 
-    this.darkTheme = dark;
     // dark theme preferred, set document with a `data-theme` attribute
     this.setDarkTheme(dark);
   }
@@ -381,6 +380,7 @@ export class UIManager {
    * @param dark If the theme is to be dark or light. True for dark and false for light theme.
    */
   public setDarkTheme(dark: boolean) {
+    this.darkTheme = dark;
     const theme = dark ? 'dark' : 'light';
     setToLocalStorage('theme', theme);
     document.documentElement.setAttribute('data-theme', theme);
@@ -401,6 +401,15 @@ export class UIManager {
    */
   public setAutoRotate(rotate: boolean) {
     this.three.autoRotate(rotate);
+  }
+
+  /**
+   * Get if the orbit controls are auto rotating or not.
+   * @returns If the autorotate is on or not.
+   */
+  public getAutoRotate(): boolean {
+    // The controls only exist once the event display is initialised
+    return !!this.three.getControlsManager()?.getMainControls()?.autoRotate;
   }
 
   /**
