@@ -7,3 +7,4 @@ export * from './nl-intent';
 export * from './enum-sources';
 export * from './knowledge-base';
 export * from './agent-bridge';
+export { formatResult } from './echo';

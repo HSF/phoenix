@@ -1,5 +1,6 @@
 import type { Command, CommandParamSchema } from './command.model';
 import type { CommandRegistry } from './command-registry';
+import { echoValue } from './echo';
 
 /** No-argument object schema shared by parameterless commands. */
 const NO_ARGS: CommandParamSchema = {
@@ -81,14 +82,17 @@ export function defaultCommands(): Command[] {
         if (typeof getEventsData === 'function') {
           const keys = Object.keys(getEventsData.call(h.eventDisplay) ?? {});
           if (!keys.includes(a.eventKey)) {
-            const asked = String(a.eventKey).slice(0, 80);
+            const asked = echoValue(a.eventKey);
             if (!keys.length) {
               throw new Error(`no event '${asked}': no events are loaded`);
             }
             const more =
               keys.length > 10 ? ` and ${keys.length - 10} more` : '';
             throw new Error(
-              `no event '${asked}' is loaded. Available: ${keys.slice(0, 10).join(', ')}${more}`,
+              `no event '${asked}' is loaded. Available: ${keys
+                .slice(0, 10)
+                .map((k) => echoValue(k))
+                .join(', ')}${more}`,
             );
           }
         }
@@ -134,7 +138,7 @@ export function defaultCommands(): Command[] {
         const match = (h.ui.getPresetViews?.() ?? []).find(
           (v: any) => v.name === a.view,
         );
-        if (!match) throw new Error(`unknown view '${a.view}'`);
+        if (!match) throw new Error(`unknown view '${echoValue(a.view)}'`);
         // Settle the camera first: a named view is only useful if auto-rotate
         // is not still spinning the camera past it. Done only once the view is
         // known valid, so a failed command never changes rotation state.
@@ -269,7 +273,9 @@ export function defaultCommands(): Command[] {
           );
           if (!match) {
             throw new Error(
-              `no geometry part named '${part}'. Available: ${parts.join(', ')}`,
+              `no geometry part named '${echoValue(part)}'. Available: ${parts
+                .map((p) => echoValue(p))
+                .join(', ')}`,
             );
           }
           // Use the scene's own spelling, since the request may be spoken.
@@ -288,7 +294,10 @@ export function defaultCommands(): Command[] {
       mutates: true,
       run: (a, h) => {
         const obj = h.resolveObject(a.collection, a.index);
-        if (!obj) throw new Error(`no object at ${a.collection}[${a.index}]`);
+        if (!obj)
+          throw new Error(
+            `no object at ${echoValue(a.collection)}[${a.index}]`,
+          );
         h.eventDisplay.highlightObject(obj.uuid);
       },
     },
@@ -302,7 +311,10 @@ export function defaultCommands(): Command[] {
       mutates: true,
       run: (a, h) => {
         const obj = h.resolveObject(a.collection, a.index);
-        if (!obj) throw new Error(`no object at ${a.collection}[${a.index}]`);
+        if (!obj)
+          throw new Error(
+            `no object at ${echoValue(a.collection)}[${a.index}]`,
+          );
         // Stop auto-rotate so the focused object stays framed instead of the
         // camera orbiting away from it. Only after the object is resolved, so a
         // failed lookup leaves rotation untouched.

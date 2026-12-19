@@ -213,14 +213,33 @@ describe('command phrasings: a student says it many ways', () => {
   it('tolerates typos in commands (students mistype constantly)', () => {
     // A student typing fast must still get their command. Verified live: these
     // exact strings previously did nothing at all.
-    const typos: [string, string][] = [
-      ['cliping on', 'set-clipping'],
-      ['orthograpic', 'toggle-camera-projection'],
+    // Arguments are checked too: a mistyped target used to come back as a
+    // bare toggle, which flips the camera away from what was asked for.
+    const typos: [string, string, Record<string, any>][] = [
+      ['cliping on', 'set-clipping', { on: true }],
+      ['orthograpic', 'toggle-camera-projection', { orthographic: true }],
+      [
+        'use the orthograpic camera',
+        'toggle-camera-projection',
+        { orthographic: true },
+      ],
+      [
+        'perspectve camera',
+        'toggle-camera-projection',
+        { orthographic: false },
+      ],
+      [
+        'switch back to perspectiv',
+        'toggle-camera-projection',
+        { orthographic: false },
+      ],
     ];
     const bad: string[] = [];
-    for (const [phrase, command] of typos) {
-      const got = keywordFallback(phrase)?.command ?? null;
-      if (got !== command) bad.push(`"${phrase}" -> ${got} (want ${command})`);
+    for (const [phrase, command, args] of typos) {
+      const got = keywordFallback(phrase);
+      if (JSON.stringify(got) !== JSON.stringify({ command, args })) {
+        bad.push(`"${phrase}" -> ${JSON.stringify(got)}`);
+      }
     }
     expect(bad).toEqual([]);
   });

@@ -1,6 +1,7 @@
 import type { Command, CommandResult, McpToolShape } from './command.model';
 import type { CommandHost } from './command-host';
 import { validateArgs } from './schema-validator';
+import { echoValue } from './echo';
 
 /** Event name emitted on the Phoenix bus after a command runs. */
 export const COMMAND_EXECUTED_EVENT = 'command-executed';
@@ -74,7 +75,7 @@ export class CommandRegistry {
   async execute(name: string, args: unknown = {}): Promise<CommandResult> {
     const command = this.commands.get(name);
     if (!command) {
-      return { ok: false, error: `unknown command '${name}'` };
+      return { ok: false, error: `unknown command '${echoValue(name)}'` };
     }
     const validation = validateArgs(command.inputSchema, args);
     if (!validation.valid) {

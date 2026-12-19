@@ -34,6 +34,8 @@ function renderInto(c: any, host: HTMLElement, cdr: any) {
       '<button type="button" class="cmdp-mode">Ask</button>';
     if (c.mode === 'ask') {
       host.innerHTML = tabs + '<input class="cmdp-input" data-mode="ask" />';
+      // [ngModel] writes askText into the box.
+      (host.querySelector('input') as HTMLInputElement).value = c.askText;
       return;
     }
     host.innerHTML =
@@ -776,5 +778,188 @@ describe('CommandPaletteComponent (ask robustness)', () => {
     expect(c.mode).toBe('ask');
     expect(c.activeCommand).toBeNull();
     expect(c.formFields).toEqual([]);
+  });
+});
+
+describe('CommandPaletteComponent (a failed ask does not glue on the next one)', () => {
+  /** Type into the ask box the way a browser does: replace the selection. */
+  function type(input: HTMLInputElement, text: string) {
+    input.setRangeText(text, input.selectionStart!, input.selectionEnd!, 'end');
+  }
+
+  it('the next sentence replaces a failed one instead of being added to it', async () => {
+    // Seen on the PR preview: "toggle theme" failed, its text stayed, and
+    // typing "stop rotating" made "toggle themestop rotating", which turned
+    // rotation ON because "themestop" hid the word "stop".
+    const { c, nl, host, cdr } = make();
+    renderInto(c, host, cdr);
+    c.openPalette();
+    c.setMode('ask');
+    nl.ask.mockResolvedValueOnce({ ok: false, none: true, error: 'Sorry' });
+    c.askText = 'toggle theme';
+    await c.runAsk();
+
+    const input = host.querySelector('input.cmdp-input') as HTMLInputElement;
+    // Kept, so a typo can still be fixed in place...
+    expect(input.value).toBe('toggle theme');
+    // ...but selected, so typing replaces it.
+    expect(document.activeElement).toBe(input);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([
+      0,
+      'toggle theme'.length,
+    ]);
+    type(input, 'stop rotating');
+    c.askText = input.value; // what ngModel would do on input
+    await c.runAsk();
+    expect(nl.ask).toHaveBeenLastCalledWith('stop rotating');
+  });
+
+  it('a successful ask still clears the box', async () => {
+    const { c, host, cdr } = make();
+    renderInto(c, host, cdr);
+    c.openPalette();
+    c.setMode('ask');
+    c.askText = 'next event';
+    await c.runAsk();
+    expect(c.askText).toBe('');
+  });
+});
+
+describe('CommandPaletteComponent (what was done, and its result)', () => {
+  const describeEvent = fakeCommand('describe-event', {
+    title: 'Describe event',
+    mutates: false,
+  });
+  const listCollections = fakeCommand('list-collections', {
+    title: 'List collections',
+    mutates: false,
+  });
+  const getObject = fakeCommand('get-object', {
+    title: 'Get object',
+    mutates: false,
+  });
+  const showAxis = fakeCommand('show-axis', { title: 'Show axis' });
+  const all = [describeEvent, listCollections, getObject, showAxis];
+
+  /** Ask a request whose outcome is given. */
+  async function asked(outcome: any) {
+    const r = make(all);
+    r.c.openPalette();
+    r.c.setMode('ask');
+    r.nl.ask.mockResolvedValueOnce({ ok: true, ...outcome });
+    r.c.askText = 'anything';
+    await r.c.runAsk();
+    return r.c;
+  }
+
+  it('names what was done, not the command title (hide is not "Show axis")', async () => {
+    const hide = await asked({ command: 'show-axis', args: { show: false } });
+    expect(hide.doneLabel).toBe('hide the axes');
+    const show = await asked({ command: 'show-axis', args: { show: true } });
+    expect(show.doneLabel).toBe('show the axes');
+    // What a view command returns is internal.
+    expect(show.doneResult).toBe('');
+  });
+
+  it('describes the event with plain labels', async () => {
+    const c = await asked({
+      command: 'describe-event',
+      result: {
+        eventKey: 'Event 2',
+        metadata: [{ label: 'Run / Event', value: '358031 / 1092' }],
+      },
+    });
+    expect(c.doneResult).toBe('Event: Event 2\nRun / Event: 358031 / 1092');
+  });
+
+  it('lists collections by type', async () => {
+    const c = await asked({
+      command: 'list-collections',
+      result: { Tracks: ['A', 'B'] },
+    });
+    expect(c.doneResult).toBe('Tracks: A, B');
+  });
+
+  it('says so when there is nothing to show', async () => {
+    const texts = [
+      await asked({ command: 'describe-event', result: { eventKey: null } }),
+      await asked({ command: 'list-collections', result: {} }),
+      await asked({ command: 'get-object', result: undefined }),
+    ].map((c) => c.doneResult);
+    expect(texts).toEqual([
+      'No event is loaded.',
+      'This event has no collections.',
+      'There is no object at that position.',
+    ]);
+  });
+
+  it('never shows the numbers of get-object, whose units differ', async () => {
+    const c = await asked({
+      command: 'get-object',
+      args: { collection: 'Tracks', index: 0 },
+      result: { pT: 45123.5 },
+    });
+    expect(c.doneLabel).toBe('get object');
+    expect(c.doneResult).not.toContain('45123');
+    expect(c.doneResult).toContain('agents');
+  });
+
+  it('caps a long result', async () => {
+    const c = await asked({
+      command: 'list-collections',
+      result: Object.fromEntries(
+        Array.from({ length: 50 }, (_, i) => [`k${i}`, ['v'.repeat(50)]]),
+      ),
+    });
+    expect(c.doneResult.length).toBeLessThanOrEqual(401);
+  });
+
+  it('a read-only command from the Commands tab stays open and shows its result', async () => {
+    const { c, registry } = make(all);
+    registry.execute.mockResolvedValueOnce({
+      ok: true,
+      result: { eventKey: 'Event 7' },
+    } as any);
+    c.openPalette();
+    await c.choose(describeEvent as any);
+    expect(c.open).toBe(true);
+    expect(c.mode).toBe('commands');
+    expect(c.doneResult).toBe('Event: Event 7');
+    c.updateQuery('axis');
+    expect(c.askOutcome).toBeNull(); // typing again clears the old result
+  });
+
+  it('a read-only command with a form returns to the list with its result', async () => {
+    const { c, registry } = make(all);
+    registry.execute.mockResolvedValueOnce({
+      ok: false,
+      error: 'no such collection',
+    } as any);
+    c.openPalette();
+    c.activeCommand = getObject as any;
+    await c.submitParams();
+    expect(c.open).toBe(true);
+    expect(c.activeCommand).toBeNull();
+    expect(c.askOutcome).toMatchObject({
+      ok: false,
+      error: 'no such collection',
+    });
+  });
+
+  it('a clicked suggestion or answer action clears the box like an ask does', async () => {
+    const { c, registry } = make(all);
+    const hide = { command: 'show-axis', args: { show: false }, label: 'x' };
+    c.askText = 'hidee the axes';
+    await c.runSuggestion(hide);
+    expect(c.askText).toBe('');
+    expect(c.doneLabel).toBe('hide the axes');
+    c.askText = 'the axes';
+    await c.runAnswerAction(hide);
+    expect(c.askText).toBe('');
+    // Kept when the command failed, so it can be fixed.
+    registry.execute.mockResolvedValueOnce({ ok: false, error: 'x' } as any);
+    c.askText = 'hidee the axes';
+    await c.runSuggestion(hide);
+    expect(c.askText).toBe('hidee the axes');
   });
 });

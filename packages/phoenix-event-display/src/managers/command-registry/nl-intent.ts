@@ -4,6 +4,8 @@ import type {
   McpToolShape,
 } from './command.model';
 import { validateArgs } from './schema-validator';
+import { echoValue } from './echo';
+import { KNOWLEDGE_BASE } from './knowledge-base';
 
 /**
  * Natural-language intent layer for the command registry (#942, Phase 3).
@@ -13,9 +15,10 @@ import { validateArgs } from './schema-validator';
  * decodes against, and (b) a deterministic keyword fallback for when no model
  * is available. The model can only ever pick a REGISTERED command and fill its
  * typed arguments; everything is re-validated here and again by the registry
- * before running, so a wrong word can never fire a wrong (or physics-altering)
- * action. The heavy WebLLM engine and the UI live in the app layer; this file
- * stays pure so it is unit-testable without a browser or a model.
+ * before running, so an unregistered command or an invalid argument never
+ * runs. Either path can still pick the wrong registered command for an
+ * unusual phrasing. The heavy WebLLM engine and the UI live in the app layer;
+ * this file stays pure so it is unit-testable without a browser or a model.
  */
 
 /** A model- or rule-produced command choice. */
@@ -135,11 +138,6 @@ interface FewShot {
  */
 const FEWSHOT_EXAMPLES: FewShot[] = [
   { q: 'go to the next event', command: 'next-event', args: {} },
-  {
-    q: 'hide the calorimeter',
-    command: 'set-geometry-visibility',
-    args: { part: 'calorimeter', visible: false },
-  },
   { q: 'make the background dark', command: 'set-theme', args: { dark: true } },
   { q: 'spin the detector', command: 'toggle-auto-rotate', args: { on: true } },
   {
@@ -156,8 +154,9 @@ const FEWSHOT_EXAMPLES: FewShot[] = [
  * showing the few examples closest to the actual query lifts intent accuracy
  * well beyond a fixed set, without bloating the prompt (which slows a browser
  * model). Kept separate from the always-on core so the base prompt stays
- * deterministic. Values are illustrative: constrained decoding still forces
- * every argument to a real, live enum value.
+ * deterministic. None of these carries a value from a live list (a part,
+ * collection or view name): those differ per experiment, so the examples that
+ * need one are built from the live names by {@link liveExamples}.
  */
 const EXTENDED_EXAMPLES: FewShot[] = [
   { q: 'go back to the previous event', command: 'previous-event', args: {} },
@@ -167,16 +166,6 @@ const EXTENDED_EXAMPLES: FewShot[] = [
     q: 'keep the detector spinning',
     command: 'toggle-auto-rotate',
     args: { on: true },
-  },
-  {
-    q: 'show the muon spectrometer',
-    command: 'set-geometry-visibility',
-    args: { part: 'muon', visible: true },
-  },
-  {
-    q: 'turn the pixel detector back on',
-    command: 'set-geometry-visibility',
-    args: { part: 'pixel', visible: true },
   },
   { q: 'zoom in closer', command: 'zoom', args: { direction: 'in' } },
   { q: 'zoom out a bit', command: 'zoom', args: { direction: 'out' } },
@@ -188,21 +177,74 @@ const EXTENDED_EXAMPLES: FewShot[] = [
     command: 'toggle-camera-projection',
     args: { orthographic: true },
   },
-  {
-    q: 'highlight the first track',
-    command: 'highlight-object',
-    args: { collection: 'Tracks', index: 0 },
-  },
-  {
-    q: 'point the camera at the second jet',
-    command: 'look-at-object',
-    args: { collection: 'Jets', index: 1 },
-  },
   { q: 'describe this event', command: 'describe-event', args: {} },
   // Honest no-match teaching: a plausible-but-unsupported physics request.
   { q: 'filter tracks above 20 GeV', command: 'none', args: {} },
   { q: 'delete all the events', command: 'none', args: {} },
 ];
+
+/**
+ * The first live value an example can show unchanged: short, and free of
+ * hidden or line-breaking characters. An example must teach a real value, so a
+ * value that would need cutting is skipped rather than cut.
+ * @param values Live values, in scene order.
+ * @param skip A value already used, to pick a different one.
+ * @returns A usable value, or undefined when there is none.
+ */
+function exampleValue(
+  values?: readonly string[],
+  skip?: string,
+): string | undefined {
+  return values?.find(
+    (v) =>
+      typeof v === 'string' && v !== skip && !!v.trim() && echoValue(v) === v,
+  );
+}
+
+/**
+ * Few-shot examples built from the live names, so every part or collection
+ * they show exists in this scene. A fixed example such as "hide the
+ * calorimeter" taught a part no experiment has under that name.
+ * @param enums Live enum values.
+ * @returns Examples always shown (`core`) and ones picked by relevance.
+ */
+function liveExamples(enums?: EnumSources): {
+  core: FewShot[];
+  extended: FewShot[];
+} {
+  const core: FewShot[] = [];
+  const extended: FewShot[] = [];
+  const part = exampleValue(enums?.geometryParts);
+  if (part) {
+    core.push({
+      q: `hide the ${part}`,
+      command: 'set-geometry-visibility',
+      args: { part, visible: false },
+    });
+    const other = exampleValue(enums?.geometryParts, part) ?? part;
+    extended.push({
+      q: `show the ${other} again`,
+      command: 'set-geometry-visibility',
+      args: { part: other, visible: true },
+    });
+  }
+  const collection = exampleValue(enums?.collections);
+  if (collection) {
+    extended.push(
+      {
+        q: `highlight the first object in ${collection}`,
+        command: 'highlight-object',
+        args: { collection, index: 0 },
+      },
+      {
+        q: `point the camera at the second object in ${collection}`,
+        command: 'look-at-object',
+        args: { collection, index: 1 },
+      },
+    );
+  }
+  return { core, extended };
+}
 
 /** Lowercase content tokens of a phrase (drops short/stopword-ish tokens). */
 function tokenize(text: string): string[] {
@@ -270,7 +312,10 @@ function describeParam(
     allowed = `: ${prop.enum.join('|')}`;
   } else if (prop.enumSource && enums?.[prop.enumSource]?.length) {
     const values = enums[prop.enumSource] as string[];
-    allowed = `: ${values.slice(0, 20).join('|')}${values.length > 20 ? '|...' : ''}`;
+    allowed = `: ${values
+      .slice(0, 20)
+      .map((v) => echoValue(v))
+      .join('|')}${values.length > 20 ? '|...' : ''}`;
   }
   return `${name} (${prop.type}${allowed})`;
 }
@@ -302,7 +347,14 @@ export function buildSystemPrompt(
       .join(', ');
     return `- ${t.name}: ${t.description}${params ? ` [args: ${params}]` : ''}`;
   });
-  const examples = FEWSHOT_EXAMPLES.filter(registered).map(render);
+  const live = liveExamples(enums);
+  // The live "hide <part>" example sits where the fixed one used to, second.
+  const core = [
+    FEWSHOT_EXAMPLES[0],
+    ...live.core,
+    ...FEWSHOT_EXAMPLES.slice(1),
+  ].filter(registered);
+  const examples = core.map(render);
   // Dynamic (retrieval) few-shot: add the extended examples most similar to the
   // live request, skipping any command already shown in the core set. Only when
   // a query is supplied (the base prompt stays fixed for tests/caching).
@@ -310,10 +362,12 @@ export function buildSystemPrompt(
     // Dedup by exact phrasing (not command): directional variants like
     // "stop rotating" vs the core "spin the detector" are DIFFERENT lessons
     // (on vs off) and both worth showing when relevant.
-    const shown = new Set(FEWSHOT_EXAMPLES.map((e) => e.q));
+    const shown = new Set(core.map((e) => e.q));
     const relevant = rankExamples(
       query,
-      EXTENDED_EXAMPLES.filter(registered).filter((e) => !shown.has(e.q)),
+      [...EXTENDED_EXAMPLES, ...live.extended]
+        .filter(registered)
+        .filter((e) => !shown.has(e.q)),
       4,
     );
     examples.push(...relevant.map(render));
@@ -323,8 +377,8 @@ export function buildSystemPrompt(
   // This is the single example the wild model needed: it teaches that
   // "rotate to a view" is a camera move, contrasting the "spin the detector"
   // example just above it. Only added when both intents actually exist.
-  if (names.has('preset-view') && enums?.presetViews?.length) {
-    const view = enums.presetViews[0];
+  const view = exampleValue(enums?.presetViews);
+  if (names.has('preset-view') && view) {
     examples.push(
       `user: rotate to the ${view}\n${JSON.stringify({
         command: 'preset-view',
@@ -381,7 +435,7 @@ export function validateIntent(
   }
   const cmd = registry.get(command);
   if (!cmd) {
-    return { ok: false, error: `unknown command '${command}'` };
+    return { ok: false, error: `unknown command '${echoValue(command)}'` };
   }
   const args =
     obj['args'] !== undefined && obj['args'] !== null
@@ -569,6 +623,134 @@ export interface CommandSuggestion {
   corrected: string;
   /** The full corrected request, for display. */
   text: string;
+  /**
+   * Other readings offered alongside `intent`, when the request had words
+   * for both directions of one command ("start spinning then stop it").
+   */
+  alternatives?: { intent: Intent; text: string }[];
+  /**
+   * True when the request was understood but must not run on its own: it asks
+   * for both directions, its direction is unclear, or it only asks about the
+   * current state ("is it spinning?"). Unset for a spelling suggestion.
+   */
+  proposal?: boolean;
+}
+
+/**
+ * A short request that names an intent, for a chip or a "Ran" line.
+ * @param intent The intent to name.
+ * @returns A short, readable request.
+ */
+export function intentLabel(intent: Intent): string {
+  const a = intent.args ?? {};
+  switch (intent.command) {
+    case 'next-event':
+      return 'next event';
+    case 'previous-event':
+      return 'previous event';
+    case 'set-theme':
+      return a.dark ? 'dark theme' : 'light theme';
+    case 'toggle-auto-rotate':
+      return a.on ? 'start auto-rotate' : 'stop auto-rotate';
+    case 'show-axis':
+      return a.show ? 'show the axes' : 'hide the axes';
+    case 'set-clipping':
+      return a.on ? 'clipping on' : 'clipping off';
+    case 'toggle-camera-projection':
+      if (a.orthographic === true) return 'orthographic camera';
+      if (a.orthographic === false) return 'perspective camera';
+      return 'switch camera projection';
+    case 'zoom':
+      return a.direction === 'out' ? 'zoom out' : 'zoom in';
+    case 'set-geometry-visibility':
+      return `${a.visible ? 'show' : 'hide'} the ${echoValue(a.part)}`;
+    case 'preset-view': {
+      // The matcher reads a view request only when it says "view".
+      const view = echoValue(a.view);
+      return /\bviews?\b/i.test(view)
+        ? `go to the ${view}`
+        : `go to the ${view} view`;
+    }
+    case 'list-collections':
+      return 'list collections';
+    case 'describe-event':
+      return 'describe this event';
+    default:
+      return intent.command;
+  }
+}
+
+/** Longest part name used in the example requests, to keep them short. */
+const MAX_SAMPLE_NAME = 24;
+
+/**
+ * Sample requests for {@link capabilityMessage}: one moves between events, one
+ * changes the view, and one names a part of this page's detector. Each group
+ * lists fallbacks for pages that lack the first choice.
+ * @param live Per-experiment names, as for {@link keywordFallback}.
+ * @returns The groups, each in order of preference.
+ */
+function sampleIntents(live?: LiveNames): Intent[][] {
+  const part = exampleValue(
+    live?.geometryParts?.filter((p) => p.length <= MAX_SAMPLE_NAME),
+  );
+  return [
+    [
+      { command: 'next-event', args: {} },
+      { command: 'previous-event', args: {} },
+    ],
+    [
+      { command: 'set-theme', args: { dark: true } },
+      { command: 'zoom', args: { direction: 'in' } },
+    ],
+    [
+      ...(part
+        ? [
+            {
+              command: 'set-geometry-visibility',
+              args: { part, visible: false },
+            },
+          ]
+        : []),
+      { command: 'show-axis', args: { show: true } },
+      { command: 'toggle-auto-rotate', args: { on: true } },
+    ],
+  ];
+}
+
+/**
+ * The reply to a request nothing understood: up to three requests to try and
+ * one question. A request is quoted only when that exact text maps back to a
+ * registered command on this page, so the student is never told to type
+ * something that fails again.
+ * @param commands The registered commands.
+ * @param live Per-experiment names, as for {@link keywordFallback}.
+ * @returns A short plain-text message.
+ */
+export function capabilityMessage(
+  commands: readonly { name: string }[],
+  live?: LiveNames,
+): string {
+  const names = new Set(commands.map((c) => c.name));
+  const examples = sampleIntents(live)
+    .map((group) =>
+      group.find(
+        (intent) =>
+          names.has(intent.command) &&
+          keywordFallback(intentLabel(intent), live)?.command ===
+            intent.command,
+      ),
+    )
+    .filter((intent): intent is Intent => !!intent)
+    .map((intent) => `"${intentLabel(intent)}"`);
+  const last = examples.pop();
+  const requests = examples.length ? `${examples.join(', ')} or ${last}` : last;
+  return [
+    'Sorry, I did not understand that.',
+    ...(requests ? [`Try ${requests}.`] : []),
+    'You can ask a question, like "what is a jet?"',
+    'Everything else is in the Commands tab.',
+  ].join(' ');
 }
 
 /**
@@ -584,14 +766,40 @@ export interface CommandSuggestion {
  * and returns what that would have done, for the UI to offer as a confirmable
  * suggestion. Returns null when the request already maps, when no correction
  * helps, or when nothing else in the request suggests the display at all.
+ *
+ * A request that asks for both directions of one command ("start spinning
+ * then stop it"), whose direction is unclear ("scrap the axes"), or that only
+ * asks about the state ("is it spinning?") is not run either: its readings are
+ * returned with `proposal` set, the first as `intent` and any other in
+ * `alternatives`.
  * @param text The user's request.
+ * @param live Per-experiment names, as for {@link keywordFallback}.
  * @returns A suggestion, or null.
  */
-export function suggestCommand(text: string): CommandSuggestion | null {
+export function suggestCommand(
+  text: string,
+  live?: LiveNames,
+): CommandSuggestion | null {
   const raw = sanitizeRequest(text).toLowerCase();
   if (!raw) return null;
+  const match = matchRequest(raw, live);
+  // Not clear enough to run: offer each reading.
+  if (match && 'readings' in match) {
+    const [first, ...rest] = match.readings;
+    return {
+      intent: first,
+      typed: '',
+      corrected: '',
+      text: intentLabel(first),
+      alternatives: rest.map((intent) => ({
+        intent,
+        text: intentLabel(intent),
+      })),
+      proposal: true,
+    };
+  }
   // Already understood: there is nothing to suggest.
-  if (keywordFallback(raw)) return null;
+  if (match) return null;
 
   const words = raw.split(/[^a-z0-9]+/).filter(Boolean);
   if (!words.length) return null;
@@ -611,7 +819,7 @@ export function suggestCommand(text: string): CommandSuggestion | null {
       );
       if (!hasContext) continue;
       const corrected = [...words.slice(0, i), target, ...words.slice(i + 1)];
-      const intent = keywordFallback(corrected.join(' '));
+      const intent = keywordFallback(corrected.join(' '), live);
       if (intent) {
         return { intent, typed, corrected: target, text: corrected.join(' ') };
       }
@@ -660,24 +868,577 @@ export interface LiveNames {
 }
 
 /**
+ * Words and phrases that set the direction of one on/off command. Phrases are
+ * lowercase words joined by single spaces, with apostrophes split ("can't" is
+ * "can t"), which is how a request is normalised before they are matched.
+ */
+interface PolarityCues {
+  /** Ask for the true state (on, show, dark, orthographic). */
+  on: readonly string[];
+  /** Ask for the false state (off, hide, light, perspective). */
+  off: readonly string[];
+  /** Flip the cue or command word they govern ("not", "don t"). */
+  negators: readonly string[];
+  /** Set phrases for the true state that a negator does not flip. */
+  fixedOn?: readonly string[];
+  /** Set phrases for the false state that a negator does not flip. */
+  fixedOff?: readonly string[];
+  /** The state asked for when no other cue appears, if there is one. */
+  byDefault?: boolean;
+  /** True when the cues name the state ("dark") instead of being verbs. */
+  named?: boolean;
+  /**
+   * True when naming the thing is not a request by itself, so only a cue, a
+   * misspelt off word or a state question counts (geometry parts).
+   */
+  needsVerb?: boolean;
+  /** What a question about the current state offers, when only one fits. */
+  whenAsked?: false;
+}
+
+/** Plain negation, shared by every command. */
+const NEGATORS = [
+  'not',
+  'no',
+  'never',
+  'without',
+  'no more',
+  'don t',
+  'dont',
+  'do not',
+];
+
+/**
+ * Words for not being able to do something. They state no direction: "I can't
+ * spin it" wants it on, "I can't click while it spins" wants it off.
+ */
+const INABILITY = ['can t', 'cant', 'cannot'];
+
+/** Verbs that switch something off, shared by the toggles. */
+const OFF_VERBS = [
+  'off',
+  'turn off',
+  'switch off',
+  'disable',
+  'stop',
+  'remove',
+  'get rid of',
+  'enough',
+  'enough of',
+  'enough with',
+  'kill',
+];
+
+/** Verbs that switch something on, shared by the toggles. */
+const ON_VERBS = ['turn on', 'switch on', 'enable', 'activate'];
+
+/** Auto-rotate. Complaints such as "it keeps spinning" ask for it off. */
+const ROTATE_CUES: PolarityCues = {
+  on: [...ON_VERBS, 'start', 'starts', 'begin', 'resume', 'keep', 'continue'],
+  off: [...OFF_VERBS, 'halt', 'pause', 'freeze', 'quit', 'deactivate'],
+  negators: NEGATORS,
+  fixedOn: ['don t stop', 'dont stop', 'do not stop', 'never stop'],
+  fixedOff: [
+    'keeps',
+    'too fast',
+    'dizzy',
+    'can t stop',
+    'cant stop',
+    'cannot stop',
+    'won t stop',
+    'wont stop',
+    'will not stop',
+    'is spinning',
+    'is rotating',
+    'keep it still',
+    'hold still',
+    'stay still',
+    's spinning',
+    's rotating',
+  ],
+  byDefault: true,
+  whenAsked: false,
+};
+
+/** The axis helper. "I can't see the axes" asks for them on. */
+const AXIS_CUES: PolarityCues = {
+  on: [
+    ...ON_VERBS,
+    'show',
+    'shows',
+    'showing',
+    'display',
+    'bring back',
+    'put back',
+    'add',
+    'draw',
+    'unhide',
+    'reveal',
+  ],
+  // "stop showing" and "stop hiding" ask for the opposite, so "stop" flips.
+  off: [
+    ...OFF_VERBS.filter((v) => v !== 'stop'),
+    'hide',
+    'hides',
+    'hiding',
+    'hidden',
+    'take away',
+    'delete',
+    'clear',
+    'lose',
+    'ditch',
+  ],
+  negators: [...NEGATORS, 'stop'],
+  fixedOn: [
+    'can t see',
+    'cant see',
+    'cannot see',
+    'don t see',
+    'dont see',
+    'do not see',
+    'where are',
+    'where is',
+    'missing',
+  ],
+  fixedOff: ['in the way'],
+  byDefault: true,
+};
+
+/** Clipping. "Look inside" asks for it on. */
+const CLIP_CUES: PolarityCues = {
+  on: [...ON_VERBS, 'start', 'add', 'apply', 'use'],
+  off: [...OFF_VERBS, 'undo'],
+  negators: NEGATORS,
+  fixedOn: ['look inside', 'see inside', 'cut away', 'cut open'],
+  byDefault: true,
+};
+
+/**
+ * The theme, where the target is named rather than switched: `on` names the
+ * dark theme and `off` the light one. Switching a named theme off asks for the
+ * other one, so the off verbs act as negators here.
+ */
+const THEME_CUES: PolarityCues = {
+  on: ['dark', 'darker', 'darkmode', 'night', 'dim', 'dimmer', 'black'],
+  off: [
+    'light',
+    'lighter',
+    'lightmode',
+    'lights',
+    'day',
+    'daytime',
+    'bright',
+    'brighter',
+    'white',
+  ],
+  negators: [...NEGATORS, ...OFF_VERBS, 'hate'],
+  fixedOn: [
+    'lights off',
+    'lights out',
+    'too bright',
+    'too light',
+    'too white',
+    'from light',
+    'from the light',
+    'not dark enough',
+  ],
+  fixedOff: [
+    'lights on',
+    'too dark',
+    'from dark',
+    'from the dark',
+    'not light enough',
+    'not bright enough',
+  ],
+  named: true,
+};
+
+/** Camera projection, named like the theme: `on` is orthographic. */
+const PROJECTION_CUES: PolarityCues = {
+  on: ['orthographic', 'ortho', 'flat', 'flatten', 'flattened', '2d'],
+  off: ['perspective', 'depth', '3d'],
+  negators: [...NEGATORS, ...OFF_VERBS],
+  fixedOn: ['from perspective', 'from the perspective'],
+  fixedOff: ['from orthographic', 'from the orthographic', 'from ortho'],
+  named: true,
+};
+
+/** Showing or hiding a named geometry part. */
+const GEOMETRY_CUES: PolarityCues = {
+  on: [
+    ...ON_VERBS,
+    'show',
+    'shows',
+    'showing',
+    'display',
+    'displays',
+    'reveal',
+    'unhide',
+    'bring back',
+    'put back',
+    'back on',
+    'visible',
+  ],
+  off: [
+    ...OFF_VERBS.filter((v) => v !== 'stop' && v !== 'enough'),
+    'hide',
+    'hides',
+    'hiding',
+    'hidden',
+    'take away',
+    'invisible',
+  ],
+  negators: [...NEGATORS, 'stop'],
+  needsVerb: true,
+};
+
+/** Off words checked for a misspelling, which must not read as "on". */
+const OFF_SPELLINGS = [
+  'off',
+  'stop',
+  'hide',
+  'hidden',
+  'remove',
+  'disable',
+  'delete',
+  'halt',
+  'pause',
+  'freeze',
+];
+
+/** Words that do not count as distance between a negator and its cue. */
+const FILLER = new Set(
+  'a an the any some my our your this that these those it its them to me us i we you please just'.split(
+    ' ',
+  ),
+);
+
+/**
+ * Ordinary words that may stand right before a command word without changing
+ * what is asked ("make it spin", "the main axes"). Any other word there may be
+ * a verb this matcher does not know ("scrap the axes"), so the direction is
+ * treated as unclear.
+ */
+const ORDINARY = new Set(
+  (
+    'make makes let lets go do can could would will should must want wants need like love prefer ' +
+    'get give have see look use try set change switch turn toggle swap flip put move say choose pick select ' +
+    'camera detector scene view display screen background mode theme phoenix event whole main full ' +
+    'coordinate xyz x y z 2d 3d auto automatic automatically ' +
+    'and or with in on for into at as by from back again now then so also too more bit little much ' +
+    'slightly very really slowly quickly slow fast nice cool new old normal default other same both all ' +
+    'ok okay hey hi hello yes yeah no well maybe help sure thanks ahead right left top side wide half step ' +
+    'be is are was am does did doesn isn won didn s t m re ll ve d ' +
+    'how what where when why who which if there here something everything wanna gonna still always'
+  ).split(' '),
+);
+
+/** Kinds of cue {@link readPolarity} looks for. */
+type CueKind = 'on' | 'off' | 'negator' | 'unable' | 'fixedOn' | 'fixedOff';
+
+/** Each command's cues as word lists, longest phrase first, built once. */
+const CUE_PHRASES = new Map<
+  PolarityCues,
+  { kind: CueKind; phrase: string[] }[]
+>();
+
+/**
+ * List a command's cues longest phrase first, so that "don t stop" is read as
+ * one cue before "don t" and "stop" are tried alone.
+ * @param cues The command's cues.
+ * @returns Every phrase, split into words, with the kind of cue it is.
+ */
+function cuePhrases(cues: PolarityCues) {
+  let list = CUE_PHRASES.get(cues);
+  if (!list) {
+    const of = (kind: CueKind, phrases: readonly string[] = []) =>
+      phrases.map((phrase) => ({ kind, phrase: phrase.split(' ') }));
+    list = [
+      ...of('on', cues.on),
+      ...of('off', cues.off),
+      ...of('negator', cues.negators),
+      ...of('unable', INABILITY),
+      ...of('fixedOn', cues.fixedOn),
+      ...of('fixedOff', cues.fixedOff),
+    ].sort((a, b) => b.phrase.length - a.phrase.length);
+    CUE_PHRASES.set(cues, list);
+  }
+  return list;
+}
+
+/**
+ * Whether a clause asks about the current state ("is it spinning", "are the
+ * axes on") instead of asking for a change.
+ * @param clause The clause's words.
+ * @returns True for a state question.
+ */
+function asksAboutState(clause: readonly string[]): boolean {
+  const text = clause.join(' ');
+  if (/\b(what|whats|where|how|which|who)\b/.test(text)) return false;
+  return (
+    /\b(is|are|was|does|did) (it|this|that|they|the (detector|scene|view|camera|display|screen|picture|model|axis|axes|clipping|rotation))\b/.test(
+      text,
+    ) ||
+    /^(is|are|was) .+ (on|off|hidden|visible|shown|showing|enabled|disabled)$/.test(
+      text,
+    )
+  );
+}
+
+/**
+ * The state a request asks one command for: true, false, 'both' when it asks
+ * for both or the direction is unclear, 'ask' when it only asks whether the
+ * thing is on, or undefined when it does not say.
+ */
+type Polarity = boolean | 'both' | 'ask' | undefined;
+
+/** One cue, or one word naming the command, found in a clause. */
+interface FoundCue {
+  /** The kind of cue, or 'target' for a word that names the command. */
+  kind: CueKind | 'target';
+  /** Index of its first word in the clause. */
+  start: number;
+  /** Index just after its last word. */
+  end: number;
+  /** True when a negator governs it. */
+  negated?: boolean;
+}
+
+/**
+ * Read which state a request asks one command for.
+ *
+ * Each clause is read on its own. A negator flips only the next cue, and only
+ * when at most one real word stands between them, so "stop spinning, I can't
+ * see the tracks" stays off. A set phrase in a clause that does not name the
+ * command never overrides a cue elsewhere. The command's default applies only
+ * when nothing suggests another direction: a negation that governs nothing, a
+ * misspelt off word, or an unknown word right before the command word makes
+ * the direction unclear, and unclear is never run.
+ * @param clauses The request's clauses, as lowercase words.
+ * @param cues The command's cues.
+ * @param isTarget Whether a word names the command ("axes", "spin").
+ * @returns The state asked for.
+ */
+function readPolarity(
+  clauses: readonly (readonly string[])[],
+  cues: PolarityCues,
+  isTarget: (word: string) => boolean,
+): Polarity {
+  const asked = new Set<boolean>();
+  const fixed: { state: boolean; named: boolean }[] = [];
+  const implied = new Set<Polarity>();
+
+  for (const words of clauses) {
+    const namesIt = words.some(isTarget);
+    const used: boolean[] = words.map(() => false);
+    const found: FoundCue[] = [];
+    for (const { kind, phrase } of cuePhrases(cues)) {
+      for (let i = 0; i + phrase.length <= words.length; i++) {
+        if (!phrase.every((w, k) => words[i + k] === w && !used[i + k]))
+          continue;
+        phrase.forEach((_w, k) => (used[i + k] = true));
+        found.push({ kind, start: i, end: i + phrase.length });
+      }
+    }
+    const misspeltOff =
+      words.some(
+        (w, i) =>
+          !used[i] &&
+          !ORDINARY.has(w) &&
+          !isTarget(w) &&
+          OFF_SPELLINGS.some((off) => nearMiss(w, off, 3)),
+      ) || words[words.length - 1] === 'of';
+
+    if (namesIt && asksAboutState(words)) {
+      const negated = found.some((f) => f.kind === 'negator');
+      implied.add(cues.whenAsked === false && !negated ? 'ask' : 'both');
+      continue;
+    }
+
+    words.forEach((w, i) => {
+      if (!used[i] && isTarget(w))
+        found.push({ kind: 'target', start: i, end: i + 1 });
+    });
+    found.sort((a, b) => a.start - b.start);
+
+    // Attach each negator to the cue it governs. One left over governs
+    // something else in the clause, which leaves the direction unclear.
+    let loose = found.some((f) => f.kind === 'unable');
+    found.forEach((negator, n) => {
+      if (negator.kind !== 'negator' || negator.negated) return;
+      const next = found[n + 1];
+      const gap = next
+        ? words.slice(negator.end, next.start).filter((w) => !FILLER.has(w))
+            .length
+        : Infinity;
+      if (gap > 1) {
+        loose = true;
+        return;
+      }
+      // "No stop rotating": before a verb, "no" is an interjection.
+      const bareNo =
+        negator.end - negator.start === 1 && words[negator.start] === 'no';
+      if (bareNo && next.kind !== 'target' && !cues.named) return;
+      next.negated = true;
+    });
+
+    /** Whether the word before position `i` may be an unknown verb. */
+    const unknownBefore = (i: number) => {
+      let j = i - 1;
+      while (j >= 0 && !used[j] && FILLER.has(words[j])) j--;
+      return (
+        j >= 0 &&
+        !used[j] &&
+        !ORDINARY.has(words[j]) &&
+        !isTarget(words[j]) &&
+        !/^\d+$/.test(words[j])
+      );
+    };
+    const unclear = (f: FoundCue) =>
+      loose || misspeltOff || unknownBefore(f.start);
+
+    for (const f of found) {
+      if (f.kind === 'on' || f.kind === 'off') {
+        asked.add((f.kind === 'on') !== !!f.negated);
+        if (cues.named && !f.negated && unclear(f)) implied.add('both');
+      } else if (f.kind === 'fixedOn' || f.kind === 'fixedOff') {
+        fixed.push({ state: f.kind === 'fixedOn', named: namesIt });
+      } else if (
+        f.kind === 'target' &&
+        f.negated &&
+        cues.byDefault !== undefined
+      ) {
+        asked.add(!cues.byDefault);
+      }
+    }
+
+    const decided = found.some(
+      (f) =>
+        ['on', 'off', 'fixedOn', 'fixedOff'].includes(f.kind) ||
+        (f.kind === 'target' && f.negated),
+    );
+    const target = found.find((f) => f.kind === 'target');
+    if (decided || !target) continue;
+    if (cues.needsVerb ? misspeltOff : unclear(target)) implied.add('both');
+    else if (cues.byDefault !== undefined) implied.add(cues.byDefault);
+  }
+
+  const states = new Set(asked);
+  for (const f of fixed) {
+    if (f.named || !asked.size) states.add(f.state);
+  }
+  if (states.size === 2 || (cues.named && implied.has('both'))) return 'both';
+  if (states.size) return [...states][0];
+  if (implied.has('both')) return 'both';
+  if (implied.has('ask')) return 'ask';
+  return implied.size ? [...implied][0] : undefined;
+}
+
+/**
+ * Physics phrases that contain a command word but are never a request for the
+ * command: "light jet", "speed of light", "electron spin". The tutor's own
+ * topic names are added by {@link withoutTopics}.
+ */
+const PHYSICS_PHRASES = [
+  'dark (?:photons?|sector|current)',
+  'light (?:jets?|quarks?|flavou?rs?|mesons?|hadrons?|higgs|years?)',
+  '(?:speed|velocity|wavelength) of light',
+  '(?:electron|proton|neutron|quark|photon|muon|gluon|boson|nuclear|higgs) spin',
+  'spin (?:0|1|2|zero|one|two|half|up|down)',
+  'spin of (?:an? |the )?(?:electron|proton|neutron|quark|photon|muon|gluon|boson|higgs|w|z)\\w*',
+];
+
+/** Matches every topic phrase, built on first use. */
+let topicPattern: RegExp | null = null;
+
+/**
+ * Drop tutor topics from a request before matching commands, so a command
+ * word inside a topic name ("dark matter", "particle spin") does not run the
+ * command and the request reaches the tutor. Topics about Phoenix itself
+ * ("dark mode", "zoom in") name real commands and are kept.
+ * @param text The lowercase request.
+ * @returns The request without topic phrases.
+ */
+function withoutTopics(text: string): string {
+  if (!topicPattern) {
+    const named = KNOWLEDGE_BASE.filter(
+      (e) => !e.action && !e.tags?.includes('phoenix'),
+    )
+      .flatMap((e) => [e.title, ...e.aliases])
+      .map((a) => a.toLowerCase().match(/[a-z0-9]+/g) ?? [])
+      .filter((ws) => ws.length > 1 && ws.some((w) => COMMAND_WORDS.has(w)))
+      .map((ws) => ws.join('[^a-z0-9]+'));
+    topicPattern = new RegExp(
+      `\\b(?:${[...named, ...PHYSICS_PHRASES].join('|')})\\b`,
+      'g',
+    );
+  }
+  return text.replace(topicPattern, ' ');
+}
+
+/**
+ * Whether a request names a physics topic that contains a command word ("dark
+ * matter"). A caller can then ask the tutor before anything that might act.
+ * @param text The user's request.
+ * @returns True when such a topic is named.
+ */
+export function namesPhysicsTopic(text: string): boolean {
+  const t = sanitizeRequest(text).toLowerCase();
+  return withoutTopics(t) !== t;
+}
+
+/** Words whose presence alone can run a command. */
+const COMMAND_WORDS = new Set([
+  ...TRIGGER_WORDS,
+  'lights',
+  'day',
+  'spins',
+  'rotating',
+  'rotation',
+]);
+
+/** Readings of a request that must be confirmed before anything runs. */
+interface Ambiguous {
+  /** One reading, or both with the true one first. */
+  readings: Intent[];
+}
+
+/**
  * Map a request to a command using deterministic keyword matching, with no
  * model involved.
  *
  * This is the path a browser without WebGPU always takes, and the fast path
  * even when a model is loaded, so it must never guess: it either recognises
- * the request or returns null and lets the caller decide what to do.
+ * the request or returns null and lets the caller decide what to do. A
+ * request whose direction is not clear ("start spinning then stop it", "scrap
+ * the axes") also returns null; {@link suggestCommand} offers its readings.
  * @param text The user's request.
  * @param live Per-experiment names (preset views, geometry parts) the matcher
  * cannot know in advance, so requests naming them can be handled without a model.
  * @returns The matched command and arguments, or null when nothing matched.
  */
 export function keywordFallback(text: string, live?: LiveNames): Intent | null {
+  const match = matchRequest(text, live);
+  return match && 'command' in match ? match : null;
+}
+
+/**
+ * The matcher behind {@link keywordFallback} and {@link suggestCommand}. A
+ * request whose direction is not clear returns its readings instead of one.
+ * @param text The user's request.
+ * @param live Per-experiment names, as for {@link keywordFallback}.
+ * @returns The intent, the readings to offer, or null when nothing matched.
+ */
+function matchRequest(
+  text: string,
+  live?: LiveNames,
+): Intent | Ambiguous | null {
   // Bound the input and strip invisible characters before matching. A command
   // request is a short sentence; a huge paste would otherwise be tokenised and
   // scanned word by word, and hidden characters (zero-width, Unicode Tags)
   // must never carry text a reader cannot see.
-  const t = sanitizeRequest(text).toLowerCase();
-  if (!t) return null;
+  const t = withoutTopics(sanitizeRequest(text).toLowerCase());
+  if (!t.trim()) return null;
 
   // Tokenize into words and match on WHOLE words / word-stems, not raw
   // substrings. Naive `includes` caused command confusion: "highlight" contains
@@ -709,17 +1470,40 @@ export function keywordFallback(text: string, live?: LiveNames): Intent | null {
   /** True if any multi-word phrase appears verbatim. */
   const hasPhrase = (...ps: string[]) => ps.some((p) => t.includes(p));
 
-  const negated =
-    hasWord(
-      'stop',
-      'disable',
-      'hide',
-      'remove',
-      'off',
-      'without',
-      'no',
-      'not',
-    ) || hasPhrase("don't", 'turn off', 'switch off');
+  // Space-padded words, for matching part names as whole phrases.
+  const norm = ` ${words.join(' ')} `;
+  // Clauses, for reading on/off cues. A mistyped projection name is spelled
+  // out here so that its own cues ("turn off orthograpic") still apply to it.
+  const clauses = t
+    .split(/[,;:.!?\n]+|\b(?:but|then)\b/)
+    .map((c) =>
+      c
+        .split(/[^a-z0-9]+/)
+        .filter(Boolean)
+        .map((w) =>
+          w.startsWith('ortho') || nearMiss(w, 'orthographic')
+            ? 'orthographic'
+            : w.startsWith('perspectiv') || nearMiss(w, 'perspective')
+              ? 'perspective'
+              : w,
+        ),
+    )
+    .filter((c) => c.length);
+  /** The intent for a state, or the readings to offer when it is not clear. */
+  const pick = (
+    command: string,
+    arg: string,
+    state: boolean | 'both' | 'ask',
+    extra: Record<string, any> = {},
+  ): Intent | Ambiguous =>
+    typeof state === 'boolean'
+      ? { command, args: { ...extra, [arg]: state } }
+      : {
+          readings: (state === 'both' ? [true, false] : [false]).map((v) => ({
+            command,
+            args: { ...extra, [arg]: v },
+          })),
+        };
 
   const aboutEvents = hasWord('event', 'events');
   if (hasWord('next') && (aboutEvents || !hasStem('view', 'perspective')))
@@ -739,12 +1523,12 @@ export function keywordFallback(text: string, live?: LiveNames): Intent | null {
   // never as prefixes: "lightning" and "darkness" start with the trigger but
   // are not theme requests, and a command must not fire on a coincidence.
   // Negation flips the target: "turn off dark mode" asks for the LIGHT theme.
-  // Without this the phrase reached set-theme and set dark ON, which is the
-  // opposite of what was asked.
-  if (hasWord('dark', 'darker', 'night'))
-    return { command: 'set-theme', args: { dark: !negated } };
-  if (hasWord('light', 'lighter', 'lightmode', 'day'))
-    return { command: 'set-theme', args: { dark: negated } };
+  const isTheme = (w: string) =>
+    /^(dark|darker|darkmode|night|light|lighter|lightmode|lights|day)$/.test(w);
+  if (words.some(isTheme)) {
+    const dark = readPolarity(clauses, THEME_CUES, isTheme);
+    if (dark !== undefined) return pick('set-theme', 'dark', dark);
+  }
 
   // A named preset view is a one-off camera move. This has to be settled
   // BEFORE auto-rotate, because "rotate to the transverse view" contains a
@@ -805,10 +1589,24 @@ export function keywordFallback(text: string, live?: LiveNames): Intent | null {
     /\brotat\w*\s+(to|towards|into)\b/.test(t) ||
     (hasStem('rotat') && hasWord('view', 'views'));
   if (explicitSpin || (hasStem('rotat') && !rotateToView))
-    return { command: 'toggle-auto-rotate', args: { on: !negated } };
+    return pick(
+      'toggle-auto-rotate',
+      'on',
+      readPolarity(
+        clauses,
+        ROTATE_CUES,
+        (w) =>
+          /^(spins?|spinning|auto|rotat.*)$/.test(w) ||
+          ['spinning', 'rotate', 'autorotate'].some((r) => nearMiss(w, r)),
+      ) ?? true,
+    );
 
   if (hasWord('axis', 'axes'))
-    return { command: 'show-axis', args: { show: !negated } };
+    return pick(
+      'show-axis',
+      'show',
+      readPolarity(clauses, AXIS_CUES, (w) => /^ax[ei]s$/.test(w)) ?? true,
+    );
 
   if (hasWord('zoom', 'zooming')) {
     if (hasWord('in', 'closer', 'nearer'))
@@ -826,58 +1624,79 @@ export function keywordFallback(text: string, live?: LiveNames): Intent | null {
   if (hasStem('projection', 'orthographic', 'perspective')) {
     // A stated target is idempotent: asking for orthographic twice leaves you
     // orthographic. Only a bare "toggle the projection" flips.
-    if (hasStem('orthographic', 'ortho'))
-      return {
-        command: 'toggle-camera-projection',
-        args: { orthographic: true },
-      };
-    if (hasStem('perspective'))
-      return {
-        command: 'toggle-camera-projection',
-        args: { orthographic: false },
-      };
-    return { command: 'toggle-camera-projection', args: {} };
+    const orthographic = readPolarity(
+      clauses,
+      PROJECTION_CUES,
+      (w) =>
+        /^(projection.*|orthographic|perspective)$/.test(w) ||
+        nearMiss(w, 'projection'),
+    );
+    if (orthographic === undefined)
+      return { command: 'toggle-camera-projection', args: {} };
+    return pick('toggle-camera-projection', 'orthographic', orthographic);
   }
 
   if (hasStem('clip') || hasPhrase('look inside', 'see inside', 'cut away'))
-    return { command: 'set-clipping', args: { on: !negated } };
+    return pick(
+      'set-clipping',
+      'on',
+      readPolarity(
+        clauses,
+        CLIP_CUES,
+        (w) => w.startsWith('clip') || nearMiss(w, 'clipping'),
+      ) ?? true,
+    );
 
   // A named geometry part. Placed after the specific toggles above so that
   // "hide the axes" stays the axis command, and only matched against the parts
   // actually present, since inventing one would silently do nothing.
   const geometryParts = live?.geometryParts;
-  if (geometryParts?.length && hasStem('hide', 'show', 'display', 'reveal')) {
-    // The command acts on ONE part. "Hide everything except the pixel" or "show
-    // the pixel and hide the beam" cannot be honoured by it, and acting on the
-    // one part named does the opposite of what was asked, so decline instead.
+  const partWords = new Set(
+    (geometryParts ?? []).flatMap(
+      (p) => p.toLowerCase().match(/[a-z0-9]+/g) ?? [],
+    ),
+  );
+  const visible = geometryParts?.length
+    ? readPolarity(clauses, GEOMETRY_CUES, (w) => partWords.has(w))
+    : undefined;
+  if (geometryParts?.length && visible !== undefined) {
+    // The command acts on ONE part. "Hide everything except the pixel" cannot
+    // be honoured by it, and acting on the one part named does the opposite of
+    // what was asked, so decline instead.
     const excludes =
       /\b(except|apart from|other than|all but|everything but|but not)\b/.test(
         t,
       );
-    const bothWays = hasStem('hide') && hasStem('show', 'display', 'reveal');
-    if (excludes || bothWays) return null;
-    const words = t.match(/[a-z0-9]+/g) ?? [];
-    const joined = ' ' + words.join(' ') + ' ';
+    if (excludes) return null;
     let best: string | null = null;
-    let bestLength = 0;
+    let bestPhrase = '';
+    const named: string[] = [];
     for (const part of geometryParts) {
-      const parts = part.toLowerCase().match(/[a-z0-9]+/g) ?? [];
-      if (!parts.length) continue;
+      const phrase = (part.toLowerCase().match(/[a-z0-9]+/g) ?? []).join(' ');
       // Whole-word phrase match, so "beam" does not match "beampipe" and a
       // longer, more specific name wins over a shorter one it contains.
-      if (
-        joined.includes(' ' + parts.join(' ') + ' ') &&
-        parts.length >= bestLength
-      ) {
-        bestLength = parts.length;
+      if (!phrase || !norm.includes(` ${phrase} `)) continue;
+      named.push(phrase);
+      if (phrase.split(' ').length >= bestPhrase.split(' ').length) {
+        bestPhrase = phrase;
         best = part;
       }
     }
     if (best) {
-      return {
-        command: 'set-geometry-visibility',
-        args: { part: best, visible: !hasStem('hide') && !negated },
-      };
+      if (typeof visible === 'boolean') {
+        return pick('set-geometry-visibility', 'visible', visible, {
+          part: best,
+        });
+      }
+      // "Show the pixel and hide the beam" names two parts with opposite
+      // actions; offering show/hide for one of them would be a guess.
+      const otherPart = named.some(
+        (p) => !` ${bestPhrase} `.includes(` ${p} `),
+      );
+      if (otherPart) return null;
+      return pick('set-geometry-visibility', 'visible', 'both', {
+        part: best,
+      });
     }
   }
 

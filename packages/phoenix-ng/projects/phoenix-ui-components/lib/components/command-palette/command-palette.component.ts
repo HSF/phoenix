@@ -6,10 +6,12 @@ import {
   type OnDestroy,
   type OnInit,
 } from '@angular/core';
-import type {
-  Command,
-  CommandProperty,
-  CommandRegistry,
+import {
+  formatResult,
+  intentLabel,
+  type Command,
+  type CommandProperty,
+  type CommandRegistry,
 } from 'phoenix-event-display';
 import type { Subscription } from 'rxjs';
 import { EventDisplayService } from '../../services/event-display.service';
@@ -64,6 +66,13 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
   askBusy = false;
   /** The last ask outcome (interpreted command + result, or an error). */
   askOutcome: NlOutcome | null = null;
+  /** What the last outcome did ("hide the axes"), for the "Done:" line. */
+  doneLabel = '';
+  /**
+   * The last command's result as capped plain text, for read-only commands
+   * (describe-event, list-collections, get-object). Empty otherwise.
+   */
+  doneResult = '';
   /**
    * True after an empty Ask was submitted, so the panel shows a gentle hint
    * instead of ignoring the Enter press. Cleared once the user types.
@@ -233,7 +242,7 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
     this.selectedIndex = 0;
     this.mode = 'commands';
     this.askText = '';
-    this.askOutcome = null;
+    this.showOutcome(null);
     this.askBusy = false;
     this.askNeedsText = false;
     this.filtered = this.registry.list();
@@ -250,7 +259,7 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
     this.open = false;
     this.activeCommand = null;
     this.formFields = [];
-    this.askOutcome = null;
+    this.showOutcome(null);
     this.askBusy = false;
     this.cdr.detectChanges();
     if (wasOpen) this.restoreFocus();
@@ -268,7 +277,7 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
     this.activeCommand = null;
     this.formFields = [];
     this.mode = mode;
-    this.askOutcome = null;
+    this.showOutcome(null);
     this.askNeedsText = false;
     this.cdr.detectChanges();
     this.focusFirstControl();
@@ -289,7 +298,7 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
     return Math.round((this.nl.progress?.progress ?? 0) * 100);
   }
 
-  /** Opt in to the in-browser model (lazy one-time load). */
+  /** Opt in to the in-browser model (lazy, downloads once per browser). */
   async enableAi(): Promise<void> {
     try {
       await this.nl.enableModel();
@@ -318,7 +327,7 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
     }
     this.askNeedsText = false;
     this.askBusy = true;
-    this.askOutcome = null;
+    this.showOutcome(null);
     this.render();
     let outcome: NlOutcome;
     try {
@@ -334,9 +343,10 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
       // guard above then ignored every later Enter.
       this.askBusy = false;
     }
-    this.askOutcome = outcome;
+    this.showOutcome(outcome);
     if (outcome.ok) this.askText = '';
     this.render();
+    if (!outcome.ok) this.selectAskText();
   }
 
   /**
@@ -350,17 +360,7 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
     args: Record<string, any>;
     label: string;
   }): Promise<void> {
-    const res = await this.registry.execute(
-      suggestion.command,
-      suggestion.args,
-    );
-    this.askOutcome = res.ok
-      ? { ok: true, command: suggestion.command, usedFallback: true }
-      : {
-          ok: false,
-          error: (res as { error?: string }).error ?? 'Command failed',
-        };
-    this.render();
+    await this.runOffered(suggestion.command, suggestion.args);
   }
 
   /**
@@ -384,14 +384,51 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
     args?: Record<string, any>;
     label: string;
   }): Promise<void> {
-    const res = await this.registry.execute(action.command, action.args ?? {});
-    this.askOutcome = res.ok
-      ? { ok: true, command: action.command, usedFallback: true }
+    await this.runOffered(action.command, action.args ?? {});
+  }
+
+  /**
+   * Run a command the student clicked and show the outcome. The request it
+   * came from is dealt with, so the box is cleared as after a successful ask;
+   * on a failure the text stays, to be fixed.
+   * @param command The command name.
+   * @param args Its arguments.
+   */
+  private async runOffered(
+    command: string,
+    args: Record<string, any>,
+  ): Promise<void> {
+    const outcome = await this.execute(command, args);
+    this.showOutcome(outcome);
+    if (outcome.ok) this.askText = '';
+    this.render();
+  }
+
+  /**
+   * Run a command through the registry.
+   * @param command The command name.
+   * @param args Its arguments.
+   * @returns The outcome, in the shape an ask returns.
+   */
+  private async execute(
+    command: string,
+    args: Record<string, any>,
+  ): Promise<NlOutcome> {
+    const res = await this.registry.execute(command, args);
+    // This workspace compiles without strictNullChecks, so truthiness does not
+    // narrow the ok:true/false union; read each variant explicitly.
+    return res.ok
+      ? {
+          ok: true,
+          command,
+          args,
+          result: (res as { result?: any }).result,
+          usedFallback: true,
+        }
       : {
           ok: false,
           error: (res as { error?: string }).error ?? 'Command failed',
         };
-    this.render();
   }
 
   /**
@@ -400,6 +437,7 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
    */
   updateQuery(query: string): void {
     this.query = query;
+    this.showOutcome(null);
     const q = query.trim().toLowerCase();
     this.filtered = this.registry.list().filter((c) => {
       if (!q) return true;
@@ -499,29 +537,108 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Execute a command through the registry. The palette closes FIRST so its
-   * panel never sits over the live WebGL canvas while a command runs.
+   * Run a command picked from the Commands tab.
    *
-   * On success there is NO toast: the command's own effect (theme change, axis
-   * appears, camera moves) is the feedback, and opening a MatSnackBar overlay
-   * on top of the continuously-rendering full-resolution 3D scene for every
-   * command stalls the page. Only the rare failure path surfaces a toast.
+   * A read-only command only produces an answer, so the palette stays open and
+   * shows it. Any other command closes the palette FIRST, so its panel never
+   * sits over the live WebGL canvas while the command runs. On success there
+   * is NO toast: the command's own effect (theme change, axis appears, camera
+   * moves) is the feedback, and opening a MatSnackBar overlay on top of the
+   * continuously-rendering full-resolution 3D scene for every command stalls
+   * the page. Only the rare failure path surfaces a toast.
    * @param command The command to run.
    * @param args The argument object.
    */
   async runNow(command: Command, args: Record<string, any>): Promise<void> {
-    this.close();
-    const res = await this.registry.execute(command.name, args);
-    if (!res.ok) {
-      // This workspace compiles without strictNullChecks, so truthiness
-      // narrowing does not split the ok:true/false result union. Read the
-      // failure message off the explicitly-typed failure variant instead.
-      const failure = res as { ok: false; error?: string };
-      // Re-enter the zone (listeners run outside it) so the toast renders.
-      this.ngZone.run(() =>
-        this.notification.error(failure.error ?? 'Command failed'),
-      );
+    if (command.mutates === false) {
+      const outcome = await this.execute(command.name, args);
+      // Leave the parameter form: the result shows above the command list.
+      this.activeCommand = null;
+      this.formFields = [];
+      this.showOutcome(outcome);
+      this.render();
+      return;
     }
+    this.close();
+    const outcome = await this.execute(command.name, args);
+    if (!outcome.ok) {
+      // Re-enter the zone (listeners run outside it) so the toast renders.
+      this.ngZone.run(() => this.notification.error(outcome.error!));
+    }
+  }
+
+  /**
+   * Store an outcome together with its "Done:" line and result text, worked
+   * out once here rather than by template calls on every change detection.
+   * @param outcome The outcome to show, or null to clear it.
+   */
+  private showOutcome(outcome: NlOutcome | null): void {
+    this.askOutcome = outcome;
+    this.doneLabel = '';
+    this.doneResult = '';
+    if (!outcome?.ok || !outcome.command) return;
+    const command = this.registry
+      .list()
+      .find((c) => c.name === outcome.command);
+    const label = intentLabel({
+      command: outcome.command,
+      args: outcome.args ?? {},
+    });
+    // A command without a phrase of its own is named by its title.
+    this.doneLabel =
+      label === outcome.command && command?.title
+        ? command.title.toLowerCase()
+        : label;
+    // Only read-only commands show a result: what a view command returns is
+    // internal, and its effect on the display is the feedback.
+    if (command?.mutates === false) {
+      this.doneResult = this.resultText(outcome.command, outcome.result);
+    }
+  }
+
+  /**
+   * Put a read-only command's result in plain words.
+   * @param command The command that ran.
+   * @param result What it returned.
+   * @returns Capped plain text.
+   */
+  private resultText(command: string, result: any): string {
+    switch (command) {
+      case 'describe-event':
+        if (!result?.eventKey) return 'No event is loaded.';
+        return [
+          `Event: ${formatResult(result.eventKey)}`,
+          ...(result.metadata ?? []).map((m: unknown) => formatResult(m)),
+        ].join('\n');
+      case 'list-collections':
+        return formatResult(result) || 'This event has no collections.';
+      case 'get-object':
+        // Raw values mix units (track pT in MeV, cell energy in GeV) and carry
+        // no unit labels, so they are not shown to students.
+        return result === undefined || result === null
+          ? 'There is no object at that position.'
+          : 'Its raw values have no unit labels, so they are not shown here. Connected agents can read them.';
+      default:
+        return formatResult(result);
+    }
+  }
+
+  /**
+   * Select the whole request after a failed ask. Typing then replaces it
+   * instead of being added to the end: "toggle theme" failed, "stop rotating"
+   * was typed after it, and "toggle themestop rotating" turned rotation ON.
+   * Clicking or an arrow key clears the selection, so a typo can still be
+   * fixed in place.
+   */
+  private selectAskText(): void {
+    if (!this.open || this.destroyed || this.mode !== 'ask') return;
+    const input =
+      this.elementRef.nativeElement.querySelector<HTMLInputElement>(
+        'input.cmdp-input',
+      );
+    if (!input) return;
+    input.focus();
+    input.select();
   }
 
   /**

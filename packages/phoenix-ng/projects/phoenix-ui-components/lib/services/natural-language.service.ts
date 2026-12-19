@@ -20,9 +20,13 @@ import {
   suggestCommand,
   suggestKnowledge,
   deriveCommandEntries,
+  capabilityMessage,
+  intentLabel,
+  namesPhysicsTopic,
   KNOWLEDGE_BASE,
   type KnowledgeEntry,
   type EnumSources,
+  type LiveNames,
 } from 'phoenix-event-display';
 import { EventDisplayService } from './event-display.service';
 
@@ -90,6 +94,27 @@ export interface NlAnswer {
   approximate?: boolean;
 }
 
+/** One command offered as a chip, run only when the student clicks it. */
+export interface NlChoice {
+  /** The command to run. */
+  command: string;
+  /** Its arguments. */
+  args: Record<string, any>;
+  /** A short request naming it, shown on the chip. */
+  label: string;
+}
+
+/** A command offered for the student to confirm, never run on its own. */
+export interface NlSuggestion extends NlChoice {
+  /**
+   * Other readings offered next to this one, when the request had words for
+   * both directions of one command ("start spinning then stop it").
+   */
+  alternatives?: NlChoice[];
+  /** Words shown before the chip. The UI uses "Did you mean" when unset. */
+  lead?: string;
+}
+
 /** Outcome of an `ask()` call. */
 export interface NlOutcome {
   /** True when a command ran successfully, or a question was answered. */
@@ -114,8 +139,12 @@ export interface NlOutcome {
    * typo of a short word is one edit from ordinary English, so guessing would
    * change the display on a coincidence. Git resolves the same problem the
    * same way, suggesting a mistyped subcommand rather than executing it.
+   *
+   * Also used when a request has words for both directions of one command
+   * (both readings are offered), and when a question names a command ("how do
+   * I hide the axes?"): the answer stays and the command is offered to run.
    */
-  suggestion?: { command: string; args: Record<string, any>; label: string };
+  suggestion?: NlSuggestion;
   /**
    * A topic the question ALMOST matched. Answering needs high confidence (a
    * wrong explanation is a tutor's worst failure), so an aggressive typo is
@@ -280,12 +309,10 @@ export class NaturalLanguageService {
     let parsed: unknown = null;
     let usedFallback = false;
 
-    // DETERMINISTIC FAST PATH. The keyword matcher is provably safe: across a
-    // 9,600-phrasing corpus it never maps to a wrong command, it either maps
-    // correctly or declines. So when it recognises the request there is nothing
-    // for the model to add, and running one anyway costs a GPU inference, adds
-    // seconds of latency, and risks the OS driver watchdog resetting the device
-    // mid-render ("device was lost"). Try it first and keep the GPU idle.
+    // DETERMINISTIC FAST PATH. Try the keyword matcher first: it needs no GPU
+    // and answers at once, while a model run costs a GPU inference, seconds of
+    // latency, and a risk of the OS driver watchdog resetting the device
+    // mid-render ("device was lost").
     // Live names (preset views, geometry parts) differ per experiment, so the
     // deterministic matcher can only handle "go to the left view" or "hide the
     // beam" when it is given them. Resolved once and shared with the model
@@ -296,8 +323,13 @@ export class NaturalLanguageService {
       geometryParts: enums.geometryParts,
     };
     const quick = keywordFallback(text, live);
+    // A request whose direction is not clear ("start spinning then stop it"):
+    // ask() offers its readings, so neither path picks one here.
+    const ambiguous = !quick && !!suggestCommand(text, live)?.proposal;
     if (quick) {
       parsed = quick;
+      usedFallback = true;
+    } else if (ambiguous) {
       usedFallback = true;
     } else if (this.engine) {
       const schema = buildIntentSchema(tools, enums);
@@ -374,22 +406,44 @@ export class NaturalLanguageService {
     // this, any request ending in "?" returned a definition with ok:true while
     // the command never ran, so the UI reported success for nothing.
     const wordedAsQuestion = hasDefinitionalPhrasing(text);
-    if (
-      isConceptQuestion(text) &&
-      (wordedAsQuestion || !keywordFallback(text, this.liveNames()))
-    ) {
+    const live = this.liveNames();
+    const runs = !!keywordFallback(text, live);
+    const proposes = !runs && !!suggestCommand(text, live)?.proposal;
+    if (isConceptQuestion(text) && (wordedAsQuestion || (!runs && !proposes))) {
+      // A question can also name something to do ("what is clipping? turn it
+      // off"). The tutor still answers, and the command is offered as a chip.
+      // It is never run from a question.
+      const offer = this.offerFromQuestion(text, live);
       const answered = this.tryAnswer(text);
-      if (answered) return answered;
+      if (answered) {
+        const action = answered.answer?.action;
+        const repeats =
+          !!action &&
+          !!offer &&
+          action.command === offer.command &&
+          sameArgs(action.args ?? {}, offer.args);
+        return offer && !repeats
+          ? { ...answered, suggestion: offer }
+          : answered;
+      }
       const near = suggestKnowledge(text, this.knowledge());
       return {
         ok: false,
         none: true,
         usedFallback: true,
         ...(near ? { suggestedTopic: { id: near.id, title: near.title } } : {}),
+        ...(offer ? { suggestion: offer } : {}),
         error: near
           ? ''
           : 'No answer for that yet. Try asking about tracks, jets, eta-phi, the calorimeter, the masterclass, or a Phoenix feature.',
       };
+    }
+
+    // A bare physics topic that contains a command word ("dark matter") is for
+    // the tutor. Asked before the model, which could act on that word.
+    if (!runs && !proposes && namesPhysicsTopic(text)) {
+      const answered = this.tryAnswer(text);
+      if (answered) return answered;
     }
 
     const outcome = await this.interpret(text);
@@ -404,20 +458,34 @@ export class NaturalLanguageService {
         // precedence over explaining the topic: someone typing "drak mode"
         // wants the theme switched, not a definition of dark mode. The
         // suggestion is offered for confirmation and never run automatically.
-        const guess = suggestCommand(text);
+        const guess = suggestCommand(text, live);
         if (guess) {
+          const alternatives = (guess.alternatives ?? []).map((a) => ({
+            command: a.intent.command,
+            args: a.intent.args,
+            label: a.text,
+          }));
           return {
             ...outcome,
             suggestion: {
               command: guess.intent.command,
               args: guess.intent.args,
               label: guess.text,
+              ...(alternatives.length ? { alternatives } : {}),
             },
           };
         }
         // Otherwise it may be a bare topic ("eta phi panel"): explain it.
         const answered = this.tryAnswer(text);
         if (answered) return answered;
+        // Nothing understood it: say what Phoenix can do, with examples.
+        return {
+          ...outcome,
+          error: capabilityMessage(
+            this.eventDisplay.getCommandRegistry().list(),
+            live,
+          ),
+        };
       }
       return outcome;
     }
@@ -429,6 +497,49 @@ export class NaturalLanguageService {
       return { ...outcome, ok: false, error: failed.error };
     }
     return { ...outcome, result: (res as { result?: any }).result };
+  }
+
+  /**
+   * The command a question also names, offered to run with one click. Only a
+   * how-to or where question is read as a whole: in "what is spin?" the command
+   * word is the topic, not a request. In any other question, only a separate
+   * sentence that is not itself a question counts ("what is clipping? turn the
+   * clipping off"), or a question about the current state ("why is it
+   * spinning?").
+   * @param text The user's request.
+   * @param live Per-experiment names for the matcher.
+   * @returns The offer, or null when no registered command is named.
+   */
+  private offerFromQuestion(
+    text: string,
+    live: LiveNames,
+  ): NlSuggestion | null {
+    const registry = this.eventDisplay.getCommandRegistry();
+    const asksHow =
+      /\b(how (do|can|could|would) (i|we|you)|how to|can (i|we|you)|could (i|we|you)|where)\b/i.test(
+        text,
+      ) && !/\b(what|whats|define|explain|mean|meaning|why)\b/i.test(text);
+    const parts = [
+      ...(asksHow ? [text] : []),
+      ...text
+        .split(/[?.!;]+/)
+        .map((p) => p.trim())
+        .filter((p) => p && !hasDefinitionalPhrasing(p)),
+    ];
+    const state = suggestCommand(text, live);
+    const intents = [
+      ...parts.map((part) => keywordFallback(part, live)),
+      state?.proposal && !state.alternatives?.length ? state.intent : null,
+    ];
+    const intent = intents.find((i) => i && registry.get(i.command));
+    return intent
+      ? {
+          command: intent.command,
+          args: intent.args,
+          label: intentLabel(intent),
+          lead: 'Run',
+        }
+      : null;
   }
 
   /**
@@ -465,7 +576,7 @@ export class NaturalLanguageService {
    * geometry parts differ between ATLAS, CMS, LHCb and TrackML).
    * @returns The names currently present in this experiment's scene.
    */
-  private liveNames(): { presetViews?: string[]; geometryParts?: string[] } {
+  private liveNames(): LiveNames {
     const enums = this.resolveEnums();
     return {
       presetViews: enums.presetViews,
@@ -564,4 +675,18 @@ export class NaturalLanguageService {
     }
     return enums;
   }
+}
+
+/**
+ * Whether two argument objects hold the same values (one level deep, which is
+ * all a command's arguments have).
+ * @param a One argument object.
+ * @param b The other.
+ * @returns True when both have the same keys with the same values.
+ */
+function sameArgs(a: Record<string, any>, b: Record<string, any>): boolean {
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k])
+  );
 }

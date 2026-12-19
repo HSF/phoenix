@@ -51,6 +51,20 @@
       [ngModel]="query"
       (ngModelChange)="updateQuery($event)"
     />
+    <!-- Result of a read-only command, announced like the empty message. -->
+    <div aria-live="polite">
+      <div
+        *ngIf="askOutcome"
+        class="cmdp-ask-result"
+        [class.ok]="askOutcome.ok"
+        [class.err]="!askOutcome.ok"
+      >
+        <ng-container *ngIf="askOutcome.ok; else failed">
+          <ng-container *ngTemplateOutlet="done"></ng-container>
+        </ng-container>
+        <ng-template #failed>{{ askOutcome.error }}</ng-template>
+      </div>
+    </div>
     <ul
       *ngIf="filtered.length > 0"
       id="cmdp-listbox"
@@ -101,7 +115,7 @@
           class="cmdp-btn"
           (click)="enableAi()"
         >
-          Enable local AI (one-time download, runs on your device)
+          Enable local AI (downloads once per browser, runs on your device)
         </button>
         <span *ngIf="aiStatus === 'loading'"
           >Loading model… {{ aiProgressPercent }}%</span
@@ -110,6 +124,23 @@
         <span *ngIf="aiStatus === 'error'"
           >AI unavailable, using keyword matching.</span
         >
+        <!-- AI disclosure (EU AI Act Art. 50(1)). Not shown once the model
+             failed, since only keyword matching runs then. -->
+        <div
+          *ngIf="aiStatus === 'idle' || aiStatus === 'loading'"
+          class="cmdp-ai-note"
+        >
+          Turning on local AI downloads a large model that then runs on this
+          computer. It can pick the wrong action.
+        </div>
+        <div
+          *ngIf="aiStatus === 'ready' || aiStatus === 'thinking'"
+          class="cmdp-ai-note"
+        >
+          Requests the keywords don't catch go to an AI model on this computer.
+          It can pick the wrong action. Answers to questions come from checked
+          text.
+        </div>
       </ng-container>
       <ng-template #noModel>
         <span class="cmdp-hint">
@@ -159,10 +190,9 @@
       </div>
 
       <!-- A command ran -->
-      <span *ngIf="askOutcome.ok && !askOutcome.answer"
-        >Ran {{ askOutcome.command
-        }}{{ askOutcome.usedFallback ? ' (keyword)' : '' }}</span
-      >
+      <ng-container *ngIf="askOutcome.ok && !askOutcome.answer">
+        <ng-container *ngTemplateOutlet="done"></ng-container>
+      </ng-container>
 
       <!-- Did you mean <topic>? (a badly mistyped question) -->
       <div *ngIf="askOutcome.suggestedTopic" class="cmdp-suggestion">
@@ -177,9 +207,13 @@
         <span class="cmdp-suggestion-text">?</span>
       </div>
 
-      <!-- Did you mean ...? (a mistyped command is proposed, never run) -->
+      <!-- Did you mean ...? A mistyped command, both readings of a request
+           that asked for both directions, or "Run ...?" for a command named in
+           a question. Proposed only, never run until a chip is clicked. -->
       <div *ngIf="askOutcome.suggestion" class="cmdp-suggestion">
-        <span class="cmdp-suggestion-text">Did you mean</span>
+        <span class="cmdp-suggestion-text">{{
+          askOutcome.suggestion.lead || 'Did you mean'
+        }}</span>
         <button
           type="button"
           class="cmdp-chip"
@@ -187,6 +221,12 @@
         >
           {{ askOutcome.suggestion.label }}
         </button>
+        <ng-container *ngFor="let alt of askOutcome.suggestion.alternatives">
+          <span class="cmdp-suggestion-text">or</span>
+          <button type="button" class="cmdp-chip" (click)="runSuggestion(alt)">
+            {{ alt.label }}
+          </button>
+        </ng-container>
         <span class="cmdp-suggestion-text">?</span>
       </div>
 
@@ -199,6 +239,12 @@
       >
     </div>
   </ng-container>
+
+  <!-- What was done and its result, as plain text (interpolation only) -->
+  <ng-template #done>
+    <span>Done: {{ doneLabel }}</span>
+    <div *ngIf="doneResult" class="cmdp-done-result">{{ doneResult }}</div>
+  </ng-template>
 
   <!-- Parameter form -->
   <ng-container *ngIf="activeCommand">

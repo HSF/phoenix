@@ -341,6 +341,17 @@ $accent: #00bcd4;
 .cmdp-hint {
   color: var(--cmdp-muted);
 }
+.cmdp-ai-note {
+  margin-top: 4px;
+  color: var(--cmdp-muted);
+}
+.cmdp-done-result {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--cmdp-muted);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 .cmdp-ask-status {
   padding: 4px 18px 14px;
   font-size: 13px;

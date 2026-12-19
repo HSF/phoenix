@@ -420,7 +420,7 @@ describe('NaturalLanguageService (tutor: "what is..." questions)', () => {
     const svc = makeService(registry);
     const out = await svc.ask('how do i filter tracks above 20 gev');
     expect(out.answer?.title).toContain('Filtering tracks');
-    expect(out.answer?.body.toLowerCase()).toContain('gear');
+    expect(out.answer?.body.toLowerCase()).toContain('cut button');
   });
 
   it('answers CERN ecosystem questions accurately', async () => {
@@ -491,9 +491,8 @@ describe('NaturalLanguageService (deterministic fast path)', () => {
 
     const out = await svc.ask('switch to dark theme');
 
-    // The matcher is provably correct for these phrasings, so spending a GPU
-    // inference on them only risks the driver watchdog (device lost) and adds
-    // seconds of latency for no accuracy gain.
+    // The matcher already handles this phrasing, so a GPU inference would
+    // only risk the driver watchdog (device lost) and add seconds of latency.
     expect(interpret).not.toHaveBeenCalled();
     expect(out.command).toBe('set-theme');
     expect(calls.setDarkTheme).toHaveBeenCalledWith(true);
@@ -536,6 +535,227 @@ describe('NaturalLanguageService (deterministic fast path)', () => {
 
     expect(interpret).toHaveBeenCalled();
     expect(out.command).toBe('set-geometry-visibility');
+  });
+});
+
+describe('NaturalLanguageService (words for both directions)', () => {
+  it('offers both readings and runs nothing', async () => {
+    const { registry, calls } = makeRegistry();
+    const svc = makeService(registry);
+    const out = await svc.ask('start spinning then stop it');
+    expect(calls.setAutoRotate).not.toHaveBeenCalled();
+    expect(out.ok).toBe(false);
+    expect(out.suggestion).toEqual({
+      command: 'toggle-auto-rotate',
+      args: { on: true },
+      label: 'start auto-rotate',
+      alternatives: [
+        {
+          command: 'toggle-auto-rotate',
+          args: { on: false },
+          label: 'stop auto-rotate',
+        },
+      ],
+    });
+  });
+
+  it('does not hand the request to the model to pick one either', async () => {
+    const { registry, calls } = makeRegistry();
+    const svc = makeService(registry);
+    const interpret = jest.fn(async () => ({
+      command: 'toggle-auto-rotate',
+      args: { on: true },
+    }));
+    svc.setEngine({ interpret });
+    const out = await svc.ask('start spinning then stop it');
+    expect(interpret).not.toHaveBeenCalled();
+    expect(calls.setAutoRotate).not.toHaveBeenCalled();
+    expect(out.suggestion?.alternatives?.length).toBe(1);
+  });
+});
+
+describe('NaturalLanguageService (a question that also names a command)', () => {
+  it('keeps the tutor path but offers to run the command, without running it', async () => {
+    const { registry, calls } = makeRegistry();
+    const svc = makeService(registry);
+    const out = await svc.ask('how do i hide the axes?');
+    expect(registry.get('show-axis')).toBeDefined();
+    expect(out.suggestion).toEqual({
+      command: 'show-axis',
+      args: { show: false },
+      label: 'hide the axes',
+      lead: 'Run',
+    });
+    expect(out.command).toBeUndefined();
+    expect(Object.values(calls).some((f: any) => f.mock?.calls.length)).toBe(
+      false,
+    );
+  });
+
+  it('offers it next to a tutor answer', async () => {
+    const { registry } = makeRegistry();
+    const svc = makeService(registry);
+    const out = await svc.ask('what is the projection? use orthographic');
+    expect(out.answer).toBeDefined();
+    expect(out.suggestion).toMatchObject({
+      command: 'toggle-camera-projection',
+      args: { orthographic: true },
+      lead: 'Run',
+    });
+  });
+
+  it('reads the request part when the question part has words for both directions', async () => {
+    const { registry } = makeRegistry();
+    const svc = makeService(registry);
+    const out = await svc.ask(
+      'what is the difference between dark and light mode? switch to light mode',
+    );
+    expect(out.suggestion).toMatchObject({
+      command: 'set-theme',
+      args: { dark: false },
+      lead: 'Run',
+    });
+  });
+
+  it('does not repeat the action the answer card already offers', async () => {
+    const { registry } = makeRegistry();
+    const svc = makeService(registry);
+    const out = await svc.ask('what is dark mode');
+    expect(out.answer?.action?.command).toBe('set-theme');
+    expect(out.suggestion).toBeUndefined();
+  });
+
+  it('offers nothing for a plain question', async () => {
+    const { registry } = makeRegistry();
+    const svc = makeService(registry);
+    const out = await svc.ask('what is a track');
+    expect(out.suggestion).toBeUndefined();
+  });
+});
+
+describe('NaturalLanguageService (physics words that are also command words)', () => {
+  const nothingRan = (calls: any) =>
+    Object.values(calls).every((f: any) => !f.mock?.calls.length);
+
+  it('attaches no "Run" chip to a physics or definition question', async () => {
+    for (const q of [
+      'what is spin?',
+      'what is dark matter?',
+      'what is a light jet?',
+      'explain the spin of a quark',
+      'what do the axes tell me',
+      'why does clipping exist',
+    ]) {
+      const { registry, calls } = makeRegistry();
+      const out = await makeService(registry).ask(q);
+      expect({ q, chip: out.suggestion, ran: !nothingRan(calls) }).toEqual({
+        q,
+        chip: undefined,
+        ran: false,
+      });
+    }
+  });
+
+  it('still offers the command for a how-to question', async () => {
+    const { registry, calls } = makeRegistry();
+    const out = await makeService(registry).ask('how can i stop the spinning?');
+    expect(out.suggestion).toMatchObject({
+      command: 'toggle-auto-rotate',
+      args: { on: false },
+      lead: 'Run',
+    });
+    expect(nothingRan(calls)).toBe(true);
+  });
+
+  it('explains a bare physics topic instead of switching the theme', async () => {
+    const { registry, calls } = makeRegistry();
+    const out = await makeService(registry).ask('dark matter');
+    expect(out.answer?.title).toBe('Dark matter');
+    expect(nothingRan(calls)).toBe(true);
+  });
+
+  it('does not hand a physics topic to the model either', async () => {
+    const { registry, calls } = makeRegistry();
+    const svc = makeService(registry);
+    const interpret = jest.fn(async () => ({
+      command: 'set-theme',
+      args: { dark: true },
+    }));
+    svc.setEngine({ interpret });
+    const out = await svc.ask('dark energy');
+    expect(out.answer).toBeDefined();
+    expect(interpret).not.toHaveBeenCalled();
+    expect(nothingRan(calls)).toBe(true);
+  });
+});
+
+describe('NaturalLanguageService (requests that must be confirmed)', () => {
+  it('offers to stop when asked whether it spins, without running it', async () => {
+    for (const q of ['is it spinning?', 'why is the scene rotating?']) {
+      const { registry, calls } = makeRegistry();
+      const out = await makeService(registry).ask(q);
+      expect(out.suggestion).toMatchObject({
+        command: 'toggle-auto-rotate',
+        args: { on: false },
+      });
+      expect(out.suggestion?.alternatives).toBeUndefined();
+      expect(calls.setAutoRotate).not.toHaveBeenCalled();
+    }
+  });
+
+  it('offers both ways for a verb it does not know, and skips the model', async () => {
+    const { registry } = makeRegistry();
+    const svc = makeService(registry);
+    const interpret = jest.fn(async () => ({ command: 'none', args: {} }));
+    svc.setEngine({ interpret });
+    const out = await svc.ask('hidee the axes');
+    expect(out.suggestion?.label).toBe('show the axes');
+    expect(out.suggestion?.alternatives?.[0].label).toBe('hide the axes');
+    expect(interpret).not.toHaveBeenCalled();
+  });
+});
+
+describe('NaturalLanguageService (when nothing understood the request)', () => {
+  it('gives a short reply whose examples all work when typed back', async () => {
+    const { registry } = makeRegistry();
+    const svc = makeService(registry);
+    const out = await svc.ask('make me a sandwich');
+    expect(out.none).toBe(true);
+    const text = out.error ?? '';
+    expect(text.length).toBeLessThan(200);
+    expect(text).toContain('Commands tab');
+    const examples = [...text.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    expect(examples).toHaveLength(4);
+    for (const e of examples) {
+      const ran = await svc.ask(e);
+      const isQuestion = e.endsWith('?');
+      expect({
+        e,
+        ok: ran.ok,
+        answered: !!ran.answer,
+        ran: !!ran.command,
+      }).toEqual({ e, ok: true, answered: isQuestion, ran: !isQuestion });
+    }
+  });
+
+  it('every topic the tutor suggests asking about has a vetted answer', async () => {
+    const { registry } = makeRegistry();
+    const svc = makeService(registry);
+    const out = await svc.ask('what is photosynthesis');
+    expect(out.error).toContain('Try asking about');
+    for (const topic of [
+      'a track',
+      'a jet',
+      'eta-phi',
+      'the calorimeter',
+      'the masterclass',
+    ]) {
+      const a = await svc.ask(`what is ${topic}`);
+      expect({ topic, answered: !!a.answer }).toEqual({
+        topic,
+        answered: true,
+      });
+    }
   });
 });
 

@@ -94,9 +94,67 @@ describe('nl-intent: buildSystemPrompt', () => {
     expect(prompt).toContain('Examples:');
     expect(prompt).toContain('user: go to the next event');
     expect(prompt).toContain('"command":"next-event"');
-    // and the intent example the model got wrong in the wild
-    expect(prompt).toContain('user: hide the calorimeter');
-    expect(prompt).toContain('"command":"set-geometry-visibility"');
+  });
+
+  it('teaches "hide a part" with a part that is really in the scene', () => {
+    // The intent the model got wrong in the wild, now shown with a live name.
+    const prompt = buildSystemPrompt(reg().toToolSchemas(), {
+      geometryParts: ['LAr Barrel', 'Pixel'],
+    });
+    expect(prompt).toContain('user: hide the LAr Barrel');
+    expect(prompt).toContain(
+      '{"command":"set-geometry-visibility","args":{"part":"LAr Barrel","visible":false}}',
+    );
+  });
+
+  describe('few-shot examples only use values that exist when the prompt is built', () => {
+    // An example with a value no live list contains ("calorimeter", "Tracks")
+    // teaches the model to send it, and the command then rejects it.
+    const LIVE = {
+      geometryParts: ['Beam', 'Pixel'],
+      collections: ['InDetTrackParticles', 'AntiKt4EMTopoJets'],
+      presetViews: ['Left View'],
+      eventKeys: ['run/1'],
+    };
+    const QUERIES = [
+      undefined,
+      'show the muon spectrometer',
+      'turn the pixel detector back on',
+      'highlight the first track',
+      'point the camera at the second jet',
+      'hide the calorimeter',
+    ];
+
+    function examplesOf(prompt: string) {
+      return [...prompt.matchAll(/^user: (.*)\n(\{.*\})$/gm)].map((m) =>
+        JSON.parse(m[2]),
+      );
+    }
+
+    for (const enums of [undefined, {}, LIVE]) {
+      for (const query of QUERIES) {
+        it(`enums ${enums ? Object.keys(enums).length : 'none'}, query "${query ?? ''}"`, () => {
+          const tools = reg().toToolSchemas();
+          const examples = examplesOf(buildSystemPrompt(tools, enums, query));
+          expect(examples.length).toBeGreaterThan(0);
+          for (const ex of examples) {
+            if (ex.command === 'none') continue;
+            const tool = tools.find((t) => t.name === ex.command)!;
+            for (const [name, value] of Object.entries(ex.args)) {
+              const prop = tool.inputSchema.properties[name];
+              if (prop.enum) expect(prop.enum).toContain(value);
+              if (prop.enumSource) {
+                const live = (enums as any)?.[prop.enumSource] ?? [];
+                expect({ [name]: value, live }).toEqual({
+                  [name]: expect.anything(),
+                  live: expect.arrayContaining([value]),
+                });
+              }
+            }
+          }
+        });
+      }
+    }
   });
 
   it('shows allowed argument values (static enums and resolved enumSources)', () => {
