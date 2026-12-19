@@ -1,4 +1,4 @@
-import { Component, Inject, type OnDestroy, type OnInit } from '@angular/core';
+import { Component, Inject, type OnInit } from '@angular/core';
 import { Vector3 } from 'three';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
@@ -11,7 +11,7 @@ import { Subscription } from 'rxjs';
   templateUrl: './cartesian-grid-config.component.html',
   styleUrls: ['./cartesian-grid-config.component.scss'],
 })
-export class CartesianGridConfigComponent implements OnInit, OnDestroy {
+export class CartesianGridConfigComponent implements OnInit {
   cartesianPos = new Vector3();
   originChangedSub: Subscription = null;
   stopShiftingSub: Subscription = null;
@@ -80,6 +80,9 @@ export class CartesianGridConfigComponent implements OnInit, OnDestroy {
     if (stoppedDuringSubscribe) {
       this.clearShiftSubscriptions();
     }
+    // The dialog closes here, but the clicks that move the grid come after, so
+    // these subscriptions must outlive the component. They end when
+    // `stopShifting` emits: on a right click, or when a new shift starts.
     this.onClose();
   }
 
@@ -91,12 +94,6 @@ export class CartesianGridConfigComponent implements OnInit, OnDestroy {
     this.originChangedSub = null;
     this.stopShiftingSub?.unsubscribe();
     this.stopShiftingSub = null;
-  }
-
-  ngOnDestroy(): void {
-    // The dialog closes as soon as pointer shifting starts, so without this the
-    // subscriptions outlive the component and leak on every reopen.
-    this.clearShiftSubscriptions();
   }
 
   shiftCartesianGridByValues(position: Vector3) {

@@ -159,29 +159,36 @@ describe('CartesianGridConfigComponent', () => {
     expect(component.stopShiftingSub).toBeNull();
   });
 
-  it('should unsubscribe on destroy when shifting never stopped', () => {
-    // Subjects never complete on their own, so the subscriptions stay live
-    // until the component is destroyed - the leak when the dialog is closed
-    // without right-clicking to stop shifting. (`of()` completes immediately
-    // and so auto-closes its subscription, which would mask the leak.)
+  it('should keep moving the grid on clicks after the dialog is destroyed', () => {
+    // `shiftCartesianGridByPointer` closes the dialog straight away, so the
+    // component is destroyed before the user clicks in the scene. The shift
+    // must outlive it until a right click stops shifting.
     const originChanged = new Subject<Vector3>();
     const stopShifting = new Subject<boolean>();
     mockEventDisplay.originChanged = originChanged as any;
     mockEventDisplay.stopShifting = stopShifting as any;
 
     component.shiftCartesianGridByPointer();
+    expect(mockDialogRef.close).toHaveBeenCalled();
+    fixture.destroy();
 
+    const start = component.cartesianPos.clone();
+    const clicked = new Vector3(10, 20, 30);
+    mockEventDisplay.translateCartesianGrid.mockClear();
+
+    originChanged.next(clicked);
+
+    expect(mockEventDisplay.translateCartesianGrid).toHaveBeenCalledTimes(1);
+    expect(mockEventDisplay.translateCartesianGrid).toHaveBeenCalledWith(
+      clicked.clone().sub(start),
+    );
+
+    // A right click still ends the shift and releases the subscriptions.
     const originChangedSub = component.originChangedSub;
     const stopShiftingSub = component.stopShiftingSub;
-    expect(originChangedSub.closed).toBe(false);
-    expect(stopShiftingSub.closed).toBe(false);
-
-    component.ngOnDestroy();
-
+    stopShifting.next(true);
     expect(originChangedSub.closed).toBe(true);
     expect(stopShiftingSub.closed).toBe(true);
-    expect(component.originChangedSub).toBeNull();
-    expect(component.stopShiftingSub).toBeNull();
   });
 
   it('should not accumulate subscriptions across repeated shifts', () => {
@@ -199,7 +206,7 @@ describe('CartesianGridConfigComponent', () => {
     expect(firstSub.closed).toBe(true);
     expect(component.originChangedSub.closed).toBe(false);
 
-    component.ngOnDestroy();
+    stopShifting.next(true);
   });
 
   it('should unsubscribe when stopShifting emits after subscribing', () => {

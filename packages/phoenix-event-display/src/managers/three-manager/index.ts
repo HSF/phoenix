@@ -103,7 +103,7 @@ export class ThreeManager {
   /** 'click' event listener callback to show 3D distance between two clicked points */
   private show3DDistanceCallback: ((event: MouseEvent) => void) | null = null;
   /** 'contextmenu' event listener callback to stop shifting the cartesian grid */
-  private stopShiftingCallback: ((event: MouseEvent) => void) | null = null;
+  private stopShiftingCallback: (() => void) | null = null;
 
   /** Origin of the cartesian grid w.r.t. world origin */
   public origin: Vector3 = new Vector3(0, 0, 0);
@@ -726,6 +726,10 @@ export class ThreeManager {
    * Shifts the cartesian grid at a clicked point
    */
   public shiftCartesianGrid() {
+    // End a shift that is still active, so whoever started it is told through
+    // `stopShifting` and can release its subscriptions.
+    this.stopShiftingCallback?.();
+
     this.shiftGrid = true;
     this.filterRayIntersect();
 
