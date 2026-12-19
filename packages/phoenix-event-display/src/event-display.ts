@@ -295,9 +295,18 @@ export class EventDisplay {
    * Initialize XR.
    * @param xrSessionType Type of the XR session. Either AR or VR.
    * @param onSessionEnded Callback when the XR session ends.
+   * @param onSessionError Callback when the XR session fails to start.
    */
-  public initXR(xrSessionType: XRSessionType, onSessionEnded?: () => void) {
-    this.graphicsLibrary.initXRSession(xrSessionType, onSessionEnded);
+  public initXR(
+    xrSessionType: XRSessionType,
+    onSessionEnded?: () => void,
+    onSessionError?: (error: any) => void,
+  ) {
+    this.graphicsLibrary.initXRSession(
+      xrSessionType,
+      onSessionEnded,
+      onSessionError,
+    );
   }
 
   /**

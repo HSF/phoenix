@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EventDisplayService } from '../../../services/event-display.service';
+import { NotificationService } from '../../../services/notification.service';
 import { PhoenixUIModule } from '../../phoenix-ui.module';
 
 import { ArToggleComponent } from './ar-toggle.component';
@@ -13,6 +14,10 @@ describe('ArToggleComponent', () => {
     endXR: jest.fn(),
   };
 
+  const mockNotificationService = {
+    error: jest.fn(),
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [PhoenixUIModule],
@@ -20,6 +25,10 @@ describe('ArToggleComponent', () => {
         {
           provide: EventDisplayService,
           useValue: mockEventDisplay,
+        },
+        {
+          provide: NotificationService,
+          useValue: mockNotificationService,
         },
       ],
       declarations: [ArToggleComponent],
@@ -44,5 +53,19 @@ describe('ArToggleComponent', () => {
 
     component.toggleAr(false);
     expect(component.arActive).toBeFalsy();
+  });
+
+  it('should reset AR and show an error if the AR session fails to start', () => {
+    mockEventDisplay.initXR.mockImplementationOnce(
+      (_type, _onSessionEnded, onSessionError) =>
+        onSessionError(new Error('AR session failed')),
+    );
+
+    component.toggleAr(true);
+
+    expect(component.arActive).toBe(false);
+    expect(mockNotificationService.error).toHaveBeenCalledWith(
+      expect.stringContaining('Could not start AR'),
+    );
   });
 });

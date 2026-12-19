@@ -1702,10 +1702,12 @@ export class ThreeManager {
    * Initialize the VR session.
    * @param xrSessionType Type of the XR session. Either AR or VR.
    * @param onSessionEnded Callback when the VR session ends.
+   * @param onSessionError Callback when the XR session fails to start.
    */
   public initXRSession(
     xrSessionType: XRSessionType,
     onSessionEnded?: () => void,
+    onSessionError?: (error: any) => void,
   ) {
     const xrManager =
       xrSessionType === XRSessionType.VR ? this.vrManager : this.arManager;
@@ -1727,8 +1729,20 @@ export class ThreeManager {
       this.sceneManager.getScene().add(cameraGroup);
     };
 
+    const onXRSessionError = (error: any) => {
+      // The session never started, so undo the renderer setup done above
+      mainRenderer.xr.setAnimationLoop(null);
+      mainRenderer.xr.enabled = false;
+      onSessionError?.(error);
+    };
+
     // Set and initialize the VR session
-    xrManager.setXRSession(mainRenderer, onXRSessionStarted, onSessionEnded);
+    xrManager.setXRSession(
+      mainRenderer,
+      onXRSessionStarted,
+      onSessionEnded,
+      onXRSessionError,
+    );
   }
 
   /**
