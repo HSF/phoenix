@@ -4,6 +4,7 @@ import type {
   NlProgress,
 } from 'phoenix-ui-components';
 import { DEFAULT_NL_MODEL, loadOrder, WebLlmEngine } from './webllm-engine';
+import { buildEngineConfig } from './webllm-model-config';
 
 /**
  * Build the natural-language engine factory the app provides to the library
@@ -11,6 +12,7 @@ import { DEFAULT_NL_MODEL, loadOrder, WebLlmEngine } from './webllm-engine';
  * `import()` so it (and the model runtime) is a lazy chunk kept OUT of the
  * initial bundle; the model runs in a web worker (off the render thread) and
  * its weights are fetched from the CDN at runtime and cached by the browser.
+ * Model files come from the pinned, hash-checked list in webllm-model-config.
  * The reusable library never depends on WebLLM: this wiring lives in the app.
  *
  * Loading walks a fallback ladder: if the accuracy pick (3B) is too big for the
@@ -33,16 +35,11 @@ export function createWebLlmEngineFactory(
         type: 'module',
       });
       try {
-        const engine = await webllm.CreateWebWorkerMLCEngine(worker, id, {
-          initProgressCallback: (report: {
-            progress?: number;
-            text?: string;
-          }) =>
-            onProgress({
-              progress: report?.progress ?? 0,
-              text: report?.text ?? '',
-            }),
-        });
+        const engine = await webllm.CreateWebWorkerMLCEngine(
+          worker,
+          id,
+          buildEngineConfig(onProgress),
+        );
         return new WebLlmEngine(engine);
       } catch (e) {
         // This model would not load on this GPU (usually out of memory).
