@@ -54,4 +54,43 @@ describe('TrackmlLoader', () => {
       Tracks: { Particles: [] },
     });
   });
+
+  it('should update progress info textContent when DOM element info exists', () => {
+    const infoElement = document.createElement('div');
+    infoElement.id = 'info';
+    document.body.appendChild(infoElement);
+
+    try {
+      let truth = 'hit_id,particle_id,tx,ty,tz,tpx,tpy,tpz,weight\n';
+      for (let i = 1; i <= 10; i++) {
+        truth += `${i},1,0,0,0,0,0,0,0\n`;
+      }
+      trackmlLoader.processTruth(truth);
+      trackmlLoader.getEventData('eventNum');
+
+      expect(infoElement.textContent).toBe(
+        `Processed ${(100 * 10) / 11}% of event data.`,
+      );
+    } finally {
+      document.body.removeChild(infoElement);
+    }
+  });
+
+  it('should handle truth data safely when info element is absent and hit_ids are sparse', () => {
+    const particles = `particle_id,vx,vy,vz,px,py,pz,q,nhits
+1,0,0,0,1,1,1,1,1`;
+    const truth = `hit_id,particle_id,tx,ty,tz,tpx,tpy,tpz,weight
+1,1,1,2,3,0,0,0,0
+5,1,4,5,6,0,0,0,0`;
+
+    trackmlLoader.processParticles(particles);
+    trackmlLoader.processTruth(truth);
+
+    const eventData = trackmlLoader.getEventData('eventNum');
+    expect(eventData.Tracks.Particles[0].pos).toEqual([
+      [0, 0, 0],
+      [1, 2, 3],
+      [4, 5, 6],
+    ]);
+  });
 });
