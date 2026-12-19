@@ -27,7 +27,7 @@ import { RendererManager } from './renderer-manager';
 import { ExportManager } from './export-manager';
 import { ImportManager } from './import-manager';
 import { SelectionManager } from './selection-manager';
-import { SceneManager } from './scene-manager';
+import { SceneManager, VisibilitySnapshot } from './scene-manager';
 import { AnimationsManager, type AnimationPreset } from './animations-manager';
 import { InfoLogger } from '../../helpers/info-logger';
 import { EffectsManager } from './effects-manager';
@@ -59,6 +59,8 @@ export class ThreeManager {
   private sceneManager: SceneManager;
   /** Manager for three.js renderers. */
   private rendererManager: RendererManager;
+  /** What the overlay showed when it was fixed (undefined if not fixed). */
+  private fixedOverlayVisibility?: VisibilitySnapshot;
   /** Manager for three.js controls. */
   private controlsManager: ControlsManager;
   /** Manager for export operations. */
@@ -274,7 +276,11 @@ export class ThreeManager {
     // Update TWEEN animations
     this.tweenGroup.update(now);
 
-    if (this.controlsManager.isOverlayLinked())
+    // A fixed overlay keeps its camera, even if it was also linked
+    if (
+      this.controlsManager.isOverlayLinked() &&
+      !this.rendererManager.isFixedOverlay()
+    )
       this.controlsManager.syncOverlayFromMain();
 
     if (this.controlsManager.getOverlayCamera()) {
@@ -1127,6 +1133,44 @@ export class ThreeManager {
    */
   public fixOverlayView(fixed: boolean) {
     this.rendererManager.setFixOverlay(fixed);
+    // Stop the user from moving the camera of a fixed overlay
+    const overlayControls = this.controlsManager.getOverlayControls();
+    if (overlayControls) {
+      overlayControls.enabled = !fixed;
+    }
+    // Remember what the overlay was showing so that it can be refreshed
+    // with a new event without following later changes of the main view.
+    this.fixedOverlayVisibility = fixed
+      ? this.sceneManager.captureVisibilitySnapshot()
+      : undefined;
+  }
+
+  /**
+   * Redraw a fixed overlay once, so that it shows the current event.
+   * The overlay keeps its camera and the visibility it had when it was fixed.
+   * Does nothing if the overlay is not fixed.
+   */
+  public refreshFixedOverlay() {
+    const camera = this.controlsManager.getOverlayCamera();
+    if (
+      !this.rendererManager.isFixedOverlay() ||
+      !this.fixedOverlayVisibility ||
+      !camera
+    ) {
+      return;
+    }
+    const restoreVisibility = this.sceneManager.applyVisibilitySnapshot(
+      this.fixedOverlayVisibility,
+    );
+    try {
+      this.sceneManager.updateLights(camera);
+      this.rendererManager.renderOverlayOnce(
+        this.sceneManager.getScene(),
+        camera,
+      );
+    } finally {
+      restoreVisibility();
+    }
   }
 
   /**

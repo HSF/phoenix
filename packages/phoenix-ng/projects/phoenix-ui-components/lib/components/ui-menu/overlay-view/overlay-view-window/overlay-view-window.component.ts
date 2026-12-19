@@ -44,13 +44,18 @@ export class OverlayViewWindowComponent implements AfterViewInit {
     return canvas;
   }
 
+  // The overlay has three exclusive modes: free (default), linked and fixed.
+  // Actions that would move the camera of a fixed or linked overlay do nothing.
+
   switchOverlayView() {
+    if (this.overlayViewFixed) return;
     this.orthographicView = this.eventDisplay
       .getThreeManager()
       .revertOverlayCamera();
   }
 
   fixOverlayView() {
+    if (this.overlayViewLinked) return;
     this.overlayViewFixed = !this.overlayViewFixed;
     this.eventDisplay.fixOverlayView(this.overlayViewFixed);
   }
@@ -60,6 +65,7 @@ export class OverlayViewWindowComponent implements AfterViewInit {
   }
 
   LinkOverlayView() {
+    if (this.overlayViewFixed) return;
     this.eventDisplay.getThreeManager().linkOverlayToMain();
     this.overlayViewLinked = this.eventDisplay
       .getThreeManager()
@@ -67,10 +73,12 @@ export class OverlayViewWindowComponent implements AfterViewInit {
   }
 
   switchContexts() {
+    if (this.overlayViewFixed) return;
     this.eventDisplay.getThreeManager().switchContexts();
   }
 
   syncOverlayFromMain() {
+    if (this.overlayViewFixed || this.overlayViewLinked) return;
     this.eventDisplay.getThreeManager().syncOverlayFromMain();
   }
 }

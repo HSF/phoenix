@@ -9,19 +9,26 @@ describe('OverlayViewWindowComponent', () => {
   let component: OverlayViewWindowComponent;
   let fixture: ComponentFixture<OverlayViewWindowComponent>;
 
+  const mockThreeManager = {
+    initOverlayControls: jest.fn(),
+    revertMainCamera: jest.fn().mockReturnValue(false),
+    revertOverlayCamera: jest.fn().mockReturnValue(true),
+    linkOverlayToMain: jest.fn(),
+    isOverlayLinked: jest.fn().mockReturnValue(true),
+    switchContexts: jest.fn(),
+    syncOverlayFromMain: jest.fn(),
+  };
+
   const mockEventDisplay = {
     getUIManager: jest.fn().mockReturnThis(),
     toggleOrthographicView: jest.fn().mockReturnThis(),
     fixOverlayView: jest.fn(),
     setOverlayRenderer: jest.fn(),
-    getThreeManager: jest.fn().mockReturnValue({
-      initOverlayControls: jest.fn(),
-      revertMainCamera: jest.fn().mockReturnValue(false),
-      revertOverlayCamera: jest.fn().mockReturnValue(true),
-    }),
+    getThreeManager: jest.fn().mockReturnValue(mockThreeManager),
   };
 
   beforeEach(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       imports: [PhoenixUIModule],
       providers: [
@@ -74,6 +81,33 @@ describe('OverlayViewWindowComponent', () => {
     component.fixOverlayView();
 
     expect(component.overlayViewFixed).toBe(true);
+  });
+
+  it('should not move or link the camera of a fixed overlay', () => {
+    component.fixOverlayView();
+
+    component.LinkOverlayView();
+    component.syncOverlayFromMain();
+    component.switchContexts();
+    component.switchOverlayView();
+
+    expect(component.overlayViewLinked).toBe(false);
+    expect(mockThreeManager.linkOverlayToMain).not.toHaveBeenCalled();
+    expect(mockThreeManager.syncOverlayFromMain).not.toHaveBeenCalled();
+    expect(mockThreeManager.switchContexts).not.toHaveBeenCalled();
+    expect(mockThreeManager.revertOverlayCamera).not.toHaveBeenCalled();
+  });
+
+  it('should not fix or sync a linked overlay', () => {
+    component.LinkOverlayView();
+
+    component.fixOverlayView();
+    component.syncOverlayFromMain();
+
+    expect(component.overlayViewLinked).toBe(true);
+    expect(component.overlayViewFixed).toBe(false);
+    expect(mockEventDisplay.fixOverlayView).not.toHaveBeenCalled();
+    expect(mockThreeManager.syncOverlayFromMain).not.toHaveBeenCalled();
   });
 
   it('should toggle bg transparency', () => {
