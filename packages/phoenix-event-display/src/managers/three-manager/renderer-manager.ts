@@ -116,6 +116,9 @@ export class RendererManager {
       canvas: overlayCanvas,
       antialias: false,
       alpha: true,
+      // Keep the drawn frame readable after it is shown, so pictures can copy
+      // the overlay as it is on screen (a fixed overlay is not re-rendered).
+      preserveDrawingBuffer: true,
     });
     this.addRenderer(overlayRenderer);
     this.overlayRenderer = overlayRenderer;
