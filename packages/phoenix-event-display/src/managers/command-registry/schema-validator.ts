@@ -1,4 +1,5 @@
 import type { CommandParamSchema } from './command.model';
+import { echoValue } from './echo';
 
 /** Result of validating command arguments against a schema. */
 export interface ValidationResult {
@@ -29,7 +30,7 @@ export function validateArgs(
   if (schema.additionalProperties === false) {
     for (const key of Object.keys(obj)) {
       if (!Object.prototype.hasOwnProperty.call(props, key)) {
-        return { valid: false, error: `unknown parameter '${key}'` };
+        return { valid: false, error: `unknown parameter '${echoValue(key)}'` };
       }
     }
   }
@@ -44,11 +45,13 @@ export function validateArgs(
     const value = obj[name];
     if (value === undefined) continue;
 
+    // NaN and +/-Infinity are typeof 'number' but are not usable values, and
+    // NaN slips past every minimum/maximum comparison.
     const typeOk =
       prop.type === 'integer'
         ? typeof value === 'number' && Number.isInteger(value)
         : prop.type === 'number'
-          ? typeof value === 'number'
+          ? Number.isFinite(value)
           : typeof value === prop.type;
     if (!typeOk) {
       return {
