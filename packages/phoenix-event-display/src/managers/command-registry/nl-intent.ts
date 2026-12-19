@@ -927,6 +927,13 @@ const OFF_VERBS = [
   'enough of',
   'enough with',
   'kill',
+  'hide',
+  'hides',
+  'hiding',
+  'deactivate',
+  'cancel',
+  'exit',
+  'quit',
 ];
 
 /** Verbs that switch something on, shared by the toggles. */
@@ -935,7 +942,7 @@ const ON_VERBS = ['turn on', 'switch on', 'enable', 'activate'];
 /** Auto-rotate. Complaints such as "it keeps spinning" ask for it off. */
 const ROTATE_CUES: PolarityCues = {
   on: [...ON_VERBS, 'start', 'starts', 'begin', 'resume', 'keep', 'continue'],
-  off: [...OFF_VERBS, 'halt', 'pause', 'freeze', 'quit', 'deactivate'],
+  off: [...OFF_VERBS, 'halt', 'pause', 'freeze'],
   negators: NEGATORS,
   fixedOn: ['don t stop', 'dont stop', 'do not stop', 'never stop'],
   fixedOff: [
@@ -978,9 +985,6 @@ const AXIS_CUES: PolarityCues = {
   // "stop showing" and "stop hiding" ask for the opposite, so "stop" flips.
   off: [
     ...OFF_VERBS.filter((v) => v !== 'stop'),
-    'hide',
-    'hides',
-    'hiding',
     'hidden',
     'take away',
     'delete',
@@ -1072,6 +1076,7 @@ const GEOMETRY_CUES: PolarityCues = {
     'showing',
     'display',
     'displays',
+    'add',
     'reveal',
     'unhide',
     'bring back',
@@ -1081,9 +1086,6 @@ const GEOMETRY_CUES: PolarityCues = {
   ],
   off: [
     ...OFF_VERBS.filter((v) => v !== 'stop' && v !== 'enough'),
-    'hide',
-    'hides',
-    'hiding',
     'hidden',
     'take away',
     'invisible',
@@ -1092,7 +1094,7 @@ const GEOMETRY_CUES: PolarityCues = {
   needsVerb: true,
 };
 
-/** Off words checked for a misspelling, which must not read as "on". */
+/** Off words and negations checked for a misspelling, never read as "on". */
 const OFF_SPELLINGS = [
   'off',
   'stop',
@@ -1104,33 +1106,58 @@ const OFF_SPELLINGS = [
   'halt',
   'pause',
   'freeze',
+  'deactivate',
+  'never',
+  'without',
 ];
+
+/** Words that point at the thing that follows them. */
+const DETERMINERS = 'a an the any some my our your this that these those its';
 
 /** Words that do not count as distance between a negator and its cue. */
 const FILLER = new Set(
-  'a an the any some my our your this that these those it its them to me us i we you please just'.split(
+  `${DETERMINERS} it them to me us i we you please pls plz just ok okay so hey kindly`.split(
     ' ',
   ),
 );
 
+/** {@link DETERMINERS} as a set. */
+const DETERMINER = new Set(DETERMINERS.split(' '));
+
+/** Words that may follow a request without being part of it. */
+const CLOSING = new Set(
+  'please pls plz now thanks thank thx you again for me ok okay'.split(' '),
+);
+
 /**
- * Ordinary words that may stand right before a command word without changing
- * what is asked ("make it spin", "the main axes"). Any other word there may be
- * a verb this matcher does not know ("scrap the axes"), so the direction is
- * treated as unclear.
+ * Ordinary words that may stand where a verb belongs without changing what is
+ * asked ("give me the axes", "open the dark theme").
  */
 const ORDINARY = new Set(
   (
-    'make makes let lets go do can could would will should must want wants need like love prefer ' +
+    'make makes let lets go do can could would will should must want wants need needs like love prefer ' +
     'get give have see look use try set change switch turn toggle swap flip put move say choose pick select ' +
-    'camera detector scene view display screen background mode theme phoenix event whole main full ' +
+    'enable activate apply add start show display open enter bring load keep begin ' +
+    'camera detector scene view screen background mode theme phoenix event geometry object whole main full ' +
     'coordinate xyz x y z 2d 3d auto automatic automatically ' +
-    'and or with in on for into at as by from back again now then so also too more bit little much ' +
+    'near about around through inside behind under over after before during beside between towards ' +
+    'explain describe tell find ever every done ' +
+    'and or with in on for into at as by from of back again now then so also too more bit little much ' +
     'slightly very really slowly quickly slow fast nice cool new old normal default other same both all ' +
     'ok okay hey hi hello yes yeah no well maybe help sure thanks ahead right left top side wide half step ' +
     'be is are was am does did doesn isn won didn s t m re ll ve d ' +
     'how what where when why who which if there here something everything wanna gonna still always'
   ).split(' '),
+);
+
+/**
+ * Verbs that take something away but are not cues for every command. They
+ * need no "the" after them to be read as a verb ("scrap axes").
+ */
+const DISCARDING = new Set(
+  'scrap nuke zap dump toss trash erase wipe end leave lose ditch drop skip delete clear undo'.split(
+    ' ',
+  ),
 );
 
 /** Kinds of cue {@link readPolarity} looks for. */
@@ -1186,6 +1213,22 @@ function asksAboutState(clause: readonly string[]): boolean {
 }
 
 /**
+ * Where a clause starts describing the current state ("the axes are hidden",
+ * "the pixel is not visible"). Such a clause is usually a complaint, so it
+ * does not say which state is wanted.
+ * @param clause The clause's words.
+ * @returns The index of the verb, or -1 when the clause describes no state.
+ */
+function describesStateAt(clause: readonly string[]): number {
+  const text = clause.join(' ');
+  if (/\b(make sure|ensure)\b/.test(text)) return -1;
+  const at = text.search(
+    /\b(is|are|was|were|isn t|aren t|looks?|stays?) ((not|still|currently|now|all|always|no longer) )*(hidden|invisible|visible|gone|shown|on|off|enabled|disabled)$/,
+  );
+  return at < 0 ? -1 : text.slice(0, at).split(' ').filter(Boolean).length;
+}
+
+/**
  * The state a request asks one command for: true, false, 'both' when it asks
  * for both or the direction is unclear, 'ask' when it only asks whether the
  * thing is on, or undefined when it does not say.
@@ -1212,8 +1255,9 @@ interface FoundCue {
  * see the tracks" stays off. A set phrase in a clause that does not name the
  * command never overrides a cue elsewhere. The command's default applies only
  * when nothing suggests another direction: a negation that governs nothing, a
- * misspelt off word, or an unknown word right before the command word makes
- * the direction unclear, and unclear is never run.
+ * misspelt off word, or an unknown verb ("scrap the axes") makes the direction
+ * unclear, and unclear is never run. A named target ("dark theme") states its
+ * own direction, so an unknown word next to it does not matter.
  * @param clauses The request's clauses, as lowercase words.
  * @param cues The command's cues.
  * @param isTarget Whether a word names the command ("axes", "spin").
@@ -1240,6 +1284,8 @@ function readPolarity(
         found.push({ kind, start: i, end: i + phrase.length });
       }
     }
+    let last = words.length - 1;
+    while (last > 0 && CLOSING.has(words[last])) last--;
     const misspeltOff =
       words.some(
         (w, i) =>
@@ -1247,12 +1293,49 @@ function readPolarity(
           !ORDINARY.has(w) &&
           !isTarget(w) &&
           OFF_SPELLINGS.some((off) => nearMiss(w, off, 3)),
-      ) || words[words.length - 1] === 'of';
+      ) ||
+      words[last] === 'of' ||
+      words.some((w, i) => w === 'of' && nearMiss(words[i - 1] ?? '', 'turn'));
 
     if (namesIt && asksAboutState(words)) {
       const negated = found.some((f) => f.kind === 'negator');
       implied.add(cues.whenAsked === false && !negated ? 'ask' : 'both');
       continue;
+    }
+    const stateAt = describesStateAt(words);
+    if (
+      namesIt &&
+      stateAt >= 0 &&
+      // "Show the axes that are hidden" does ask for something.
+      !found.some(
+        (f) =>
+          (f.kind === 'on' || f.kind === 'off') &&
+          f.start < stateAt &&
+          !cues.named,
+      )
+    ) {
+      implied.add('both');
+      continue;
+    }
+
+    let explicitOn: FoundCue | undefined;
+    // An explicit "on" decides, whatever verb comes with it: "swich on the
+    // axes", "trun the axes on". Named targets state the direction themselves.
+    if (
+      !cues.named &&
+      !found.some((f) => f.kind === 'on' || f.kind === 'off')
+    ) {
+      const i = words.findIndex((w, k) => {
+        if (w !== 'on' || used[k]) return false;
+        let next = k + 1;
+        while (DETERMINER.has(words[next])) next++;
+        return k === last || (next < words.length && isTarget(words[next]));
+      });
+      if (i >= 0 && !misspeltOff) {
+        used[i] = true;
+        explicitOn = { kind: 'on', start: i, end: i + 1 };
+        found.push(explicitOn);
+      }
     }
 
     words.forEach((w, i) => {
@@ -1263,39 +1346,81 @@ function readPolarity(
 
     // Attach each negator to the cue it governs. One left over governs
     // something else in the clause, which leaves the direction unclear.
+    const isBareNo = (f: FoundCue) =>
+      f.end - f.start === 1 && words[f.start] === 'no';
     let loose = found.some((f) => f.kind === 'unable');
     found.forEach((negator, n) => {
       if (negator.kind !== 'negator' || negator.negated) return;
+      /** Real words between two cues; Infinity when either is missing. */
+      const between = (a?: FoundCue, b?: FoundCue) =>
+        a && b
+          ? words.slice(a.end, b.start).filter((w) => !FILLER.has(w)).length
+          : Infinity;
+      // A lone "off" comes after what it switches: "turn dark mode off".
+      const before = found[n - 1];
+      if (
+        negator.end - negator.start === 1 &&
+        words[negator.start] === 'off' &&
+        before?.kind !== 'negator' &&
+        between(before, negator) <= 1
+      ) {
+        before.negated = !before.negated;
+        return;
+      }
       const next = found[n + 1];
-      const gap = next
-        ? words.slice(negator.end, next.start).filter((w) => !FILLER.has(w))
-            .length
-        : Infinity;
+      const gap = between(negator, next);
       if (gap > 1) {
         loose = true;
         return;
       }
       // "No stop rotating": before a verb, "no" is an interjection.
-      const bareNo =
-        negator.end - negator.start === 1 && words[negator.start] === 'no';
-      if (bareNo && next.kind !== 'target' && !cues.named) return;
+      const governsName = next.kind === 'target' && gap === 0;
+      if (isBareNo(negator) && !governsName && !cues.named) return;
       next.negated = true;
     });
 
-    /** Whether the word before position `i` may be an unknown verb. */
-    const unknownBefore = (i: number) => {
-      let j = i - 1;
-      while (j >= 0 && !used[j] && FILLER.has(words[j])) j--;
-      return (
-        j >= 0 &&
-        !used[j] &&
-        !ORDINARY.has(words[j]) &&
-        !isTarget(words[j]) &&
-        !/^\d+$/.test(words[j])
+    // "Don't turn the axes on": the negation covers the closing "on" too.
+    if (explicitOn) {
+      const { start } = explicitOn;
+      explicitOn.negated = found.some(
+        (f) => f.kind === 'negator' && !isBareNo(f) && f.start < start,
       );
+    }
+
+    const known = (k: number) =>
+      used[k] ||
+      FILLER.has(words[k]) ||
+      ORDINARY.has(words[k]) ||
+      isTarget(words[k]) ||
+      /^\d+$/.test(words[k]);
+    /** Whether a word before position `i` takes something away. */
+    const discardedBefore = (i: number) =>
+      words.slice(0, i).some((w, k) => !used[k] && DISCARDING.has(w));
+    /**
+     * Whether an unknown word before position `i` stands where a verb
+     * belongs: right before a determiner ("vaporise the main axes"), or first
+     * in the clause and right before the command word ("vaporise axes"). The
+     * verb carries the direction of an on/off command, so it has to be known.
+     */
+    const unknownVerbBefore = (i: number) => {
+      const first = words.findIndex((w) => !FILLER.has(w) && !ORDINARY.has(w));
+      return words
+        .slice(0, i)
+        .some(
+          (_w, k) =>
+            !known(k) &&
+            !DETERMINER.has(words[k - 1]) &&
+            ((DETERMINER.has(words[k + 1]) && !cues.needsVerb) ||
+              (k === first && (k + 1 === i || DETERMINER.has(words[k + 1])))),
+        );
     };
+    // A named target states its own direction, so only a negation, a word
+    // that takes away, or a misspelt off word can put it in doubt.
     const unclear = (f: FoundCue) =>
-      loose || misspeltOff || unknownBefore(f.start);
+      loose ||
+      misspeltOff ||
+      discardedBefore(f.start) ||
+      (!cues.named && unknownVerbBefore(f.start));
 
     for (const f of found) {
       if (f.kind === 'on' || f.kind === 'off') {
@@ -1319,7 +1444,15 @@ function readPolarity(
     );
     const target = found.find((f) => f.kind === 'target');
     if (decided || !target) continue;
-    if (cues.needsVerb ? misspeltOff : unclear(target)) implied.add('both');
+    // "Parallel projection" names a kind without saying which of the two.
+    const otherKind =
+      !!cues.named && target.start > 0 && !known(target.start - 1);
+    const inDoubt = cues.needsVerb
+      ? misspeltOff ||
+        discardedBefore(target.start) ||
+        unknownVerbBefore(target.start)
+      : unclear(target) || otherKind;
+    if (inDoubt) implied.add('both');
     else if (cues.byDefault !== undefined) implied.add(cues.byDefault);
   }
 
@@ -1344,9 +1477,25 @@ const PHYSICS_PHRASES = [
   'light (?:jets?|quarks?|flavou?rs?|mesons?|hadrons?|higgs|years?)',
   '(?:speed|velocity|wavelength) of light',
   '(?:electron|proton|neutron|quark|photon|muon|gluon|boson|nuclear|higgs) spin',
-  'spin (?:0|1|2|zero|one|two|half|up|down)',
   'spin of (?:an? |the )?(?:electron|proton|neutron|quark|photon|muon|gluon|boson|higgs|w|z)\\w*',
 ];
+
+/**
+ * "Spin up" or "spin 2" names a particle state only in a question or next to
+ * a particle word. Elsewhere it is a request ("spin up the detector").
+ */
+const SPIN_STATE = /\bspin[ -](?:0|1\/2|1|2|zero|one|two|half|up|down)\b/g;
+
+/** What makes {@link SPIN_STATE} about physics. */
+const ABOUT_PARTICLES =
+  /\?\s*$|\b(?:what|why|particles?|states?|electrons?|protons?|neutrons?|quarks?|photons?|muons?|gluons?|bosons?|fermions?|higgs|quantum)\b/;
+
+/** Words that mean one thing in a command and another in a physics topic. */
+const DOUBLE_MEANING = new Set(
+  'dark light lights night day spin spins spinning rotating rotation'.split(
+    ' ',
+  ),
+);
 
 /** Matches every topic phrase, built on first use. */
 let topicPattern: RegExp | null = null;
@@ -1366,14 +1515,15 @@ function withoutTopics(text: string): string {
     )
       .flatMap((e) => [e.title, ...e.aliases])
       .map((a) => a.toLowerCase().match(/[a-z0-9]+/g) ?? [])
-      .filter((ws) => ws.length > 1 && ws.some((w) => COMMAND_WORDS.has(w)))
-      .map((ws) => ws.join('[^a-z0-9]+'));
+      .filter((ws) => ws.length > 1 && ws.some((w) => DOUBLE_MEANING.has(w)))
+      .map((ws) => ws.join('[ -]+'));
     topicPattern = new RegExp(
       `\\b(?:${[...named, ...PHYSICS_PHRASES].join('|')})\\b`,
       'g',
     );
   }
-  return text.replace(topicPattern, ' ');
+  const kept = text.replace(topicPattern, ' ');
+  return ABOUT_PARTICLES.test(text) ? kept.replace(SPIN_STATE, ' ') : kept;
 }
 
 /**
@@ -1386,16 +1536,6 @@ export function namesPhysicsTopic(text: string): boolean {
   const t = sanitizeRequest(text).toLowerCase();
   return withoutTopics(t) !== t;
 }
-
-/** Words whose presence alone can run a command. */
-const COMMAND_WORDS = new Set([
-  ...TRIGGER_WORDS,
-  'lights',
-  'day',
-  'spins',
-  'rotating',
-  'rotation',
-]);
 
 /** Readings of a request that must be confirmed before anything runs. */
 interface Ambiguous {
