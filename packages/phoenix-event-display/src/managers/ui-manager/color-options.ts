@@ -254,9 +254,10 @@ export class ColorOptions {
   private applyRandomColorOptions() {
     // The objects of a collection are always built in the same order, so their
     // position in it identifies them well enough to color them from the seed.
-    let objectIndex = 0;
-    this.colorManager.colorObjectsByComputedColor(this.collectionName, () =>
-      this.randomColor(objectIndex++),
+    // An object is colored as a whole: a track is a tube and a line, which must
+    // not be given a color each.
+    this.colorManager.colorEachObject(this.collectionName, (objectIndex) =>
+      this.randomColor(objectIndex),
     );
   }
 

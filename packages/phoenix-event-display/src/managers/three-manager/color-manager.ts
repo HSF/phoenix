@@ -66,6 +66,29 @@ export class ColorManager {
   }
 
   /**
+   * Give each object of a collection its own color. An object is a direct
+   * child of the collection - a track is a group of a tube and a line, which
+   * are given the same color - and all it is drawn with is colored, including
+   * the shader materials jets are drawn with.
+   * @param collectionName Name of the collection.
+   * @param getColor Function giving the color of an object from its position
+   * in the collection.
+   */
+  colorEachObject(
+    collectionName: string,
+    getColor: (objectIndex: number) => Color | string,
+  ) {
+    const collection = this.sceneManager
+      .getScene()
+      .getObjectByName(collectionName);
+
+    collection?.children.forEach((object, objectIndex) => {
+      const color = getColor(objectIndex);
+      object.traverse((child) => setColorForObject(child, color));
+    });
+  }
+
+  /**
    * Changes the color of all objects inside an event data collection.
    * @param collectionName Name of the collection.
    * @param color Hex value representing the color.

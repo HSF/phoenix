@@ -29,6 +29,7 @@ describe('ColorOptions', () => {
       collectionColorRandom: jest.fn(),
       colorObjectsByProperty: jest.fn(),
       colorObjectsByComputedColor: jest.fn(),
+      colorEachObject: jest.fn(),
       colorTracksByVertex: jest.fn().mockReturnValue(1),
     } as unknown as ColorManager;
 
@@ -226,7 +227,7 @@ describe('ColorOptions', () => {
       createTrackColorOptions();
       selectColorBy('Random');
 
-      expect(colorManager.colorObjectsByComputedColor).toHaveBeenCalled();
+      expect(colorManager.colorEachObject).toHaveBeenCalled();
       expect(
         collectionFolder
           .findInTree('Color Options')
@@ -237,11 +238,11 @@ describe('ColorOptions', () => {
 
     /** Color the first few objects of the collection at random. */
     const randomColors = () => {
-      (colorManager.colorObjectsByComputedColor as jest.Mock).mockClear();
+      (colorManager.colorEachObject as jest.Mock).mockClear();
       selectColorBy('Random');
-      const getColor = (colorManager.colorObjectsByComputedColor as jest.Mock)
-        .mock.calls[0][1];
-      return [0, 1, 2, 3].map(() => getColor({}).getHexString());
+      const getColor = (colorManager.colorEachObject as jest.Mock).mock
+        .calls[0][1];
+      return [0, 1, 2, 3].map((index) => getColor(index).getHexString());
     };
 
     it('should give every object a different random color', () => {

@@ -5,6 +5,7 @@ import {
   InstancedMesh,
   Line,
   LineBasicMaterial,
+  Object3D,
   Mesh,
   MeshBasicMaterial,
   MeshPhongMaterial,
@@ -291,6 +292,58 @@ describe('ColorManager', () => {
       const colored = colorManager.colorTracksByVertex('Tracks');
       expect(colored).toBe(0);
       expect(getObjectColor(track)?.getHexString()).toBe('111111');
+    });
+  });
+
+  describe('colorEachObject', () => {
+    const buildScene = (collection: Group) => {
+      const scene = new Scene();
+      collection.name = 'TestCollection';
+      scene.add(collection);
+      return new ColorManager({
+        getScene: () => scene,
+      } as unknown as SceneManager);
+    };
+
+    it('should give the tube and the line of a track the same color', () => {
+      const makeTrack = () => {
+        const track = new Group();
+        track.add(
+          new Mesh(new BufferGeometry(), new MeshPhongMaterial()),
+          new Line(new BufferGeometry(), new LineBasicMaterial()),
+        );
+        return track;
+      };
+      const collection = new Group();
+      collection.add(makeTrack(), makeTrack());
+      const colorManager = buildScene(collection);
+
+      colorManager.colorEachObject('TestCollection', (index) =>
+        index === 0 ? new Color(0xff0000) : new Color(0x0000ff),
+      );
+
+      const colorsOf = (track: Object3D) =>
+        track.children.map((child) =>
+          ((child as Mesh).material as MeshPhongMaterial).color.getHexString(),
+        );
+      expect(colorsOf(collection.children[0])).toEqual(['ff0000', 'ff0000']);
+      expect(colorsOf(collection.children[1])).toEqual(['0000ff', '0000ff']);
+    });
+
+    it('should color jets, which are drawn with a shader material', () => {
+      const jetColor = new Color(0x2194ce);
+      const collection = new Group();
+      collection.add(
+        new Mesh(
+          new BufferGeometry(),
+          new ShaderMaterial({ uniforms: { jetColor: { value: jetColor } } }),
+        ),
+      );
+      const colorManager = buildScene(collection);
+
+      colorManager.colorEachObject('TestCollection', () => new Color(0x00ff00));
+
+      expect(jetColor.getHexString()).toBe('00ff00');
     });
   });
 });
