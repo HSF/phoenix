@@ -122,11 +122,11 @@ export class ColorManager {
       const collection = eventData?.getObjectByName(collectionName);
 
       if (collection) {
+        // One random color per object, so that the parts an object is drawn
+        // with - the tube and the line of a track - are not given one each.
         for (const child of Object.values(collection.children)) {
-          child.traverse((object) => {
-            const randomColor = Math.floor(Math.random() * 0xffffff);
-            setColorForObject(object, randomColor);
-          });
+          const randomColor = Math.floor(Math.random() * 0xffffff);
+          child.traverse((object) => setColorForObject(object, randomColor));
         }
       }
     }

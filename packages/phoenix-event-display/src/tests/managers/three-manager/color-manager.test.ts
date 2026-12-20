@@ -346,4 +346,33 @@ describe('ColorManager', () => {
       expect(jetColor.getHexString()).toBe('00ff00');
     });
   });
+
+  describe('collectionColorRandom', () => {
+    it('should give the tube and the line of a track the same color', () => {
+      const scene = new Scene();
+      const eventData = new Group();
+      eventData.name = SceneManager.EVENT_DATA_ID;
+      const collection = new Group();
+      collection.name = 'TestCollection';
+      const track = new Group();
+      const tubeMaterial = new MeshPhongMaterial();
+      const lineMaterial = new LineBasicMaterial();
+      track.add(
+        new Mesh(new BufferGeometry(), tubeMaterial),
+        new Line(new BufferGeometry(), lineMaterial),
+      );
+      collection.add(track);
+      eventData.add(collection);
+      scene.add(eventData);
+      const colorManager = new ColorManager({
+        getScene: () => scene,
+      } as unknown as SceneManager);
+
+      colorManager.collectionColorRandom('TestCollection');
+
+      expect(tubeMaterial.color.getHexString()).toBe(
+        lineMaterial.color.getHexString(),
+      );
+    });
+  });
 });
