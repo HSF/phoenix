@@ -5,7 +5,11 @@
   matTooltipPosition="above"
 >
   <select name="event" (change)="changeEvent($event)">
-    <option *ngFor="let event of events" [value]="event">
+    <option
+      *ngFor="let event of events"
+      [value]="event"
+      [selected]="event === currentEvent"
+    >
       {{ event }}
     </option>
   </select>

@@ -28,6 +28,8 @@ describe('PlaygroundComponent', () => {
     startClippingAngle: jest.fn().mockReturnThis(),
     openingClippingAngle: jest.fn().mockReturnThis(),
     listenToLoadedEventsChange: jest.fn(() => jest.fn()),
+    listenToDisplayedEventChange: jest.fn(() => jest.fn()),
+    getCurrentEventKey: jest.fn(() => null),
     getUIManager: jest.fn().mockReturnThis(),
     getThreeManager: jest.fn().mockReturnThis(),
     getPresetViews: jest.fn().mockReturnThis().mockReturnValue([]),
