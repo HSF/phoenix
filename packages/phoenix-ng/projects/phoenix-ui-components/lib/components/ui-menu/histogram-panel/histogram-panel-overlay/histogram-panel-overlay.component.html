@@ -27,16 +27,17 @@
           getHintLabel(hint)
         }}</span>
       </div>
-    </div>
 
-    <!-- Results hidden by the axis range. Always rendered and empty when there
-         are none, so a screen reader sees the first change. -->
-    <div
-      class="histogram-outside"
-      role="status"
-      aria-live="polite"
-      [textContent]="outOfRangeNote"
-    ></div>
+      <!-- Results hidden by the axis range, drawn in the empty margin above the
+           plot so the panel does not grow. Always rendered and empty when there
+           are none, so a screen reader sees the first change. -->
+      <div
+        class="histogram-outside"
+        role="status"
+        aria-live="polite"
+        [textContent]="outOfRangeNote"
+      ></div>
+    </div>
 
     <!-- Footer: stats + actions -->
     <div class="histogram-footer">

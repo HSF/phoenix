@@ -221,6 +221,32 @@ describe('HistogramPanelOverlayComponent', () => {
       }
     });
 
+    it('draws the note inside the plot area so the panel does not grow', () => {
+      // On a 1366x768 screen the overlay is capped at 40vh, and an extra row
+      // pushed the stats and the Reset and Export buttons out of view.
+      jest.useFakeTimers();
+      try {
+        component.showHistogram = true;
+        fixture.detectChanges();
+        component.addValue(500);
+        fixture.detectChanges();
+
+        const note = fixture.nativeElement.querySelector('.histogram-outside');
+        expect(note.parentElement.classList).toContain('histogram-wrapper');
+        const container = fixture.nativeElement.querySelector(
+          '.histogram-container',
+        );
+        const rows = Array.from(container.children).map(
+          (e: Element) => e.className,
+        );
+        expect(rows.some((c: string) => c.includes('histogram-outside'))).toBe(
+          false,
+        );
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
     it('hides the empty-state hint once any result has arrived', () => {
       jest.useFakeTimers();
       try {

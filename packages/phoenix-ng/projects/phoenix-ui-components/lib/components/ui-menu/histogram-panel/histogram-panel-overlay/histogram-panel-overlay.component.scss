@@ -7,9 +7,14 @@
 }
 
 // Wrapper holds the canvas + hint lines in relative position
+// The panel body is capped at 40vh and the plot takes the mouse wheel, so on a
+// short screen (1366x768) a fixed 280px plot pushed the stats and the Reset and
+// Export buttons out of reach. The plot shrinks to leave room for them.
+$plot-height: clamp(150px, calc(40vh - 3.75rem), 280px);
+
 .histogram-wrapper {
   position: relative;
-  min-height: 280px;
+  min-height: $plot-height;
   border-radius: 6px;
   overflow: hidden;
   background: #1a1a2e;
@@ -17,7 +22,7 @@
 
 .histogram-canvas {
   width: 100%;
-  height: 280px;
+  height: $plot-height;
   border-radius: 6px;
   overflow: hidden;
 
@@ -76,19 +81,27 @@
   }
 }
 
-// Note about results that fall outside the axis range
+// Note about results that fall outside the axis range. It sits in the margin
+// above the plot frame, on the plot's own dark background, so it adds no height
+// to the panel and keeps its contrast in both themes.
 .histogram-outside {
-  font-size: 0.75rem;
-  color: var(--phoenix-text-color-secondary);
-  padding: 0 0.2rem;
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  max-width: 75%;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: right;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  z-index: 11;
 
   // Take no space while empty but stay in the accessibility tree. display: none
   // would remove the live region, so its first message might not be announced.
   &:empty {
-    position: absolute;
     width: 1px;
     height: 1px;
-    padding: 0;
     overflow: hidden;
     clip-path: inset(50%);
   }
