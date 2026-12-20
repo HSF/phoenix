@@ -38,6 +38,8 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
   getPrettySymbol = PrettySymbols.getPrettySymbol;
   activeObject: ActiveVariable<string>;
   private unsubscribes: (() => void)[] = [];
+  /** Index of each shown row's object in its collection, kept when the table is sorted. */
+  private collectionIndices = new WeakMap<object, number>();
 
   constructor(
     private elementRef: ElementRef,
@@ -84,10 +86,14 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
 
     this.showingCollection = this.eventDisplay
       .getCollection(selectedCollection)
-      .map((object: any) => ({
-        ...object,
-        isCut: this.isObjectCut(object, eventDataGroup),
-      }));
+      .map((object: any, index: number) => {
+        const row = {
+          ...object,
+          isCut: this.isObjectCut(object, eventDataGroup),
+        };
+        this.collectionIndices.set(row, index);
+        return row;
+      });
 
     this.collectionColumns = Object.keys(this.showingCollection[0]).filter(
       (column) => !this.excludedColumns.includes(column),
@@ -185,11 +191,15 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
       `#label${index}`,
     ).value;
     if (this.selectedCollection) {
+      // The table may be sorted, so the row number is not always the
+      // object's index in its collection.
+      const row = this.showingCollection?.[index];
+      const indexInCollection = this.collectionIndices.get(row) ?? index;
       // Empty labelValue will remove the label object
       this.eventDisplay.addLabelToObject(
         labelValue,
         this.selectedCollection,
-        index,
+        indexInCollection,
         uuid,
       );
     }
