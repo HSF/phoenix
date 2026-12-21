@@ -39,6 +39,7 @@ describe('TrackmlComponent', () => {
     getThreeManager: jest.fn().mockReturnThis(),
     getPresetViews: jest.fn().mockReturnValue([]),
     getDarkTheme: jest.fn().mockReturnThis(),
+    getAutoRotate: jest.fn().mockReturnValue(false),
     buildEventDataFromJSON: jest.fn(),
     setOverlayRenderer: jest.fn().mockReturnThis(),
     allowSelection: jest.fn().mockReturnThis(),
