@@ -90,6 +90,25 @@ describe('StateManager', () => {
     expect(stateManager.setClippingEnabled).not.toHaveBeenCalledWith(true);
   });
 
+  it('should restore a start clipping angle of 0 from JSON', () => {
+    const uiManager = {
+      setClipping: jest.fn(),
+      rotateStartAngleClipping: jest.fn(),
+      rotateOpeningAngleClipping: jest.fn(),
+    };
+    stateManager.eventDisplay = {
+      getUIManager: () => uiManager,
+    } as any;
+
+    stateManager.loadStateFromJSON({
+      eventDisplay: { startClippingAngle: 0, openingClippingAngle: 180 },
+    });
+
+    expect(uiManager.setClipping).toHaveBeenCalledWith(true);
+    expect(uiManager.rotateStartAngleClipping).toHaveBeenCalledWith(0);
+    expect(uiManager.rotateOpeningAngleClipping).toHaveBeenCalledWith(180);
+  });
+
   it('should set the state of clipping', () => {
     stateManager.setClippingEnabled(true);
     expect(stateManager.clippingEnabled.value).toBe(true);

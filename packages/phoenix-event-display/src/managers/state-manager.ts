@@ -200,14 +200,14 @@ export class StateManager {
         this.setClippingEnabled(true);
         this.eventDisplay.getUIManager().setClipping(true);
 
-        if (startAngle) {
+        if (startAngle != null) {
           this.eventDisplay
             .getUIManager()
             .rotateStartAngleClipping(
               jsonData['eventDisplay']['startClippingAngle'],
             );
         }
-        if (openingAngle) {
+        if (openingAngle != null) {
           this.eventDisplay
             .getUIManager()
             .rotateOpeningAngleClipping(
