@@ -148,7 +148,7 @@ export class ControlsManager {
   private setMainControls(controls: OrbitControls) {
     if (this.mainControls && this.mainControls !== controls) {
       controls.autoRotate = this.mainControls.autoRotate;
-      this.mainControls.dispose();
+      this.mainControls.dispose?.();
     }
     this.mainControls = controls;
   }
@@ -162,7 +162,7 @@ export class ControlsManager {
       if (this.mainControls) {
         controls.autoRotate = this.mainControls.autoRotate;
       }
-      this.secondaryControls.dispose();
+      this.secondaryControls.dispose?.();
     }
     this.secondaryControls = controls;
   }
@@ -830,7 +830,7 @@ export class ControlsManager {
       );
       this.controlsChangeHandler = null;
     }
-    this.mainControls?.dispose();
-    this.secondaryControls?.dispose();
+    this.mainControls?.dispose?.();
+    this.secondaryControls?.dispose?.();
   }
 }
