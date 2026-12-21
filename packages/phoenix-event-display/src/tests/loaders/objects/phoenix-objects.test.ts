@@ -8,6 +8,8 @@ import {
   Points,
   PointsMaterial,
   InstancedMesh,
+  Matrix4,
+  Vector3,
 } from 'three';
 import { PhoenixObjects } from '../../../loaders/objects/phoenix-objects';
 import { EVENT_DATA_TYPE_COLORS } from '../../../helpers/constants';
@@ -462,5 +464,65 @@ describe('PhoenixObjects', () => {
     expect(metObject.type).toBe('Line');
 
     expect(metParams).toMatchObject(metObject.userData);
+  });
+
+  it('should preserve negative z without flipping cluster direction', () => {
+    const baseCluster = PhoenixObjects.getCluster({
+      energy: 100,
+      eta: -2.0,
+      phi: 0.5,
+    }) as Mesh;
+    const endcapCluster = PhoenixObjects.getCluster({
+      energy: 100,
+      eta: -2.0,
+      phi: 0.5,
+      z: -2000,
+    }) as Mesh;
+
+    expect(endcapCluster.position.z).toBeCloseTo(-2000);
+    expect(
+      endcapCluster.position
+        .clone()
+        .normalize()
+        .distanceTo(baseCluster.position.clone().normalize()),
+    ).toBeCloseTo(0);
+  });
+
+  it('should preserve negative z for calo cells and instanced calo cells', () => {
+    const cellParams = {
+      energy: 50,
+      eta: -2.0,
+      phi: 0.5,
+      z: -2000,
+    };
+
+    const caloCell = PhoenixObjects.getCaloCell({
+      ...cellParams,
+      uuid: 'test',
+    }) as Mesh;
+    expect(caloCell.position.z).toBeCloseTo(-2000);
+
+    const instancedMesh = PhoenixObjects.getCaloCellsInstanced([
+      { ...cellParams },
+    ]) as InstancedMesh;
+    const matrix = new Matrix4();
+    instancedMesh.getMatrixAt(0, matrix);
+    const instancedPosition = new Vector3().setFromMatrixPosition(matrix);
+    expect(instancedPosition.z).toBeCloseTo(-2000);
+  });
+
+  it('should not produce NaN cluster position when theta is PI/2 and z is set', () => {
+    const cluster = PhoenixObjects.getCluster({
+      energy: 100,
+      eta: 0,
+      theta: Math.PI / 2,
+      phi: 0,
+      z: 2000,
+    });
+
+    expect(cluster.name).toBe('Cluster');
+    expect(Number.isFinite(cluster.position.x)).toBe(true);
+    expect(Number.isFinite(cluster.position.y)).toBe(true);
+    expect(Number.isFinite(cluster.position.z)).toBe(true);
   });
 });

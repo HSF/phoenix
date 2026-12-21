@@ -685,9 +685,9 @@ export class PhoenixObjects {
       clusterParams.phi,
     );
 
-    if (clusterParams.z) {
+    if (clusterParams.z && position.z !== 0) {
       position.setLength(
-        (position.length() * clusterParams.z) / Math.abs(position.z),
+        (position.length() * Math.abs(clusterParams.z)) / Math.abs(position.z),
       );
     }
 
