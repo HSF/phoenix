@@ -122,6 +122,64 @@ describe('TracksMesh', () => {
     expect(tracksMesh.addTrack([], new Color(0xff0000))).toBe(-1);
     expect(tracksMesh.addTrack(null as any, new Color(0xff0000))).toBe(-1);
   });
+
+  it('should give every vertex its previous and next point', () => {
+    const points = [
+      new Vector3(0, 0, 0),
+      new Vector3(1, 0, 0),
+      new Vector3(2, 0, 0),
+    ];
+    tracksMesh.addTrack(points, new Color(0xff0000));
+    tracksMesh.addTrack([new Vector3(5, 0, 0)], new Color(0x00ff00));
+    tracksMesh.process();
+
+    const position = tracksMesh.getAttribute('position');
+    const previous = tracksMesh.getAttribute('previous');
+    const next = tracksMesh.getAttribute('next');
+    expect(previous.count).toBe(position.count);
+    expect(next.count).toBe(position.count);
+
+    // Two vertices per point; the ends repeat their own point.
+    const xs = (attribute: typeof position) =>
+      Array.from({ length: attribute.count }, (_, i) => attribute.getX(i));
+    expect(xs(position)).toEqual([0, 0, 1, 1, 2, 2, 5, 5]);
+    expect(xs(previous)).toEqual([0, 0, 0, 0, 1, 1, 5, 5]);
+    expect(xs(next)).toEqual([1, 1, 2, 2, 2, 2, 5, 5]);
+  });
+
+  it('should rebuild the index when the track count changes but the vertex count does not', () => {
+    const line = (x0: number, n: number) =>
+      Array.from({ length: n }, (_, i) => new Vector3(x0 + i, 0, 0));
+
+    // One track of 4 points: 8 vertices, 3 segments.
+    tracksMesh.addTrack(line(0, 4), new Color(0xff0000));
+    tracksMesh.process();
+    expect(tracksMesh.getIndex()?.count).toBe(18);
+
+    // Refill with two tracks of 2 points: still 8 vertices, but 2 segments.
+    const refill = new TracksMesh();
+    refill.addTrack(line(0, 2), new Color(0xff0000));
+    refill.addTrack(line(10, 2), new Color(0xff0000));
+    Object.assign(tracksMesh, {
+      positions: refill.positions,
+      previous: refill.previous,
+      next: refill.next,
+      side: refill.side,
+      counter: refill.counter,
+      track_id: refill.track_id,
+      colors: refill.colors,
+      linewidths: refill.linewidths,
+      indices_array: refill.indices_array,
+    });
+    const positionBefore = tracksMesh.getAttribute('position');
+    tracksMesh.process();
+
+    // Same-sized buffers are reused, the index is rebuilt to its new length.
+    expect(tracksMesh.getAttribute('position')).toBe(positionBefore);
+    expect(Array.from(tracksMesh.getIndex()!.array)).toEqual(
+      refill.indices_array,
+    );
+  });
 });
 
 describe('TracksMaterial', () => {
