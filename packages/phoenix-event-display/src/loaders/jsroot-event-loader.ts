@@ -181,7 +181,7 @@ export class JSRootEventLoader extends PhoenixLoader {
 
     const hitArray = [];
 
-    for (let i = 0; i < hit.fN; i += 3) {
+    for (let i = 0; i < hit.fN; i++) {
       hitArray.push([hit.fP[i * 3], hit.fP[i * 3 + 1], hit.fP[i * 3 + 2]]);
     }
 
