@@ -658,6 +658,43 @@ describe('SceneManager', () => {
       expect(rebuilt.children[0].layers.isEnabled(0)).toBe(true);
     });
 
+    it('should keep a type shown that was hidden in the main view after the snapshot', () => {
+      addCollection('Tracks', 'Shown');
+      const snapshot = sceneManager.captureVisibilitySnapshot();
+
+      // New event, then the whole Tracks type is hidden from the menu
+      sceneManager.clearEventData();
+      const rebuilt = addCollection('Tracks', 'Shown');
+      const tracks = sceneManager.getEventData().getObjectByName('Tracks');
+      sceneManager.objectVisibility(tracks, false);
+
+      const restore = sceneManager.applyVisibilitySnapshot(snapshot);
+      expect(tracks.visible).toBe(true);
+      expect(rebuilt.visible).toBe(true);
+      expect(rebuilt.children[0].layers.isEnabled(0)).toBe(true);
+
+      restore();
+      expect(tracks.visible).toBe(false);
+      expect(rebuilt.children[0].layers.isEnabled(0)).toBe(false);
+    });
+
+    it('should keep a collection hidden inside a type that was shown', () => {
+      addCollection('Tracks', 'Shown');
+      const hidden = addCollection('Tracks', 'Hidden');
+      sceneManager.objectVisibility(hidden, false);
+      const snapshot = sceneManager.captureVisibilitySnapshot();
+
+      // In the main view, the type is toggled off and on again
+      const tracks = sceneManager.getEventData().getObjectByName('Tracks');
+      sceneManager.objectVisibility(tracks, false);
+      sceneManager.objectVisibility(tracks, true);
+      expect(hidden.children[0].layers.isEnabled(0)).toBe(true);
+
+      sceneManager.applyVisibilitySnapshot(snapshot);
+      expect(hidden.visible).toBe(false);
+      expect(hidden.children[0].layers.isEnabled(0)).toBe(false);
+    });
+
     it('should keep the geometries as they were when the snapshot was taken', () => {
       const geometry = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
       sceneManager.getGeometries().add(geometry);

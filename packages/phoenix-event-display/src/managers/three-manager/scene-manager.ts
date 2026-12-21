@@ -257,7 +257,7 @@ export class SceneManager {
     this.getGeometries().traverse((object) => {
       snapshot.geometries.set(object.uuid, this.getVisibilityState(object));
     });
-    this.forEachEventDataCollection((key, object) => {
+    this.forEachEventDataGroup((key, object) => {
       snapshot.eventData.set(key, this.getVisibilityState(object));
     });
     return snapshot;
@@ -287,13 +287,15 @@ export class SceneManager {
         set(object, state);
       }
     });
-    this.forEachEventDataCollection((key, object) => {
+    // Groups come from the root down, so a collection's own state wins over
+    // that of its type, as it does when objectVisibility is called on both.
+    this.forEachEventDataGroup((key, object) => {
       const state = snapshot.eventData.get(key);
       if (!state) {
         return;
       }
-      // Like objectVisibility, the layers apply to the whole collection
-      // while `visible` is only set on the collection itself.
+      // Like objectVisibility, the layers apply to the whole group while
+      // `visible` is only set on the group itself.
       object.traverse((child) =>
         set(child, {
           visible: child === object ? state.visible : child.visible,
@@ -315,13 +317,21 @@ export class SceneManager {
   }
 
   /**
-   * Call a function for every collection in the event data.
-   * @param callback Receives the `type > collection` key and the collection.
+   * Call a function for the event data group, then for every type in it
+   * (e.g. `Tracks`), then for every collection. All of these can be hidden
+   * from the Phoenix menu.
+   * @param callback Receives the key (`''` for the event data group, the type
+   * name, or `type > collection`) and the group.
    */
-  private forEachEventDataCollection(
-    callback: (key: string, collection: Object3D) => void,
+  private forEachEventDataGroup(
+    callback: (key: string, group: Object3D) => void,
   ) {
-    for (const type of this.getEventData().children) {
+    const eventData = this.getEventData();
+    callback('', eventData);
+    for (const type of eventData.children) {
+      callback(type.name, type);
+    }
+    for (const type of eventData.children) {
       for (const collection of type.children) {
         callback(`${type.name} > ${collection.name}`, collection);
       }
