@@ -687,7 +687,7 @@ export class PhoenixObjects {
 
     if (clusterParams.z) {
       position.setLength(
-        (position.length() * clusterParams.z) / Math.abs(position.z),
+        (position.length() * Math.abs(clusterParams.z)) / Math.abs(position.z),
       );
     }
 
