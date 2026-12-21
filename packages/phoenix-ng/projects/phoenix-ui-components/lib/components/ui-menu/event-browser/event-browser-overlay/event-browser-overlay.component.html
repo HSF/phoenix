@@ -49,6 +49,7 @@
           type="number"
           class="filter-input"
           placeholder="GeV"
+          [value]="metFilterMin === null ? '' : metFilterMin / 1000"
           (input)="updateMETFilter($event.target.value)"
         />
         <button
