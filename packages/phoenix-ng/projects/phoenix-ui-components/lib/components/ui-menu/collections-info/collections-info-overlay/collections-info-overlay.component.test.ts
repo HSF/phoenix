@@ -224,4 +224,27 @@ describe('CollectionsInfoOverlayComponent', () => {
       mockUuid,
     );
   });
+
+  it('should add label to the right object after sorting', () => {
+    mockEventDisplay.getCollection.mockReturnValueOnce([
+      { uuid: 'a', energy: 10 },
+      { uuid: 'b', energy: 30 },
+      { uuid: 'c', energy: 20 },
+    ]);
+    component.changeCollection('hitsCollection1');
+    component.sort('energy', 'desc');
+    expect(component.showingCollection[0].uuid).toBe('b');
+
+    component['elementRef'].nativeElement.querySelector = jest
+      .fn()
+      .mockReturnValue({ value: 'testLabel' });
+    component.addLabel(0, 'b');
+
+    expect(mockEventDisplay.addLabelToObject).toHaveBeenLastCalledWith(
+      'testLabel',
+      'hitsCollection1',
+      1,
+      'b',
+    );
+  });
 });

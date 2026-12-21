@@ -28,6 +28,21 @@ describe('RendererManager', () => {
     rendererManager = new RendererManager();
   });
 
+  describe('setOverlayRenderer', () => {
+    it('should preserve the drawing buffer, so pictures can copy the overlay as shown', () => {
+      const overlayCanvas = document.createElement('canvas');
+
+      rendererManager.setOverlayRenderer(overlayCanvas);
+
+      expect(WebGLRenderer).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          canvas: overlayCanvas,
+          preserveDrawingBuffer: true,
+        }),
+      );
+    });
+  });
+
   describe('swapRenderers', () => {
     it('should swap two renderers in the renderers list', () => {
       const rendererA = new WebGLRenderer();

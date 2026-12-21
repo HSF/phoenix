@@ -44,6 +44,8 @@ export class ColorManager {
 
   /**
    * Color objects by a color computed from each object's parameters.
+   * The color is computed once per object of the group, and applied to all of
+   * its parts (e.g. both the tube and the line of a track).
    * @param objectsGroup Name of the object(s) group to color.
    * @param getColor Function computing the color from object params, or
    * `undefined` to leave the object's color unchanged.
@@ -53,15 +55,11 @@ export class ColorManager {
     getColor: (objectUserData: any) => Color | string | undefined,
   ) {
     const objects = this.sceneManager.getScene().getObjectByName(objectsGroup);
-    if (objects) {
-      objects.traverse((object: any) => {
-        if (object.material?.color) {
-          const color = getColor(object.userData);
-          if (color !== undefined) {
-            object.material.color.set(color);
-          }
-        }
-      });
+    for (const object of objects?.children ?? []) {
+      const color = getColor(object.userData);
+      if (color !== undefined) {
+        object.traverse((part) => setColorForObject(part, color));
+      }
     }
   }
 

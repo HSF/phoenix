@@ -27,13 +27,18 @@ import { RendererManager } from './renderer-manager';
 import { ExportManager } from './export-manager';
 import { ImportManager } from './import-manager';
 import { SelectionManager } from './selection-manager';
-import { SceneManager } from './scene-manager';
+import { SceneManager, VisibilitySnapshot } from './scene-manager';
 import { AnimationsManager, type AnimationPreset } from './animations-manager';
 import { InfoLogger } from '../../helpers/info-logger';
 import { EffectsManager } from './effects-manager';
 import { StateManager } from '../state-manager';
 import { LoadingManager } from '../loading-manager';
 import { ActiveVariable } from '../../helpers/active-variable';
+import {
+  type PictureLayout,
+  overlayBackgroundColors,
+  overlayRectInPicture,
+} from '../../helpers/screenshot-overlay';
 import { ColorManager } from './color-manager';
 import { XRManager, XRSessionType } from './xr/xr-manager';
 import { VRManager } from './xr/vr-manager';
@@ -59,6 +64,8 @@ export class ThreeManager {
   private sceneManager: SceneManager;
   /** Manager for three.js renderers. */
   private rendererManager: RendererManager;
+  /** What the overlay showed when it was fixed (undefined if not fixed). */
+  private fixedOverlayVisibility?: VisibilitySnapshot;
   /** Manager for three.js controls. */
   private controlsManager: ControlsManager;
   /** Manager for export operations. */
@@ -124,7 +131,7 @@ export class ThreeManager {
   /** Store the name of the object of first intersect while finding 3D Distance */
   private prevIntersectName: string = '';
   /** Canvas used for rendering the distance line */
-  private distanceCanvas: HTMLCanvasElement = document.createElement('canvas');
+  private distanceCanvas: HTMLCanvasElement;
   /** Color of the text to be displayed as per dark theme */
   private displayColor: string = 'black';
   /** Mousemove callback to draw dynamic distance line */
@@ -274,7 +281,11 @@ export class ThreeManager {
     // Update TWEEN animations
     this.tweenGroup.update(now);
 
-    if (this.controlsManager.isOverlayLinked())
+    // A fixed overlay keeps its camera, even if it was also linked
+    if (
+      this.controlsManager.isOverlayLinked() &&
+      !this.rendererManager.isFixedOverlay()
+    )
       this.controlsManager.syncOverlayFromMain();
 
     if (this.controlsManager.getOverlayCamera()) {
@@ -1127,6 +1138,44 @@ export class ThreeManager {
    */
   public fixOverlayView(fixed: boolean) {
     this.rendererManager.setFixOverlay(fixed);
+    // Stop the user from moving the camera of a fixed overlay
+    const overlayControls = this.controlsManager.getOverlayControls();
+    if (overlayControls) {
+      overlayControls.enabled = !fixed;
+    }
+    // Remember what the overlay was showing so that it can be refreshed
+    // with a new event without following later changes of the main view.
+    this.fixedOverlayVisibility = fixed
+      ? this.sceneManager.captureVisibilitySnapshot()
+      : undefined;
+  }
+
+  /**
+   * Redraw a fixed overlay once, so that it shows the current event.
+   * The overlay keeps its camera and the visibility it had when it was fixed.
+   * Does nothing if the overlay is not fixed.
+   */
+  public refreshFixedOverlay() {
+    const camera = this.controlsManager.getOverlayCamera();
+    if (
+      !this.rendererManager.isFixedOverlay() ||
+      !this.fixedOverlayVisibility ||
+      !camera
+    ) {
+      return;
+    }
+    const restoreVisibility = this.sceneManager.applyVisibilitySnapshot(
+      this.fixedOverlayVisibility,
+    );
+    try {
+      this.sceneManager.updateLights(camera);
+      this.rendererManager.renderOverlayOnce(
+        this.sceneManager.getScene(),
+        camera,
+      );
+    } finally {
+      restoreVisibility();
+    }
   }
 
   /**
@@ -1692,6 +1741,13 @@ export class ThreeManager {
     renderer.setSize(originalWidth, originalHeight, false);
     this.render();
 
+    this.drawOverlayOnScreenShot(ctxOut, {
+      viewWidth: targetWidth,
+      viewHeight: targetHeight,
+      shiftX,
+      shiftY,
+    });
+
     output.toBlob((blob) => {
       if (!blob) return;
       this.saveBlob(blob, 'screencapture.png');
@@ -1699,13 +1755,61 @@ export class ThreeManager {
   }
 
   /**
+   * Draws the overlay view into a screenshot, if it is shown, over the same
+   * part of the view as it covers on screen.
+   * @param context The 2D context of the screenshot canvas.
+   * @param layout Where the main view ends up in the screenshot.
+   */
+  private drawOverlayOnScreenShot(
+    context: CanvasRenderingContext2D,
+    layout: PictureLayout,
+  ) {
+    const overlayRenderer = this.rendererManager.getOverlayRenderer();
+    if (!overlayRenderer) return;
+
+    const overlayCanvas = overlayRenderer.domElement;
+    if (overlayCanvas.hidden || !overlayCanvas.isConnected) return;
+
+    const viewRect = this.rendererManager
+      .getMainRenderer()
+      .domElement.getBoundingClientRect();
+    const overlayRect = overlayCanvas.getBoundingClientRect();
+    if (
+      !viewRect.width ||
+      !viewRect.height ||
+      !overlayRect.width ||
+      !overlayRect.height
+    ) {
+      return;
+    }
+
+    // The overlay canvas is copied as it is on screen, without rendering it
+    // again: a fixed overlay is a frozen snapshot which can differ from the
+    // live scene. Its renderer preserves the drawing buffer, so this works.
+    const rect = overlayRectInPicture(viewRect, overlayRect, layout);
+    for (const color of overlayBackgroundColors(overlayCanvas)) {
+      context.fillStyle = color;
+      context.fillRect(rect.left, rect.top, rect.width, rect.height);
+    }
+    context.drawImage(
+      overlayCanvas,
+      rect.left,
+      rect.top,
+      rect.width,
+      rect.height,
+    );
+  }
+
+  /**
    * Initialize the VR session.
    * @param xrSessionType Type of the XR session. Either AR or VR.
    * @param onSessionEnded Callback when the VR session ends.
+   * @param onSessionError Callback when the XR session fails to start.
    */
   public initXRSession(
     xrSessionType: XRSessionType,
     onSessionEnded?: () => void,
+    onSessionError?: (error: any) => void,
   ) {
     const xrManager =
       xrSessionType === XRSessionType.VR ? this.vrManager : this.arManager;
@@ -1727,8 +1831,20 @@ export class ThreeManager {
       this.sceneManager.getScene().add(cameraGroup);
     };
 
+    const onXRSessionError = (error: any) => {
+      // The session never started, so undo the renderer setup done above
+      mainRenderer.xr.setAnimationLoop(null);
+      mainRenderer.xr.enabled = false;
+      onSessionError?.(error);
+    };
+
     // Set and initialize the VR session
-    xrManager.setXRSession(mainRenderer, onXRSessionStarted, onSessionEnded);
+    xrManager.setXRSession(
+      mainRenderer,
+      onXRSessionStarted,
+      onSessionEnded,
+      onXRSessionError,
+    );
   }
 
   /**

@@ -166,8 +166,8 @@ http://localhost:4200/#/atlas?<option_1>=<option_1_value>&<option_2>=<option_2_v
 
 Available options are:
 
-   * **file** : path or URL to the event data file you want to load (requires `type` option)
-   * **type** : type of the event data file (for example, `jivexml` or `json`)
+   * **file** : path or URL to the event data file you want to load (requires `type` option, except for `.zip` and `.phnxzip` files)
+   * **type** : type of the event data file (`json`, `jivexml` or `zip`)
    * **config** : path or URL to the config or state file (this is the JSON file you get when you save state from the Phoenix menu)
    * **hideWidgets** : hide all overlay widgets including Phoenix menu and iconbar
 
@@ -188,6 +188,15 @@ Phoenix currently supports loading `.obj`, `.gltf`, `.root`, `.json.gz` and `.js
 #### Usage of GLTF files
 
 [GLTF](https://www.khronos.org/registry/glTF/) defines a language to define 3D scenes as well as the corresponding file formats for storing the data (.gltf or .glb file extensions). Phoenix is able to load GLTF files and display them, but it also uses a couple of extensions that will be described in the following lines.
+
+##### Load a glTF file in Playground
+
+1. On the Phoenix demo page, click **Show** on the **Playground** card.
+2. In the bottom toolbar, click **Import and export options**.
+3. Under **Geometries**, click **Load .gltf/.glb** and select your file.
+4. Close the dialog and expand **Detector** in the Phoenix menu to show or hide the imported parts.
+
+To try this with `LHCb.gltf`, use the light LHCb example from the ROOT-to-glTF exporter linked in the [geometry conversion guide](developers/convert-gdml-to-gltf.md).
 
 ##### Phoenix menu definition in GLTF
 

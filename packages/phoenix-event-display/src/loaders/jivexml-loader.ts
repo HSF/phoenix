@@ -293,8 +293,8 @@ export class JiveXMLLoader extends PhoenixLoader {
           badtrack: [] as string[],
           linewidth: thickTracks ? 20.0 : undefined,
         };
-        if (chi2.length >= i) track.chi2 = chi2[i];
-        if (numDoF.length >= i) track.dof = numDoF[i];
+        if (i < chi2.length) track.chi2 = chi2[i];
+        if (i < numDoF.length) track.dof = numDoF[i];
         if (trackAuthor && i < trackAuthor.length)
           track.author = trackAuthor[i];
 
@@ -306,8 +306,8 @@ export class JiveXMLLoader extends PhoenixLoader {
         track.pT = Math.abs(pT[i]) * 1000; // JiveXML uses GeV
         const momentum = track.pT / Math.sin(theta);
         track.dparams = [
-          d0[i],
-          z0[i],
+          d0[i] * 10.0, // JiveXML uses cm, like the polylines
+          z0[i] * 10.0,
           phi0[i],
           theta,
           Math.sign(pT[i]) / momentum,

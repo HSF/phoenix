@@ -1,4 +1,4 @@
-import { Component, type OnInit } from '@angular/core';
+import { Component, type DoCheck } from '@angular/core';
 import { EventDisplayService } from '../../../services/event-display.service';
 
 @Component({
@@ -7,17 +7,23 @@ import { EventDisplayService } from '../../../services/event-display.service';
   templateUrl: './dark-theme.component.html',
   styleUrls: ['./dark-theme.component.scss'],
 })
-export class DarkThemeComponent implements OnInit {
+export class DarkThemeComponent implements DoCheck {
+  /** If the dark theme is on, as the UI manager has it. */
   darkTheme = false;
 
   constructor(private eventDisplay: EventDisplayService) {}
 
-  ngOnInit(): void {
+  /**
+   * The theme also changes without this component (Shift+T),
+   * so read it from the UI manager on every check.
+   */
+  ngDoCheck(): void {
     this.darkTheme = this.eventDisplay.getUIManager().getDarkTheme();
   }
 
   setDarkTheme() {
-    this.darkTheme = !this.darkTheme;
-    this.eventDisplay.getUIManager().setDarkTheme(this.darkTheme);
+    const ui = this.eventDisplay.getUIManager();
+    this.darkTheme = !ui.getDarkTheme();
+    ui.setDarkTheme(this.darkTheme);
   }
 }

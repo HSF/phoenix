@@ -23,18 +23,33 @@ export class ShareLinkDialogComponent implements AfterViewInit, OnDestroy {
   urlOptions = Object.assign({}, phoenixURLOptions);
   @ViewChild('qrcodeCanvas') qrcodeCanvas: ElementRef<HTMLCanvasElement>;
   private unsubscribe: () => void;
+  private readonly page = new URL(window.location.href);
+  private readonly route = this.page.hash.startsWith('#/')
+    ? new URL(this.page.hash.slice(1), this.page)
+    : this.page;
 
   constructor(
     private dialogRef: MatDialogRef<ShareLinkDialogComponent>,
     private eventDisplay: EventDisplayService,
   ) {
-    const locationHref = window.location.href;
-    const lastIndex =
-      locationHref.lastIndexOf('?') === -1
-        ? locationHref.length
-        : locationHref.lastIndexOf('?');
-
-    this.baseLink = locationHref.slice(0, lastIndex);
+    if (this.route === this.page) {
+      const fragment = new URLSearchParams(this.page.hash.slice(1));
+      if (fragment.has('replay')) {
+        fragment.delete('replay');
+        this.page.hash = fragment.toString();
+      }
+    }
+    this.clearOption('replay');
+    this.clearOption('embed');
+    for (const key of Object.keys(this.urlOptions)) {
+      const value =
+        this.page.searchParams.get(key) ?? this.route.searchParams.get(key);
+      if (value !== null) {
+        this.urlOptions[key] =
+          typeof this.urlOptions[key] === 'boolean' ? value === 'true' : value;
+      }
+    }
+    this.baseLink = this.displayHref();
     this.shareLink = new ActiveVariable(this.baseLink);
     this.embedLink = this.getEmbedLink();
   }
@@ -52,33 +67,51 @@ export class ShareLinkDialogComponent implements AfterViewInit, OnDestroy {
     this.dialogRef.close();
   }
 
+  private clearOption(key: string) {
+    for (const url of [this.page, this.route]) {
+      if (url.searchParams.has(key)) url.searchParams.delete(key);
+    }
+  }
+
+  private displayHref(): string {
+    if (this.route !== this.page) {
+      this.page.hash =
+        this.route.pathname + this.route.search + this.route.hash;
+    }
+    return this.page.href;
+  }
+
   getEmbedLink(urlParametersString: string = '') {
-    return `<iframe src="${this.baseLink}?embed=true${
-      urlParametersString ? '&' : ''
-    }${urlParametersString}"></iframe>`;
+    const url = new URL(this.shareLink.value);
+    new URLSearchParams(urlParametersString).forEach((value, key) => {
+      url.searchParams.set(key, value);
+    });
+    url.searchParams.set('embed', 'true');
+    const iframe = document.createElement('iframe');
+    iframe.src = url.href;
+    return iframe.outerHTML;
   }
 
   setOptionValue(option: string, value: string | boolean) {
     this.urlOptions[option] = value;
-    this.onOptionsChange();
+    this.onOptionsChange([option]);
   }
 
-  onOptionsChange() {
-    const urlParametersString = Object.getOwnPropertyNames(this.urlOptions)
-      .reduce((filteredOptions: string[], option: string) => {
-        if (this.urlOptions[option]) {
-          filteredOptions.push(
-            `${option}=${encodeURIComponent(this.urlOptions[option])}`,
-          );
-        }
-        return filteredOptions;
-      }, [])
-      .join('&');
-
-    this.shareLink.update(
-      this.baseLink + (urlParametersString ? '?' : '') + urlParametersString,
-    );
-    this.embedLink = this.getEmbedLink(urlParametersString);
+  onOptionsChange(keys = Object.keys(this.urlOptions)) {
+    for (const key of keys) {
+      const value = this.urlOptions[key];
+      if (value) {
+        // The URL reader gives an outer query option precedence over a hash-route option.
+        const params = this.page.searchParams.has(key)
+          ? this.page.searchParams
+          : this.route.searchParams;
+        params.set(key, String(value));
+      } else {
+        this.clearOption(key);
+      }
+    }
+    this.shareLink.update(this.displayHref());
+    this.embedLink = this.getEmbedLink();
   }
 
   async toggleViewState(include: boolean) {
@@ -101,7 +134,7 @@ export class ShareLinkDialogComponent implements AfterViewInit, OnDestroy {
     } else {
       this.urlOptions['state'] = '';
     }
-    this.onOptionsChange();
+    this.onOptionsChange(['state']);
   }
 
   copyText(text: string, element: HTMLElement) {

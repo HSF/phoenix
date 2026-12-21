@@ -60,6 +60,21 @@ export class RendererManager {
   }
 
   /**
+   * Render the overlay once, even if it is fixed.
+   * @param scene The event display scene to render.
+   * @param camera Camera for render.
+   */
+  public renderOverlayOnce(scene: Scene, camera: Camera) {
+    const overlayRenderer = this.getOverlayRenderer();
+    if (overlayRenderer && !overlayRenderer.domElement.hidden) {
+      const sceneColor = scene.background;
+      scene.background = null;
+      overlayRenderer.render(scene, camera);
+      scene.background = sceneColor;
+    }
+  }
+
+  /**
    * Set up the renderer with the DOM.
    * @param elementId ID of the wrapper element.
    */
@@ -116,6 +131,9 @@ export class RendererManager {
       canvas: overlayCanvas,
       antialias: false,
       alpha: true,
+      // Keep the drawn frame readable after it is shown, so pictures can copy
+      // the overlay as it is on screen (a fixed overlay is not re-rendered).
+      preserveDrawingBuffer: true,
     });
     this.addRenderer(overlayRenderer);
     this.overlayRenderer = overlayRenderer;

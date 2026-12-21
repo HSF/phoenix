@@ -15,6 +15,20 @@ describe('Cut', () => {
     expect(model).toBeTruthy();
   });
 
+  describe('cutPassed', () => {
+    it('should keep values equal to either bound', () => {
+      // The bounds are what the sliders show, so a value sitting exactly on
+      // one must stay visible, e.g. a track with chi2 = 0 under the default
+      // chi2 range of 0 to 100.
+      const cut = new Cut('chi2', 0, 100);
+
+      expect(cut.cutPassed(0)).toBe(true);
+      expect(cut.cutPassed(100)).toBe(true);
+      expect(cut.cutPassed(-0.1)).toBe(false);
+      expect(cut.cutPassed(100.1)).toBe(false);
+    });
+  });
+
   it('should reset the values', () => {
     model.minValue = 10;
     model.maxValue = 20;

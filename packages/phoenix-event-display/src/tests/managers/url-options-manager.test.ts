@@ -124,6 +124,74 @@ describe('URLOptionsManager', () => {
     expect(urlOptionsManager.getURLOptions()).toBeInstanceOf(URLSearchParams);
   });
 
+  describe('inline session replay links', () => {
+    const originalUrl = window.location.href;
+
+    afterEach(() => {
+      window.history.replaceState(window.history.state, '', originalUrl);
+      jest.useRealTimers();
+    });
+
+    function readLink(url: string) {
+      jest.useFakeTimers();
+      window.history.replaceState(window.history.state, '', url);
+      const prepareFromBase64 = jest.fn().mockResolvedValue(undefined);
+      eventDisplay.getSessionManager = jest
+        .fn()
+        .mockReturnValue({ prepareFromBase64 });
+      eventDisplay.getLoadingManager = jest.fn().mockReturnValue({
+        addLoadListenerWithCheck: (onLoad: () => void) => onLoad(),
+      });
+      const manager = new URLOptionsManager(eventDisplay, configuration);
+      jest.spyOn(manager, 'applyEventOptions').mockImplementation(() => {});
+
+      manager.applyOptions();
+      jest.runOnlyPendingTimers();
+      return { options: manager.getURLOptions(), prepareFromBase64 };
+    }
+
+    it.each([
+      ['legacy query', '/atlas?file=events.json&type=json&replay=%2B%2F8%3D'],
+      ['fragment', '/atlas?file=events.json&type=json#replay=%2B%2F8%3D'],
+      [
+        'fragment overriding a legacy query',
+        '/atlas?file=events.json&type=json&replay=b2xk#replay=%2B%2F8%3D',
+      ],
+      [
+        'legacy query with an empty replay fragment',
+        '/atlas?file=events.json&type=json&replay=%2B%2F8%3D#replay=',
+      ],
+      [
+        'legacy query with a page anchor',
+        '/atlas?file=events.json&type=json&replay=%2B%2F8%3D#section',
+      ],
+      [
+        'hash-route query',
+        '/#/atlas?file=events.json&type=json&replay=%2B%2F8%3D',
+      ],
+      [
+        'fragment serialized by Angular',
+        '/atlas?file=events.json&type=json#replay=+/8=',
+      ],
+    ])('reads the %s and stages the replay once', (_, url) => {
+      const { options, prepareFromBase64 } = readLink(url);
+      expect(options.get('file')).toBe('events.json');
+      expect(options.get('type')).toBe('json');
+      expect(prepareFromBase64).toHaveBeenCalledTimes(1);
+      expect(prepareFromBase64).toHaveBeenCalledWith('+/8=', 'shared link');
+    });
+
+    it('stages a replay from a fragment on a URL without a query', () => {
+      const { prepareFromBase64 } = readLink('/atlas#replay=%2B%2F8%3D');
+      expect(prepareFromBase64).toHaveBeenCalledWith('+/8=', 'shared link');
+    });
+
+    it('ignores a page anchor without an inline replay', () => {
+      const { prepareFromBase64 } = readLink('/atlas#section');
+      expect(prepareFromBase64).not.toHaveBeenCalled();
+    });
+  });
+
   describe('session replay (#883) remote fetch validation', () => {
     it.each(['javascript:alert(1)', 'data:text/json,{}', 'file:///etc/passwd'])(
       'rejects disallowed URL scheme: %s',
@@ -262,6 +330,66 @@ describe('URLOptionsManager', () => {
       expect(infoLoggerAdd).toHaveBeenCalledWith(
         'Could not parse broken.json',
         'Error',
+      );
+    });
+  });
+  describe('applyEventOptions file type', () => {
+    /** Build a manager for the given query string and stub the loaders. */
+    const setUpManager = (query: string) => {
+      const display: any = {
+        getLoadingManager: () => ({
+          addLoadableItem: jest.fn(),
+          itemLoaded: jest.fn(),
+          addLoadListenerWithCheck: jest.fn(),
+        }),
+        getInfoLogger: () => ({ add: jest.fn() }),
+      };
+      window.fetch = jest.fn() as any;
+      const manager: any = new URLOptionsManager(display, configuration);
+      manager.urlOptions = new URLSearchParams(query);
+      for (const handler of [
+        'handleJSONEvent',
+        'handleJiveXMLEvent',
+        'handleZipFileEvents',
+      ]) {
+        jest.spyOn(manager, handler).mockResolvedValue(undefined);
+      }
+      jest.spyOn(console, 'log').mockImplementation(() => {});
+      return manager;
+    };
+
+    it.each(['events.zip', 'events.phnxzip'])(
+      'should load a %s file from the URL without a type',
+      (fileName) => {
+        const manager = setUpManager(`?file=https://example.com/${fileName}`);
+
+        manager.applyEventOptions('default.json', 'json');
+
+        expect(manager.handleZipFileEvents).toHaveBeenCalledWith(
+          `https://example.com/${fileName}`,
+        );
+        expect(manager.handleJSONEvent).not.toHaveBeenCalled();
+      },
+    );
+
+    it('should still use the default event for a non-zip file without a type', () => {
+      const manager = setUpManager('?file=https://example.com/events.json');
+
+      manager.applyEventOptions('default.json', 'json');
+
+      expect(manager.handleJSONEvent).toHaveBeenCalledWith('default.json');
+      expect(manager.handleZipFileEvents).not.toHaveBeenCalled();
+    });
+
+    it('should use the type from the URL over the file extension', () => {
+      const manager = setUpManager(
+        '?file=https://example.com/events.zip&type=jivexml',
+      );
+
+      manager.applyEventOptions('default.json', 'json');
+
+      expect(manager.handleJiveXMLEvent).toHaveBeenCalledWith(
+        'https://example.com/events.zip',
       );
     });
   });

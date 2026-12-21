@@ -51,11 +51,13 @@ export class XRManager {
    * @param renderer Renderer to set the XR session for.
    * @param onSessionStarted Callback to call when the XR session starts.
    * @param onSessionEnded Callback to call when the XR session ends.
+   * @param onSessionError Callback to call when the XR session fails to start.
    */
   public setXRSession(
     renderer: WebGLRenderer,
     onSessionStarted?: () => void,
     onSessionEnded?: () => void,
+    onSessionError?: (error: any) => void,
   ) {
     this.renderer = renderer;
     if (onSessionEnded) this.onSessionEnded = onSessionEnded;
@@ -70,6 +72,7 @@ export class XRManager {
       })
       .catch((error: any) => {
         console.error(`${xrType.toUpperCase()} Error:`, error);
+        onSessionError?.(error);
       });
   }
 

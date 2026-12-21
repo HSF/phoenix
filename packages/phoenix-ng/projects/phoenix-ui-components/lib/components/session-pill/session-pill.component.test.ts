@@ -81,3 +81,97 @@ describe('SessionPillComponent download', () => {
     expect(document.querySelectorAll('a[download]')).toHaveLength(0);
   });
 });
+
+describe('SessionPillComponent copy link', () => {
+  const originalUrl = window.location.href;
+  const originalClipboard = Object.getOwnPropertyDescriptor(
+    navigator,
+    'clipboard',
+  );
+  let writeText: jest.Mock;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    writeText = jest.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+  });
+
+  afterEach(() => {
+    window.history.replaceState(window.history.state, '', originalUrl);
+    if (originalClipboard) {
+      Object.defineProperty(navigator, 'clipboard', originalClipboard);
+    } else {
+      Reflect.deleteProperty(navigator, 'clipboard');
+    }
+    jest.useRealTimers();
+  });
+
+  function copyRecording(cached: string | null, encoded = cached) {
+    const component: SessionPillComponent = Object.assign(
+      Object.create(SessionPillComponent.prototype),
+      {
+        sessionManager: {
+          getCachedSharableBase64: () => cached,
+          getSharableBase64: () => Promise.resolve(encoded),
+        },
+        cdr: { detectChanges: jest.fn() },
+      },
+    );
+    component.onCopyLink();
+  }
+
+  it('keeps the event options and puts a large cached replay entirely in the fragment', () => {
+    const options = new URLSearchParams({
+      file: 'events.json?run=42&tag=A+B',
+      type: 'json',
+      config: 'detector.json',
+      state: '+/8=',
+      hideWidgets: 'true',
+      embed: 'true',
+    });
+    const source = `/atlas?${options}&replay=old-query#replay=old-fragment`;
+    window.history.replaceState(null, '', source);
+    const payload = 'AAAA'.repeat(12000) + '+/8=';
+
+    copyRecording(payload);
+
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const copied = new URL(writeText.mock.calls[0][0]);
+    expect(copied.searchParams.has('replay')).toBe(false);
+    expect(copied.pathname + copied.search).toBe(`/atlas?${options}`);
+    expect(new URLSearchParams(copied.hash.slice(1)).getAll('replay')).toEqual([
+      payload,
+    ]);
+    expect(window.location.href).toBe(window.location.origin + source);
+  });
+
+  it('keeps a hash route and its event options when replacing an old replay', () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/phoenix/?embed=true&replay=old#/atlas?file=events.json&type=json&replay=old#tracks',
+    );
+
+    copyRecording('+/8=');
+
+    expect(writeText).toHaveBeenCalledWith(
+      window.location.origin +
+        '/phoenix/?embed=true#/atlas?file=events.json&type=json&replay=%2B%2F8%3D#tracks',
+    );
+  });
+
+  it('copies a fragment link when encoding finishes after the click', async () => {
+    const source = '/atlas?file=data/run%201.json&type=json';
+    window.history.replaceState(null, '', source);
+    copyRecording(null, '+/8=');
+    expect(writeText).not.toHaveBeenCalled();
+
+    await Promise.resolve();
+    expect(writeText).toHaveBeenCalledWith(
+      window.location.origin + source + '#replay=%2B%2F8%3D',
+    );
+  });
+});

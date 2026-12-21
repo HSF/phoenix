@@ -56,6 +56,8 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
 
   entries = 0;
   mean = 0;
+  /** Finite results that fell outside the axis range and so are not drawn. */
+  outOfRange = 0;
   private sumValues = 0;
   private rawValues: number[] = [];
   private histogram: any;
@@ -226,15 +228,39 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
     );
   }
 
-  /** Add a value and schedule a debounced redraw. */
-  addValue(value: number) {
-    if (!this.histogram) return;
-    if (!this.isInRange(value)) return;
-    this.histogram.Fill(value);
+  /** Remember a raw value for storage, dropping the oldest past the cap. */
+  private keepRaw(value: number) {
     this.rawValues.push(value);
     if (this.rawValues.length > MAX_STORED_VALUES) {
       this.rawValues.shift();
     }
+  }
+
+  /** Short note for the panel about results that the axis range hides. */
+  get outOfRangeNote(): string {
+    const n = this.outOfRange;
+    if (n === 0) return '';
+    const { xmin, xmax } = this.config;
+    const subject = n === 1 ? 'result' : 'results';
+    const verb = n === 1 ? 'is' : 'are';
+    return `${n} ${subject} outside ${xmin} to ${xmax} GeV ${verb} not included`;
+  }
+
+  /** Add a value and schedule a debounced redraw. */
+  addValue(value: number) {
+    if (!this.histogram) return;
+    if (!this.isInRange(value)) {
+      // Finite results the range hides are saved too, so the note survives a
+      // reload. They never reach the histogram, entries or mean.
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        this.outOfRange++;
+        this.keepRaw(value);
+        this.saveToStorage();
+      }
+      return;
+    }
+    this.histogram.Fill(value);
+    this.keepRaw(value);
     this.entries++;
     this.sumValues += value;
     this.mean = this.sumValues / this.entries;
@@ -266,8 +292,9 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
 
   /** Reset histogram after user confirmation. */
   resetHistogram() {
-    if (this.entries === 0) return;
-    if (!confirm(`Clear all ${this.entries} entries? This cannot be undone.`)) {
+    const total = this.entries + this.outOfRange;
+    if (total === 0) return;
+    if (!confirm(`Clear all ${total} entries? This cannot be undone.`)) {
       return;
     }
     this.clearHistogram();
@@ -284,6 +311,7 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
     this.mean = 0;
     this.sumValues = 0;
     this.rawValues = [];
+    this.outOfRange = 0;
 
     this.clearStorage();
 
@@ -371,7 +399,14 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
       // Persisted data can be stale (written under a different range) or hand
       // edited, so re-validate rather than trusting it.
       for (const v of values.slice(-MAX_STORED_VALUES)) {
-        if (!this.isInRange(v as number)) continue;
+        if (!this.isInRange(v as number)) {
+          // Keep finite out-of-range values so the next save does not wipe them.
+          if (typeof v === 'number' && Number.isFinite(v)) {
+            this.outOfRange++;
+            this.rawValues.push(v);
+          }
+          continue;
+        }
         const value = v as number;
         this.histogram.Fill(value);
         this.rawValues.push(value);

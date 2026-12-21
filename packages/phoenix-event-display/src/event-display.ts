@@ -295,9 +295,18 @@ export class EventDisplay {
    * Initialize XR.
    * @param xrSessionType Type of the XR session. Either AR or VR.
    * @param onSessionEnded Callback when the XR session ends.
+   * @param onSessionError Callback when the XR session fails to start.
    */
-  public initXR(xrSessionType: XRSessionType, onSessionEnded?: () => void) {
-    this.graphicsLibrary.initXRSession(xrSessionType, onSessionEnded);
+  public initXR(
+    xrSessionType: XRSessionType,
+    onSessionEnded?: () => void,
+    onSessionError?: (error: any) => void,
+  ) {
+    this.graphicsLibrary.initXRSession(
+      xrSessionType,
+      onSessionEnded,
+      onSessionError,
+    );
   }
 
   /**
@@ -382,6 +391,9 @@ export class EventDisplay {
     this.onDisplayedEventChange.forEach((callback) => callback(eventData));
     // Reload the event data state in Phoenix menu
     this.ui.loadEventFolderPhoenixMenuState();
+    // A fixed overlay only draws again when asked to, so show the new event,
+    // once the menu state and cuts have been applied to it
+    this.graphicsLibrary.refreshFixedOverlay();
     this.triggerStateChange();
   }
 

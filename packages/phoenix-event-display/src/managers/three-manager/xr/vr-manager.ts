@@ -45,14 +45,21 @@ export class VRManager extends XRManager {
    * @param renderer Renderer to set the VR session for.
    * @param onSessionStarted Callback to call when the VR session starts.
    * @param onSessionEnded Callback to call when the VR session ends.
+   * @param onSessionError Callback to call when the VR session fails to start.
    * @override
    */
   public setXRSession(
     renderer: WebGLRenderer,
     onSessionStarted?: () => void,
     onSessionEnded?: () => void,
+    onSessionError?: (error: any) => void,
   ) {
-    super.setXRSession(renderer, onSessionStarted, onSessionEnded);
+    super.setXRSession(
+      renderer,
+      onSessionStarted,
+      onSessionEnded,
+      onSessionError,
+    );
     this.setupVRControls();
   }
 

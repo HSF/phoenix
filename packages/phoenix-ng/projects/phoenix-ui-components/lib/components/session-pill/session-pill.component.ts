@@ -141,7 +141,7 @@ export class SessionPillComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Copy a ?replay=... share link to the clipboard. The base64 is precomputed
+   * Copy a replay link to the clipboard. The base64 is precomputed
    * when recording stops, so the common path writes synchronously inside the
    * click gesture (the async Clipboard API rejects writes that happen after an
    * await, which expires the user activation). Falls back to execCommand.
@@ -162,7 +162,17 @@ export class SessionPillComponent implements OnInit, OnDestroy {
   /** Build the share URL for a base64 payload and copy it to the clipboard. */
   private copyShareLink(base64: string): void {
     const url = new URL(window.location.href);
-    url.searchParams.set('replay', base64);
+    if (url.searchParams.has('replay')) {
+      url.searchParams.delete('replay');
+    }
+    if (url.hash.startsWith('#/')) {
+      // On hash-routed displays, the route and its event options live in the fragment.
+      const route = new URL(url.hash.slice(1), url);
+      route.searchParams.set('replay', base64);
+      url.hash = route.pathname + route.search + route.hash;
+    } else {
+      url.hash = new URLSearchParams({ replay: base64 }).toString();
+    }
     const text = url.toString();
 
     const onCopied = () => {

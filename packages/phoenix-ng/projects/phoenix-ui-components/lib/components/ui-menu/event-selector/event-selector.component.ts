@@ -10,7 +10,9 @@ import { EventDisplayService } from '../../../services/event-display.service';
 export class EventSelectorComponent implements OnInit, OnDestroy {
   // Array containing the keys of the multiple loaded events
   events: string[];
-  private unsubscribe: () => void;
+  // Key of the event shown in the display, so the selector follows it
+  currentEvent: string | null = null;
+  private unsubscribes: (() => void)[] = [];
 
   /** Prevents callbacks on destroyed component */
   private isDestroyed = false;
@@ -18,18 +20,28 @@ export class EventSelectorComponent implements OnInit, OnDestroy {
   constructor(private eventDisplay: EventDisplayService) {}
 
   ngOnInit() {
-    this.unsubscribe = this.eventDisplay.listenToLoadedEventsChange(
-      (events) => {
+    this.unsubscribes.push(
+      this.eventDisplay.listenToLoadedEventsChange((events) => {
         if (!this.isDestroyed) {
           this.events = events;
+          this.currentEvent = this.eventDisplay.getCurrentEventKey();
         }
-      },
+      }),
+    );
+    // The event can also be changed without this selector (keyboard
+    // shortcuts, the event browser, cycling through events)
+    this.unsubscribes.push(
+      this.eventDisplay.listenToDisplayedEventChange(() => {
+        if (!this.isDestroyed) {
+          this.currentEvent = this.eventDisplay.getCurrentEventKey();
+        }
+      }),
     );
   }
 
   ngOnDestroy() {
     this.isDestroyed = true;
-    this.unsubscribe?.();
+    this.unsubscribes.forEach((unsubscribe) => unsubscribe?.());
   }
 
   changeEvent(selected: any) {

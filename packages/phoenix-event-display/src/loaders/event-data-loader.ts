@@ -24,8 +24,8 @@ export interface EventDataLoader {
   /** Get collection names grouped by object type. */
   getCollections(): { [key: string]: string[] };
 
-  /** Get all objects in a collection by name. */
-  getCollection(collectionName: string): any;
+  /** Get all objects in a collection by name, optionally of one event data type. */
+  getCollection(collectionName: string, eventDataType?: string): any;
 
   /** Get metadata for the current event. */
   getEventMetadata(): any[];
@@ -35,6 +35,7 @@ export interface EventDataLoader {
     label: string,
     collection: string,
     indexInCollection: number,
+    eventDataType?: string,
   ): string;
 
   /** Get the labels object. */

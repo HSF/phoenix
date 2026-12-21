@@ -143,4 +143,22 @@ describe('RKHelper', () => {
     expect(out[0][1]).toBeCloseTo(0);
     expect(out[0][2]).toBeCloseTo(0);
   });
+
+  it('should start the extrapolation at the perigee given by d0 and z0', () => {
+    // Straight track along +x (phi = 0, theta = pi/2) with d0 = 5 mm and
+    // z0 = 100 mm. Its perigee is (-d0 sin(phi), d0 cos(phi), z0) = (0, 5, 100).
+    const pos = RKHelper.extrapolateTrackPositions({
+      dparams: [5, 100, 0, Math.PI / 2, 0],
+    });
+
+    expect(pos[0][0]).toBeCloseTo(0);
+    expect(pos[0][1]).toBeCloseTo(5);
+    expect(pos[0][2]).toBeCloseTo(100);
+
+    // A straight track keeps its d0 and z0 all the way out
+    const end = pos[pos.length - 1];
+    expect(end[0]).toBeGreaterThan(1000);
+    expect(end[1]).toBeCloseTo(5);
+    expect(end[2]).toBeCloseTo(100);
+  });
 });

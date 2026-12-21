@@ -154,6 +154,57 @@ describe('ColorManager', () => {
     expect(jetMaterial.uniforms.jetColor.value.getHexString()).toBe('0adb2d');
   });
 
+  describe('colorObjectsByComputedColor', () => {
+    /** Put the objects in a collection of a scene and get a manager for it. */
+    const setUp = (...objects: (Mesh | Group)[]) => {
+      const scene = new Scene();
+      const collection = new Group();
+      collection.name = 'TestCollection';
+      collection.add(...objects);
+      scene.add(collection);
+      return new ColorManager({
+        getScene: () => scene,
+      } as unknown as SceneManager);
+    };
+
+    it('should give all parts of an object the same color', () => {
+      // A track is a group of a tube and a line inside it.
+      const tube = new Mesh(
+        new BufferGeometry(),
+        new MeshPhongMaterial({ color: 0xff0000 }),
+      );
+      const line = new Line(
+        new BufferGeometry(),
+        new LineBasicMaterial({ color: 0xff0000 }),
+      );
+      const track = new Group();
+      track.add(tube, line);
+
+      let objectIndex = 0;
+      const colors = ['#0adb2d', '#2d0adb'];
+      setUp(track).colorObjectsByComputedColor(
+        'TestCollection',
+        () => colors[objectIndex++],
+      );
+
+      expect(objectIndex).toBe(1);
+      expect(tube.material.color.getHexString()).toBe('0adb2d');
+      expect(line.material.color.getHexString()).toBe('0adb2d');
+    });
+
+    it('should color objects drawn with a shader material', () => {
+      const jetMaterial = new ShaderMaterial({
+        uniforms: { jetColor: { value: new Color(0x2194ce) } },
+      });
+
+      setUp(
+        new Mesh(new BufferGeometry(), jetMaterial),
+      ).colorObjectsByComputedColor('TestCollection', () => '#0adb2d');
+
+      expect(jetMaterial.uniforms.jetColor.value.getHexString()).toBe('0adb2d');
+    });
+  });
+
   describe('colorTracksByVertex', () => {
     it('should color tracks by vertex when linkedTracks is a 2D array', () => {
       const scene = new Scene();

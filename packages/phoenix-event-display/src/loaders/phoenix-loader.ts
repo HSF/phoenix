@@ -130,14 +130,19 @@ export class PhoenixLoader implements EventDataLoader {
   /**
    * Get the collection with the given collection name from the event data.
    * @param collectionName Name of the collection to get.
+   * @param eventDataType Optional event data type to restrict lookup.
    * @returns An object containing the collection.
    */
-  public getCollection(collectionName: string): any {
+  public getCollection(collectionName: string, eventDataType?: string): any {
     if (!this.eventData) {
       return null;
     }
 
     const data = this.eventData as Record<string, any>;
+
+    if (eventDataType !== undefined) {
+      return data[eventDataType]?.[collectionName] ?? null;
+    }
 
     for (const objectType in data) {
       if (data[objectType]) {
@@ -577,26 +582,30 @@ export class PhoenixLoader implements EventDataLoader {
    * @param label Label to be saved.
    * @param collection Collection the event object is a part of.
    * @param indexInCollection Event object's index in collection.
+   * @param eventDataType Optional event data type to restrict lookup.
    * @returns A unique label ID string.
    */
   public addLabelToEventObject(
     label: string,
     collection: string,
     indexInCollection: number,
+    eventDataType?: string,
   ): string {
     const data = this.eventData as Record<string, any>;
-    for (const eventDataType in data) {
-      if (data?.[eventDataType]?.[collection]) {
-        this.labelsObject[eventDataType] =
-          this.labelsObject[eventDataType] || {};
-        this.labelsObject[eventDataType][collection] =
-          this.labelsObject[eventDataType][collection] || {};
-
-        this.labelsObject[eventDataType][collection][indexInCollection] = label;
-        const tmp = data[eventDataType][collection][indexInCollection];
-        tmp.labelText = label;
-        return getLabelTitle(eventDataType, collection, indexInCollection);
-      }
+    const type =
+      eventDataType !== undefined
+        ? eventDataType
+        : Object.keys(data ?? {}).find((t) => data?.[t]?.[collection]);
+    const target = type
+      ? data?.[type]?.[collection]?.[indexInCollection]
+      : undefined;
+    if (type && target) {
+      this.labelsObject[type] = this.labelsObject[type] || {};
+      this.labelsObject[type][collection] =
+        this.labelsObject[type][collection] || {};
+      this.labelsObject[type][collection][indexInCollection] = label;
+      target.labelText = label;
+      return getLabelTitle(type, collection, indexInCollection);
     }
     return 'Unknown';
   }

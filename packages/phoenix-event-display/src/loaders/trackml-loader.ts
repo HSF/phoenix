@@ -149,7 +149,9 @@ export class TrackmlLoader extends PhoenixLoader {
       const truthEntries = Object.values(this.truthData) as string[][];
       const stepSize = Math.max(1, Math.floor(truthEntries.length / 10));
       const infoEl =
-        typeof document !== 'undefined' ? document.getElementById('info') : null;
+        typeof document !== 'undefined'
+          ? document.getElementById('info')
+          : null;
 
       for (let i = 0; i < truthEntries.length; i++) {
         const entry = truthEntries[i];
@@ -165,9 +167,7 @@ export class TrackmlLoader extends PhoenixLoader {
         }
         if (infoEl && i % stepSize === 0) {
           infoEl.innerHTML =
-            'Processed ' +
-            (100 * i) / truthEntries.length +
-            '% of event data.';
+            'Processed ' + (100 * i) / truthEntries.length + '% of event data.';
         }
       }
     }
