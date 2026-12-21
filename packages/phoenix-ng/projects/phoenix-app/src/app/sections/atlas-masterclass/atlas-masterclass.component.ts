@@ -12,6 +12,8 @@ import {
   JiveXMLLoader,
   StateManager,
   ATLAS_MASTERCLASS_CONFIG,
+  ATLAS_WIDE_HISTOGRAM,
+  type HistogramConfig,
   type MasterclassConfig,
 } from 'phoenix-event-display';
 import type { Configuration } from 'phoenix-event-display';
@@ -64,6 +66,9 @@ export class AtlasMasterclassComponent implements OnInit, OnDestroy {
 
   /** ATLAS Z-path masterclass config (electron, muon, photon tags). */
   masterclassConfig: MasterclassConfig = ATLAS_MASTERCLASS_CONFIG;
+
+  /** 0 to 200 GeV, so J/psi, Z and Higgs candidates all show up. */
+  histogramConfig: HistogramConfig = ATLAS_WIDE_HISTOGRAM;
 
   /** Prevents callbacks on destroyed component. */
   private isDestroyed = false;

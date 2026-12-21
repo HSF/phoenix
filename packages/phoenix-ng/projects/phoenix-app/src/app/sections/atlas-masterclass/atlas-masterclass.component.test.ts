@@ -66,4 +66,10 @@ describe('AtlasMasterclassComponent', () => {
     expect(component.masterclassConfig.title).toContain('Masterclass');
     expect(component.masterclassConfig.particleTags.length).toBeGreaterThan(0);
   });
+
+  it('should show 0 to 200 GeV in the histogram', () => {
+    // Wide enough for J/psi, Z and Higgs candidates
+    expect(component.histogramConfig.xmin).toBe(0);
+    expect(component.histogramConfig.xmax).toBe(200);
+  });
 });
