@@ -1,0 +1,6 @@
+# Check out text files with LF on every platform, so that Prettier (which
+# expects LF) passes on Windows, where Git defaults to core.autocrlf=true.
+* text=auto eol=lf
+
+# Geometry files are stored with CRLF line endings; leave them byte-for-byte.
+*.obj -text
