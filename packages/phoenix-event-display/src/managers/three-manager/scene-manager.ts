@@ -97,7 +97,6 @@ export class SceneManager {
   constructor(ignoreList: string[], useCameraLight: boolean = true) {
     this.getScene();
     this.ignoreList = ignoreList;
-    this.axis = new Object3D();
     this.setLights(useCameraLight);
   }
 
@@ -711,7 +710,9 @@ export class SceneManager {
 
       this.scene.add(this.axisLabels);
     }
-    this.axisLabels.visible = visible;
+    if (this.axisLabels) {
+      this.axisLabels.visible = visible;
+    }
   }
 
   /**
