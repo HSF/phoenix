@@ -3,6 +3,7 @@
  */
 import { Group, Scene } from 'three';
 import { JiveXMLLoader } from '../../loaders/jivexml-loader';
+import { Cut } from '../../lib/models/cut.model';
 import { PhoenixObjects } from '../../loaders/objects/phoenix-objects';
 import { ColorManager } from '../../managers/three-manager/color-manager';
 import { type SceneManager } from '../../managers/three-manager/scene-manager';
@@ -55,6 +56,37 @@ describe('JiveXMLLoader', () => {
       // JiveXML writes d0 = 0.1 cm and z0 = 1.0 cm
       expect(forward.dparams[0]).toBeCloseTo(1.0);
       expect(forward.dparams[1]).toBeCloseTo(10.0);
+    });
+  });
+
+  describe('getTracks without chi2 and numDoF', () => {
+    it('should keep the default chi2 and dof of every track', () => {
+      // Some JiveXML collections carry no chi2 or numDoF arrays at all.
+      const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">
+        <Track count="2" storeGateKey="SomeTracks">
+          <pt>10.0 10.0</pt>
+          <d0>0.1 0.1</d0>
+          <z0>1.0 1.0</z0>
+          <phi0>0.5 0.5</phi0>
+          <cotTheta>1.0 -1.0</cotTheta>
+        </Track>
+      </Event>`;
+
+      const loader = new JiveXMLLoader();
+      loader.process(xml);
+      const tracks = loader.getEventData().Tracks.SomeTracks;
+
+      expect(tracks.map((track: any) => track.chi2)).toEqual([0, 0]);
+      expect(tracks.map((track: any) => track.dof)).toEqual([0, 0]);
+
+      // A cut drops an object whose field is undefined, so a track left with
+      // an undefined chi2 or dof disappears from the display.
+      const chi2Cut = new Cut('chi2', 0, 100);
+      const dofCut = new Cut('dof', 0, 100);
+      tracks.forEach((track: any) => {
+        expect(chi2Cut.cutPassed(track.chi2)).toBe(true);
+        expect(dofCut.cutPassed(track.dof)).toBe(true);
+      });
     });
   });
 
