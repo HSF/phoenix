@@ -72,7 +72,9 @@ export class RKHelper {
       phi,
     ).normalize();
 
-    const startPos = CoordinateHelper.sphericalToCartesian(d0, theta, phi);
+    // Start at the perigee: d0 is the signed transverse distance from the
+    // beam line, perpendicular to phi, and z0 is the z of that point.
+    const startPos = new Vector3(-d0 * Math.sin(phi), d0 * Math.cos(phi), z0);
 
     // Wipe existing positions
     const positions: number[][] = [];
