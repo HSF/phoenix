@@ -36,6 +36,12 @@ describe('ConfigSliderComponent', () => {
     expect(component.onChange.emit).toHaveBeenCalledWith(100);
   });
 
+  it('should emit zero as a valid value', () => {
+    const emit = jest.spyOn(component.onChange, 'emit');
+    component.onValueChange(0);
+    expect(emit).toHaveBeenCalledWith(0);
+  });
+
   it('should not change value if undefined', () => {
     jest.spyOn(component.onChange, 'emit');
     component.onValueChange(undefined);

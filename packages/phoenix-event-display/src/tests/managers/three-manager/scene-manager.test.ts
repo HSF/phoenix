@@ -283,6 +283,13 @@ describe('SceneManager', () => {
       sceneManager.setGeometryOpacity(object, undefined);
     });
 
+    it('should set the opacity of an object to zero', () => {
+      sceneManager.setGeometryOpacity(object, 0.5);
+      sceneManager.setGeometryOpacity(object, 0);
+
+      expect(object.material.opacity).toBe(0);
+    });
+
     it('should change color of an OBJ geometry', () => {
       const newColor = new Color('red');
       sceneManager.changeObjectColor(object, newColor);
