@@ -17,7 +17,7 @@
     "prettier": "prettier --config ../../.prettierrc --ignore-path ../../.prettierignore",
     "prettier:check": "yarn prettier --check .",
     "prettier:write": "yarn prettier --write .",
-    "eslint": "eslint projects/**/*.ts",
+    "eslint": "eslint \"projects/**/*.ts\"",
     "eslint:fix": "yarn eslint --fix",
     "deploy": "yarn generate:version && mv ../../docs/api-docs ../../api-docs && ng build phoenix-app --configuration production,ghpages && cp ../../docs/index.html ../../docs/404.html && mv ../../api-docs ../../docs/api-docs",
     "version": "yarn deploy",
