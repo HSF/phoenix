@@ -349,6 +349,7 @@ describe('PhoenixObjects', () => {
       phi: 0.5,
       eta: -2.0,
       z: -3600,
+      uuid: 'test-neg-z',
     }) as Mesh;
 
     expect(caloCellObject.position.z).toBeLessThan(0);
