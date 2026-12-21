@@ -66,6 +66,10 @@ export class TracksMesh extends BufferGeometry {
     color: ColorRepresentation,
     linewidth: number = 1.0,
   ) {
+    if (!points || points.length === 0) {
+      return -1;
+    }
+
     const id = this.next_track_id++;
 
     const col = new Color(color);
@@ -83,24 +87,26 @@ export class TracksMesh extends BufferGeometry {
       this.track_id.push(id, id);
       this.colors.push(col.r, col.g, col.b);
       this.colors.push(col.r, col.g, col.b);
-      this.colors.push(col.r, col.g, col.b);
       this.linewidths.push(linewidth, linewidth);
       this.counter.push(i / points.length, i / points.length);
 
       if (i < points.length - 1) {
+        // `previous` of the next point and `next` of this one, once per
+        // vertex of the pair.
+        const q = points[i + 1];
         this.previous.push(p.x, p.y, p.z);
         this.previous.push(p.x, p.y, p.z);
+        this.next.push(q.x, q.y, q.z);
+        this.next.push(q.x, q.y, q.z);
         this.indices_array.push(n, n + 1, n + 2);
         this.indices_array.push(n + 2, n + 1, n + 3);
-      } else if (i > 0) {
-        this.next.push(p.x, p.y, p.z);
-        this.next.push(p.x, p.y, p.z);
       }
     }
 
-    const i = points.length - 1;
-    this.next.push(points[i].x, points[i].y, points[i].z);
-    this.next.push(points[i].x, points[i].y, points[i].z);
+    // The last point has no successor, so it is its own `next`.
+    const last = points[points.length - 1];
+    this.next.push(last.x, last.y, last.z);
+    this.next.push(last.x, last.y, last.z);
 
     //this.process()
     return id;
@@ -110,58 +116,29 @@ export class TracksMesh extends BufferGeometry {
    * Process the track mesh.
    */
   process() {
-    if (
-      !this._attributes ||
-      this._attributes.position.count !== this.positions.length
-    ) {
-      this._attributes = {
-        position: new BufferAttribute(new Float32Array(this.positions), 3),
-        previous: new BufferAttribute(new Float32Array(this.previous), 3),
-        next: new BufferAttribute(new Float32Array(this.next), 3),
-        side: new BufferAttribute(new Float32Array(this.side), 1),
-        track_id: new BufferAttribute(new Int32Array(this.track_id), 1),
-        color: new BufferAttribute(new Float32Array(this.colors), 3),
-        linewidth: new BufferAttribute(new Float32Array(this.linewidths), 1),
-        counter: new BufferAttribute(new Float32Array(this.counter), 1),
-        index: new BufferAttribute(new Uint32Array(this.indices_array), 1),
-      };
-    } else {
-      (this._attributes.position as BufferAttribute).copyArray(
-        new Float32Array(this.positions),
-      );
-      this._attributes.position.needsUpdate = true;
-      (this._attributes.previous as BufferAttribute).copyArray(
-        new Float32Array(this.previous),
-      );
-      this._attributes.previous.needsUpdate = true;
-      (this._attributes.next as BufferAttribute).copyArray(
-        new Float32Array(this.next),
-      );
-      this._attributes.next.needsUpdate = true;
-      (this._attributes.side as BufferAttribute).copyArray(
-        new Float32Array(this.side),
-      );
-      this._attributes.side.needsUpdate = true;
-      (this._attributes.track_id as BufferAttribute).copyArray(
-        new Int32Array(this.track_id),
-      );
-      this._attributes.track_id.needsUpdate = true;
-      (this._attributes.color as BufferAttribute).copyArray(
-        new Float32Array(this.colors),
-      );
-      this._attributes.color.needsUpdate = true;
-      (this._attributes.linewidth as BufferAttribute).copyArray(
-        new Float32Array(this.linewidths),
-      );
-      this._attributes.linewidth.needsUpdate = true;
-      (this._attributes.counter as BufferAttribute).copyArray(
-        new Float32Array(this.counter),
-      );
-      this._attributes.counter.needsUpdate = true;
-      (this._attributes.index as BufferAttribute).copyArray(
-        new Uint32Array(this.indices_array),
-      );
-      this._attributes.index.needsUpdate = true;
+    const arrays = {
+      position: [new Float32Array(this.positions), 3],
+      previous: [new Float32Array(this.previous), 3],
+      next: [new Float32Array(this.next), 3],
+      side: [new Float32Array(this.side), 1],
+      track_id: [new Int32Array(this.track_id), 1],
+      color: [new Float32Array(this.colors), 3],
+      linewidth: [new Float32Array(this.linewidths), 1],
+      counter: [new Float32Array(this.counter), 1],
+      index: [new Uint32Array(this.indices_array), 1],
+    } as const;
+
+    this._attributes = this._attributes || {};
+    for (const [name, [array, itemSize]] of Object.entries(arrays)) {
+      const existing = this._attributes[name] as BufferAttribute | undefined;
+      // Reuse a buffer only if this attribute's own length is unchanged: the
+      // index length depends on the number of tracks, not just the vertices.
+      if (existing && existing.array.length === array.length) {
+        existing.copyArray(array);
+        existing.needsUpdate = true;
+      } else {
+        this._attributes[name] = new BufferAttribute(array, itemSize);
+      }
     }
 
     this.setAttribute('position', this._attributes.position);
@@ -227,7 +204,7 @@ const tracks_vert = [
   '}',
 ].join('\n');
 
-/** Custom fragment shadre for track. */
+/** Custom fragment shader for track. */
 const tracks_frag = [
   'uniform float progress;',
   'varying vec3 v_color;',
@@ -245,6 +222,10 @@ const tracks_frag = [
 export class TracksMaterial extends ShaderMaterial {
   /** If the material is of track. */
   isTracksMaterial: boolean;
+  /** Resolution for track line rendering. */
+  resolution: Vector2;
+  /** Progress threshold for track animation. */
+  progress: number;
 
   static get type() {
     return 'TracksMaterial';
@@ -265,7 +246,7 @@ export class TracksMaterial extends ShaderMaterial {
         },
       ),
       vertexShader: tracks_vert,
-      fragmentShader: tracks_vert,
+      fragmentShader: tracks_frag,
     });
     this.isTracksMaterial = true;
 
