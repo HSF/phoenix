@@ -34,6 +34,11 @@ import { EffectsManager } from './effects-manager';
 import { StateManager } from '../state-manager';
 import { LoadingManager } from '../loading-manager';
 import { ActiveVariable } from '../../helpers/active-variable';
+import {
+  type PictureLayout,
+  overlayBackgroundColors,
+  overlayRectInPicture,
+} from '../../helpers/screenshot-overlay';
 import { ColorManager } from './color-manager';
 import { XRManager, XRSessionType } from './xr/xr-manager';
 import { VRManager } from './xr/vr-manager';
@@ -1692,10 +1697,63 @@ export class ThreeManager {
     renderer.setSize(originalWidth, originalHeight, false);
     this.render();
 
+    this.drawOverlayOnScreenShot(ctxOut, {
+      viewWidth: targetWidth,
+      viewHeight: targetHeight,
+      shiftX,
+      shiftY,
+    });
+
     output.toBlob((blob) => {
       if (!blob) return;
       this.saveBlob(blob, 'screencapture.png');
     });
+  }
+
+  /**
+   * Draws the overlay view into a screenshot, if it is shown, over the same
+   * part of the view as it covers on screen.
+   * @param context The 2D context of the screenshot canvas.
+   * @param layout Where the main view ends up in the screenshot.
+   */
+  private drawOverlayOnScreenShot(
+    context: CanvasRenderingContext2D,
+    layout: PictureLayout,
+  ) {
+    const overlayRenderer = this.rendererManager.getOverlayRenderer();
+    if (!overlayRenderer) return;
+
+    const overlayCanvas = overlayRenderer.domElement;
+    if (overlayCanvas.hidden || !overlayCanvas.isConnected) return;
+
+    const viewRect = this.rendererManager
+      .getMainRenderer()
+      .domElement.getBoundingClientRect();
+    const overlayRect = overlayCanvas.getBoundingClientRect();
+    if (
+      !viewRect.width ||
+      !viewRect.height ||
+      !overlayRect.width ||
+      !overlayRect.height
+    ) {
+      return;
+    }
+
+    // The overlay canvas is copied as it is on screen, without rendering it
+    // again: a fixed overlay is a frozen snapshot which can differ from the
+    // live scene. Its renderer preserves the drawing buffer, so this works.
+    const rect = overlayRectInPicture(viewRect, overlayRect, layout);
+    for (const color of overlayBackgroundColors(overlayCanvas)) {
+      context.fillStyle = color;
+      context.fillRect(rect.left, rect.top, rect.width, rect.height);
+    }
+    context.drawImage(
+      overlayCanvas,
+      rect.left,
+      rect.top,
+      rect.width,
+      rect.height,
+    );
   }
 
   /**
