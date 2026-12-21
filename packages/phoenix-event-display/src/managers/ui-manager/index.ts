@@ -597,12 +597,15 @@ export class UIManager {
         // This contains the names of the labels, but not their colours.
         for (const eventDataType of Object.keys(labelsObject)) {
           for (const collection of Object.keys(labelsObject[eventDataType])) {
-            const collectionObject = eventDataLoader.getCollection(collection);
+            const collectionObject = eventDataLoader.getCollection(
+              collection,
+              eventDataType,
+            );
             if (!collectionObject) {
-              console.log(
-                'WARNING - cannot find ',
+              console.warn(
+                'Skipping labels for a collection not in the current event:',
+                eventDataType,
                 collection,
-                ' in eventDataLoader. Skipping.',
               );
               continue;
             }

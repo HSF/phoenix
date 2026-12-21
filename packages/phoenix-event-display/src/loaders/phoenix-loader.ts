@@ -130,14 +130,19 @@ export class PhoenixLoader implements EventDataLoader {
   /**
    * Get the collection with the given collection name from the event data.
    * @param collectionName Name of the collection to get.
+   * @param eventDataType Optional event data type to restrict lookup.
    * @returns An object containing the collection.
    */
-  public getCollection(collectionName: string): any {
+  public getCollection(collectionName: string, eventDataType?: string): any {
     if (!this.eventData) {
       return null;
     }
 
     const data = this.eventData as Record<string, any>;
+
+    if (eventDataType !== undefined) {
+      return data[eventDataType]?.[collectionName] ?? null;
+    }
 
     for (const objectType in data) {
       if (data[objectType]) {

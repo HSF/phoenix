@@ -169,6 +169,13 @@ describe('PhoenixLoader', () => {
       'Tracks > shared > 0',
     );
     expect(loader.getLabelsObject().Tracks.shared[0]).toBe('tLabel');
+
+    // getCollection follows the same rules
+    expect(loader.getCollection('shared', 'Vertices')[0].pos).toEqual([
+      1, 1, 1,
+    ]);
+    expect(loader.getCollection('shared', 'Jets')).toBeNull();
+    expect(loader.getCollection('shared')[0].pos).toEqual([0, 0, 0]);
   });
 
   describe('jet magnitude cuts', () => {

@@ -35,18 +35,21 @@ describe('UIManager loadLabelsFile eventDataType', () => {
 
     expect(addLabelSpy).toHaveBeenCalledTimes(1);
     expect(addLabelSpy).toHaveBeenCalledWith('Vertices > shared > 0');
+    // The label is drawn on the vertex, not on the track sharing its
+    // collection name.
+    expect(three.addLabelToObject).toHaveBeenCalledTimes(1);
     expect(three.addLabelToObject).toHaveBeenCalledWith(
       'vertexLabel',
-      'track-uuid',
+      'vertex-uuid',
       'Vertices > shared > 0',
     );
     expect(loader.getLabelsObject().Vertices.shared[0]).toBe('vertexLabel');
+    expect(loader.getLabelsObject().Tracks).toBeUndefined();
     expect(loader.getLabelsObject().Jets).toBeUndefined();
     expect(warnSpy).toHaveBeenCalledWith(
-      'Skipping label with no target in the current event:',
+      'Skipping labels for a collection not in the current event:',
       'Jets',
       'shared',
-      '0',
     );
 
     warnSpy.mockRestore();
