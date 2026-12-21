@@ -22,6 +22,7 @@
         icon="move-lock"
         [matTooltip]="(overlayViewFixed ? 'Restore' : 'Fix') + ' overlay view'"
         [active]="overlayViewFixed"
+        [disabled]="overlayViewLinked"
         (click)="fixOverlayView()"
       >
       </app-menu-toggle>
@@ -33,6 +34,7 @@
           (orthographicView ? 'orthographic' : 'perspective') +
           ' view'
         "
+        [disabled]="overlayViewFixed"
         (click)="switchOverlayView()"
       >
       </app-menu-toggle>
@@ -44,6 +46,7 @@
           (overlayViewLinked ? 'UnLink' : 'Link') + ' overlay view to main'
         "
         [active]="overlayViewLinked"
+        [disabled]="overlayViewFixed"
         (click)="LinkOverlayView()"
       >
       </app-menu-toggle>
@@ -52,6 +55,7 @@
         class="overlay-view-control"
         icon="arrow-path-pointing-out"
         [matTooltip]="'Switch Windows'"
+        [disabled]="overlayViewFixed"
         (click)="switchContexts()"
       >
       </app-menu-toggle>
@@ -60,6 +64,7 @@
         class="overlay-view-control"
         icon="arrow-path-rounded"
         [matTooltip]="'Sync Overlay from Main'"
+        [disabled]="overlayViewFixed || overlayViewLinked"
         (click)="syncOverlayFromMain()"
       >
       </app-menu-toggle>
