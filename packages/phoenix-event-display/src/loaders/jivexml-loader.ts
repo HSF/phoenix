@@ -293,8 +293,8 @@ export class JiveXMLLoader extends PhoenixLoader {
           badtrack: [] as string[],
           linewidth: thickTracks ? 20.0 : undefined,
         };
-        if (chi2.length >= i) track.chi2 = chi2[i];
-        if (numDoF.length >= i) track.dof = numDoF[i];
+        if (i < chi2.length) track.chi2 = chi2[i];
+        if (i < numDoF.length) track.dof = numDoF[i];
         if (trackAuthor && i < trackAuthor.length)
           track.author = trackAuthor[i];
 
