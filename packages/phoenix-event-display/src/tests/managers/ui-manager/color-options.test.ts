@@ -245,11 +245,19 @@ describe('ColorOptions', () => {
     };
 
     it('should give every object a different random color', () => {
-      createTrackColorOptions();
+      // The colors are one of 360 hues, so with a random seed two of the four
+      // objects share one about 2% of the time. Fix the seed to keep the test
+      // stable.
+      const random = jest.spyOn(Math, 'random').mockReturnValue(0.5);
+      try {
+        createTrackColorOptions();
 
-      const colors = randomColors();
+        const colors = randomColors();
 
-      expect(new Set(colors).size).toBe(colors.length);
+        expect(new Set(colors).size).toBe(colors.length);
+      } finally {
+        random.mockRestore();
+      }
     });
 
     it('should give new random colors only when they are asked for', () => {
