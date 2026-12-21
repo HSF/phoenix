@@ -440,7 +440,7 @@ export class SceneManager {
         if (child.userData) {
           for (const filter of filters) {
             const value = child.userData[filter.field];
-            if (value) {
+            if (value !== undefined && value !== null) {
               if (filter.cutPassed(value)) {
                 child.visible = true;
               } else {
