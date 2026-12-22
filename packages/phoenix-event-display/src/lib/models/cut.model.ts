@@ -74,6 +74,39 @@ export class Cut {
     this.ensureNumericValues();
   }
 
+  /**
+   * Widen the cut so that its range covers the given values, without ever
+   * narrowing it. The defaults are widened too, so that "Reset cuts" restores
+   * a range which filters nothing.
+   *
+   * A default range is meant to pass every value of the collection it belongs
+   * to. When it does not, applying any cut on that collection silently hides
+   * the values outside it, and no slider bound lets the user bring them back.
+   * @param values Values the cut is going to be applied to.
+   */
+  includeValues(values: number[]) {
+    for (const value of values) {
+      if (!Number.isFinite(value)) {
+        continue;
+      }
+      if (value < this.minValue) {
+        this.minValue = value;
+        this.defaultMinValue = value;
+      }
+      if (value > this.maxValue) {
+        this.maxValue = value;
+        this.defaultMaxValue = value;
+      }
+    }
+
+    // The range slider takes its bounds when it is built, so it only needs
+    // them refreshed if the cut was already shown once.
+    if (this.configRangeSlider) {
+      this.configRangeSlider.min = this.minValue;
+      this.configRangeSlider.max = this.maxValue;
+    }
+  }
+
   /** Enable/disable upper cut */
   enableMaxCut(check: boolean) {
     this.maxCutActive = check;

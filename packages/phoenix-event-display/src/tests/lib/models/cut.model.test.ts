@@ -269,3 +269,57 @@ describe('Cut default bounds survive clone and fromJSON', () => {
     expect(restored.maxCutActive).toBe(false);
   });
 });
+
+describe('Cut.includeValues', () => {
+  it('should widen the range to cover the values', () => {
+    // CaloCluster energy is in MeV, so the configured 0 to 10000 MeV range
+    // stops at 10 GeV, well below the clusters a real event contains.
+    const cut = new Cut('energy', 0, 10000);
+
+    expect(cut.cutPassed(856700)).toBe(false);
+
+    cut.includeValues([2231, 856700, -1672]);
+
+    expect(cut.minValue).toBe(-1672);
+    expect(cut.maxValue).toBe(856700);
+    expect(cut.cutPassed(856700)).toBe(true);
+  });
+
+  it('should leave a range which already covers the values alone', () => {
+    const cut = new Cut('phi', -3.14, 3.14, 0.01);
+
+    cut.includeValues([-3.129, 0, 3.128]);
+
+    expect(cut.minValue).toBe(-3.14);
+    expect(cut.maxValue).toBe(3.14);
+  });
+
+  it('should widen the defaults so that reset does not cut again', () => {
+    const cut = new Cut('energy', 0, 10000);
+
+    cut.includeValues([856700]);
+    cut.reset();
+
+    expect(cut.maxValue).toBe(856700);
+    expect(cut.cutPassed(856700)).toBe(true);
+  });
+
+  it('should ignore values which are not numbers', () => {
+    const cut = new Cut('et', 0, 10000);
+
+    cut.includeValues([undefined, NaN, Infinity, '588.594' as any]);
+
+    expect(cut.minValue).toBe(0);
+    expect(cut.maxValue).toBe(10000);
+  });
+
+  it('should widen the bounds of a range slider which was already built', () => {
+    const cut = new Cut('energy', 0, 10000);
+    const slider = cut.getConfigRangeSlider(() => {});
+
+    cut.includeValues([856700]);
+
+    expect(slider.min).toBe(0);
+    expect(slider.max).toBe(856700);
+  });
+});
