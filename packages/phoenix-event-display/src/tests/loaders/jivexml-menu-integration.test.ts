@@ -14,8 +14,12 @@ import { EVENT_DATA_TYPE_COLORS } from '../../helpers/constants';
 
 jest.mock('../../managers/three-manager');
 
-/** Build a mocked ThreeManager whose scene holds the event data collections. */
-const createThreeWithScene = () => {
+/**
+ * Mock a ThreeManager whose scene contains the event data added through it,
+ * so that scene lookups find the collection when it is added to the UI.
+ * @returns The mocked ThreeManager.
+ */
+const mockThreeWithScene = () => {
   const scene = new Scene();
   const eventData = new Group();
   eventData.name = SceneManager.EVENT_DATA_ID;
@@ -31,13 +35,12 @@ const createThreeWithScene = () => {
     },
   );
   (three.getSceneManager as jest.Mock).mockReturnValue({
+    getScene: () => scene,
     collectionFilter: jest.fn(),
     scaleJets: jest.fn(),
     scaleChildObjects: jest.fn(),
     scaleInstancedObjects: jest.fn(),
-    getScene: () => scene,
   });
-
   return three;
 };
 
@@ -75,7 +78,7 @@ describe('JiveXML to Phoenix menu integration', () => {
       </RVx>
     </Event>`;
 
-    const three = createThreeWithScene();
+    const three = mockThreeWithScene();
 
     const phoenixMenuRoot = new PhoenixMenuNode('Phoenix Menu');
     const phoenixMenuUI = new PhoenixMenuUI(phoenixMenuRoot, three);
@@ -145,7 +148,7 @@ describe('JiveXML to Phoenix menu integration', () => {
       </RVx>
     </Event>`;
 
-    const three = createThreeWithScene();
+    const three = mockThreeWithScene();
 
     const phoenixMenuRoot = new PhoenixMenuNode('Phoenix Menu');
     const phoenixMenuUI = new PhoenixMenuUI(phoenixMenuRoot, three);
@@ -186,7 +189,7 @@ describe('JiveXML to Phoenix menu integration', () => {
       </Track>
     </Event>`;
 
-    const three = createThreeWithScene();
+    const three = mockThreeWithScene();
 
     const phoenixMenuRoot = new PhoenixMenuNode('Phoenix Menu');
     const phoenixMenuUI = new PhoenixMenuUI(phoenixMenuRoot, three);
