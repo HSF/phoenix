@@ -345,6 +345,20 @@ describe('PhoenixObjects', () => {
     expect(caloCellObject.userData).toMatchObject(caloCell);
   });
 
+  it('should preserve negative z direction for CaloCell in negative endcap', () => {
+    const caloCellObject = PhoenixObjects.getCaloCell({
+      energy: 1,
+      phi: 0.5,
+      eta: -2.0,
+      z: -3600,
+      uuid: 'test-neg-z',
+    }) as Mesh;
+
+    expect(caloCellObject.position.z).toBeLessThan(0);
+    expect(caloCellObject.position.x).toBeGreaterThan(0);
+    expect(caloCellObject.position.y).toBeGreaterThan(0);
+  });
+
   it('should create a PlanarCaloCell from the given parameters and get it as an object', () => {
     const planarCaloCellParams = {
       pos: [
