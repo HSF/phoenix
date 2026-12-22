@@ -605,11 +605,11 @@ export class EventDisplay {
       this.ui.addLabelsFolder();
       // Clearing existing event data
       this.graphicsLibrary.clearEventData();
-      // Add to scene
-      this.loadSceneConfiguration(phoenixScene.sceneConfiguration);
 
       this.loadingManager.addLoadableItem(`parse_phnx_${name}`);
       await this.graphicsLibrary.parsePhnxScene(phoenixScene.scene);
+      // Add to scene UI after parsePhnxScene populates scene objects
+      this.loadSceneConfiguration(phoenixScene.sceneConfiguration);
       this.loadingManager.itemLoaded(`parse_phnx_${name}`);
     }
   }
@@ -814,7 +814,13 @@ export class EventDisplay {
     }
 
     for (const geom of sceneConfiguration.geometries) {
-      this.ui.addGeometry(geom, '#ffffff');
+      const geomObject =
+        typeof geom === 'string'
+          ? this.graphicsLibrary.getObjectByName(geom)
+          : geom;
+      if (geomObject) {
+        this.ui.addGeometry(geomObject);
+      }
     }
   }
 
