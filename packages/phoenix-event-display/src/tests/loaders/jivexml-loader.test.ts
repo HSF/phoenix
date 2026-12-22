@@ -88,6 +88,35 @@ describe('JiveXMLLoader', () => {
         expect(dofCut.cutPassed(track.dof)).toBe(true);
       });
     });
+
+    it('should count and log bad tracks without producing NaN', () => {
+      const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+      const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">
+        <Track count="1" storeGateKey="SomeTracks">
+          <pt>10.0</pt>
+          <d0>0.1</d0>
+          <z0>1.0</z0>
+          <phi0>10.0</phi0>
+          <cotTheta>1.0</cotTheta>
+          <numPolyline>2</numPolyline>
+          <polylineX>5.0 1.0</polylineX>
+          <polylineY>0.0 0.0</polylineY>
+          <polylineZ>0.0 0.0</polylineZ>
+        </Track>
+      </Event>`;
+
+      const loader = new JiveXMLLoader();
+      loader.process(xml);
+      loader.getEventData();
+
+      expect(logSpy).toHaveBeenCalledWith(
+        '1 tracks had "Improper angles" and were marked as bad.',
+      );
+      expect(logSpy).toHaveBeenCalledWith(
+        '1 tracks had "Hits not sorted" and were marked as bad.',
+      );
+      logSpy.mockRestore();
+    });
   });
 
   describe('getVertices', () => {
