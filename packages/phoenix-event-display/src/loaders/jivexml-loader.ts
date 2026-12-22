@@ -972,7 +972,7 @@ export class JiveXMLLoader extends PhoenixLoader {
 
         temp.push({
           chi2: chi2[i],
-          energy: energy[i],
+          energy: energy[i] * 1000, // JiveXML uses GeV
           eta: eta[i],
           phi: phi[i],
           pt: pt[i] * 1000, // JiveXML uses GeV
@@ -1005,7 +1005,7 @@ export class JiveXMLLoader extends PhoenixLoader {
 
         temp.push({
           author: author[i],
-          energy: energy[i],
+          energy: energy[i] * 1000, // JiveXML uses GeV
           eta: eta[i],
           phi: phi[i],
           pt: pt[i] * 1000, // JiveXML uses GeV
@@ -1036,7 +1036,7 @@ export class JiveXMLLoader extends PhoenixLoader {
         const pt = this.getNumberArrayFromHTML(collection, 'pt');
         temp.push({
           author: author[i],
-          energy: energy[i],
+          energy: energy[i] * 1000, // JiveXML uses GeV
           eta: eta[i],
           phi: phi[i],
           pt: pt[i] * 1000, // JiveXML uses GeV
