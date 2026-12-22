@@ -119,6 +119,14 @@ describe('CollectionsInfoOverlayComponent', () => {
     );
   });
 
+  it('should handle empty collection without throwing when changing collection', () => {
+    jest.spyOn(mockEventDisplay, 'getCollection').mockReturnValue([]);
+
+    expect(() => component.changeCollection('EmptyCollection')).not.toThrow();
+    expect(component.showingCollection).toEqual([]);
+    expect(component.collectionColumns).toEqual([]);
+  });
+
   it('should look at object through event display', () => {
     const mockUuid = '1234';
 
