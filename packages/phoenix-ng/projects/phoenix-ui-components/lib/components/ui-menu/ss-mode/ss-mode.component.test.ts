@@ -113,4 +113,36 @@ describe('SSModeComponent teardown during the deferred listener timer', () => {
 
     expect(addSpy.mock.calls.filter((c) => c[1] === handler)).toHaveLength(2);
   });
+
+  it('does not activate screenshot mode on unrelated fullscreen exits', () => {
+    expect(component.ssMode).toBe(false);
+
+    document.dispatchEvent(new Event('fullscreenchange'));
+
+    expect(component.ssMode).toBe(false);
+    expect(document.body.classList.contains('ss-mode')).toBe(false);
+  });
+
+  it('exits screenshot mode on fullscreenchange when ssMode is active', () => {
+    component.toggleSSMode();
+    expect(component.ssMode).toBe(true);
+
+    document.dispatchEvent(new Event('fullscreenchange'));
+
+    expect(component.ssMode).toBe(false);
+    expect(document.body.classList.contains('ss-mode')).toBe(false);
+  });
+
+  it('does not overwrite document.onfullscreenchange', () => {
+    const existingHandler = jest.fn();
+    document.onfullscreenchange = existingHandler;
+
+    const freshFixture = TestBed.createComponent(SSModeComponent);
+    freshFixture.detectChanges();
+
+    expect(document.onfullscreenchange).toBe(existingHandler);
+
+    freshFixture.destroy();
+    document.onfullscreenchange = null;
+  });
 });
