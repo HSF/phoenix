@@ -813,11 +813,10 @@ export class EventDisplay {
       }
     }
 
+    const geometries = this.graphicsLibrary.getSceneManager().getGeometries();
     for (const geom of sceneConfiguration.geometries) {
       const geomObject =
-        typeof geom === 'string'
-          ? this.graphicsLibrary.getObjectByName(geom)
-          : geom;
+        typeof geom === 'string' ? geometries?.getObjectByName(geom) : geom;
       if (geomObject) {
         this.ui.addGeometry(geomObject);
       }

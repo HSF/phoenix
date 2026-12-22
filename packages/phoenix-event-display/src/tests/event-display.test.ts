@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import JSZip from 'jszip';
-import { Object3D } from 'three';
+import { Group, Object3D } from 'three';
 import { EventDisplay } from '../event-display';
 
 describe('EventDisplay', () => {
@@ -130,7 +130,7 @@ describe('EventDisplay', () => {
       const detectorGeom = new Object3D();
       detectorGeom.name = 'Detector > Barrel';
 
-      const sceneObjects = new Map<string, Object3D>();
+      const geometriesGroup = new Group();
       const eventDisplay: any = Object.create(EventDisplay.prototype);
       eventDisplay.ui = {
         addEventDataFolder: jest.fn(),
@@ -142,9 +142,11 @@ describe('EventDisplay', () => {
       eventDisplay.graphicsLibrary = {
         clearEventData: jest.fn(),
         parsePhnxScene: jest.fn().mockImplementation(async () => {
-          sceneObjects.set(detectorGeom.name, detectorGeom);
+          geometriesGroup.add(detectorGeom);
         }),
-        getObjectByName: jest.fn((name: string) => sceneObjects.get(name)),
+        getSceneManager: jest.fn(() => ({
+          getGeometries: jest.fn(() => geometriesGroup),
+        })),
       };
       eventDisplay.loadingManager = {
         addLoadableItem: jest.fn(),
