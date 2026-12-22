@@ -1,7 +1,9 @@
 /**
  * @jest-environment jsdom
  */
+import { Points } from 'three';
 import { JSRootEventLoader } from '../../loaders/jsroot-event-loader';
+import { PhoenixObjects } from '../../loaders/objects/phoenix-objects';
 
 describe('JSRootEventLoader', () => {
   let jsrootLoader: JSRootEventLoader;
@@ -66,6 +68,38 @@ describe('JSRootEventLoader', () => {
     expect(Object.keys((jsrootLoader as any).fileEventData.Hits).length).toBe(
       prevHitTypesLength + 1,
     );
+  });
+
+  it('should add every point of a point set as a separate hit', () => {
+    (jsrootLoader as any).processItemsList({
+      _typename: 'TList',
+      arr: [
+        { _typename: 'TEvePointSet', fN: 1, fP: [1, 2, 3] },
+        { _typename: 'TEvePointSet', fN: 1, fP: [4, 5, 6] },
+      ],
+    });
+
+    expect((jsrootLoader as any).fileEventData.Hits['TEvePointSet(s)']).toEqual(
+      [
+        [1, 2, 3],
+        [4, 5, 6],
+      ],
+    );
+  });
+
+  it('should get hits that can be drawn', () => {
+    (jsrootLoader as any).processItemsList({
+      _typename: 'TEvePointSet',
+      fN: 4,
+      fP: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    });
+    const hits = (jsrootLoader as any).fileEventData.Hits['TEvePointSet(s)'];
+    const points = PhoenixObjects.getHits(hits) as Points;
+    const positions = Array.from(points.geometry.attributes['position'].array);
+
+    expect(positions.slice(0, 3)).toEqual([1, 2, 3]);
+    expect(positions.slice(-3)).toEqual([10, 11, 12]);
+    expect(positions.some(Number.isNaN)).toBe(false);
   });
 
   it('should not get Hit', () => {

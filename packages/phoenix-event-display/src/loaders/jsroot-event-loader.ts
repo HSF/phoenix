@@ -102,9 +102,13 @@ export class JSRootEventLoader extends PhoenixLoader {
       if (!this.fileEventData.Hits[obj._typename + '(s)']) {
         this.fileEventData.Hits[obj._typename + '(s)'] = [];
       }
-      const hit = this.getHit(obj);
-      if (hit) {
-        this.fileEventData.Hits[obj._typename + '(s)'].push(hit);
+      const points = this.getHit(obj);
+      if (points) {
+        // Each point is a hit. Not using push(...points) as a point set can be
+        // large enough to exceed the maximum number of arguments.
+        for (const point of points) {
+          this.fileEventData.Hits[obj._typename + '(s)'].push(point);
+        }
       }
     } else if (
       obj._typename === 'TEveGeoShapeExtract' ||
@@ -168,9 +172,9 @@ export class JSRootEventLoader extends PhoenixLoader {
   }
 
   /**
-   * Process and get the Hit in phoenix format.
-   * @param hit Hit object containing the hit information.
-   * @returns Hit in phoenix format.
+   * Process and get the points of a point set in phoenix format.
+   * @param hit Point set object containing the hit information.
+   * @returns Array of `[x, y, z]` points, or `false` if there are none.
    */
   private getHit(hit: any): any {
     if (!hit || !hit.fN || hit.fN < 0) return false;
