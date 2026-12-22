@@ -78,6 +78,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
       this.phoenixMenuRoot.truncate();
     }
 
+    this.geomFolder = undefined;
     this.eventFolderState = undefined;
     this.removedGeometries = [];
   }
@@ -87,7 +88,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
    */
   public addGeometryFolder() {
     // Phoenix menu
-    if (this.eventFolderState === undefined) {
+    if (!this.geomFolder) {
       this.geomFolder = this.phoenixMenuRoot.addChild(
         'Detector',
         (value) => {
