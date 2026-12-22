@@ -199,4 +199,39 @@ describe('JiveXMLLoader', () => {
       );
     });
   });
+
+  describe('getCaloCells', () => {
+    const getCaloCells = () => {
+      const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">
+        <LAr count="1">
+          <eta>-0.5</eta>
+          <phi>1.0</phi>
+          <energy>3.5</energy>
+          <id>3</id>
+        </LAr>
+        <TILE count="2">
+          <eta>0.1 0.2</eta>
+          <phi>0.3 0.4</phi>
+          <energy>1.5 2.5</energy>
+          <id>1 2</id>
+        </TILE>
+      </Event>`;
+
+      const loader = new JiveXMLLoader();
+      loader.process(xml);
+      return loader.getEventData().CaloCells;
+    };
+
+    it('should read the Tile calorimeter cells from the TILE element', () => {
+      const cells = getCaloCells();
+
+      expect(cells['TILE']).toHaveLength(2);
+      expect(cells['TILE'][0].eta).toBeCloseTo(0.1);
+      expect(cells['TILE'][1].energy).toBeCloseTo(2.5);
+    });
+
+    it('should still read the LAr cells', () => {
+      expect(getCaloCells()['LAr']).toHaveLength(1);
+    });
+  });
 });
