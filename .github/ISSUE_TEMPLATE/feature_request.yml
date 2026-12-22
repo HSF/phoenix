@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest something new or an improvement
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe the problem, or what Phoenix does not let you do today.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How could Phoenix help?
+      description: Describe the feature you have in mind. A sketch or an example from another tool is welcome.
+  - type: input
+    id: experiment
+    attributes:
+      label: Experiment
+      description: If this is for a specific experiment, tell us which one.
