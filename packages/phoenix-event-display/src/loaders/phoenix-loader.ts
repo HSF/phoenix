@@ -210,6 +210,11 @@ export class PhoenixLoader implements EventDataLoader {
         if (sc.scaleMethod === 'scaleJets') {
           scaleFn = (value) =>
             this.graphicsLibrary.getSceneManager().scaleJets(value);
+        } else if (sc.scaleMethod === 'scaleInstancedObjects') {
+          scaleFn = (value) =>
+            this.graphicsLibrary
+              .getSceneManager()
+              .scaleInstancedObjects(config.typeName, value, sc.scaleAxis);
         } else {
           scaleFn = (value) =>
             this.graphicsLibrary
