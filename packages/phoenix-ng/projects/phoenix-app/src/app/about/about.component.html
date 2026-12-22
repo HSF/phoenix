@@ -1,0 +1,235 @@
+<app-dark-theme class="about-theme-toggle"></app-dark-theme>
+
+<div class="container about-page">
+  <header class="text-center pt-md-5 pb-md-4 p-3">
+    <a routerLink="/home">
+      <img
+        src="assets/images/logo-text.svg"
+        class="logo mb-3"
+        alt="Phoenix Event Display Logo"
+      />
+    </a>
+    <p class="lead">
+      A TypeScript-based, experiment-agnostic 3D event display framework built
+      with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>.
+    </p>
+    <p class="subtitle">
+      Supported by the
+      <a href="https://hepsoftwarefoundation.org" target="_blank" rel="noopener"
+        >HEP Software Foundation</a
+      >
+      and the official web event display of the
+      <a href="https://atlas.cern" target="_blank" rel="noopener"
+        >ATLAS experiment</a
+      >.
+    </p>
+    <div class="cta-row">
+      <a routerLink="/home" class="btn btn-primary">Open Event Display</a>
+      <a
+        href="https://www.youtube.com/watch?v=ETtkZ-mnzgQ"
+        target="_blank"
+        rel="noopener"
+        class="btn btn-outline-primary"
+      >
+        Watch Demo
+      </a>
+      <a
+        href="https://github.com/HSF/phoenix"
+        target="_blank"
+        rel="noopener"
+        class="btn btn-outline-secondary"
+      >
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <div class="sections-grid">
+    <section class="info-card">
+      <h2>Demo</h2>
+      <p>Try Phoenix in the browser or watch a short walkthrough.</p>
+      <ul>
+        <li>
+          <a routerLink="/playground">Interactive Playground</a>
+        </li>
+        <li>
+          <a
+            href="https://hepsoftwarefoundation.org/phoenix/"
+            target="_blank"
+            rel="noopener"
+            >Stable deployment</a
+          >
+        </li>
+        <li>
+          <a href="http://phoenix-dev2.surge.sh" target="_blank" rel="noopener"
+            >Development build</a
+          >
+        </li>
+        <li>
+          <a
+            href="https://www.youtube.com/watch?v=ETtkZ-mnzgQ"
+            target="_blank"
+            rel="noopener"
+            >Demo video (YouTube)</a
+          >
+        </li>
+      </ul>
+    </section>
+
+    <section class="info-card">
+      <h2>Documentation</h2>
+      <p>Guides for users, experiment integrators, and contributors.</p>
+      <ul>
+        <li>
+          <a
+            href="https://github.com/HSF/phoenix/blob/main/guides/users.md"
+            target="_blank"
+            rel="noopener"
+            >User manual</a
+          >
+        </li>
+        <li>
+          <a
+            href="https://github.com/HSF/phoenix/tree/main/guides/developers#readme"
+            target="_blank"
+            rel="noopener"
+            >Developer guide</a
+          >
+        </li>
+        <li>
+          <a
+            href="https://hepsoftwarefoundation.org/phoenix/api-docs/"
+            target="_blank"
+            rel="noopener"
+            >API documentation</a
+          >
+        </li>
+        <li>
+          <a
+            href="https://github.com/HSF/phoenix/blob/main/README.md"
+            target="_blank"
+            rel="noopener"
+            >README &amp; setup</a
+          >
+        </li>
+      </ul>
+    </section>
+
+    <section class="info-card">
+      <h2>Publications &amp; Talks</h2>
+      <p>Papers and presentations covering Phoenix's design and use.</p>
+      <ul>
+        <li>
+          <a
+            href="https://www.epj-conferences.org/articles/epjconf/pdf/2021/05/epjconf_chep2021_01007.pdf"
+            target="_blank"
+            rel="noopener"
+            >CHEP 2021 paper (PDF)</a
+          >
+        </li>
+        <li>
+          <a
+            href="https://indico.cern.ch/event/941278/contributions/4084836/"
+            target="_blank"
+            rel="noopener"
+            >2020 HSF/WLCG virtual workshop (Indico)</a
+          >
+        </li>
+        <li>
+          <a
+            href="https://www.youtube.com/watch?v=aFvlf9TpyEc&t=347s"
+            target="_blank"
+            rel="noopener"
+            >Workshop presentation (YouTube)</a
+          >
+        </li>
+        <li>
+          <a
+            href="https://zenodo.org/badge/latestdoi/135442382"
+            target="_blank"
+            rel="noopener"
+            >Zenodo DOI</a
+          >
+        </li>
+      </ul>
+    </section>
+
+    <section class="info-card">
+      <h2>Contribute &amp; Contact</h2>
+      <p>Get involved with development or reach out to the maintainers.</p>
+      <ul>
+        <li>
+          <a
+            href="https://github.com/HSF/phoenix/blob/main/CONTRIBUTING.md"
+            target="_blank"
+            rel="noopener"
+            >Contributing guide</a
+          >
+        </li>
+        <li>
+          <a
+            href="https://github.com/HSF/phoenix/issues"
+            target="_blank"
+            rel="noopener"
+            >GitHub Issues</a
+          >
+        </li>
+        <li>
+          <a
+            href="https://github.com/HSF/phoenix/discussions"
+            target="_blank"
+            rel="noopener"
+            >GitHub Discussions</a
+          >
+        </li>
+        <li>
+          <a
+            href="https://gitter.im/phoenix-developers/community"
+            target="_blank"
+            rel="noopener"
+            >Gitter community channel</a
+          >
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="info-card examples-card">
+    <h2>Experiments Using Phoenix</h2>
+    <div class="examples-list">
+      <a
+        href="https://github.com/ATLAS-experiment/PhoenixATLAS"
+        target="_blank"
+        rel="noopener"
+        >ATLAS</a
+      >
+      <a
+        href="https://fccsw.web.cern.ch/fccsw/phoenix/"
+        target="_blank"
+        rel="noopener"
+        >FCC</a
+      >
+      <a
+        href="https://lhcb-eventdisplay.web.cern.ch/"
+        target="_blank"
+        rel="noopener"
+        >LHCb</a
+      >
+      <a href="https://display.belle2.org/" target="_blank" rel="noopener"
+        >Belle II</a
+      >
+    </div>
+  </section>
+</div>
+
+<footer>
+  <p>
+    <em>{{ year }}</em> Phoenix Project
+  </p>
+  <p>
+    <a routerLink="/home">Event Display</a> -
+    <a href="https://github.com/HSF/phoenix" target="_blank" rel="noopener"
+      >GitHub</a
+    >
+  </p>
+</footer>
