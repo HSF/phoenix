@@ -1,0 +1,53 @@
+name: Bug report
+description: Something in Phoenix does not work as expected
+labels: ['bug']
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe what you saw and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: If you can, attach a small event or geometry file that shows the problem, or link to one.
+      placeholder: |
+        1. Open ...
+        2. Load ...
+        3. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Drag an image or a short video here. Errors from the browser console help too.
+  - type: input
+    id: version
+    attributes:
+      label: Phoenix version
+      description: The version of `phoenix-event-display` or `phoenix-ng`, or the address of the site you used.
+      placeholder: '4.2.3, or https://hepsoftwarefoundation.org/phoenix'
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: Firefox 150 on Ubuntu 26.04
+    validations:
+      required: true
+  - type: input
+    id: experiment
+    attributes:
+      label: Experiment or loader
+      placeholder: ATLAS, CMS, LHCb, TrackML, EDM4hep, ...
+  - type: input
+    id: format
+    attributes:
+      label: Data format
+      description: The format of the event data or geometry, if a file is involved.
+      placeholder: Phoenix JSON, JiveXML, .ig, .root, .gltf, ...
