@@ -186,6 +186,43 @@ describe('PhoenixMenuUI', () => {
     expect(mockCollectionFilter).toHaveBeenCalledWith('Tracks_', cuts);
   });
 
+  it('should keep the sliders connected to the cuts after restoring saved cuts', () => {
+    const collectionFilter = jest.fn();
+    phoenixMenuUIPrivate.sceneManager = {
+      collectionFilter,
+      getObjectByName: jest
+        .fn()
+        .mockReturnValue({ getObjectByName: jest.fn() }),
+      objectVisibility: jest.fn(),
+      groupVisibility: jest.fn(),
+    };
+
+    phoenixMenuUI.addEventDataFolder();
+    phoenixMenuUI.addEventDataTypeFolder('test');
+    phoenixMenuUI.addCollection('test', 'Tracks_', [
+      new Cut('eta', -4, 4, 0.1),
+      new Cut('phi', -3, 3, 0.1),
+    ]);
+
+    phoenixMenuUI.setCollectionCuts('Tracks_', [new Cut('eta', -1, 1, 0.1)]);
+
+    const [etaCut, phiCut] = phoenixMenuUI.getCollectionCuts()['Tracks_'];
+    const slider = etaCut.configRangeSlider;
+    expect([slider.value, slider.highValue]).toEqual([-1, 1]);
+    expect([slider.min, slider.max]).toEqual([-4, 4]);
+    // Cuts which are not in the saved state were off when it was saved
+    expect(phiCut.cutPassed(10)).toBe(true);
+
+    slider.onChange({ value: -2, highValue: 2 });
+
+    const savedCut = phoenixMenuUI.getCollectionCuts()['Tracks_'][0].toJSON();
+    expect([savedCut.minValue, savedCut.maxValue]).toEqual([-2, 2]);
+    expect(collectionFilter).toHaveBeenLastCalledWith(
+      'Tracks_',
+      phoenixMenuUI.getCollectionCuts()['Tracks_'],
+    );
+  });
+
   it('should clear cut registry when event data folder is rebuilt', () => {
     const cuts = [new Cut('eta', -4, 4, 0.1)];
 
