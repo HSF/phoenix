@@ -2,15 +2,15 @@
 
 [![License][license-img]][license-url]
 [![Build Status][build-img]][build-link]
-[![Coverage Status](https://coveralls.io/repos/github/HSF/phoenix/badge.svg?branch=master)](https://coveralls.io/github/HSF/phoenix?branch=master)
+[![Coverage Status](https://coveralls.io/repos/github/HSF/phoenix/badge.svg?branch=main)](https://coveralls.io/github/HSF/phoenix?branch=main)
 [![Gitter](https://badges.gitter.im/phoenix-developers/community.svg)](https://gitter.im/phoenix-developers/community?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge)
 
-[build-img]: https://github.com/HSF/phoenix/actions/workflows/main.yml/badge.svg?branch=master
-[build-link]: https://github.com/HSF/phoenix/actions/workflows/main.yml?query=branch%3Amaster
+[build-img]: https://github.com/HSF/phoenix/actions/workflows/main.yml/badge.svg?branch=main
+[build-link]: https://github.com/HSF/phoenix/actions/workflows/main.yml?query=branch%3Amain
 [license-img]: https://img.shields.io/github/license/hsf/phoenix.svg
 [license-url]: https://github.com/hsf/phoenix/blob/main/LICENSE
 
-![Phoenix Logo](https://raw.github.com/HSF/phoenix/master/packages/phoenix-ng/projects/phoenix-app/src/assets/images/logo-text.svg)
+![Phoenix Logo](https://raw.github.com/HSF/phoenix/main/packages/phoenix-ng/projects/phoenix-app/src/assets/images/logo-text.svg)
 
 # Phoenix
 
@@ -26,7 +26,7 @@ You can see the stable version at [https://hepsoftwarefoundation.org/phoenix](ht
 
 ## Demo
 
-[![Phoenix demo](https://raw.github.com/HSF/phoenix/master/packages/phoenix-ng/projects/phoenix-app/src/assets/images/video-cover.png)](https://www.youtube.com/watch?v=ETtkZ-mnzgQ)
+[![Phoenix demo](https://raw.github.com/HSF/phoenix/main/packages/phoenix-ng/projects/phoenix-app/src/assets/images/video-cover.png)](https://www.youtube.com/watch?v=ETtkZ-mnzgQ)
 
 ## Packages
 
