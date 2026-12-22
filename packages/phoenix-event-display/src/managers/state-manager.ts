@@ -196,18 +196,18 @@ export class StateManager {
       const startAngle = jsonData['eventDisplay']?.['startClippingAngle'];
       const openingAngle = jsonData['eventDisplay']?.['openingClippingAngle'];
 
-      if (startAngle || openingAngle) {
+      if (startAngle != null || openingAngle != null) {
         this.setClippingEnabled(true);
         this.eventDisplay.getUIManager().setClipping(true);
 
-        if (startAngle) {
+        if (startAngle != null) {
           this.eventDisplay
             .getUIManager()
             .rotateStartAngleClipping(
               jsonData['eventDisplay']['startClippingAngle'],
             );
         }
-        if (openingAngle) {
+        if (openingAngle != null) {
           this.eventDisplay
             .getUIManager()
             .rotateOpeningAngleClipping(
