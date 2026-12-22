@@ -1,6 +1,8 @@
 /**
  * @jest-environment jsdom
  */
+import { Points } from 'three';
+import { PhoenixObjects } from '../../loaders/objects/phoenix-objects';
 import { TrackmlLoader } from '../../loaders/trackml-loader';
 
 describe('TrackmlLoader', () => {
@@ -66,7 +68,17 @@ describe('TrackmlLoader', () => {
     trackmlLoader.processHits(hits);
     const eventData = trackmlLoader.getEventData('1000');
 
-    expect(eventData.Hits.Reconstructed).toEqual([[[1, 2, 3]], [[4, 5, 6]]]);
+    expect(eventData.Hits.Reconstructed).toEqual([
+      [1, 2, 3],
+      [4, 5, 6],
+    ]);
+
+    const points = PhoenixObjects.getHits(
+      eventData.Hits.Reconstructed,
+    ) as Points;
+    expect(Array.from(points.geometry.attributes['position'].array)).toEqual([
+      1, 2, 3, 4, 5, 6,
+    ]);
   });
 
   it('should attach truth hit positions to matching particles', () => {
