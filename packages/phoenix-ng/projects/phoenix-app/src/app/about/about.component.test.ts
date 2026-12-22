@@ -47,7 +47,9 @@ describe('AboutComponent', () => {
     expect(html).toContain(
       'https://github.com/HSF/phoenix/tree/main/guides/developers#readme',
     );
-    expect(html).toContain('https://hepsoftwarefoundation.org/phoenix/api-docs/');
+    expect(html).toContain(
+      'https://hepsoftwarefoundation.org/phoenix/api-docs/',
+    );
     expect(html).toContain('epjconf_chep2021_01007.pdf');
     expect(html).toContain(
       'https://github.com/HSF/phoenix/blob/main/CONTRIBUTING.md',
