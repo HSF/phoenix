@@ -122,7 +122,7 @@ export class TrackmlLoader extends PhoenixLoader {
           continue;
         }
         const hit = hitsList[i];
-        eventData.Hits.Reconstructed.push([[hit[0], hit[1], hit[2]]]);
+        eventData.Hits.Reconstructed.push([hit[0], hit[1], hit[2]]);
       }
     }
     console.log(
