@@ -39,8 +39,8 @@ export class OverlayViewWindowComponent implements AfterViewInit {
     const height = y;
     canvas.width = width;
     canvas.height = height;
-    canvas.style.width = width.toString() + ' px';
-    canvas.style.height = height.toString() + ' px';
+    canvas.style.width = width.toString() + 'px';
+    canvas.style.height = height.toString() + 'px';
     return canvas;
   }
 
