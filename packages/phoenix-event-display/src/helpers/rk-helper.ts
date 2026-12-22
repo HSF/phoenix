@@ -23,14 +23,13 @@ export class RKHelper {
    */
   public static getTracksWithRungeKutta(tracksCollectionsEvent: any) {
     const tracksCollections = Object.assign({}, tracksCollectionsEvent);
-    const Tracks = {};
     for (const tracksCollection of Object.keys(tracksCollections)) {
       for (const track of tracksCollections[tracksCollection]) {
         track.pos = RKHelper.extrapolateTrackPositions(track);
       }
     }
 
-    return Tracks;
+    return tracksCollections;
   }
 
   /**
