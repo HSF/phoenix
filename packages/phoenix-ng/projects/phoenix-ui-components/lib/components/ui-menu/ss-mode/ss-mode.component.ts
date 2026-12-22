@@ -17,12 +17,14 @@ export class SSModeComponent implements OnInit, OnDestroy {
   /** Pending timer that defers attaching the document listeners. */
   private ssTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
+  private onFullscreenChange = () => {
+    if (!document.fullscreenElement && this.ssMode) {
+      this.toggleSSMode();
+    }
+  };
+
   ngOnInit() {
-    document.onfullscreenchange = () => {
-      if (!document.fullscreenElement) {
-        this.toggleSSMode();
-      }
-    };
+    document.addEventListener('fullscreenchange', this.onFullscreenChange);
   }
 
   toggleSSMode() {
@@ -60,7 +62,7 @@ export class SSModeComponent implements OnInit, OnDestroy {
    */
   ngOnDestroy() {
     // Prevent any further toggleSSMode calls from fullscreenchange during teardown.
-    document.onfullscreenchange = null;
+    document.removeEventListener('fullscreenchange', this.onFullscreenChange);
     // Cancel the deferred attachment, otherwise it re-adds the listeners just
     // after the removals below and they stay on document for good.
     this.clearSSTimeout();

@@ -30,7 +30,7 @@ export class MakePictureComponent implements OnInit, OnDestroy {
         this.toggleSSMode();
       }
     };
-    document.onfullscreenchange = this.fullscreenHandler;
+    document.addEventListener('fullscreenchange', this.fullscreenHandler);
   }
 
   setWidth(value) {
@@ -71,8 +71,9 @@ export class MakePictureComponent implements OnInit, OnDestroy {
   };
 
   ngOnDestroy() {
-    if (document.onfullscreenchange === this.fullscreenHandler) {
-      document.onfullscreenchange = null;
+    if (this.fullscreenHandler) {
+      document.removeEventListener('fullscreenchange', this.fullscreenHandler);
+      this.fullscreenHandler = null;
     }
     if (this.ssTimeoutId != null) {
       clearTimeout(this.ssTimeoutId);
