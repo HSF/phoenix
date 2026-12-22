@@ -836,6 +836,7 @@ export class JiveXMLLoader extends PhoenixLoader {
         pos: [x[i] * 10, y[i] * 10, cellz],
         length: celldz,
         cellSize: dx[i] * 10,
+        energy: energy.length ? energy[i] : 0,
         id: id[i],
         slot: slot[i],
         channel: channel[i],
@@ -849,7 +850,7 @@ export class JiveXMLLoader extends PhoenixLoader {
       }
       oldZ = cellz;
     }
-    eventData.PlanarCaloCells[name].plane = [10, 10, oldZ]; // Just assuming
+    eventData.PlanarCaloCells[name].plane = [0, 0, 1, oldZ];
   }
 
   /**
