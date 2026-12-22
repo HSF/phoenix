@@ -34,31 +34,37 @@ export class EventDataExplorerDialogComponent {
     private dialogRef: MatDialogRef<EventDataExplorerDialogComponent>,
     @Inject(MAT_DIALOG_DATA) private dialogData: EventDataExplorerDialogData,
   ) {
-    // Event data
-    fileLoader.makeRequest(
-      this.dialogData.apiURL,
-      'json',
-      (res: FileResponse[]) => {
-        const filePaths = res.filter((file) =>
-          supportFileTypes.includes(file.name.split('.').pop()),
-        );
+    this.loadFileLists();
+  }
 
-        this.eventDataFileNode = this.buildFileNode(filePaths);
-      },
-    );
+  private async loadFileLists() {
+    const [eventDataError, configError] = await Promise.all([
+      this.fileLoader.makeRequest(
+        this.dialogData.apiURL,
+        'json',
+        (res: FileResponse[]) => {
+          const filePaths = res.filter((file) =>
+            supportFileTypes.includes(file.name.split('.').pop()),
+          );
 
-    // Config
-    fileLoader.makeRequest(
-      `${this.dialogData.apiURL}?type=config`,
-      'json',
-      (res: FileResponse[]) => {
-        const filePaths = res.filter(
-          (file) => file.name.split('.').pop() === 'json',
-        );
+          this.eventDataFileNode = this.buildFileNode(filePaths);
+        },
+      ),
+      this.fileLoader.makeRequest(
+        `${this.dialogData.apiURL}?type=config`,
+        'json',
+        (res: FileResponse[]) => {
+          const filePaths = res.filter(
+            (file) => file.name.split('.').pop() === 'json',
+          );
 
-        this.configFileNode = this.buildFileNode(filePaths);
-      },
-    );
+          this.configFileNode = this.buildFileNode(filePaths);
+        },
+      ),
+    ]);
+
+    this.error = Boolean(eventDataError || configError);
+    this.loading = false;
   }
 
   async loadEvent(file: FileEvent) {
