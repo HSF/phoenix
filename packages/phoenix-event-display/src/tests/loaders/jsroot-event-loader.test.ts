@@ -115,11 +115,13 @@ describe('JSRootEventLoader', () => {
       fP: [1, 2, 3, 4, 5, 6, 7, 8, 9],
     };
     (jsrootLoader as any).processItemsList(mockHitObj);
-    expect((jsrootLoader as any).fileEventData.Hits['TEvePointSet(s)']).toEqual([
-      [1, 2, 3],
-      [4, 5, 6],
-      [7, 8, 9],
-    ]);
+    expect((jsrootLoader as any).fileEventData.Hits['TEvePointSet(s)']).toEqual(
+      [
+        [1, 2, 3],
+        [4, 5, 6],
+        [7, 8, 9],
+      ],
+    );
   });
 
   it('should cover (not processed yet) extra shapes', () => {
