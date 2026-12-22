@@ -56,6 +56,22 @@ describe('ThreeManager grid shifting listeners', () => {
     expect(countFor('click')).toBe(1);
   });
 
+  it('should end an active shift before starting another one', () => {
+    // A shift outlives the dialog that started it, so the next shift may come
+    // from a new dialog. Emitting `stopShifting` lets the earlier dialog's
+    // subscriptions unsubscribe instead of leaking.
+    three.shiftCartesianGrid();
+    expect(three.stopShifting.emit).not.toHaveBeenCalled();
+
+    three.shiftCartesianGrid();
+
+    expect(three.stopShifting.emit).toHaveBeenCalledTimes(1);
+    expect(three.stopShifting.emit).toHaveBeenCalledWith(true);
+    expect(three.shiftGrid).toBe(true);
+    expect(countFor('contextmenu')).toBe(1);
+    expect(countFor('click')).toBe(1);
+  });
+
   it('should remove both listeners when shifting is stopped by right click', () => {
     three.shiftCartesianGrid();
     const stopShifting = listeners.find((l) => l.type === 'contextmenu');
