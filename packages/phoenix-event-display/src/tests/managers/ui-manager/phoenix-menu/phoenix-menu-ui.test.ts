@@ -40,6 +40,18 @@ describe('PhoenixMenuUI', () => {
     expect(phoenixMenuUIPrivate.geomFolder).toBeInstanceOf(PhoenixMenuNode);
   });
 
+  it('should add geometry folder even after an event switch sets eventFolderState', () => {
+    phoenixMenuUI.addEventDataFolder();
+    phoenixMenuUI.addEventDataFolder();
+
+    expect(phoenixMenuUIPrivate.eventFolderState).toBeDefined();
+
+    phoenixMenuUI.addGeometryFolder();
+
+    expect(phoenixMenuUIPrivate.geomFolder.name).toBe('Detector');
+    expect(phoenixMenuUIPrivate.geomFolder).toBeInstanceOf(PhoenixMenuNode);
+  });
+
   it('should add event data folder with functions for event data toggles like show/hide and depthTest', () => {
     phoenixMenuUI.addEventDataFolder();
 
