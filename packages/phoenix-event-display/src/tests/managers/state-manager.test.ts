@@ -87,7 +87,7 @@ describe('StateManager', () => {
 
     stateManager.loadStateFromJSON(JSON.stringify(jsonData));
 
-    expect(stateManager.setClippingEnabled).not.toHaveBeenCalledWith(true);
+    expect(stateManager.setClippingEnabled).toHaveBeenCalledWith(true);
   });
 
   it('should set the state of clipping', () => {
