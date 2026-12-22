@@ -3,6 +3,7 @@
  */
 import { SceneManager } from '../../../managers/three-manager/scene-manager';
 import { PhoenixObjects } from '../../../loaders/objects/phoenix-objects';
+import { Cut } from '../../../lib/models/cut.model';
 import {
   Object3D,
   Scene,
@@ -708,6 +709,29 @@ describe('SceneManager', () => {
       restore();
       expect(geometry.visible).toBe(false);
       expect(geometry.layers.isEnabled(0)).toBe(false);
+    });
+  });
+
+  describe('collectionFilter', () => {
+    it('should evaluate cuts when an object attribute value is 0', () => {
+      const collection = new Group();
+      collection.name = 'TestTracks';
+
+      const zeroEtaTrack = new Object3D();
+      zeroEtaTrack.userData = { eta: 0 };
+      const nonZeroEtaTrack = new Object3D();
+      nonZeroEtaTrack.userData = { eta: 2 };
+      collection.add(zeroEtaTrack, nonZeroEtaTrack);
+
+      sceneManager.getEventData().add(collection);
+
+      sceneManager.collectionFilter('TestTracks', [new Cut('eta', 1, 5)]);
+      expect(zeroEtaTrack.visible).toBe(false);
+      expect(nonZeroEtaTrack.visible).toBe(true);
+
+      sceneManager.collectionFilter('TestTracks', [new Cut('eta', -1, 1)]);
+      expect(zeroEtaTrack.visible).toBe(true);
+      expect(nonZeroEtaTrack.visible).toBe(false);
     });
   });
 });
