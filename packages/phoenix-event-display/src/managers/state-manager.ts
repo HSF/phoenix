@@ -196,24 +196,26 @@ export class StateManager {
       const startAngle = jsonData['eventDisplay']?.['startClippingAngle'];
       const openingAngle = jsonData['eventDisplay']?.['openingClippingAngle'];
 
-      if (startAngle || openingAngle) {
+      if (startAngle != null || openingAngle != null) {
         this.setClippingEnabled(true);
-        this.eventDisplay.getUIManager().setClipping(true);
+        this.eventDisplay?.getUIManager()?.setClipping(true);
 
-        if (startAngle) {
+        if (startAngle != null) {
           this.eventDisplay
-            .getUIManager()
-            .rotateStartAngleClipping(
-              jsonData['eventDisplay']['startClippingAngle'],
-            );
+            ?.getUIManager()
+            ?.rotateStartAngleClipping(startAngle);
         }
-        if (openingAngle) {
+        if (openingAngle != null) {
           this.eventDisplay
-            .getUIManager()
-            .rotateOpeningAngleClipping(
-              jsonData['eventDisplay']['openingClippingAngle'],
-            );
+            ?.getUIManager()
+            ?.rotateOpeningAngleClipping(openingAngle);
         }
+      } else if (
+        'startClippingAngle' in jsonData['eventDisplay'] ||
+        'openingClippingAngle' in jsonData['eventDisplay']
+      ) {
+        this.setClippingEnabled(false);
+        this.eventDisplay?.getUIManager()?.setClipping(false);
       }
     }
     // Restore cut state if present in the saved JSON

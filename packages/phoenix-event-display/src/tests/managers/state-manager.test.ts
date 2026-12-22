@@ -282,4 +282,71 @@ describe('StateManager', () => {
       ).not.toThrow();
     });
   });
+
+  describe('clipping state restoration', () => {
+    let mockUIManager: any;
+
+    beforeEach(() => {
+      mockUIManager = {
+        getPhoenixMenuUI: jest.fn().mockReturnValue(undefined),
+        setClipping: jest.fn(),
+        rotateStartAngleClipping: jest.fn(),
+        rotateOpeningAngleClipping: jest.fn(),
+      };
+      (stateManager as any).eventDisplay = {
+        getUIManager: jest.fn().mockReturnValue(mockUIManager),
+        getThreeManager: jest.fn().mockReturnValue({
+          getControlsManager: jest.fn().mockReturnValue({
+            getMainControls: jest.fn().mockReturnValue(undefined),
+          }),
+        }),
+      };
+    });
+
+    it('should restore 0 startClippingAngle when openingAngle is non-zero', () => {
+      stateManager.loadStateFromJSON({
+        eventDisplay: {
+          startClippingAngle: 0,
+          openingClippingAngle: 180,
+        },
+      });
+
+      expect(stateManager.clippingEnabled.value).toBe(true);
+      expect(mockUIManager.setClipping).toHaveBeenCalledWith(true);
+      expect(mockUIManager.rotateStartAngleClipping).toHaveBeenCalledWith(0);
+      expect(mockUIManager.rotateOpeningAngleClipping).toHaveBeenCalledWith(
+        180,
+      );
+    });
+
+    it('should enable clipping and restore both angles when both are 0', () => {
+      stateManager.loadStateFromJSON({
+        eventDisplay: {
+          startClippingAngle: 0,
+          openingClippingAngle: 0,
+        },
+      });
+
+      expect(stateManager.clippingEnabled.value).toBe(true);
+      expect(mockUIManager.setClipping).toHaveBeenCalledWith(true);
+      expect(mockUIManager.rotateStartAngleClipping).toHaveBeenCalledWith(0);
+      expect(mockUIManager.rotateOpeningAngleClipping).toHaveBeenCalledWith(0);
+    });
+
+    it('should disable clipping when saved clipping angles are null', () => {
+      stateManager.setClippingEnabled(true);
+
+      stateManager.loadStateFromJSON({
+        eventDisplay: {
+          startClippingAngle: null,
+          openingClippingAngle: null,
+        },
+      });
+
+      expect(stateManager.clippingEnabled.value).toBe(false);
+      expect(mockUIManager.setClipping).toHaveBeenCalledWith(false);
+      expect(mockUIManager.rotateStartAngleClipping).not.toHaveBeenCalled();
+      expect(mockUIManager.rotateOpeningAngleClipping).not.toHaveBeenCalled();
+    });
+  });
 });
