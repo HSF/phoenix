@@ -1068,8 +1068,11 @@ export class JiveXMLLoader extends PhoenixLoader {
 
         temp.push({
           et: et[i],
-          etx: etx[i],
-          ety: ety[i],
+          // JiveXML writes these in GeV, the event summary expects MeV.
+          // `scale` keeps the drawn line the length it had in GeV.
+          etx: etx[i] * 1000,
+          ety: ety[i] * 1000,
+          scale: 0.001,
         });
       }
       const key = collection.getAttribute('storeGateKey');
