@@ -352,12 +352,13 @@ export class CMSLoader extends PhoenixLoader {
           let minPass = true;
           for (const cut of cuts) {
             // Check if the attribute actually exists
-            if (objectParams[cut.attribute]) {
-              if (cut.max && objectParams[cut.attribute] > cut.max) {
+            const attrValue = objectParams[cut.attribute];
+            if (attrValue !== undefined && attrValue !== null) {
+              if (cut.max !== undefined && attrValue > cut.max) {
                 maxPass = false;
                 break;
               }
-              if (cut.min && objectParams[cut.attribute] < cut.min) {
+              if (cut.min !== undefined && attrValue < cut.min) {
                 minPass = false;
                 break;
               }
