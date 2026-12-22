@@ -52,9 +52,13 @@ export class CMSLoader extends PhoenixLoader {
         let allFilesPath = Object.keys(igArchive.files);
 
         // Filter all data to get the required events
+        // A digit before the match means that it is only the end of a longer
+        // event number, for example "2" in "Event_12"
         if (eventPathName) {
-          allFilesPath = allFilesPath.filter((filePath) =>
-            filePath.includes(eventPathName),
+          allFilesPath = allFilesPath.filter(
+            (filePath) =>
+              filePath.endsWith(eventPathName) &&
+              !/\d$/.test(filePath.slice(0, -eventPathName.length)),
           );
         }
 
