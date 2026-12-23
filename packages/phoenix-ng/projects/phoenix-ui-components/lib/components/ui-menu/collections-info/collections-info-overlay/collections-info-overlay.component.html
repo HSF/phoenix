@@ -38,6 +38,14 @@
         >
           Hide Invisible Objects
         </mat-checkbox>
+        <button
+          *ngIf="showingCollection?.length > 0"
+          type="button"
+          class="btn btn-sm btn-outline-secondary ms-2"
+          (click)="exportCSV()"
+        >
+          Export CSV
+        </button>
       </div>
     </div>
 
