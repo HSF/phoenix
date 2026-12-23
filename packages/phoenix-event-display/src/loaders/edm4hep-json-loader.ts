@@ -525,8 +525,8 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
       const p = Math.sqrt(Math.pow(px, 2) + Math.pow(py, 2) + Math.pow(pz, 2));
 
       missingEnergies.push({
-        etx: ((rawMissingEnergy.energy * px) / p) * 10,
-        ety: ((rawMissingEnergy.energy * py) / p) * 10,
+        etx: p === 0 ? 0 : ((rawMissingEnergy.energy * px) / p) * 10,
+        ety: p === 0 ? 0 : ((rawMissingEnergy.energy * py) / p) * 10,
         color: '#ff69b4',
       });
     });
