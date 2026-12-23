@@ -74,6 +74,39 @@ export class Cut {
     this.ensureNumericValues();
   }
 
+  /**
+   * Widen the cut so that its range covers the given values, without ever
+   * narrowing it. The defaults are widened too, so that "Reset cuts" restores
+   * a range which filters nothing.
+   *
+   * A default range is meant to pass every value of the collection it belongs
+   * to. When it does not, applying any cut on that collection silently hides
+   * the values outside it, and no slider bound lets the user bring them back.
+   * @param values Values the cut is going to be applied to.
+   */
+  includeValues(values: number[]) {
+    for (const value of values) {
+      if (!Number.isFinite(value)) {
+        continue;
+      }
+      if (value < this.minValue) {
+        this.minValue = value;
+        this.defaultMinValue = value;
+      }
+      if (value > this.maxValue) {
+        this.maxValue = value;
+        this.defaultMaxValue = value;
+      }
+    }
+
+    // The range slider takes its bounds when it is built, so it only needs
+    // them refreshed if the cut was already shown once.
+    if (this.configRangeSlider) {
+      this.configRangeSlider.min = this.minValue;
+      this.configRangeSlider.max = this.maxValue;
+    }
+  }
+
   /** Enable/disable upper cut */
   enableMaxCut(check: boolean) {
     this.maxCutActive = check;
@@ -146,6 +179,54 @@ export class Cut {
         maxCutActive: Boolean(this.defaultApplyMaxValue),
       },
     };
+  }
+
+  /**
+   * Restore saved state onto a cut which is already fitted to the loaded event.
+   *
+   * The cut's bounds and defaults come from the event data the way a select's
+   * options do, so the bounds saved on another event are not restored over
+   * them. The saved bounds only say whether the user moved a handle: a handle
+   * still sitting on its saved bound was never moved and stays where this
+   * event's fitted bounds put it, while a moved handle is user state worth
+   * restoring.
+   * @param json Saved cut state.
+   * @param restoreLegacyBounds Whether to restore the saved handles when the
+   * state predates saved bounds and no fitted menu state has been applied.
+   */
+  applySavedState(json: CutJSON, restoreLegacyBounds: boolean = true): void {
+    const savedMinValue = Number(json.minValue);
+    const savedMaxValue = Number(json.maxValue);
+    const defaults = json.defaults;
+
+    if (defaults) {
+      this.minValue =
+        savedMinValue !== Number(defaults.minValue)
+          ? savedMinValue
+          : this.defaultMinValue;
+      this.maxValue =
+        savedMaxValue !== Number(defaults.maxValue)
+          ? savedMaxValue
+          : this.defaultMaxValue;
+    } else if (restoreLegacyBounds) {
+      // Before defaults were persisted the file only carried the active
+      // handles, so there is no way to tell which one was moved.
+      this.minValue = savedMinValue;
+      this.maxValue = savedMaxValue;
+    }
+
+    this.minCutActive = Boolean(json.minCutActive ?? true);
+    this.maxCutActive = Boolean(json.maxCutActive ?? true);
+    this.ensureNumericValues();
+
+    // Keep the range slider built from this cut in step with the restored
+    // state.
+    if (this.configRangeSlider) {
+      this.configRangeSlider.value = this.minValue;
+      this.configRangeSlider.highValue = this.maxValue;
+      this.configRangeSlider.enableMin = this.minCutActive;
+      this.configRangeSlider.enableMax = this.maxCutActive;
+    }
   }
 
   /**

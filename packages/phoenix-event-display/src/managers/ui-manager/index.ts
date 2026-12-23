@@ -228,6 +228,8 @@ export class UIManager {
     collectionColor?: Color,
     colorByOptions?: ColorByOptionKeys[],
   ) {
+    this.fitCutsToCollection(collectionName, cuts);
+
     this.uiMenus.forEach((menu) =>
       menu.addCollection(
         eventDataType,
@@ -237,6 +239,65 @@ export class UIManager {
         colorByOptions,
       ),
     );
+  }
+
+  /**
+   * Widen the cuts of a collection to the values they are applied to.
+   *
+   * A cut range is the range of values the cut lets through, and a collection's
+   * values are what it is applied to - so a range which does not cover them
+   * hides objects the user never asked to cut, as soon as any cut on the
+   * collection is applied, and the slider cannot reach them to bring them back.
+   * The configured range is only ever widened, never narrowed, so a range which
+   * already covers the collection is left as it is.
+   * @param collectionName Name of the collection the cuts belong to.
+   * @param cuts Cuts to the collection.
+   */
+  private fitCutsToCollection(collectionName: string, cuts?: Cut[]) {
+    if (!cuts?.length) {
+      return;
+    }
+
+    const collection = this.three
+      .getSceneManager()
+      ?.getScene()
+      ?.getObjectByName(SceneManager.EVENT_DATA_ID)
+      ?.getObjectByName(collectionName);
+    if (!collection) {
+      return;
+    }
+
+    for (const cut of cuts) {
+      cut.includeValues(this.getCollectionValues(collection, cut.field));
+    }
+  }
+
+  /**
+   * Get the values a cut field takes in a collection.
+   * @param collection Group containing the collection's objects.
+   * @param field Name of the event data attribute the cut filters on.
+   * @returns The values of the field, skipping objects which do not have it.
+   */
+  private getCollectionValues(collection: Object3D, field: string): number[] {
+    const values: number[] = [];
+
+    for (const object of collection.children) {
+      // Calorimeter cells are drawn as one instanced mesh, whose per-cell
+      // parameters are kept in userData rather than on a child each.
+      const instances = object.userData?._instanceData as
+        | { [key: string]: any }[]
+        | undefined;
+      if (Array.isArray(instances)) {
+        for (const instance of instances) {
+          values.push(instance?.[field]);
+        }
+        continue;
+      }
+
+      values.push(object.userData?.[field]);
+    }
+
+    return values;
   }
 
   /**

@@ -1,8 +1,11 @@
 /**
  * @jest-environment jsdom
  */
+import { Group, Mesh, Scene } from 'three';
 import { ThreeManager } from '../../../managers/three-manager';
+import { SceneManager } from '../../../managers/three-manager/scene-manager';
 import { UIManager } from '../../../managers/ui-manager';
+import { getDefaultObjectTypeConfigs } from '../../../loaders/object-type-registry';
 
 describe('UIManager theme and auto-rotate state', () => {
   let three: any;
@@ -99,5 +102,105 @@ describe('UIManager theme and auto-rotate state', () => {
 
       expect(ui.getAutoRotate()).toBe(false);
     });
+  });
+});
+
+describe('UIManager cut ranges', () => {
+  /**
+   * Build a UI manager whose scene holds one collection, and capture what the
+   * menu is given for it.
+   */
+  const uiWithCollection = (
+    collectionName: string,
+    objects: { [key: string]: any }[],
+  ) => {
+    const scene = new Scene();
+    const eventData = new Group();
+    eventData.name = SceneManager.EVENT_DATA_ID;
+    const collection = new Group();
+    collection.name = collectionName;
+    for (const userData of objects) {
+      const object = new Mesh();
+      object.userData = userData;
+      collection.add(object);
+    }
+    eventData.add(collection);
+    scene.add(eventData);
+
+    const three: any = Object.create(ThreeManager.prototype);
+    three.getSceneManager = () => ({ getScene: () => scene });
+
+    const ui = new UIManager(three);
+    const menu = { addCollection: jest.fn() };
+    (ui as any).uiMenus = [menu];
+
+    return { ui, menu };
+  };
+
+  /** The default cuts the loader offers for a collection type. */
+  const defaultCuts = (typeName: string) =>
+    getDefaultObjectTypeConfigs()
+      .find((config) => config.typeName === typeName)
+      .cuts.map((cut) => cut.clone());
+
+  it('should widen the energy cut to the clusters it is applied to', () => {
+    // Energies of the clusters in the event which ships with the app, in MeV.
+    // The configured range stops at 10000 MeV, i.e. 10 GeV, so it covers only
+    // part of the collection.
+    const energies = [2231, 8092.86, 50270, 1687, 856700];
+    const { ui, menu } = uiWithCollection(
+      'CaloCalTopoClusters',
+      energies.map((energy) => ({ energy, eta: 1.2, phi: 0.4 })),
+    );
+    const cuts = defaultCuts('CaloClusters');
+
+    ui.addCollection('CaloClusters', 'CaloCalTopoClusters', cuts);
+
+    const energyCut = cuts.find((cut) => cut.field === 'energy');
+    expect(energyCut.maxValue).toBe(856700);
+    for (const energy of energies) {
+      expect(energyCut.cutPassed(energy)).toBe(true);
+    }
+
+    // The menu shows the cut which is applied, so it gets the widened one.
+    const [offeredCuts] = menu.addCollection.mock.calls[0].slice(2);
+    expect(offeredCuts.find((cut) => cut.field === 'energy').maxValue).toBe(
+      856700,
+    );
+  });
+
+  it('should keep a range which already covers the collection', () => {
+    const { ui } = uiWithCollection('Tracks', [
+      { phi: -3.129, eta: 1.4, pT: 45280, chi2: 1.2, dof: 12 },
+    ]);
+    const cuts = defaultCuts('Tracks');
+
+    ui.addCollection('Tracks', 'Tracks', cuts);
+
+    expect(cuts.find((cut) => cut.field === 'phi').maxValue).toBe(3.14);
+    expect(cuts.find((cut) => cut.field === 'eta').maxValue).toBe(4);
+  });
+
+  it('should read the values of an instanced collection', () => {
+    const scene = new Scene();
+    const eventData = new Group();
+    eventData.name = SceneManager.EVENT_DATA_ID;
+    const collection = new Group();
+    collection.name = 'Tile';
+    const cells = new Mesh();
+    cells.userData = { _instanceData: [{ energy: 0.4 }, { energy: 20000 }] };
+    collection.add(cells);
+    eventData.add(collection);
+    scene.add(eventData);
+
+    const three: any = Object.create(ThreeManager.prototype);
+    three.getSceneManager = () => ({ getScene: () => scene });
+    const ui = new UIManager(three);
+    (ui as any).uiMenus = [{ addCollection: jest.fn() }];
+
+    const cuts = defaultCuts('CaloCells');
+    ui.addCollection('CaloCells', 'Tile', cuts);
+
+    expect(cuts.find((cut) => cut.field === 'energy').maxValue).toBe(20000);
   });
 });
