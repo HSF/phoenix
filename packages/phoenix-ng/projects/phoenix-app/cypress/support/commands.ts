@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 import type { Scene } from 'three';
+import { cameraPosition } from './scene';
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -37,6 +38,13 @@ Cypress.Commands.add('visitDisplay', (route: string) => {
   cy.get('.loader-wrapper', { timeout: 180000 }).should(
     'have.class',
     'load-complete',
+  );
+  // The light follows the camera from the first frame on, and the tests read
+  // the camera position from it. Until then it is at its initial position.
+  cy.window({ timeout: 180000 }).should((win: any) =>
+    expect(cameraPosition(win.EventDisplay.scene)).not.to.deep.equal([
+      0, 0, 10,
+    ]),
   );
 });
 
