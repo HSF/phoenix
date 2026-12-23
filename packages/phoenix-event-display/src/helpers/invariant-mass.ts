@@ -58,7 +58,7 @@ export interface MasterclassConfig {
    */
   classifyEvent: (tagCounts: Record<string, number>) => string;
   /**
-   * Collection types shown in the "Select tracks" dropdown, e.g. ['Tracks'].
+   * Collection types shown in the "Select particles" dropdown, e.g. ['Tracks'].
    * Restricts the list to taggable types so detector-level collections (hits
    * such as CSCs, calo cells) do not appear. Defaults to ['Tracks'] when unset.
    */
@@ -111,6 +111,26 @@ export function fourMomentumFromCluster(userData: any): FourMomentum | null {
   const pz = energy * Math.cos(theta);
 
   return { E: energy, px, py, pz };
+}
+
+/**
+ * Extract a 4-momentum vector from anything that can be tagged: a track, an
+ * electron or photon, or a calorimeter cluster.
+ * The transverse momentum is used when there is one (`pT` for tracks, `pt` for
+ * electrons and photons), since not every loader gives these an energy in MeV.
+ * @param userData User data of the object containing kinematic properties.
+ * @param mass Particle rest mass in MeV/c².
+ */
+export function fourMomentumFromObject(
+  userData: any,
+  mass: number,
+): FourMomentum | null {
+  // Only tracks have positions, and their `pt` is not always in MeV (e.g. CMS)
+  const pT = userData.pT ?? (userData.pos ? null : userData.pt);
+  return (
+    fourMomentumFromTrack({ ...userData, pT }, mass) ??
+    fourMomentumFromCluster(userData)
+  );
 }
 
 /**
@@ -190,4 +210,5 @@ export const ATLAS_MASTERCLASS_CONFIG: MasterclassConfig = {
     'J/\u03C8 \u2248 3.1 GeV',
   ],
   classifyEvent: atlasClassifyEvent,
+  collectionTypes: ['Tracks', 'Electrons', 'Photons'],
 };
