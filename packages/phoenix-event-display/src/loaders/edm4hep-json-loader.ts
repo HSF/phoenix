@@ -77,10 +77,12 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
           ([collName, { collType, collection }]: [string, edm4hep.Item]) => {
             switch (collType) {
               case 'edm4hep::EventHeaderCollection':
-                newEvent['event number'] = Number(
-                  collection[0].eventNumber ?? 0,
-                );
-                newEvent['run number'] = Number(collection[0].runNumber ?? 0);
+                if (collection?.length > 0) {
+                  newEvent['event number'] = Number(
+                    collection[0].eventNumber ?? 0,
+                  );
+                  newEvent['run number'] = Number(collection[0].runNumber ?? 0);
+                }
                 break;
               case 'edm4hep::VertexCollection':
                 newEvent.Vertices[collName] = this.getVertices(collection);
