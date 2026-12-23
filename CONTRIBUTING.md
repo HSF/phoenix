@@ -86,6 +86,13 @@ Plain merge commits (`Merge pull request #...`) are not turned into changelog en
 
 ## 4. Pull Requests
 
+To help ensure every pull request gets a timely review and contributors do not duplicate work, please follow these guidelines:
+
+1. **Up to 4 open PRs per person at a time.** Once one is merged or closed, you can open the next one.
+2. **Check before you start.** Search the open issues and PRs first. If there is already a PR for it, help by reviewing or testing that one instead of opening another.
+3. **Say you're working on it.** Leave a comment on the issue so others can pick something else. If it goes quiet for a couple of weeks, anyone can take it over.
+4. **One fix per PR**, linked to its issue and tested locally first.
+
 When creating a `Pull Request` please include a short description explaining what has changed and why. If applicable, screenshots or GIF capture about the fix or improvement will really help.
 This will help others reviewing your code so you may also reference any issues that you were working on fixing.
 
