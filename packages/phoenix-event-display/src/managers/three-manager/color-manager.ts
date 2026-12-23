@@ -1,5 +1,6 @@
 import {
   Color,
+  InstancedMesh,
   MeshPhongMaterial,
   Mesh,
   Object3D,
@@ -101,7 +102,13 @@ export class ColorManager {
         // with - the tube and the line of a track - are not given one each.
         for (const child of Object.values(collection.children)) {
           const randomColor = Math.floor(Math.random() * 0xffffff);
-          child.traverse((object) => setColorForObject(object, randomColor));
+          child.traverse((object) => {
+            if (hasInstanceColors(object)) {
+              setInstanceColors(object, () => Math.random() * 0xffffff);
+            } else {
+              setColorForObject(object, randomColor);
+            }
+          });
         }
       }
     }
@@ -198,7 +205,9 @@ export function getObjectColor(
 
   object.traverse((child) => {
     if (!objectColor) {
-      objectColor = getMaterialsColors(child)[0]?.clone();
+      objectColor = hasInstanceColors(child)
+        ? getFirstInstanceColor(child)
+        : getMaterialsColors(child)[0]?.clone();
     }
   });
 
@@ -243,11 +252,54 @@ function getMaterialsColors(object: Object3D<Object3DEventMap>): Color[] {
 }
 
 /**
+ * Check if an object is an instanced mesh with a color for each instance.
+ * These are multiplied with the material color when drawn, so the material
+ * has to stay white and only the instance colors can be changed.
+ * @param object Object to check.
+ * @returns Whether the object has instance colors.
+ */
+function hasInstanceColors(object: Object3D): object is InstancedMesh {
+  return object instanceof InstancedMesh && object.instanceColor !== null;
+}
+
+/**
+ * Get the color of the first instance of an instanced mesh.
+ * @param mesh Instanced mesh with instance colors.
+ * @returns Color of the first instance, or `undefined` if there is none.
+ */
+function getFirstInstanceColor(mesh: InstancedMesh): Color | undefined {
+  if (mesh.count === 0) {
+    return undefined;
+  }
+  const color = new Color();
+  mesh.getColorAt(0, color);
+  return color;
+}
+
+/**
+ * Set the color of all instances of an instanced mesh.
+ * @param mesh Instanced mesh with instance colors.
+ * @param getColor Function which returns the color of the next instance.
+ */
+function setInstanceColors(mesh: InstancedMesh, getColor: () => any) {
+  const color = new Color();
+  for (let i = 0; i < mesh.count; i++) {
+    mesh.setColorAt(i, color.set(getColor()));
+  }
+  mesh.instanceColor!.needsUpdate = true;
+}
+
+/**
  * Change colour of object.
  * @param object Object to be update
  * @param color Color to set for the object.
  */
 function setColorForObject(object: Object3D<Object3DEventMap>, color: any) {
+  if (hasInstanceColors(object)) {
+    setInstanceColors(object, () => color);
+    return;
+  }
+
   for (const materialColor of getMaterialsColors(object)) {
     materialColor.set(color);
   }
