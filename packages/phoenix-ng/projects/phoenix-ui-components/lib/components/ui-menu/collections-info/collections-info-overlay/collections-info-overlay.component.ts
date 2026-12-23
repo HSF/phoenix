@@ -9,6 +9,7 @@ import {
   ActiveVariable,
   PrettySymbols,
   SceneManager,
+  saveFile,
 } from 'phoenix-event-display';
 import { EventDisplayService } from '../../../../services/event-display.service';
 
@@ -133,6 +134,31 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
     for (const row of this.showingCollection) {
       row.isCut = this.isObjectCut(row, sceneObjects.get(row.uuid));
     }
+  }
+
+  /**
+   * Export the currently displayed collection rows as a CSV file.
+   */
+  exportCSV() {
+    if (!this.showingCollection?.length || !this.collectionColumns?.length) {
+      return;
+    }
+
+    const escapeCell = (value: any): string => {
+      const text = value == null ? '' : String(value);
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+
+    const rows = this.showingCollection.filter(
+      (row: any) => !(this.hideInvisible && row.isCut),
+    );
+    const header = this.collectionColumns.map(escapeCell).join(',');
+    const body = rows.map((row: any) =>
+      this.collectionColumns.map((col) => escapeCell(row[col])).join(','),
+    );
+    const csv = [header, ...body].join('\n');
+    const filename = `${this.selectedCollection || 'collection'}.csv`;
+    saveFile(csv, filename, 'text/csv;charset=utf-8;');
   }
 
   /**
