@@ -22,7 +22,8 @@ declare global {
 Cypress.Commands.add('visitDisplay', (route: string) => {
   cy.visit(route);
   cy.get('#eventDisplay canvas').should('be.visible');
-  cy.get('.loader-wrapper', { timeout: 60000 }).should(
+  // Without a GPU, as on CI, the ATLAS geometry takes more than a minute.
+  cy.get('.loader-wrapper', { timeout: 180000 }).should(
     'have.class',
     'load-complete',
   );
