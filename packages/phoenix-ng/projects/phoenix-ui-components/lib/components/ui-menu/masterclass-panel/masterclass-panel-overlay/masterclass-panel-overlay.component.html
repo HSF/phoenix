@@ -5,11 +5,11 @@
   [active]="showPanel"
 >
   <div *ngIf="showPanel" class="mc">
-    <!-- ───── STEP 1: Pick tracks ───── -->
+    <!-- ───── STEP 1: Pick particles ───── -->
     <section class="mc-section">
       <div class="mc-step-header">
         <span class="mc-step-num">1</span>
-        <span>Select tracks</span>
+        <span>Select particles</span>
       </div>
 
       <select
@@ -44,7 +44,11 @@
         </div>
       </div>
       <p class="mc-hint" *ngIf="collectionItems.length === 0">
-        Load an event to see collections.
+        {{
+          collectionNames.length === 0
+            ? 'Load an event to see collections.'
+            : 'This collection is empty.'
+        }}
       </p>
     </section>
 

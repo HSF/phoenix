@@ -170,3 +170,68 @@ describe('MasterclassPanelOverlayComponent export', () => {
     expect(document.querySelectorAll('a[download]')).toHaveLength(0);
   });
 });
+
+/**
+ * Electrons and photons are compound objects: they store their transverse
+ * momentum as `pt` (tracks use `pT`), and a photon has no track at all.
+ */
+describe('MasterclassPanelOverlayComponent electrons and photons (#824)', () => {
+  const collections: { [name: string]: any[] } = {
+    Tracks_: [{ uuid: 't1', pT: 40000, eta: 0.1, phi: 0.2 }],
+    ElectronCollection: [
+      { uuid: 'e1', pt: 43200, eta: 0.61, phi: 1, pdgId: 11 },
+    ],
+    // JiveXML keeps the energy in GeV, so it must not be used for the mass.
+    PhotonCollection: [
+      { uuid: 'g1', pt: 60000, energy: 60, eta: 0, phi: 0 },
+      { uuid: 'g2', pt: 60000, energy: 60, eta: 0, phi: Math.PI },
+    ],
+  };
+
+  function makeComponent(): MasterclassPanelOverlayComponent {
+    const eventDisplay: any = {
+      getCollections: jest.fn(() => ({
+        CaloClusters: ['Clusters'],
+        Photons: ['PhotonCollection'],
+        Electrons: ['ElectronCollection'],
+        Tracks: ['Tracks_'],
+      })),
+      getCollection: jest.fn((name: string) => collections[name]),
+      emit: jest.fn(),
+    };
+    const component = new MasterclassPanelOverlayComponent(eventDisplay);
+    (component as any).loadCollections();
+    return component;
+  }
+
+  function tagAll(c: MasterclassPanelOverlayComponent, tag: string) {
+    c.collectionItems.forEach((item) => c.toggleItem(item));
+    c.tagSelectedAs(c.getTagDef(tag));
+  }
+
+  it('lists electrons and photons after the tracks', () => {
+    expect(makeComponent().collectionNames).toEqual([
+      'Tracks_',
+      'ElectronCollection',
+      'PhotonCollection',
+    ]);
+  });
+
+  it('shows the pt of an electron in the list and in the table', () => {
+    const c = makeComponent();
+    c.selectCollection('ElectronCollection');
+    expect(c.collectionItems[0].pT).toBe(43200);
+
+    tagAll(c, 'electron');
+    expect(c.taggedParticles[0].pT).toBe(43200);
+  });
+
+  it('gives the mass of two photons in MeV', () => {
+    const c = makeComponent();
+    c.selectCollection('PhotonCollection');
+    tagAll(c, 'photon');
+
+    expect(c.liveEventType).toBe('g');
+    expect(c.liveMass).toBeCloseTo(120000, 3);
+  });
+});
