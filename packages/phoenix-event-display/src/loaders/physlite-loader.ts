@@ -199,10 +199,18 @@ export class PHYSLITELoader extends PhoenixLoader {
     }
 
     // Event info branches (metadata)
-    const eventNumberKey = 'evtinfo_eventNumber';
-    const runNumberKey = 'evtinfo_runNumber';
-    selector.addBranch('EventInfoAuxDyn.eventNumber', eventNumberKey);
-    selector.addBranch('EventInfoAuxDyn.runNumber', runNumberKey);
+    const eventNumberKey = topLevelNames.has('EventInfoAuxDyn.eventNumber')
+      ? 'evtinfo_eventNumber'
+      : undefined;
+    const runNumberKey = topLevelNames.has('EventInfoAuxDyn.runNumber')
+      ? 'evtinfo_runNumber'
+      : undefined;
+    if (eventNumberKey) {
+      selector.addBranch('EventInfoAuxDyn.eventNumber', eventNumberKey);
+    }
+    if (runNumberKey) {
+      selector.addBranch('EventInfoAuxDyn.runNumber', runNumberKey);
+    }
 
     // --- Process entries ---
     const eventsData: Record<string, PhoenixEventData> = {};
