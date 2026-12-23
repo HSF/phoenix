@@ -52,6 +52,91 @@ describe('PhoenixMenuNode', () => {
       expect(config.options).toEqual(['Charge', 'Momentum']);
     });
 
+    it('should keep the bounds of a range slider fitted to this event', () => {
+      const onChange = jest.fn();
+      const node = new PhoenixMenuNode('Collection');
+      const config = {
+        type: 'rangeSlider' as const,
+        label: 'Energy',
+        min: 0,
+        max: 856700,
+        step: 1,
+        value: 0,
+        highValue: 856700,
+        enableMin: true,
+        enableMax: true,
+        onChange,
+        setEnableMin: jest.fn(),
+        setEnableMax: jest.fn(),
+      };
+      node.addConfig(config);
+
+      // A state saved on an event whose energy topped out at 10000 MeV, with
+      // the slider left where it was.
+      const state = savedState(node);
+      state['configs'][0] = {
+        ...state['configs'][0],
+        min: 0,
+        max: 10000,
+        value: 0,
+        highValue: 10000,
+      };
+      node.loadStateFromJSON(state);
+
+      // The bounds are the ones fitted to the event which is loaded, and a
+      // handle the user never moved stays on its bound - so nothing outside
+      // the saved event's range is cut away.
+      expect(config.min).toBe(0);
+      expect(config.max).toBe(856700);
+      expect(config.value).toBe(0);
+      expect(config.highValue).toBe(856700);
+      expect(onChange).toHaveBeenLastCalledWith({
+        value: 0,
+        highValue: 856700,
+      });
+    });
+
+    it('should restore a range slider handle the user moved', () => {
+      const onChange = jest.fn();
+      const node = new PhoenixMenuNode('Collection');
+      const config = {
+        type: 'rangeSlider' as const,
+        label: 'Energy',
+        min: 0,
+        max: 856700,
+        step: 1,
+        value: 0,
+        highValue: 856700,
+        enableMin: true,
+        enableMax: true,
+        onChange,
+        setEnableMin: jest.fn(),
+        setEnableMax: jest.fn(),
+      };
+      node.addConfig(config);
+
+      // The user moved the lower handle on the event the state was saved on,
+      // and left the upper one alone.
+      const state = savedState(node);
+      state['configs'][0] = {
+        ...state['configs'][0],
+        min: 0,
+        max: 10000,
+        value: 2500,
+        highValue: 10000,
+      };
+      node.loadStateFromJSON(state);
+
+      // The narrowing the user chose is restored, and the bound they did not
+      // touch follows this event.
+      expect(config.value).toBe(2500);
+      expect(config.highValue).toBe(856700);
+      expect(onChange).toHaveBeenLastCalledWith({
+        value: 2500,
+        highValue: 856700,
+      });
+    });
+
     it('should not apply grouped color configs when adding them, only on state load', () => {
       const onChange = jest.fn();
       const node = new PhoenixMenuNode('test');

@@ -153,6 +153,59 @@ describe('Cut', () => {
     });
   });
 
+  describe('applySavedState', () => {
+    it('should leave untouched handles on the bounds fitted to this event', () => {
+      const cut = new Cut('energy', 0, 856700, 1);
+      cut.applySavedState({
+        field: 'energy',
+        minValue: 0,
+        maxValue: 10000,
+        step: 1,
+        minCutActive: true,
+        maxCutActive: true,
+        defaults: {
+          minValue: 0,
+          maxValue: 10000,
+          minCutActive: true,
+          maxCutActive: true,
+        },
+      });
+
+      expect(cut.minValue).toBe(0);
+      expect(cut.maxValue).toBe(856700);
+      cut.reset();
+      expect(cut.minValue).toBe(0);
+      expect(cut.maxValue).toBe(856700);
+    });
+
+    it('should restore a moved handle and update the slider', () => {
+      const cut = new Cut('energy', 0, 856700, 1);
+      cut.getConfigRangeSlider(jest.fn());
+      cut.applySavedState({
+        field: 'energy',
+        minValue: 2500,
+        maxValue: 10000,
+        step: 1,
+        minCutActive: true,
+        maxCutActive: false,
+        defaults: {
+          minValue: 0,
+          maxValue: 10000,
+          minCutActive: true,
+          maxCutActive: true,
+        },
+      });
+
+      expect(cut.minValue).toBe(2500);
+      expect(cut.maxValue).toBe(856700);
+      expect(cut.minCutActive).toBe(true);
+      expect(cut.maxCutActive).toBe(false);
+      expect(cut.configRangeSlider.value).toBe(2500);
+      expect(cut.configRangeSlider.highValue).toBe(856700);
+      expect(cut.configRangeSlider.enableMax).toBe(false);
+    });
+  });
+
   describe('round-trip serialization', () => {
     it('should preserve all values through toJSON → stringify → parse → fromJSON', () => {
       const original = new Cut('eta', -1.2, 1.2, 0.1, true, true);
