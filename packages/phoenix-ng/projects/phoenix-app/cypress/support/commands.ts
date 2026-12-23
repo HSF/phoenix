@@ -1,37 +1,34 @@
 /// <reference types="cypress" />
-// ***********************************************
-// This example commands.ts shows you how to
-// create various custom commands and overwrite
-// existing commands.
-//
-// For more comprehensive examples of custom
-// commands please read more here:
-// https://on.cypress.io/custom-commands
-// ***********************************************
-//
-//
-// -- This is a parent command --
-// Cypress.Commands.add('login', (email, password) => { ... })
-//
-//
-// -- This is a child command --
-// Cypress.Commands.add('drag', { prevSubject: 'element'}, (subject, options) => { ... })
-//
-//
-// -- This is a dual command --
-// Cypress.Commands.add('dismiss', { prevSubject: 'optional'}, (subject, options) => { ... })
-//
-//
-// -- This will overwrite an existing command --
-// Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
-//
-// declare global {
-//   namespace Cypress {
-//     interface Chainable {
-//       login(email: string, password: string): Chainable<void>
-//       drag(subject: string, options?: Partial<TypeOptions>): Chainable<Element>
-//       dismiss(subject: string, options?: Partial<TypeOptions>): Chainable<Element>
-//       visit(originalFn: CommandOriginalFn, url: string, options: Partial<VisitOptions>): Chainable<Element>
-//     }
-//   }
-// }
+import type { Scene } from 'three';
+
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace Cypress {
+    interface Chainable {
+      /**
+       * Open an event display and wait until its loader is gone.
+       * @param route Route of the event display, for example `/cms`.
+       */
+      visitDisplay(route: string): Chainable<void>;
+      /**
+       * Get the three.js scene of the current event display. It is a query, so
+       * the assertions chained to it are retried until they pass.
+       */
+      scene(): Chainable<Scene>;
+    }
+  }
+}
+
+Cypress.Commands.add('visitDisplay', (route: string) => {
+  cy.visit(route);
+  cy.get('#eventDisplay canvas').should('be.visible');
+  cy.get('.loader-wrapper', { timeout: 60000 }).should(
+    'have.class',
+    'load-complete',
+  );
+});
+
+Cypress.Commands.addQuery('scene', () => {
+  const getWindow = cy.now('window') as () => any;
+  return () => getWindow()?.EventDisplay?.scene;
+});
