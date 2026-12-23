@@ -44,10 +44,4 @@ module.exports = {
     '!<rootDir>/projects/phoenix-ui-components/lib/(environments/**/*.ts|test.ts)',
     '!<rootDir>/projects/phoenix-app/cypress/**/*.ts',
   ],
-
-  globals: {
-    'ts-jest': {
-      isolatedModules: true,
-    },
-  },
 };
