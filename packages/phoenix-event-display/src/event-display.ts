@@ -522,6 +522,29 @@ export class EventDisplay {
   // **********************
 
   /**
+   * Track the loading of an item until it ends. An item which fails to load
+   * also counts as loaded, otherwise the loading screen would never go away.
+   * @param id ID of the item for the loading manager.
+   * @param name Name of the item to show in the info panel if it fails to load.
+   * @param load Function which loads the item.
+   */
+  private async trackLoading(
+    id: string,
+    name: string,
+    load: () => Promise<void>,
+  ): Promise<void> {
+    this.loadingManager.addLoadableItem(id);
+    try {
+      await load();
+    } catch (error) {
+      this.infoLogger.add(`Could not load ${name}.`, 'Error');
+      throw error;
+    } finally {
+      this.loadingManager.itemLoaded(id);
+    }
+  }
+
+  /**
    * Loads an OBJ (.obj) geometry from the given filename
    * and adds it to the dat.GUI menu.
    * @param filename Path to the geometry.
@@ -542,19 +565,17 @@ export class EventDisplay {
     initiallyVisible: boolean = true,
     setFlat: boolean = true,
   ): Promise<void> {
-    this.loadingManager.addLoadableItem(`obj_geom_${name}`);
-
-    const { object } = await this.graphicsLibrary.loadOBJGeometry(
-      filename,
-      name,
-      color,
-      doubleSided,
-      initiallyVisible,
-      setFlat,
-    );
-    this.ui.addGeometry(object, menuNodeName);
-
-    this.loadingManager.itemLoaded(`obj_geom_${name}`);
+    await this.trackLoading(`obj_geom_${name}`, name, async () => {
+      const { object } = await this.graphicsLibrary.loadOBJGeometry(
+        filename,
+        name,
+        color,
+        doubleSided,
+        initiallyVisible,
+        setFlat,
+      );
+      this.ui.addGeometry(object, menuNodeName);
+    });
     this.infoLogger.add(name, 'Loaded OBJ geometry');
   }
 
@@ -629,15 +650,13 @@ export class EventDisplay {
    */
   public async parseGLTFGeometry(file: File): Promise<void> {
     const name = file.name.split('/').pop();
-    this.loadingManager.addLoadableItem(`parse_gltf_${name}`);
-
-    const allGeometriesUIParameters =
-      await this.graphicsLibrary.parseGLTFGeometry(file);
-    for (const { object, menuNodeName } of allGeometriesUIParameters) {
-      this.ui.addGeometry(object, menuNodeName);
-    }
-
-    this.loadingManager.itemLoaded(`parse_gltf_${name}`);
+    await this.trackLoading(`parse_gltf_${name}`, name, async () => {
+      const allGeometriesUIParameters =
+        await this.graphicsLibrary.parseGLTFGeometry(file);
+      for (const { object, menuNodeName } of allGeometriesUIParameters) {
+        this.ui.addGeometry(object, menuNodeName);
+      }
+    });
   }
 
   /**
@@ -657,21 +676,19 @@ export class EventDisplay {
     scale: number = 1.0,
     initiallyVisible: boolean = true,
   ): Promise<void> {
-    this.loadingManager.addLoadableItem(`gltf_geom_${name}`);
-
-    const allGeometriesUIParameters =
-      await this.graphicsLibrary.loadGLTFGeometry(
-        url,
-        name,
-        menuNodeName,
-        scale,
-        initiallyVisible,
-      );
-    for (const { object, menuNodeName } of allGeometriesUIParameters) {
-      this.ui.addGeometry(object, menuNodeName);
-    }
-
-    this.loadingManager.itemLoaded(`gltf_geom_${name}`);
+    await this.trackLoading(`gltf_geom_${name}`, name, async () => {
+      const allGeometriesUIParameters =
+        await this.graphicsLibrary.loadGLTFGeometry(
+          url,
+          name,
+          menuNodeName,
+          scale,
+          initiallyVisible,
+        );
+      for (const { object, menuNodeName } of allGeometriesUIParameters) {
+        this.ui.addGeometry(object, menuNodeName);
+      }
+    });
   }
 
   /**
@@ -692,18 +709,16 @@ export class EventDisplay {
     doubleSided?: boolean,
     initiallyVisible: boolean = true,
   ): Promise<void> {
-    this.loadingManager.addLoadableItem(`json_geom_${name}`);
-
-    const { object } = await this.graphicsLibrary.loadJSONGeometry(
-      json,
-      name,
-      scale,
-      doubleSided,
-      initiallyVisible,
-    );
-    this.ui.addGeometry(object, menuNodeName);
-
-    this.loadingManager.itemLoaded(`json_geom_${name}`);
+    await this.trackLoading(`json_geom_${name}`, name, async () => {
+      const { object } = await this.graphicsLibrary.loadJSONGeometry(
+        json,
+        name,
+        scale,
+        doubleSided,
+        initiallyVisible,
+      );
+      this.ui.addGeometry(object, menuNodeName);
+    });
     this.infoLogger.add(name, 'Loaded JSON geometry');
   }
 
@@ -724,19 +739,17 @@ export class EventDisplay {
     doubleSided?: boolean,
     initiallyVisible: boolean = true,
   ) {
-    this.loadingManager.addLoadableItem('root_json_geom');
-
-    const object = await httpRequest(url, 'object');
-    await this.loadJSONGeometry(
-      build(object, { dflt_colors: true }).toJSON(),
-      name,
-      menuNodeName,
-      scale,
-      doubleSided,
-      initiallyVisible,
-    );
-
-    this.loadingManager.itemLoaded('root_json_geom');
+    await this.trackLoading('root_json_geom', name, async () => {
+      const object = await httpRequest(url, 'object');
+      await this.loadJSONGeometry(
+        build(object, { dflt_colors: true }).toJSON(),
+        name,
+        menuNodeName,
+        scale,
+        doubleSided,
+        initiallyVisible,
+      );
+    });
   }
 
   /**
@@ -758,23 +771,22 @@ export class EventDisplay {
     doubleSided?: boolean,
     initiallyVisible: boolean = true,
   ) {
-    this.loadingManager.addLoadableItem('root_geom');
-    // See https://github.com/root-project/jsroot/blob/19ce116b68701ab45e0a092c673119bf97ede0c2/modules/core.mjs#L241.
-    jsrootSettings.UseStamp = false;
+    await this.trackLoading('root_geom', name, async () => {
+      // See https://github.com/root-project/jsroot/blob/19ce116b68701ab45e0a092c673119bf97ede0c2/modules/core.mjs#L241.
+      jsrootSettings.UseStamp = false;
 
-    const file = await openFile(url);
-    const obj = await file.readObject(objectName);
+      const file = await openFile(url);
+      const obj = await file.readObject(objectName);
 
-    await this.loadJSONGeometry(
-      build(obj, { dflt_colors: true }).toJSON(),
-      name,
-      menuNodeName,
-      scale,
-      doubleSided,
-      initiallyVisible,
-    );
-
-    this.loadingManager.itemLoaded('root_geom');
+      await this.loadJSONGeometry(
+        build(obj, { dflt_colors: true }).toJSON(),
+        name,
+        menuNodeName,
+        scale,
+        doubleSided,
+        initiallyVisible,
+      );
+    });
   }
 
   /**
