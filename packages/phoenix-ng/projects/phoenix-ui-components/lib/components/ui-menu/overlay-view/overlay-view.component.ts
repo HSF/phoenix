@@ -4,7 +4,7 @@ import {
   type OnDestroy,
   type OnInit,
 } from '@angular/core';
-import { Overlay } from '@angular/cdk/overlay';
+import { Overlay, type OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { OverlayViewWindowComponent } from './overlay-view-window/overlay-view-window.component';
 
@@ -17,18 +17,20 @@ import { OverlayViewWindowComponent } from './overlay-view-window/overlay-view-w
 export class OverlayViewComponent implements OnInit, OnDestroy {
   overlayWindow: ComponentRef<OverlayViewWindowComponent>;
   showOverlay = false;
+  private overlayRef?: OverlayRef;
 
   constructor(private overlay: Overlay) {}
 
   ngOnInit() {
-    const overlayRef = this.overlay.create();
+    this.overlayRef = this.overlay.create();
     const overlayPortal = new ComponentPortal(OverlayViewWindowComponent);
-    this.overlayWindow = overlayRef.attach(overlayPortal);
+    this.overlayWindow = this.overlayRef.attach(overlayPortal);
     this.overlayWindow.instance.showOverlay = this.showOverlay;
   }
 
   ngOnDestroy(): void {
-    this.overlayWindow.destroy();
+    this.overlayWindow?.destroy();
+    this.overlayRef?.dispose();
   }
 
   toggleOverlay() {

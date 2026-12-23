@@ -15,6 +15,7 @@ describe('OverlayViewComponent', () => {
     overlayWindow: jest.fn().mockReturnThis(),
     instance: jest.fn().mockReturnThis(),
     destroy: jest.fn(),
+    dispose: jest.fn(),
   };
 
   beforeEach(() => {
@@ -62,11 +63,12 @@ describe('OverlayViewComponent', () => {
     expect(component.overlayWindow.instance.showOverlay).toBe(true);
   });
 
-  it('should destroy overlay view', () => {
+  it('should destroy overlay view and dispose overlayRef', () => {
     jest.spyOn(component.overlayWindow, 'destroy').mockImplementation(() => {});
 
     component.ngOnDestroy();
 
     expect(component.overlayWindow.destroy).toHaveBeenCalled();
+    expect(mockOverlay.dispose).toHaveBeenCalled();
   });
 });
