@@ -238,12 +238,15 @@ export class EtaPhiPanelOverlayComponent
         }
         const items = this.eventDisplay.getCollection(collName);
         if (!items) continue;
+        const visible = new Set(
+          this.eventDisplay.getVisibleItems(collName, items),
+        );
         for (const cell of items) {
           if (cell.eta == null || cell.phi == null || cell.energy == null) {
             continue;
           }
           if (cell.energy <= energyThreshold) continue;
-          if (this.eventDisplay.isItemVisible?.(collName, cell) === false) {
+          if (!visible.has(cell)) {
             continue;
           }
 
@@ -284,9 +287,12 @@ export class EtaPhiPanelOverlayComponent
         }
         const jets = this.eventDisplay.getCollection(collName);
         if (!jets) continue;
+        const visible = new Set(
+          this.eventDisplay.getVisibleItems(collName, jets),
+        );
         jets.forEach((jet: any, i: number) => {
           if (jet.eta == null || jet.phi == null) return;
-          if (this.eventDisplay.isItemVisible?.(collName, jet) === false) {
+          if (!visible.has(jet)) {
             return;
           }
           this.markers.push({
@@ -310,9 +316,12 @@ export class EtaPhiPanelOverlayComponent
         }
         const muons = this.eventDisplay.getCollection(collName);
         if (!muons) continue;
+        const visible = new Set(
+          this.eventDisplay.getVisibleItems(collName, muons),
+        );
         muons.forEach((mu: any, i: number) => {
           if (mu.eta == null || mu.phi == null) return;
-          if (this.eventDisplay.isItemVisible?.(collName, mu) === false) {
+          if (!visible.has(mu)) {
             return;
           }
           this.markers.push({
@@ -335,9 +344,12 @@ export class EtaPhiPanelOverlayComponent
         }
         const electrons = this.eventDisplay.getCollection(collName);
         if (!electrons) continue;
+        const visible = new Set(
+          this.eventDisplay.getVisibleItems(collName, electrons),
+        );
         electrons.forEach((el: any, i: number) => {
           if (el.eta == null || el.phi == null) return;
-          if (this.eventDisplay.isItemVisible?.(collName, el) === false) {
+          if (!visible.has(el)) {
             return;
           }
           this.markers.push({
@@ -360,9 +372,12 @@ export class EtaPhiPanelOverlayComponent
         }
         const photons = this.eventDisplay.getCollection(collName);
         if (!photons) continue;
+        const visible = new Set(
+          this.eventDisplay.getVisibleItems(collName, photons),
+        );
         photons.forEach((ph: any, i: number) => {
           if (ph.eta == null || ph.phi == null) return;
-          if (this.eventDisplay.isItemVisible?.(collName, ph) === false) {
+          if (!visible.has(ph)) {
             return;
           }
           this.markers.push({
@@ -385,6 +400,9 @@ export class EtaPhiPanelOverlayComponent
         }
         const tracks = this.eventDisplay.getCollection(collName);
         if (!tracks) continue;
+        const visible = new Set(
+          this.eventDisplay.getVisibleItems(collName, tracks),
+        );
         tracks.forEach((trk: any, i: number) => {
           let eta = trk.eta;
           let phi = trk.phi;
@@ -394,7 +412,7 @@ export class EtaPhiPanelOverlayComponent
             phi = trk.dparams[2];
           }
           if (eta == null || phi == null) return;
-          if (this.eventDisplay.isItemVisible?.(collName, trk) === false) {
+          if (!visible.has(trk)) {
             return;
           }
           this.markers.push({
@@ -417,9 +435,12 @@ export class EtaPhiPanelOverlayComponent
         }
         const metItems = this.eventDisplay.getCollection(collName);
         if (!metItems) continue;
+        const visible = new Set(
+          this.eventDisplay.getVisibleItems(collName, metItems),
+        );
         for (const met of metItems) {
           if (met.etx == null || met.ety == null) continue;
-          if (this.eventDisplay.isItemVisible?.(collName, met) === false) {
+          if (!visible.has(met)) {
             continue;
           }
           const metPhi = Math.atan2(met.ety, met.etx);
