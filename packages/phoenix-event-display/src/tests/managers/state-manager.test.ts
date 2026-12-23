@@ -83,11 +83,64 @@ describe('StateManager', () => {
       },
     };
 
+    const uiManager = {
+      setClipping: jest.fn(),
+      rotateStartAngleClipping: jest.fn(),
+      rotateOpeningAngleClipping: jest.fn(),
+    };
+    stateManager.eventDisplay = {
+      getUIManager: () => uiManager,
+    } as any;
     jest.spyOn(stateManager, 'setClippingEnabled');
 
     stateManager.loadStateFromJSON(JSON.stringify(jsonData));
 
+    // saveStateAsJSON() writes null for both angles when clipping is off,
+    // so 0/0 can only come from a state saved with clipping on.
+    expect(stateManager.setClippingEnabled).toHaveBeenCalledWith(true);
+    expect(uiManager.setClipping).toHaveBeenCalledWith(true);
+    expect(uiManager.rotateStartAngleClipping).toHaveBeenCalledWith(0);
+    expect(uiManager.rotateOpeningAngleClipping).toHaveBeenCalledWith(0);
+  });
+
+  it('should not enable clipping when both saved angles are null', () => {
+    const uiManager = {
+      setClipping: jest.fn(),
+      rotateStartAngleClipping: jest.fn(),
+      rotateOpeningAngleClipping: jest.fn(),
+    };
+    stateManager.eventDisplay = {
+      getUIManager: () => uiManager,
+    } as any;
+    jest.spyOn(stateManager, 'setClippingEnabled');
+
+    stateManager.loadStateFromJSON({
+      eventDisplay: { startClippingAngle: null, openingClippingAngle: null },
+    });
+
     expect(stateManager.setClippingEnabled).not.toHaveBeenCalledWith(true);
+    expect(uiManager.setClipping).not.toHaveBeenCalled();
+    expect(uiManager.rotateStartAngleClipping).not.toHaveBeenCalled();
+    expect(uiManager.rotateOpeningAngleClipping).not.toHaveBeenCalled();
+  });
+
+  it('should restore a start clipping angle of 0 from JSON', () => {
+    const uiManager = {
+      setClipping: jest.fn(),
+      rotateStartAngleClipping: jest.fn(),
+      rotateOpeningAngleClipping: jest.fn(),
+    };
+    stateManager.eventDisplay = {
+      getUIManager: () => uiManager,
+    } as any;
+
+    stateManager.loadStateFromJSON({
+      eventDisplay: { startClippingAngle: 0, openingClippingAngle: 180 },
+    });
+
+    expect(uiManager.setClipping).toHaveBeenCalledWith(true);
+    expect(uiManager.rotateStartAngleClipping).toHaveBeenCalledWith(0);
+    expect(uiManager.rotateOpeningAngleClipping).toHaveBeenCalledWith(180);
   });
 
   it('should set the state of clipping', () => {
@@ -236,6 +289,117 @@ describe('StateManager', () => {
           expect.objectContaining({ field: 'eta', minValue: -0.5 }),
         ]),
       );
+    });
+
+    it('should keep cut bounds fitted to the loaded event when the saved handles were not moved', () => {
+      const { Cut } = jest.requireActual('../../lib/models/cut.model');
+      const cut = new Cut('energy', 0, 856700, 1);
+      cut.getConfigRangeSlider(jest.fn());
+      mockPhoenixMenuUI.getCollectionCuts.mockReturnValue({ Tracks: [cut] });
+
+      stateManager.loadStateFromJSON({
+        cuts: {
+          Tracks: [
+            {
+              field: 'energy',
+              minValue: 0,
+              maxValue: 10000,
+              step: 1,
+              minCutActive: true,
+              maxCutActive: true,
+              defaults: {
+                minValue: 0,
+                maxValue: 10000,
+                minCutActive: true,
+                maxCutActive: true,
+              },
+            },
+          ],
+        },
+      });
+
+      const restored = mockPhoenixMenuUI.setCollectionCuts.mock.calls[0][1][0];
+      expect(restored).toBe(cut);
+      expect(cut.minValue).toBe(0);
+      expect(cut.maxValue).toBe(856700);
+      expect(cut.configRangeSlider.value).toBe(0);
+      expect(cut.configRangeSlider.highValue).toBe(856700);
+      expect(cut.configRangeSlider.min).toBe(0);
+      expect(cut.configRangeSlider.max).toBe(856700);
+
+      cut.reset();
+      expect(cut.minValue).toBe(0);
+      expect(cut.maxValue).toBe(856700);
+    });
+
+    it('should restore a saved cut handle the user moved onto the loaded event', () => {
+      const { Cut } = jest.requireActual('../../lib/models/cut.model');
+      const cut = new Cut('energy', 0, 856700, 1);
+      cut.getConfigRangeSlider(jest.fn());
+      mockPhoenixMenuUI.getCollectionCuts.mockReturnValue({ Tracks: [cut] });
+
+      stateManager.loadStateFromJSON({
+        cuts: {
+          Tracks: [
+            {
+              field: 'energy',
+              minValue: 2500,
+              maxValue: 10000,
+              step: 1,
+              minCutActive: true,
+              maxCutActive: false,
+              defaults: {
+                minValue: 0,
+                maxValue: 10000,
+                minCutActive: true,
+                maxCutActive: true,
+              },
+            },
+          ],
+        },
+      });
+
+      expect(cut.minValue).toBe(2500);
+      expect(cut.maxValue).toBe(856700);
+      expect(cut.minCutActive).toBe(true);
+      expect(cut.maxCutActive).toBe(false);
+      expect(cut.configRangeSlider.value).toBe(2500);
+      expect(cut.configRangeSlider.highValue).toBe(856700);
+      expect(cut.configRangeSlider.enableMax).toBe(false);
+
+      cut.reset();
+      expect(cut.minValue).toBe(0);
+      expect(cut.maxValue).toBe(856700);
+    });
+
+    it('should not restore legacy saved boundaries over fitted cut bounds after menu restore', () => {
+      const { Cut } = jest.requireActual('../../lib/models/cut.model');
+      const cut = new Cut('energy', 0, 856700, 1);
+      mockPhoenixMenuUI.getCollectionCuts.mockReturnValue({ Tracks: [cut] });
+      (stateManager as any).phoenixMenuRoot = {
+        loadStateFromJSON: jest.fn(),
+        configActive: false,
+      };
+
+      stateManager.loadStateFromJSON({
+        phoenixMenu: {},
+        cuts: {
+          Tracks: [
+            {
+              field: 'energy',
+              minValue: 0,
+              maxValue: 10000,
+              step: 1,
+              minCutActive: true,
+              maxCutActive: true,
+            },
+          ],
+        },
+      });
+
+      expect(cut.minValue).toBe(0);
+      expect(cut.maxValue).toBe(856700);
+      (stateManager as any).phoenixMenuRoot = undefined;
     });
 
     it('should call reapplyCollectionCuts once after restoring cuts', () => {

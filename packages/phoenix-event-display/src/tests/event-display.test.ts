@@ -2,6 +2,7 @@
  * @jest-environment jsdom
  */
 import JSZip from 'jszip';
+import { Group, Object3D } from 'three';
 import { EventDisplay } from '../event-display';
 
 describe('EventDisplay', () => {
@@ -375,6 +376,50 @@ describe('EventDisplay', () => {
 
       eventDisplay.loadEvent('UnknownEvent');
       expect(eventDisplay.getCurrentEventKey()).toBe('Event1');
+    });
+  });
+
+  describe('parsePhoenixDisplay', () => {
+    it('should resolve geometry names to Object3D instances after parsing the scene', async () => {
+      const detectorGeom = new Object3D();
+      detectorGeom.name = 'Detector > Barrel';
+
+      const geometriesGroup = new Group();
+      const eventDisplay: any = Object.create(EventDisplay.prototype);
+      eventDisplay.ui = {
+        addEventDataFolder: jest.fn(),
+        addLabelsFolder: jest.fn(),
+        addEventDataTypeFolder: jest.fn(),
+        addCollection: jest.fn(),
+        addGeometry: jest.fn(),
+      };
+      eventDisplay.graphicsLibrary = {
+        clearEventData: jest.fn(),
+        parsePhnxScene: jest.fn().mockImplementation(async () => {
+          geometriesGroup.add(detectorGeom);
+        }),
+        getSceneManager: jest.fn(() => ({
+          getGeometries: jest.fn(() => geometriesGroup),
+        })),
+      };
+      eventDisplay.loadingManager = {
+        addLoadableItem: jest.fn(),
+        itemLoaded: jest.fn(),
+      };
+
+      const phnxInput = JSON.stringify({
+        sceneConfiguration: {
+          eventData: { Tracks: ['TrackCollection'] },
+          geometries: ['Detector > Barrel', 'MissingGeometry'],
+        },
+        scene: {},
+      });
+
+      await eventDisplay.parsePhoenixDisplay(phnxInput);
+
+      expect(eventDisplay.graphicsLibrary.parsePhnxScene).toHaveBeenCalled();
+      expect(eventDisplay.ui.addGeometry).toHaveBeenCalledTimes(1);
+      expect(eventDisplay.ui.addGeometry).toHaveBeenCalledWith(detectorGeom);
     });
   });
 });

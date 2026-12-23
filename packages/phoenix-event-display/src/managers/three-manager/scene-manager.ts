@@ -183,7 +183,7 @@ export class SceneManager {
    * @param value Value of opacity, between 0 (transparent) and 1 (opaque).
    */
   public setGeometryOpacity(object: Mesh, value: number) {
-    if (value && object) {
+    if (object && (value === 0 || value)) {
       object.traverse((child) => {
         const mesh = child as Mesh;
         if (mesh?.['material']) {

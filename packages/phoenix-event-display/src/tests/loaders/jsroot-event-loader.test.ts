@@ -108,6 +108,22 @@ describe('JSRootEventLoader', () => {
     expect((jsrootLoader as any).getHit({ fN: 0 })).toBeFalsy();
   });
 
+  it('should extract all hits without skipping entries', () => {
+    const mockHitObj = {
+      _typename: 'TEvePointSet',
+      fN: 3,
+      fP: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    };
+    (jsrootLoader as any).processItemsList(mockHitObj);
+    expect((jsrootLoader as any).fileEventData.Hits['TEvePointSet(s)']).toEqual(
+      [
+        [1, 2, 3],
+        [4, 5, 6],
+        [7, 8, 9],
+      ],
+    );
+  });
+
   it('should cover (not processed yet) extra shapes', () => {
     const mockExtraObj1 = {
       _typename: 'TEveGeoShapeExtract',

@@ -196,18 +196,18 @@ export class StateManager {
       const startAngle = jsonData['eventDisplay']?.['startClippingAngle'];
       const openingAngle = jsonData['eventDisplay']?.['openingClippingAngle'];
 
-      if (startAngle || openingAngle) {
+      if (startAngle != null || openingAngle != null) {
         this.setClippingEnabled(true);
         this.eventDisplay.getUIManager().setClipping(true);
 
-        if (startAngle) {
+        if (startAngle != null) {
           this.eventDisplay
             .getUIManager()
             .rotateStartAngleClipping(
               jsonData['eventDisplay']['startClippingAngle'],
             );
         }
-        if (openingAngle) {
+        if (openingAngle != null) {
           this.eventDisplay
             .getUIManager()
             .rotateOpeningAngleClipping(
@@ -218,15 +218,26 @@ export class StateManager {
     }
     // Restore cut state if present in the saved JSON
     if (jsonData['cuts']) {
-      this.restoreCutsFromJSON(jsonData['cuts'] as CutStateJSON);
+      this.restoreCutsFromJSON(
+        jsonData['cuts'] as CutStateJSON,
+        Boolean(jsonData['phoenixMenu'] && this.phoenixMenuRoot),
+      );
     }
   }
   /**
    * Deserialize cut state from a saved JSON file, register the cuts back
    * into PhoenixMenuUI, and re-apply them to the currently loaded event.
+   * Cuts already registered for this event keep their fitted bounds, as the
+   * saved bounds belong to the event the state was saved on; only handles the
+   * user moved are restored.
    * @param cutsJSON The cuts section of a loaded state JSON file.
+   * @param menuRestored Whether the menu state was applied first, which
+   * restores moved handles even in states written before bounds were persisted.
    */
-  private restoreCutsFromJSON(cutsJSON: CutStateJSON): void {
+  private restoreCutsFromJSON(
+    cutsJSON: CutStateJSON,
+    menuRestored: boolean = false,
+  ): void {
     const phoenixMenuUI = this.eventDisplay
       ?.getUIManager()
       ?.getPhoenixMenuUI?.();
@@ -238,9 +249,21 @@ export class StateManager {
       return;
     }
 
+    const currentCuts = phoenixMenuUI.getCollectionCuts?.() ?? {};
+
     for (const [collectionName, cutJSONArray] of Object.entries(cutsJSON)) {
       if (Array.isArray(cutJSONArray) && cutJSONArray.length > 0) {
-        const cuts = cutJSONArray.map((c) => Cut.fromJSON(c));
+        const collectionCuts = currentCuts[collectionName] ?? [];
+        const cuts = cutJSONArray.map((cutJSON) => {
+          const currentCut = collectionCuts.find(
+            (cut) => cut.field === cutJSON.field,
+          );
+          if (!currentCut) {
+            return Cut.fromJSON(cutJSON);
+          }
+          currentCut.applySavedState(cutJSON, !menuRestored);
+          return currentCut;
+        });
         phoenixMenuUI.setCollectionCuts(collectionName, cuts);
       }
     }

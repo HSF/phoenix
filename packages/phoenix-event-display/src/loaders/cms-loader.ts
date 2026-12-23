@@ -352,12 +352,13 @@ export class CMSLoader extends PhoenixLoader {
           let minPass = true;
           for (const cut of cuts) {
             // Check if the attribute actually exists
-            if (objectParams[cut.attribute]) {
-              if (cut.max && objectParams[cut.attribute] > cut.max) {
+            const attrValue = objectParams[cut.attribute];
+            if (attrValue !== undefined && attrValue !== null) {
+              if (cut.max !== undefined && attrValue > cut.max) {
                 maxPass = false;
                 break;
               }
-              if (cut.min && objectParams[cut.attribute] < cut.min) {
+              if (cut.min !== undefined && attrValue < cut.min) {
                 minPass = false;
                 break;
               }
@@ -492,13 +493,18 @@ export class CMSLoader extends PhoenixLoader {
         trackParams: { [x: string]: any; pt?: any; color?: any; pos?: any };
 
       for (let i = 0; i < assocs.length; i++) {
+        // Track i - location in assocs
+        ti = assocs[i][0][1];
+        // Extras i - location in assocs
+        ei = assocs[i][1][1];
+
         // Current track info
         trackParams = {};
 
         // Set properties/attributes of track
         trackTypes.forEach(
           (attribute: (string | number)[], attributeIndex: string | number) => {
-            trackParams[attribute[0]] = tracks[i][attributeIndex];
+            trackParams[attribute[0]] = tracks[ti][attributeIndex];
           },
         );
 
@@ -508,11 +514,6 @@ export class CMSLoader extends PhoenixLoader {
         }
 
         trackParams.color = tracksCollection.color;
-
-        // Track i - location in assocs
-        ti = assocs[i][0][1];
-        // Extras i - location in assocs
-        ei = assocs[i][1][1];
 
         // Position 1 of current track
         p1 = new Vector3(extras[ei][0][0], extras[ei][0][1], extras[ei][0][2]);

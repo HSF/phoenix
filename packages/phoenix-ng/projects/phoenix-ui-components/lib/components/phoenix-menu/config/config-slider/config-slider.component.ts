@@ -19,7 +19,7 @@ export class ConfigSliderComponent {
   @Output() onChange: EventEmitter<number> = new EventEmitter<number>();
 
   onValueChange(value: number): void {
-    if (value) this.onChange.emit(value);
+    if (value === 0 || value) this.onChange.emit(value);
   }
 
   toggleMinCut(change: MatCheckboxChange): void {
