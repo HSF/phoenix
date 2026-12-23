@@ -22,12 +22,25 @@ export class RKHelper {
    * @param tracksCollectionsEvent Event containing tracks collections.
    */
   public static getTracksWithRungeKutta(tracksCollectionsEvent: any) {
+    if (!tracksCollectionsEvent || typeof tracksCollectionsEvent !== 'object') {
+      return {};
+    }
     const tracksCollections = Object.assign({}, tracksCollectionsEvent);
-    const Tracks = {};
+    const Tracks: { [key: string]: any[] } = {};
     for (const tracksCollection of Object.keys(tracksCollections)) {
-      for (const track of tracksCollections[tracksCollection]) {
-        track.pos = RKHelper.extrapolateTrackPositions(track);
+      const collection = tracksCollections[tracksCollection];
+      if (!Array.isArray(collection)) {
+        continue;
       }
+      Tracks[tracksCollection] = collection.map((track) => {
+        if (!track?.dparams) {
+          return track;
+        }
+        return {
+          ...track,
+          pos: RKHelper.extrapolateTrackPositions(track),
+        };
+      });
     }
 
     return Tracks;

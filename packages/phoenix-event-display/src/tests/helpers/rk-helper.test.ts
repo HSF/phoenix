@@ -60,7 +60,16 @@ describe('RKHelper', () => {
       ],
     };
 
-    expect(RKHelper.getTracksWithRungeKutta(trackParams)).toEqual({});
+    const result = RKHelper.getTracksWithRungeKutta(trackParams);
+    expect(result.TestTracks).toHaveLength(2);
+    expect(result.TestTracks[0].label).toBe('0.000000/0.000000');
+    expect(result.TestTracks[0].pos.length).toBeGreaterThan(1);
+    expect(result.TestTracks[1].label).toBe('1.000000/0.000000');
+    expect(result.TestTracks[1].pos.length).toBeGreaterThan(1);
+    expect(RKHelper.getTracksWithRungeKutta(null)).toEqual({});
+    expect(RKHelper.getTracksWithRungeKutta({ Bad: 'not-an-array' })).toEqual(
+      {},
+    );
   });
 
   it('should extrapolate tracks using RungeKutta propagator', () => {
