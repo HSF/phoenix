@@ -46,6 +46,8 @@ jobs:
         with:
           base-path: ./packages/phoenix-event-display
           file: ./packages/phoenix-event-display/coverage/lcov.info
+          flag-name: unit
+          parallel: true
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build web app
@@ -116,3 +118,67 @@ jobs:
           path: preview
           retention-days: 3
           if-no-files-found: error
+
+  e2e:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20.x
+
+      - name: Setup
+        run: yarn install
+
+      - name: Build phoenix-event-display with coverage
+        run: yarn workspace phoenix-event-display build:coverage
+
+      - name: Start web app
+        run: |
+          yarn workspace phoenix-ng ng serve phoenix-app &
+          curl --silent --output /dev/null --retry 60 --retry-delay 5 \
+            --retry-connrefused http://localhost:4200
+
+      - name: End-to-end tests
+        run: yarn workspace phoenix-ng e2e:coverage
+
+      - name: Upload screenshots of failures
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cypress-screenshots
+          path: packages/phoenix-ng/projects/phoenix-app/cypress/screenshots
+          retention-days: 3
+          if-no-files-found: ignore
+
+      - name: Code Coverage
+        if: github.ref == 'refs/heads/main'
+        uses: coverallsapp/github-action@v2
+        with:
+          base-path: ./packages/phoenix-event-display
+          file: ./packages/phoenix-event-display/coverage-e2e/lcov.info
+          flag-name: e2e
+          parallel: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  # Tell Coveralls that the unit and end-to-end coverage can be combined.
+  coverage:
+    needs: [build-and-test, e2e]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Finish code coverage
+        uses: coverallsapp/github-action@v2
+        with:
+          parallel-finished: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}

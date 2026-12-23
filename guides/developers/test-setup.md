@@ -99,6 +99,19 @@ yarn e2e
 ```
 Use `yarn e2e:open` to run and debug them in the Cypress app. The `/cms` tests need an internet connection because the CMS geometry is loaded from `root.cern`.
 
+## Coverage of the end-to-end tests
+
+The end-to-end tests can record which code of `phoenix-event-display` they run. This includes the rendering code, which is hard to run in the unit tests. Build the library with coverage, and then start the app in the same way as `yarn start` does:
+```
+yarn workspace phoenix-event-display build:coverage
+yarn workspace phoenix-ng start
+```
+With the app running, run this in another terminal:
+```
+yarn workspace phoenix-ng e2e:coverage
+```
+The report is written to `packages/phoenix-event-display/coverage-e2e/index.html`. To get back to the normal build, run `yarn workspace phoenix-event-display tsc:build`.
+
 # Fixing problems
 If you see issues, either in the CI or from your local tests (see above), then follow these tips to help solve the problems.
 
