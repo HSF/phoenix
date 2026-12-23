@@ -5,8 +5,13 @@ import { InfoLogger } from '../../../helpers/info-logger';
 import { EffectsManager } from '../../../managers/three-manager/effects-manager';
 import {
   BoxGeometry,
+  BufferGeometry,
   Color,
+  Group,
   InstancedMesh,
+  Line,
+  LineBasicMaterial,
+  Mesh,
   MeshBasicMaterial,
   Object3D,
   PerspectiveCamera,
@@ -14,6 +19,7 @@ import {
   Vector2,
   Vector3,
 } from 'three';
+import { SceneManager } from '../../../managers/three-manager/scene-manager';
 import { SelectionManager } from '../../../managers/three-manager/selection-manager';
 import THREE from '../../helpers/webgl-mock';
 
@@ -202,5 +208,118 @@ describe('SelectionManager', () => {
       'uuid',
       'uuid',
     );
+  });
+
+  describe('highlightObject', () => {
+    let eventData: Group;
+    let effectsManager: EffectsManager;
+
+    /** A track as it is in the scene: a group with a tube and a line in it. */
+    const addTrack = () => {
+      const track = new Group();
+      const tube = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+      const line = new Line(new BufferGeometry(), new LineBasicMaterial());
+      track.add(tube, line);
+      eventData.add(track);
+      return { track, tube, line };
+    };
+
+    beforeEach(() => {
+      const camera = new PerspectiveCamera();
+      const scene = new Scene();
+      eventData = new Group();
+      eventData.name = SceneManager.EVENT_DATA_ID;
+      effectsManager = new EffectsManager(
+        camera,
+        scene,
+        new THREE.WebGLRenderer(),
+      );
+      selectionManager.init(
+        () => ({ object: camera, target: new Vector3() }) as any,
+        () => undefined,
+        () => undefined,
+        scene,
+        effectsManager,
+        new InfoLogger(),
+      );
+    });
+
+    it('should paint the tube and the line of a track on top of the scene', () => {
+      const { track, tube, line } = addTrack();
+
+      selectionManager.highlightObject(track.uuid, eventData);
+
+      for (const part of [tube, line]) {
+        const overlay = part.children[0] as Mesh;
+        const material = overlay.material as MeshBasicMaterial;
+        expect(overlay.geometry).toBe(part.geometry);
+        expect(material.color.getHex()).toBe(0xffcc44);
+        expect(material.depthTest).toBe(false);
+      }
+    });
+
+    it('should remove the previous highlight', () => {
+      const first = addTrack();
+      const second = addTrack();
+
+      selectionManager.highlightObject(first.track.uuid, eventData);
+      selectionManager.highlightObject(second.track.uuid, eventData);
+
+      expect(first.tube.children).toHaveLength(0);
+      expect(first.line.children).toHaveLength(0);
+      expect(second.tube.children).toHaveLength(1);
+    });
+
+    it('should not add a second overlay to the same track', () => {
+      const { track, tube } = addTrack();
+
+      selectionManager.highlightObject(track.uuid, eventData);
+      selectionManager.highlightObject(track.uuid, eventData);
+
+      expect(tube.children).toHaveLength(1);
+    });
+
+    it('should remove the highlight with the selections', () => {
+      const { track, tube } = addTrack();
+
+      selectionManager.highlightObject(track.uuid, eventData);
+      expect(tube.children).toHaveLength(1);
+      selectionManager.clearAllSelections();
+      expect(tube.children).toHaveLength(0);
+
+      selectionManager.highlightObject(track.uuid, eventData);
+      selectionManager.disableHighlighting();
+      expect(tube.children).toHaveLength(0);
+    });
+
+    it('should use the color of setSelectionColor', () => {
+      const { track, tube } = addTrack();
+      effectsManager.setSelectionColor(0x00ff00);
+
+      selectionManager.highlightObject(track.uuid, eventData);
+
+      const overlay = tube.children[0] as Mesh;
+      const material = overlay.material as MeshBasicMaterial;
+      expect(material.color.getHex()).toBe(0x00ff00);
+    });
+
+    it('should not paint a group of the detector geometry', () => {
+      const { track, tube } = addTrack();
+      eventData.name = 'Geometries';
+
+      selectionManager.highlightObject(track.uuid, eventData);
+
+      expect(tube.children).toHaveLength(0);
+    });
+
+    it('should still outline a single mesh', () => {
+      const jet = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+      eventData.add(jet);
+
+      selectionManager.highlightObject(jet.uuid, eventData);
+
+      expect(selectionManager.isSelected(jet)).toBe(true);
+      expect(jet.children).toHaveLength(0);
+    });
   });
 });
