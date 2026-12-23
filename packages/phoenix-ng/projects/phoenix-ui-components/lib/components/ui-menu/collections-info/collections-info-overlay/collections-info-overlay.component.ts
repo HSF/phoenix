@@ -31,6 +31,7 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
     'index',
   ];
   hideInvisible: boolean;
+  searchQuery: string = '';
   collections: { type: string; collections: string[] }[];
   selectedCollection: string;
   showingCollection: any;
@@ -83,6 +84,7 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
   changeCollection(selectedCollection: string) {
     const eventDataGroup = this.getEventDataGroup();
     this.selectedCollection = selectedCollection;
+    this.searchQuery = '';
 
     this.showingCollection = (
       this.eventDisplay.getCollection(selectedCollection) ?? []
@@ -101,6 +103,20 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
             (column) => !this.excludedColumns.includes(column),
           )
         : [];
+  }
+
+  /**
+   * Returns true if the given row matches the current search query across displayed columns.
+   */
+  matchesSearch(object: any): boolean {
+    const query = this.searchQuery.trim().toLowerCase();
+    if (!query) {
+      return true;
+    }
+    return (this.collectionColumns ?? []).some((column) => {
+      const value = object[column];
+      return value != null && String(value).toLowerCase().includes(query);
+    });
   }
 
   /**
