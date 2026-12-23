@@ -102,8 +102,7 @@
             <td>
               <span
                 class="mc-badge"
-                [style.background]="(getTagDef(p.tag)?.color ?? '#888') + '33'"
-                [style.color]="getTagDef(p.tag)?.color ?? '#888'"
+                [style.--mc-tag-color]="getTagDef(p.tag)?.color ?? '#888'"
               >
                 {{ getTagDef(p.tag)?.symbol ?? p.tag }}
               </span>
