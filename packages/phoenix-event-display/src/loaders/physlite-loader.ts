@@ -216,8 +216,8 @@ export class PHYSLITELoader extends PhoenixLoader {
 
       const tgt = selector.tgtobj;
 
-      const eventNumber = eventNumberKey ? tgt[eventNumberKey] : eventIndex;
-      const runNumber = runNumberKey ? tgt[runNumberKey] : 0;
+      const eventNumber = tgt[eventNumberKey] ?? eventIndex;
+      const runNumber = tgt[runNumberKey] ?? 0;
 
       // Pre-initialize all active collection types so Phoenix registers
       // them from the first event (even if empty for that event).
