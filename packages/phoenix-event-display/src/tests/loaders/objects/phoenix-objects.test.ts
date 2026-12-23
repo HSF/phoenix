@@ -539,4 +539,14 @@ describe('PhoenixObjects', () => {
     expect(Number.isFinite(cluster.position.y)).toBe(true);
     expect(Number.isFinite(cluster.position.z)).toBe(true);
   });
+
+  it('should return empty Object3D for empty or position-less PlanarCaloCells without throwing', () => {
+    expect(PhoenixObjects.getPlanarCaloCells([])).toBeInstanceOf(Object3D);
+    expect(PhoenixObjects.getPlanarCaloCells(null as any)).toBeInstanceOf(
+      Object3D,
+    );
+    expect(
+      PhoenixObjects.getPlanarCaloCells([{ energy: 10, cellSize: 5 }]),
+    ).toBeInstanceOf(Object3D);
+  });
 });
