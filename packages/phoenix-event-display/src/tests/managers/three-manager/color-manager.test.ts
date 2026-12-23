@@ -201,6 +201,15 @@ describe('ColorManager', () => {
       expect(getObjectColor(collection)?.getHexString()).toBe('2194ce');
     });
 
+    it('should compute the color of each cell from its parameters', () => {
+      colorManager.colorObjectsByComputedColor('LAr', ({ energy }) =>
+        energy === 2 ? undefined : energy === 1 ? '#00ff00' : '#2194ce',
+      );
+
+      // The second cell keeps its color.
+      expect(drawnColors()).toEqual(['00ff00', '0000ff', '2194ce']);
+    });
+
     it('should give each cell a random color', () => {
       const random = jest
         .spyOn(Math, 'random')

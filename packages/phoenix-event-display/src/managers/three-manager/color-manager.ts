@@ -57,6 +57,13 @@ export class ColorManager {
   ) {
     const objects = this.sceneManager.getScene().getObjectByName(objectsGroup);
     for (const object of objects?.children ?? []) {
+      if (hasInstanceColors(object)) {
+        // The parameters of each cell are kept in the order of the instances.
+        const instanceData = object.userData._instanceData;
+        setInstanceColors(object, (i) => getColor(instanceData?.[i]));
+        continue;
+      }
+
       const color = getColor(object.userData);
       if (color !== undefined) {
         object.traverse((part) => setColorForObject(part, color));
@@ -277,14 +284,21 @@ function getFirstInstanceColor(mesh: InstancedMesh): Color | undefined {
 }
 
 /**
- * Set the color of all instances of an instanced mesh.
+ * Set the colors of the instances of an instanced mesh.
  * @param mesh Instanced mesh with instance colors.
- * @param getColor Function which returns the color of the next instance.
+ * @param getColor Function which returns the color for the index of an
+ * instance, or `undefined` to leave its color unchanged.
  */
-function setInstanceColors(mesh: InstancedMesh, getColor: () => any) {
+function setInstanceColors(
+  mesh: InstancedMesh,
+  getColor: (index: number) => any,
+) {
   const color = new Color();
   for (let i = 0; i < mesh.count; i++) {
-    mesh.setColorAt(i, color.set(getColor()));
+    const instanceColor = getColor(i);
+    if (instanceColor !== undefined) {
+      mesh.setColorAt(i, color.set(instanceColor));
+    }
   }
   mesh.instanceColor!.needsUpdate = true;
 }
