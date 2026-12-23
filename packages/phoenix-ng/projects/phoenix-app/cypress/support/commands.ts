@@ -19,10 +19,21 @@ declare global {
   }
 }
 
+/**
+ * Draw one frame per second until the loader is gone. Without a GPU, as on CI,
+ * drawing the geometry behind the loader takes most of the loading time.
+ */
+const slowDownDrawing = (win: Window) => {
+  const requestFrame = win.requestAnimationFrame.bind(win);
+  win.requestAnimationFrame = (callback) =>
+    win.document.querySelector('.loader-wrapper.load-complete')
+      ? requestFrame(callback)
+      : win.setTimeout(() => requestFrame(callback), 1000);
+};
+
 Cypress.Commands.add('visitDisplay', (route: string) => {
-  cy.visit(route);
+  cy.visit(route, { onBeforeLoad: slowDownDrawing });
   cy.get('#eventDisplay canvas').should('be.visible');
-  // Without a GPU, as on CI, the ATLAS geometry takes more than a minute.
   cy.get('.loader-wrapper', { timeout: 180000 }).should(
     'have.class',
     'load-complete',
