@@ -616,6 +616,21 @@ export class PhoenixObjects {
     defaultZ: number = 3600,
     energyScaling: number = 0.03,
   ): Object3D {
+    const position = PhoenixObjects.getCaloPosition(
+      clusterParams,
+      defaultRadius,
+      defaultZ,
+    );
+
+    // Skip clusters with NaN positions before allocating GPU geometry/material
+    if (
+      !isFinite(position.x) ||
+      !isFinite(position.y) ||
+      !isFinite(position.z)
+    ) {
+      return new Group();
+    }
+
     const clusterLength = clusterParams.energy * energyScaling;
     const clusterWidth = clusterParams.side ?? 40;
 
@@ -625,22 +640,8 @@ export class PhoenixObjects {
       clusterWidth,
       clusterLength,
     );
-    const position = PhoenixObjects.getCaloPosition(
-      clusterParams,
-      defaultRadius,
-      defaultZ,
-    );
 
     cube.position.copy(position);
-
-    // Skip clusters with NaN positions to avoid THREE.js warnings
-    if (
-      !isFinite(position.x) ||
-      !isFinite(position.y) ||
-      !isFinite(position.z)
-    ) {
-      return new Group();
-    }
 
     cube.lookAt(new Vector3(0, 0, 0));
     cube.userData = Object.assign({}, clusterParams);
@@ -774,20 +775,13 @@ export class PhoenixObjects {
     const defaultSide = 30;
     const defaultLength = 30;
 
-    // geometry
-    const cube = PhoenixObjects.getCaloCube(
-      caloCellParams,
-      defaultSide,
-      defaultLength,
-    );
     const position = PhoenixObjects.getCaloPosition(
       caloCellParams,
       defaultRadius,
       defaultZ,
     );
-    cube.position.copy(position);
 
-    // Skip cells with NaN positions to avoid THREE.js warnings
+    // Skip cells with NaN positions before allocating GPU geometry/material
     if (
       !isFinite(position.x) ||
       !isFinite(position.y) ||
@@ -795,6 +789,14 @@ export class PhoenixObjects {
     ) {
       return new Group();
     }
+
+    // geometry
+    const cube = PhoenixObjects.getCaloCube(
+      caloCellParams,
+      defaultSide,
+      defaultLength,
+    );
+    cube.position.copy(position);
 
     if (!caloCellParams.radius && !caloCellParams.z) {
       cube.lookAt(new Vector3(0, 0, 0));
