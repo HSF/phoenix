@@ -9,7 +9,6 @@ import {
   ActiveVariable,
   PrettySymbols,
   SceneManager,
-  saveFile,
 } from 'phoenix-event-display';
 import { EventDisplayService } from '../../../../services/event-display.service';
 
@@ -126,7 +125,15 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
     );
     const csv = [header, ...body].join('\n');
     const filename = `${this.selectedCollection || 'collection'}.csv`;
-    saveFile(csv, filename, 'text/csv;charset=utf-8;');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   }
 
   /**
