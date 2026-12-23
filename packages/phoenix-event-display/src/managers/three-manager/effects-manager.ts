@@ -9,6 +9,10 @@ import {
   EdgesGeometry,
   LineSegments,
   NormalBlending,
+  Line,
+  LineBasicMaterial,
+  MeshBasicMaterial,
+  Object3D,
 } from 'three';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { OutlinePass } from 'three/examples/jsm/postprocessing/OutlinePass.js';
@@ -68,6 +72,10 @@ export class EffectsManager {
   // Selection support (OutlinePass — true silhouette)
   /** Set of currently selected objects */
   private selectedObjectsSet: Set<Mesh> = new Set();
+  /** Color of the selection outline and of the highlight overlays. */
+  private selectionColor: number = 0xffcc44; // bright amber
+  /** Overlays painted over the highlighted object. */
+  private highlightOverlays: (Mesh | Line)[] = [];
   /** OutlinePass for selection silhouette (lazy-initialized on first select) */
   private selectionOutlinePass: OutlinePass | null = null;
 
@@ -118,7 +126,7 @@ export class EffectsManager {
         this.scene,
         this.camera,
       );
-      this.selectionOutlinePass.visibleEdgeColor.set(0xffcc44); // bright amber
+      this.selectionOutlinePass.visibleEdgeColor.set(this.selectionColor);
       this.selectionOutlinePass.hiddenEdgeColor.set(0x190a05);
       this.selectionOutlinePass.edgeGlow = 0; // no glow bleeding onto neighbors
       this.selectionOutlinePass.edgeThickness = 1; // tight silhouette line
@@ -306,9 +314,47 @@ export class EffectsManager {
   }
 
   /**
+   * Paint an object in the selection color, on top of everything else.
+   * Used for tracks, which are too thin for the outline to be visible.
+   * @param object The object to be painted, or null to only remove the previous one.
+   */
+  public setHighlightOverlay(object: Object3D | null) {
+    for (const overlay of this.highlightOverlays) {
+      overlay.removeFromParent();
+      (overlay.material as MeshBasicMaterial | LineBasicMaterial).dispose();
+    }
+    this.highlightOverlays = [];
+
+    const parts: (Mesh | Line)[] = [];
+    object?.traverse((child) => {
+      if (child instanceof Mesh || child instanceof Line) {
+        parts.push(child);
+      }
+    });
+
+    const options = {
+      color: this.selectionColor,
+      depthTest: false,
+      transparent: true,
+    };
+    for (const part of parts) {
+      const overlay =
+        part instanceof Mesh
+          ? new Mesh(part.geometry, new MeshBasicMaterial(options))
+          : new Line(part.geometry, new LineBasicMaterial(options));
+      overlay.renderOrder = 1;
+      // The object below should be the one found when hovering or clicking
+      overlay.raycast = () => {};
+      part.add(overlay);
+      this.highlightOverlays.push(overlay);
+    }
+  }
+
+  /**
    * Clear all selected objects.
    */
   public clearAllSelections() {
+    this.setHighlightOverlay(null);
     this.selectedObjectsSet.clear();
     this.currentState = EffectsState.DEFAULT;
     if (this.selectionOutlinePass) {
@@ -349,6 +395,7 @@ export class EffectsManager {
    * @param color The color as a hex number (e.g. 0x00ff00 for green).
    */
   public setSelectionColor(color: number) {
+    this.selectionColor = color;
     const pass = this.ensureSelectionPass();
     pass.visibleEdgeColor.set(color);
   }
