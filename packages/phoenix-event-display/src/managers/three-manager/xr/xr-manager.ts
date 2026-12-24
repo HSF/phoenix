@@ -66,8 +66,8 @@ export class XRManager {
 
     webXR
       ?.requestSession(`immersive-${xrType}`, this.sessionInit?.())
-      .then((session: any) => {
-        this.onXRSessionStarted.bind(this)(session);
+      .then(async (session: any) => {
+        await this.onXRSessionStarted(session);
         onSessionStarted?.();
       })
       .catch((error: any) => {
