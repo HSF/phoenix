@@ -173,13 +173,25 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
       Array.isArray(ref) ? ref[0] : ref;
 
     linkCollection.forEach((link: edm4hep.Association | edm4hep.Link) => {
-      const recIndex = 'rec' in link ? link.rec.index : first(link.from).index;
-      const simIndex = 'sim' in link ? link.sim.index : first(link.to).index;
-      const pdgid = Math.abs(mcParticleCollection[simIndex].PDG);
+      const recIndex =
+        'rec' in link ? link.rec?.index : first(link.from)?.index;
+      const simIndex = 'sim' in link ? link.sim?.index : first(link.to)?.index;
+      if (recIndex === undefined || simIndex === undefined) {
+        return;
+      }
 
-      reconstructedParticleCollection[recIndex].tracks.forEach(({ index }) => {
-        eFlowTrackCollection[index].pid =
-          Edm4hepJsonLoader.pidNames[pdgid] ?? edm4hep.ParticleType.Other;
+      const mcParticle = mcParticleCollection[simIndex];
+      const recParticle = reconstructedParticleCollection[recIndex];
+      if (!mcParticle || !recParticle?.tracks) {
+        return;
+      }
+
+      const pdgid = Math.abs(mcParticle.PDG);
+      recParticle.tracks.forEach(({ index }) => {
+        if (eFlowTrackCollection[index]) {
+          eFlowTrackCollection[index].pid =
+            Edm4hepJsonLoader.pidNames[pdgid] ?? edm4hep.ParticleType.Other;
+        }
       });
     });
   }
