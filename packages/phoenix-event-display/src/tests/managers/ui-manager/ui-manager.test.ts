@@ -5,6 +5,7 @@ import { Group, Mesh, Scene } from 'three';
 import { ThreeManager } from '../../../managers/three-manager';
 import { SceneManager } from '../../../managers/three-manager/scene-manager';
 import { UIManager } from '../../../managers/ui-manager';
+import { StateManager } from '../../../managers/state-manager';
 import { getDefaultObjectTypeConfigs } from '../../../loaders/object-type-registry';
 
 describe('UIManager theme and auto-rotate state', () => {
@@ -102,6 +103,100 @@ describe('UIManager theme and auto-rotate state', () => {
 
       expect(ui.getAutoRotate()).toBe(false);
     });
+  });
+});
+
+describe('UIManager clipping shortcut', () => {
+  let three: any;
+  let ui: UIManager;
+  let stateManager: StateManager;
+  let localClipping: boolean;
+
+  /** Press Shift+C with the focus on the given element. */
+  const pressShiftC = (target: HTMLElement = document.body) =>
+    target.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        code: 'KeyC',
+        shiftKey: true,
+        bubbles: true,
+      }),
+    );
+
+  beforeEach(() => {
+    stateManager = new StateManager();
+    stateManager.resetForViewTransition();
+
+    // Real ThreeManager keyboard handling, only the renderer is stubbed.
+    localClipping = false;
+    three = Object.create(ThreeManager.prototype);
+    three.rendererManager = {
+      getLocalClipping: () => localClipping,
+      setLocalClippingEnabled: (value: boolean) => (localClipping = value),
+    };
+    three.setClippingAngle = jest.fn();
+    three.enableKeyboardControls();
+
+    ui = new UIManager(three);
+    (ui as any).stateManager = stateManager;
+    ui.enableKeyboardControls();
+  });
+
+  afterEach(() => {
+    ui.cleanup();
+    document.removeEventListener('keydown', three.keydownHandler);
+    stateManager.resetForViewTransition();
+  });
+
+  it('should toggle the clipping and keep the state in step with it', () => {
+    const onUpdate = jest.fn();
+    stateManager.clippingEnabled.onUpdate(onUpdate);
+
+    pressShiftC();
+    expect(localClipping).toBe(true);
+    expect(stateManager.clippingEnabled.value).toBe(true);
+    expect(onUpdate).toHaveBeenLastCalledWith(true);
+
+    pressShiftC();
+    expect(localClipping).toBe(false);
+    expect(stateManager.clippingEnabled.value).toBe(false);
+    expect(onUpdate).toHaveBeenLastCalledWith(false);
+  });
+
+  it('should store the angles it clips with', () => {
+    pressShiftC();
+
+    expect(three.setClippingAngle).toHaveBeenLastCalledWith(0, 180);
+    expect(stateManager.getStartClippingAngle()).toBe(0);
+    expect(stateManager.getOpeningClippingAngle()).toBe(180);
+  });
+
+  it('should be included in the saved state', () => {
+    pressShiftC();
+
+    expect(stateManager.getStateAsJSON()['eventDisplay']).toMatchObject({
+      startClippingAngle: 0,
+      openingClippingAngle: 180,
+    });
+  });
+
+  it('should turn off clipping which was turned on from the menu', () => {
+    ui.setClipping(true);
+
+    pressShiftC();
+
+    expect(localClipping).toBe(false);
+    expect(stateManager.clippingEnabled.value).toBe(false);
+  });
+
+  it('should ignore the shortcut while typing', () => {
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+
+    pressShiftC(input);
+    input.remove();
+
+    expect(localClipping).toBe(false);
+    expect(stateManager.clippingEnabled.value).toBe(false);
   });
 });
 
