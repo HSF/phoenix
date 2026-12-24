@@ -828,8 +828,10 @@ export class PhoenixObjects {
 
     const count = cellsParams.length;
     const unitBox = new BoxGeometry(1, 1, 1);
+    // The material color is multiplied with the color of each cell, so it has
+    // to stay white.
     const material = new MeshPhongMaterial({
-      color: cellsParams[0]?.color ?? EVENT_DATA_TYPE_COLORS.CaloClusters,
+      color: 0xffffff,
       transparent: true,
       opacity: 0.7,
     });
