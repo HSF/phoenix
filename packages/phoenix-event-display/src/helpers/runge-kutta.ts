@@ -143,15 +143,13 @@ export class RungeKutta {
 
     while (rkState.pathLength < plength) {
       rkState.pathLength += RungeKutta.step(rkState);
-      // Cloning state to avoid using the reference
-      const copiedState = JSON.parse(JSON.stringify(rkState));
-      result.push({
-        pos: copiedState.pos,
-        dir: copiedState.dir,
-      });
+      // Cloning vectors to avoid using references while preserving Vector3 instances
+      const pos = rkState.pos.clone();
+      const dir = rkState.dir.clone();
+      result.push({ pos, dir });
       // Check if the position is inbounds
-      if (!inbounds(copiedState.pos)) {
-        // Truncating at position copiedState.pos
+      if (!inbounds(pos)) {
+        // Truncating at position pos
         break;
       }
     }
