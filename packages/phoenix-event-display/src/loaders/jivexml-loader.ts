@@ -182,7 +182,7 @@ export class JiveXMLLoader extends PhoenixLoader {
   ): void {
     const tracksHTML = firstEvent.getElementsByTagName('Track');
     const trackCollections = Array.from(tracksHTML);
-    const badTracks: { [key: string]: any } = {};
+    const badTracks: { [key: string]: number } = {};
 
     for (const collection of trackCollections) {
       const trackCollectionName = this.getSafeTrackCollectionName(
@@ -329,7 +329,8 @@ export class JiveXMLLoader extends PhoenixLoader {
         }
 
         if (!CoordinateHelper.anglesAreSane(theta, track.phi)) {
-          badTracks['Improper angles']++;
+          badTracks['Improper angles'] =
+            (badTracks['Improper angles'] ?? 0) + 1;
           track.badtrack.push('Improper angles');
           storeTrack = false;
         }
@@ -369,7 +370,8 @@ export class JiveXMLLoader extends PhoenixLoader {
               console.log(
                 'WARNING: track positions do not seem to be sorted radially',
               );
-              badTracks['Hits not sorted']++;
+              badTracks['Hits not sorted'] =
+                (badTracks['Hits not sorted'] ?? 0) + 1;
               track.badtrack.push('Hits not sorted');
             }
             if (debugTrack) {

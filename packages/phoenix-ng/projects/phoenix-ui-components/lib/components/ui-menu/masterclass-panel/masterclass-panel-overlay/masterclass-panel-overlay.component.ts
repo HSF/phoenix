@@ -3,10 +3,8 @@ import {
   type TaggedParticle,
   type ParticleTagDef,
   type MasterclassConfig,
-  type FourMomentum,
   ATLAS_MASTERCLASS_CONFIG,
-  fourMomentumFromTrack,
-  fourMomentumFromCluster,
+  fourMomentumFromObject,
   invariantMass,
 } from 'phoenix-event-display';
 import { EventDisplayService } from '../../../../services/event-display.service';
@@ -129,7 +127,7 @@ export class MasterclassPanelOverlayComponent implements OnInit, OnDestroy {
       uuid: obj.uuid,
       userData: obj,
       selected: false,
-      pT: obj.pT ?? 0,
+      pT: obj.pT ?? obj.pt ?? 0,
       eta: obj.eta ?? 0,
       phi: obj.phi ?? obj.dparams?.[2] ?? 0,
     }));
@@ -150,7 +148,7 @@ export class MasterclassPanelOverlayComponent implements OnInit, OnDestroy {
     const selected = this.collectionItems.filter((i) => i.selected);
 
     if (selected.length === 0) {
-      this.setStatus('Select tracks from the list first.', 'warning');
+      this.setStatus('Select particles from the list first.', 'warning');
       return;
     }
 
@@ -159,24 +157,14 @@ export class MasterclassPanelOverlayComponent implements OnInit, OnDestroy {
       if (this.taggedParticles.some((p) => p.uuid === item.uuid)) continue;
 
       const ud = item.userData;
-      let fourMom: FourMomentum | null = null;
-
-      // For massless particles, prefer cluster data; otherwise prefer track data.
-      if (tagDef.mass === 0) {
-        fourMom =
-          fourMomentumFromCluster(ud) || fourMomentumFromTrack(ud, tagDef.mass);
-      } else {
-        fourMom =
-          fourMomentumFromTrack(ud, tagDef.mass) || fourMomentumFromCluster(ud);
-      }
-
+      const fourMom = fourMomentumFromObject(ud, tagDef.mass);
       if (!fourMom) continue;
 
       const tagged: TaggedParticle = {
         uuid: item.uuid,
         tag: tagDef.id,
         fourMomentum: fourMom,
-        pT: ud.pT ?? 0,
+        pT: item.pT,
         eta: ud.eta ?? 0,
         phi: ud.phi ?? ud.dparams?.[2] ?? 0,
       };

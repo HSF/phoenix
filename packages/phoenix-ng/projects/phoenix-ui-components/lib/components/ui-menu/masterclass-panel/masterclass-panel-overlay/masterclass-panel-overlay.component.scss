@@ -6,10 +6,17 @@ $cyan: #00bcd4;
 $gold: #f0c040;
 $green: #40c060;
 $red: #e04040;
-$bg-card: rgba(255, 255, 255, 0.06);
-$border: rgba(255, 255, 255, 0.12);
-$text: #e0e0e0;
-$muted: rgba(255, 255, 255, 0.5);
+// Based on the text color of the theme, to be readable in light and dark mode.
+$text: var(--phoenix-text-color);
+$muted: color-mix(in srgb, $text 75%, transparent);
+$border: color-mix(in srgb, $text 20%, transparent);
+$bg-card: color-mix(in srgb, $text 4%, transparent);
+$bg-hover: color-mix(in srgb, $text 8%, transparent);
+
+/// Accent color that is readable as text in light and dark mode.
+@function accent-text($color) {
+  @return color-mix(in srgb, $color 30%, $text);
+}
 
 .mc {
   width: 400px;
@@ -58,14 +65,14 @@ $muted: rgba(255, 255, 255, 0.5);
   padding: 6px 8px;
   border: 1px solid $border;
   border-radius: 6px;
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--phoenix-background-color-tertiary);
   color: $text;
   font-size: 0.82rem;
   margin-bottom: 6px;
   cursor: pointer;
 
   option {
-    background: #1a1a1a;
+    background: var(--phoenix-background-color);
     color: $text;
   }
 }
@@ -81,7 +88,7 @@ $muted: rgba(255, 255, 255, 0.5);
     width: 4px;
   }
   &::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--phoenix-scroll-color);
     border-radius: 2px;
   }
 }
@@ -92,11 +99,11 @@ $muted: rgba(255, 255, 255, 0.5);
   gap: 8px;
   padding: 5px 8px;
   cursor: pointer;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid $bg-hover;
   transition: background 0.12s;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: $bg-hover;
   }
 
   &.mc-track-selected {
@@ -153,7 +160,7 @@ $muted: rgba(255, 255, 255, 0.5);
   &:hover:not(:disabled) {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    background: rgba(255, 255, 255, 0.08);
+    background: $bg-hover;
   }
 
   &:disabled {
@@ -171,15 +178,15 @@ $muted: rgba(255, 255, 255, 0.5);
 }
 .mc-status-info {
   background: rgba($cyan, 0.12);
-  color: $cyan;
+  color: accent-text($cyan);
 }
 .mc-status-success {
   background: rgba($green, 0.12);
-  color: $green;
+  color: accent-text($green);
 }
 .mc-status-warning {
   background: rgba($gold, 0.12);
-  color: $gold;
+  color: accent-text($gold);
 }
 
 // ── Tables (HYPATIA-style) ────────────────────────────────
@@ -204,17 +211,16 @@ $muted: rgba(255, 255, 255, 0.5);
     font-weight: 600;
 
     small {
-      opacity: 0.6;
       font-size: 0.6rem;
     }
   }
 
   td {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid $bg-hover;
   }
 
   tbody tr:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: $bg-hover;
   }
 }
 
@@ -224,6 +230,8 @@ $muted: rgba(255, 255, 255, 0.5);
   border-radius: 4px;
   font-weight: 700;
   font-size: 0.82rem;
+  background: color-mix(in srgb, var(--mc-tag-color) 20%, transparent);
+  color: accent-text(var(--mc-tag-color));
 }
 
 .mc-mass-row {
@@ -235,7 +243,7 @@ $muted: rgba(255, 255, 255, 0.5);
 }
 
 .mc-mass-value {
-  color: $cyan;
+  color: accent-text($cyan);
   font-size: 0.95rem;
 }
 
@@ -243,7 +251,7 @@ $muted: rgba(255, 255, 255, 0.5);
   font-family: monospace;
   font-weight: 700;
   font-size: 0.9rem;
-  color: $cyan;
+  color: accent-text($cyan);
 }
 
 .mc-remove {
@@ -256,7 +264,7 @@ $muted: rgba(255, 255, 255, 0.5);
   line-height: 1;
 
   &:hover {
-    color: $red;
+    color: accent-text($red);
   }
 }
 
@@ -279,7 +287,7 @@ $muted: rgba(255, 255, 255, 0.5);
   transition: all 0.15s;
 
   &:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.08);
+    background: $bg-hover;
   }
 
   &:disabled {
@@ -291,7 +299,7 @@ $muted: rgba(255, 255, 255, 0.5);
 .mc-btn-primary {
   background: rgba($cyan, 0.15);
   border-color: $cyan;
-  color: $cyan;
+  color: accent-text($cyan);
   &:hover:not(:disabled) {
     background: rgba($cyan, 0.25);
   }
@@ -300,7 +308,7 @@ $muted: rgba(255, 255, 255, 0.5);
 .mc-btn-export {
   background: rgba($green, 0.12);
   border-color: $green;
-  color: $green;
+  color: accent-text($green);
   &:hover {
     background: rgba($green, 0.2);
   }
@@ -325,7 +333,7 @@ $muted: rgba(255, 255, 255, 0.5);
   color: $muted;
 
   strong {
-    color: $cyan;
+    color: accent-text($cyan);
   }
 }
 
@@ -338,6 +346,6 @@ $muted: rgba(255, 255, 255, 0.5);
 // ── Results table ─────────────────────────────────────────
 .mc-table-results {
   td strong {
-    color: $cyan;
+    color: accent-text($cyan);
   }
 }

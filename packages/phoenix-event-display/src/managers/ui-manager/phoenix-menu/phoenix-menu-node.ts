@@ -352,6 +352,20 @@ export class PhoenixMenuNode {
       const nodeConfig = nodeConfigs[0];
       // console.log('nodeConfig', nodeConfig);
       if (nodeConfig) {
+        // A range slider's bounds are the range of values its cut is applied
+        // to, so they come from the event data the way a select's options do:
+        // a saved state must not put the bounds of the event it was saved on
+        // back over the ones fitted to this event, or the slider cannot reach
+        // values that event did not have. A handle the user never moved sits on
+        // its bound, so it is left where this event's bounds put it. Only a
+        // handle the user moved is user state, and worth restoring.
+        const savedValueMoved =
+          configState['value'] !== undefined &&
+          configState['value'] !== configState['min'];
+        const savedHighValueMoved =
+          configState['highValue'] !== undefined &&
+          configState['highValue'] !== configState['max'];
+
         for (const prop in configState) {
           if (
             prop === 'options' ||
@@ -369,6 +383,16 @@ export class PhoenixMenuNode {
             // derived from is structural too: a state written by an older
             // version of Phoenix can group a config differently, or not at all.
             continue;
+          }
+          if (nodeConfig.type === 'rangeSlider') {
+            if (
+              prop === 'min' ||
+              prop === 'max' ||
+              (prop === 'value' && !savedValueMoved) ||
+              (prop === 'highValue' && !savedHighValueMoved)
+            ) {
+              continue;
+            }
           }
           const key = prop as keyof typeof nodeConfig;
           // console.log('prop',prop, 'key', key, 'nodeConfig[key]', nodeConfig[key]);

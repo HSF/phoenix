@@ -8,12 +8,14 @@ import {
   DirectionalLight,
   AmbientLight,
   AxesHelper,
+  Group,
   Mesh,
   InstancedMesh,
   Color,
 } from 'three';
 import { Easing, Group as TweenGroup, Tween } from '@tweenjs/tween.js';
 import { InfoLogger } from '../../helpers/info-logger';
+import { SceneManager } from './scene-manager';
 import { EffectsManager } from './effects-manager';
 import { PrettySymbols } from '../../helpers/pretty-symbols';
 import { ActiveVariable } from '../../helpers/active-variable';
@@ -1013,6 +1015,8 @@ export class SelectionManager {
 
   /**
    * Highlight the object with the given uuid by selecting it.
+   * Tracks and compound objects (e.g. electrons) are groups. These are painted
+   * in the selection color instead, since an outline is too thin on a track.
    * @param uuid uuid of the object.
    * @param objectsGroup Group of objects to be traversed for finding the object
    * with the given uuid.
@@ -1029,6 +1033,11 @@ export class SelectionManager {
       this.currentlyOutlinedObject = object;
       // Note: No info panel update - info panel is now hover-only
       this.logSelectionAction(object, true);
+    } else if (
+      object instanceof Group &&
+      objectsGroup.name === SceneManager.EVENT_DATA_ID
+    ) {
+      this.effectsManager.setHighlightOverlay(object);
     }
   }
 

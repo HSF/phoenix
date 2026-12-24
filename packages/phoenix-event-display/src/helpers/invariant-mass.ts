@@ -58,7 +58,7 @@ export interface MasterclassConfig {
    */
   classifyEvent: (tagCounts: Record<string, number>) => string;
   /**
-   * Collection types shown in the "Select tracks" dropdown, e.g. ['Tracks'].
+   * Collection types shown in the "Select particles" dropdown, e.g. ['Tracks'].
    * Restricts the list to taggable types so detector-level collections (hits
    * such as CSCs, calo cells) do not appear. Defaults to ['Tracks'] when unset.
    */
@@ -75,8 +75,9 @@ export function fourMomentumFromTrack(
   userData: any,
   mass: number,
 ): FourMomentum | null {
+  if (!userData || !Number.isFinite(mass) || mass < 0) return null;
   const pT = userData.pT;
-  if (pT == null) return null;
+  if (pT == null || !Number.isFinite(pT) || pT < 0) return null;
 
   const phi = userData.phi ?? userData.dparams?.[2];
   // theta from dparams, or compute from eta
@@ -84,11 +85,23 @@ export function fourMomentumFromTrack(
   if (theta == null && userData.eta != null) {
     theta = 2 * Math.atan(Math.exp(-userData.eta));
   }
-  if (phi == null || theta == null) return null;
+  if (
+    phi == null ||
+    theta == null ||
+    !Number.isFinite(phi) ||
+    !Number.isFinite(theta)
+  ) {
+    return null;
+  }
+
+  const tanTheta = Math.tan(theta);
+  if (theta <= 0 || theta >= Math.PI || Math.abs(tanTheta) < 1e-12) {
+    return null;
+  }
 
   const px = pT * Math.cos(phi);
   const py = pT * Math.sin(phi);
-  const pz = pT / Math.tan(theta);
+  const pz = pT / tanTheta;
   const p2 = px * px + py * py + pz * pz;
   const E = Math.sqrt(p2 + mass * mass);
 
@@ -100,10 +113,21 @@ export function fourMomentumFromTrack(
  * Clusters have energy, eta, phi (treated as massless).
  */
 export function fourMomentumFromCluster(userData: any): FourMomentum | null {
+  if (!userData) return null;
   const energy = userData.energy;
   const eta = userData.eta;
   const phi = userData.phi;
-  if (energy == null || eta == null || phi == null) return null;
+  if (
+    energy == null ||
+    eta == null ||
+    phi == null ||
+    !Number.isFinite(energy) ||
+    energy < 0 ||
+    !Number.isFinite(eta) ||
+    !Number.isFinite(phi)
+  ) {
+    return null;
+  }
 
   const theta = 2 * Math.atan(Math.exp(-eta));
   const px = energy * Math.sin(theta) * Math.cos(phi);
@@ -111,6 +135,26 @@ export function fourMomentumFromCluster(userData: any): FourMomentum | null {
   const pz = energy * Math.cos(theta);
 
   return { E: energy, px, py, pz };
+}
+
+/**
+ * Extract a 4-momentum vector from anything that can be tagged: a track, an
+ * electron or photon, or a calorimeter cluster.
+ * The transverse momentum is used when there is one (`pT` for tracks, `pt` for
+ * electrons and photons), since not every loader gives these an energy in MeV.
+ * @param userData User data of the object containing kinematic properties.
+ * @param mass Particle rest mass in MeV/c².
+ */
+export function fourMomentumFromObject(
+  userData: any,
+  mass: number,
+): FourMomentum | null {
+  // Only tracks have positions, and their `pt` is not always in MeV (e.g. CMS)
+  const pT = userData.pT ?? (userData.pos ? null : userData.pt);
+  return (
+    fourMomentumFromTrack({ ...userData, pT }, mass) ??
+    fourMomentumFromCluster(userData)
+  );
 }
 
 /**
@@ -190,4 +234,5 @@ export const ATLAS_MASTERCLASS_CONFIG: MasterclassConfig = {
     'J/\u03C8 \u2248 3.1 GeV',
   ],
   classifyEvent: atlasClassifyEvent,
+  collectionTypes: ['Tracks', 'Electrons', 'Photons'],
 };

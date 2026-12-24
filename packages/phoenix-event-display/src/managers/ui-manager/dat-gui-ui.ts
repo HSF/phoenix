@@ -1,4 +1,4 @@
-import { GUI } from 'dat.gui';
+import { GUI, GUIController } from 'dat.gui';
 import {
   BufferGeometry,
   Color,
@@ -345,6 +345,8 @@ export class DatGUIMenuUI implements PhoenixUI<GUI> {
       return;
     }
 
+    const cutControllers: GUIController[] = [];
+
     // A new folder for the collection is added to the 'Event Data' folder
     this.guiParameters[collectionName] = {
       show: true,
@@ -354,12 +356,25 @@ export class DatGUIMenuUI implements PhoenixUI<GUI> {
       lineWidthScale: 1,
       randomColor: () =>
         this.three.getColorManager().collectionColorRandom(collectionName),
-      resetCut: () =>
+      resetCut: () => {
+        if (cuts) {
+          for (const cut of cuts) {
+            cut.reset();
+          }
+          for (const controller of cutControllers) {
+            controller.updateDisplay();
+          }
+        }
         this.sceneManager.groupVisibility(
           collectionName,
           true,
           SceneManager.EVENT_DATA_ID,
-        ),
+        );
+        if (cuts) {
+          this.sceneManager.collectionFilter(collectionName, cuts);
+        }
+        this.onStateChange?.();
+      },
     };
     const collFolder = typeFolder.addFolder(collectionName);
 
@@ -424,12 +439,7 @@ export class DatGUIMenuUI implements PhoenixUI<GUI> {
 
       for (const cut of cuts) {
         const minCut = cutsFolder
-          .add(
-            { minValue: cut.minValue },
-            'minValue',
-            cut.minValue,
-            cut.maxValue,
-          )
+          .add(cut, 'minValue', cut.minValue, cut.maxValue)
           .name('min ' + cut.field);
         minCut.onChange((value) => {
           cut.minValue = value;
@@ -437,18 +447,14 @@ export class DatGUIMenuUI implements PhoenixUI<GUI> {
           this.onStateChange?.();
         });
         const maxCut = cutsFolder
-          .add(
-            { maxValue: cut.maxValue },
-            'maxValue',
-            cut.minValue,
-            cut.maxValue,
-          )
+          .add(cut, 'maxValue', cut.minValue, cut.maxValue)
           .name('max ' + cut.field);
         maxCut.onChange((value) => {
           cut.maxValue = value;
           this.sceneManager.collectionFilter(collectionName, cuts);
           this.onStateChange?.();
         });
+        cutControllers.push(minCut, maxCut);
       }
     }
   }

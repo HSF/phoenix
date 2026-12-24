@@ -77,10 +77,12 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
           ([collName, { collType, collection }]: [string, edm4hep.Item]) => {
             switch (collType) {
               case 'edm4hep::EventHeaderCollection':
-                newEvent['event number'] = Number(
-                  collection[0].eventNumber ?? 0,
-                );
-                newEvent['run number'] = Number(collection[0].runNumber ?? 0);
+                if (collection?.length > 0) {
+                  newEvent['event number'] = Number(
+                    collection[0].eventNumber ?? 0,
+                  );
+                  newEvent['run number'] = Number(collection[0].runNumber ?? 0);
+                }
                 break;
               case 'edm4hep::VertexCollection':
                 newEvent.Vertices[collName] = this.getVertices(collection);
@@ -173,13 +175,25 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
       Array.isArray(ref) ? ref[0] : ref;
 
     linkCollection.forEach((link: edm4hep.Association | edm4hep.Link) => {
-      const recIndex = 'rec' in link ? link.rec.index : first(link.from).index;
-      const simIndex = 'sim' in link ? link.sim.index : first(link.to).index;
-      const pdgid = Math.abs(mcParticleCollection[simIndex].PDG);
+      const recIndex =
+        'rec' in link ? link.rec?.index : first(link.from)?.index;
+      const simIndex = 'sim' in link ? link.sim?.index : first(link.to)?.index;
+      if (recIndex === undefined || simIndex === undefined) {
+        return;
+      }
 
-      reconstructedParticleCollection[recIndex].tracks.forEach(({ index }) => {
-        eFlowTrackCollection[index].pid =
-          Edm4hepJsonLoader.pidNames[pdgid] ?? edm4hep.ParticleType.Other;
+      const mcParticle = mcParticleCollection[simIndex];
+      const recParticle = reconstructedParticleCollection[recIndex];
+      if (!mcParticle || !recParticle?.tracks) {
+        return;
+      }
+
+      const pdgid = Math.abs(mcParticle.PDG);
+      recParticle.tracks.forEach(({ index }) => {
+        if (eFlowTrackCollection[index]) {
+          eFlowTrackCollection[index].pid =
+            Edm4hepJsonLoader.pidNames[pdgid] ?? edm4hep.ParticleType.Other;
+        }
       });
     });
   }
@@ -525,8 +539,8 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
       const p = Math.sqrt(Math.pow(px, 2) + Math.pow(py, 2) + Math.pow(pz, 2));
 
       missingEnergies.push({
-        etx: ((rawMissingEnergy.energy * px) / p) * 10,
-        ety: ((rawMissingEnergy.energy * py) / p) * 10,
+        etx: p === 0 ? 0 : ((rawMissingEnergy.energy * px) / p) * 10,
+        ety: p === 0 ? 0 : ((rawMissingEnergy.energy * py) / p) * 10,
         color: '#ff69b4',
       });
     });

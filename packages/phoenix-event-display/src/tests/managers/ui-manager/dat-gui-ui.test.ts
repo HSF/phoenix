@@ -6,6 +6,8 @@ import { ThreeManager } from '../../../managers/three-manager';
 import { DatGUIMenuUI } from '../../../managers/ui-manager/dat-gui-ui';
 import { GUI } from 'dat.gui';
 import { Object3D } from 'three';
+import { Cut } from '../../../lib/models/cut.model';
+import { SceneManager } from '../../../managers/three-manager/scene-manager';
 
 jest.mock('../../../managers/three-manager');
 
@@ -102,5 +104,61 @@ describe('DatGUIMenuUI', () => {
     expect(mockGeometries.add).toHaveBeenCalledWith(geom);
     expect(datGUIMenuPrivate.geomFolder.__folders['TestGeom']).toBeDefined();
     expect(datGUIMenuPrivate.restoreFolder).toBeUndefined();
+  });
+
+  it('should reset cuts, sync sliders, and re-apply collectionFilter on resetCut', () => {
+    const cuts = [new Cut('energy', 0, 100, 1)];
+    const mockGroupVisibility = jest.fn();
+    const mockCollectionFilter = jest.fn((_name: string, passedCuts: Cut[]) => {
+      expect(passedCuts[0].minValue).toBe(0);
+      expect(passedCuts[0].maxValue).toBe(100);
+    });
+
+    datGUIMenuPrivate.three.getColorManager = jest.fn().mockReturnValue({
+      collectionColor: jest.fn(),
+      collectionColorRandom: jest.fn(),
+    });
+    datGUIMenuPrivate.sceneManager = {
+      groupVisibility: mockGroupVisibility,
+      collectionFilter: mockCollectionFilter,
+      getObjectByName: jest
+        .fn()
+        .mockReturnValue({ getObjectByName: jest.fn() }),
+      objectVisibility: jest.fn(),
+    };
+
+    const onStateChange = jest.fn();
+    datGUIMenu.onStateChange = onStateChange;
+
+    datGUIMenu.addEventDataFolder();
+    datGUIMenu.addEventDataTypeFolder('CaloCells');
+    datGUIMenu.addCollection('CaloCells', 'LArCells', cuts);
+
+    cuts[0].minValue = 40;
+    cuts[0].maxValue = 80;
+
+    datGUIMenuPrivate.guiParameters['LArCells'].resetCut();
+
+    expect(cuts[0].minValue).toBe(0);
+    expect(cuts[0].maxValue).toBe(100);
+    expect(mockGroupVisibility).toHaveBeenCalledWith(
+      'LArCells',
+      true,
+      SceneManager.EVENT_DATA_ID,
+    );
+    expect(mockCollectionFilter).toHaveBeenCalledWith('LArCells', cuts);
+    expect(onStateChange).toHaveBeenCalledTimes(1);
+
+    const cutsFolder =
+      datGUIMenuPrivate.eventFolder.__folders['CaloCells'].__folders['LArCells']
+        .__folders['Cuts'];
+    const minController = cutsFolder.__controllers.find(
+      (c: any) => c.property === 'minValue',
+    );
+    const maxController = cutsFolder.__controllers.find(
+      (c: any) => c.property === 'maxValue',
+    );
+    expect(minController.getValue()).toBe(0);
+    expect(maxController.getValue()).toBe(100);
   });
 });

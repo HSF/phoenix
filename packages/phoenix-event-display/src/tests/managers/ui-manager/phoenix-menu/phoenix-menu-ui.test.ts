@@ -7,6 +7,7 @@ import { ThreeManager } from '../../../../managers/three-manager';
 import { PhoenixMenuNode } from '../../../../managers/ui-manager/phoenix-menu/phoenix-menu-node';
 import { PhoenixMenuUI } from '../../../../managers/ui-manager/phoenix-menu/phoenix-menu-ui';
 import { Cut } from '../../../../lib/models/cut.model';
+import { SceneManager } from '../../../../managers/three-manager/scene-manager';
 
 jest.mock('../../../../managers/three-manager');
 
@@ -184,6 +185,64 @@ describe('PhoenixMenuUI', () => {
     phoenixMenuUI.reapplyCollectionCuts();
 
     expect(mockCollectionFilter).toHaveBeenCalledWith('Tracks_', cuts);
+  });
+
+  it('should reset cuts before re-applying collectionFilter on Reset cuts click', () => {
+    const cuts = [new Cut('energy', 0, 100, 1)];
+
+    const callOrder: string[] = [];
+    const mockGroupVisibility = jest.fn(() => {
+      callOrder.push('groupVisibility');
+    });
+    const mockCollectionFilter = jest.fn((_name: string, passedCuts: Cut[]) => {
+      callOrder.push('collectionFilter');
+      expect(passedCuts[0].minValue).toBe(0);
+      expect(passedCuts[0].maxValue).toBe(100);
+    });
+
+    phoenixMenuUIPrivate.sceneManager = {
+      collectionFilter: mockCollectionFilter,
+      getObjectByName: jest
+        .fn()
+        .mockReturnValue({ getObjectByName: jest.fn() }),
+      objectVisibility: jest.fn(),
+      groupVisibility: mockGroupVisibility,
+    };
+
+    const onStateChange = jest.fn();
+    phoenixMenuUI.onStateChange = onStateChange;
+
+    phoenixMenuUI.addEventDataFolder();
+    phoenixMenuUI.addEventDataTypeFolder('CaloCells');
+    phoenixMenuUI.addCollection('CaloCells', 'LArCells', cuts);
+
+    // Narrow the cut after setup, then clear setup calls
+    cuts[0].minValue = 50;
+    callOrder.length = 0;
+    mockGroupVisibility.mockClear();
+    mockCollectionFilter.mockClear();
+    onStateChange.mockClear();
+
+    const cutOptionsNode = phoenixMenuUIPrivate.eventFolder
+      .findInTree('LArCells')
+      .findInTree('Cut Options');
+    const resetButton = cutOptionsNode.configs.find(
+      (c: any) => c.type === 'button' && c.label === 'Reset cuts',
+    );
+    expect(resetButton).toBeTruthy();
+
+    resetButton.onClick();
+
+    expect(cuts[0].minValue).toBe(0);
+    expect(cuts[0].maxValue).toBe(100);
+    expect(mockGroupVisibility).toHaveBeenCalledWith(
+      'LArCells',
+      true,
+      SceneManager.EVENT_DATA_ID,
+    );
+    expect(mockCollectionFilter).toHaveBeenCalledWith('LArCells', cuts);
+    expect(callOrder).toEqual(['groupVisibility', 'collectionFilter']);
+    expect(onStateChange).toHaveBeenCalledTimes(1);
   });
 
   it('should keep the sliders connected to the cuts after restoring saved cuts', () => {

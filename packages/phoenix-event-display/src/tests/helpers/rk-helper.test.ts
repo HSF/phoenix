@@ -60,7 +60,10 @@ describe('RKHelper', () => {
       ],
     };
 
-    expect(RKHelper.getTracksWithRungeKutta(trackParams)).toEqual({});
+    const result = RKHelper.getTracksWithRungeKutta(trackParams);
+    expect(result.TestTracks).toHaveLength(2);
+    expect(result.TestTracks[0].pos.length).toBeGreaterThan(0);
+    expect(result.TestTracks[1].pos.length).toBeGreaterThan(0);
   });
 
   it('should extrapolate tracks using RungeKutta propagator', () => {

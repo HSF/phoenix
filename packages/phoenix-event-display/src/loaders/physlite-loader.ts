@@ -199,10 +199,18 @@ export class PHYSLITELoader extends PhoenixLoader {
     }
 
     // Event info branches (metadata)
-    const eventNumberKey = 'evtinfo_eventNumber';
-    const runNumberKey = 'evtinfo_runNumber';
-    selector.addBranch('EventInfoAuxDyn.eventNumber', eventNumberKey);
-    selector.addBranch('EventInfoAuxDyn.runNumber', runNumberKey);
+    const eventNumberKey = topLevelNames.has('EventInfoAuxDyn.eventNumber')
+      ? 'evtinfo_eventNumber'
+      : undefined;
+    const runNumberKey = topLevelNames.has('EventInfoAuxDyn.runNumber')
+      ? 'evtinfo_runNumber'
+      : undefined;
+    if (eventNumberKey) {
+      selector.addBranch('EventInfoAuxDyn.eventNumber', eventNumberKey);
+    }
+    if (runNumberKey) {
+      selector.addBranch('EventInfoAuxDyn.runNumber', runNumberKey);
+    }
 
     // --- Process entries ---
     const eventsData: Record<string, PhoenixEventData> = {};
@@ -216,8 +224,8 @@ export class PHYSLITELoader extends PhoenixLoader {
 
       const tgt = selector.tgtobj;
 
-      const eventNumber = eventNumberKey ? tgt[eventNumberKey] : eventIndex;
-      const runNumber = runNumberKey ? tgt[runNumberKey] : 0;
+      const eventNumber = tgt[eventNumberKey] ?? eventIndex;
+      const runNumber = tgt[runNumberKey] ?? 0;
 
       // Pre-initialize all active collection types so Phoenix registers
       // them from the first event (even if empty for that event).

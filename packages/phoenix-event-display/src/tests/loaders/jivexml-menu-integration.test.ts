@@ -1,10 +1,11 @@
 /**
  * @jest-environment jsdom
  */
-import { Group } from 'three';
+import { Group, Scene } from 'three';
 import { JiveXMLLoader } from '../../loaders/jivexml-loader';
 import { InfoLogger } from '../../helpers/info-logger';
 import { ThreeManager } from '../../managers/three-manager';
+import { SceneManager } from '../../managers/three-manager/scene-manager';
 import { UIManager } from '../../managers/ui-manager';
 import { PhoenixMenuNode } from '../../managers/ui-manager/phoenix-menu/phoenix-menu-node';
 import { PhoenixMenuUI } from '../../managers/ui-manager/phoenix-menu/phoenix-menu-ui';
@@ -12,6 +13,36 @@ import { type ConfigSelect } from '../../managers/ui-manager/phoenix-menu/config
 import { EVENT_DATA_TYPE_COLORS } from '../../helpers/constants';
 
 jest.mock('../../managers/three-manager');
+
+/**
+ * Mock a ThreeManager whose scene contains the event data added through it,
+ * so that scene lookups find the collection when it is added to the UI.
+ * @returns The mocked ThreeManager.
+ */
+const mockThreeWithScene = () => {
+  const scene = new Scene();
+  const eventData = new Group();
+  eventData.name = SceneManager.EVENT_DATA_ID;
+  scene.add(eventData);
+
+  const three = new ThreeManager(new InfoLogger());
+  (three.addEventDataTypeGroup as jest.Mock).mockImplementation(
+    (typeName: string) => {
+      const typeGroup = new Group();
+      typeGroup.name = typeName;
+      eventData.add(typeGroup);
+      return typeGroup;
+    },
+  );
+  (three.getSceneManager as jest.Mock).mockReturnValue({
+    getScene: () => scene,
+    collectionFilter: jest.fn(),
+    scaleJets: jest.fn(),
+    scaleChildObjects: jest.fn(),
+    scaleInstancedObjects: jest.fn(),
+  });
+  return three;
+};
 
 describe('JiveXML to Phoenix menu integration', () => {
   it('should only offer "Color by" Vertex for track collections with linked vertices', () => {
@@ -47,16 +78,7 @@ describe('JiveXML to Phoenix menu integration', () => {
       </RVx>
     </Event>`;
 
-    const three = new ThreeManager(new InfoLogger());
-    (three.addEventDataTypeGroup as jest.Mock).mockImplementation(
-      () => new Group(),
-    );
-    (three.getSceneManager as jest.Mock).mockReturnValue({
-      collectionFilter: jest.fn(),
-      scaleJets: jest.fn(),
-      scaleChildObjects: jest.fn(),
-      scaleInstancedObjects: jest.fn(),
-    });
+    const three = mockThreeWithScene();
 
     const phoenixMenuRoot = new PhoenixMenuNode('Phoenix Menu');
     const phoenixMenuUI = new PhoenixMenuUI(phoenixMenuRoot, three);
@@ -126,16 +148,7 @@ describe('JiveXML to Phoenix menu integration', () => {
       </RVx>
     </Event>`;
 
-    const three = new ThreeManager(new InfoLogger());
-    (three.addEventDataTypeGroup as jest.Mock).mockImplementation(
-      () => new Group(),
-    );
-    (three.getSceneManager as jest.Mock).mockReturnValue({
-      collectionFilter: jest.fn(),
-      scaleJets: jest.fn(),
-      scaleChildObjects: jest.fn(),
-      scaleInstancedObjects: jest.fn(),
-    });
+    const three = mockThreeWithScene();
 
     const phoenixMenuRoot = new PhoenixMenuNode('Phoenix Menu');
     const phoenixMenuUI = new PhoenixMenuUI(phoenixMenuRoot, three);
@@ -176,16 +189,7 @@ describe('JiveXML to Phoenix menu integration', () => {
       </Track>
     </Event>`;
 
-    const three = new ThreeManager(new InfoLogger());
-    (three.addEventDataTypeGroup as jest.Mock).mockImplementation(
-      () => new Group(),
-    );
-    (three.getSceneManager as jest.Mock).mockReturnValue({
-      collectionFilter: jest.fn(),
-      scaleJets: jest.fn(),
-      scaleChildObjects: jest.fn(),
-      scaleInstancedObjects: jest.fn(),
-    });
+    const three = mockThreeWithScene();
 
     const phoenixMenuRoot = new PhoenixMenuNode('Phoenix Menu');
     const phoenixMenuUI = new PhoenixMenuUI(phoenixMenuRoot, three);
