@@ -553,15 +553,16 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
         type: 'button',
         label: 'Reset cuts',
         onClick: () => {
+          for (const cut of cuts) {
+            cut.reset();
+          }
+
           this.sceneManager.groupVisibility(
             collectionName,
             true,
             SceneManager.EVENT_DATA_ID,
           );
-
-          for (const cut of cuts) {
-            cut.reset();
-          }
+          this.sceneManager.collectionFilter(collectionName, cuts);
           this.onStateChange?.();
         },
       });
