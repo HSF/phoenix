@@ -1060,9 +1060,13 @@ export class PhoenixObjects {
    */
   public static getMissingEnergy(metParams: any): Object3D {
     // geometry
+    // The components carry the magnitude in the units the event summary uses;
+    // `scale` converts them to the millimetres the line is drawn in. It is 1
+    // unless a loader whose components changed unit says otherwise.
+    const scale = metParams.scale ?? 1;
     const points = [];
     points.push(new Vector3(0, 0, 0));
-    points.push(new Vector3(metParams.etx, metParams.ety, 0));
+    points.push(new Vector3(metParams.etx * scale, metParams.ety * scale, 0));
 
     const geometry = new BufferGeometry().setFromPoints(points);
 

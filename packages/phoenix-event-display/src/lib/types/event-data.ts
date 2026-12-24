@@ -205,10 +205,16 @@ export interface VertexParams {
 
 /** Parameters for missing transverse energy. */
 export interface MissingEnergyParams {
-  /** X component of missing ET. */
+  /** X component of missing ET, in MeV. */
   etx: number;
-  /** Y component of missing ET. */
+  /** Y component of missing ET, in MeV. */
   ety: number;
+  /**
+   * Millimetres per unit of `etx` and `ety` when the MET line is drawn.
+   * Defaults to 1, so a loader whose components are already in the length
+   * unit the line is drawn in is rendered unchanged.
+   */
+  scale?: number;
   /** Color for rendering. */
   color?: string | number;
   /** UUID assigned after object creation. Set internally. */
