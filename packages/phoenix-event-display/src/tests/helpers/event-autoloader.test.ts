@@ -120,4 +120,67 @@ describe('EventAutoloader', () => {
     expect(onError).toHaveBeenCalledTimes(1);
     expect(onError.mock.calls[0][0].message).toContain('503');
   });
+
+  it('should resolve root-relative, relative, and absolute links in apache-listing (DOMParser and regex)', async () => {
+    const listingHtml = `
+      <html><body>
+        <a href="/events/root-rel.json">root-rel.json</a>
+        <a href="bare.json">bare.json</a>
+        <a href="https://cdn.example.com/abs.xml">abs.xml</a>
+      </body></html>
+    `;
+
+    const runWithListing = async () => {
+      const requested: string[] = [];
+      const onEvent = jest.fn();
+      global.fetch = jest.fn().mockImplementation(async (url: string) => {
+        requested.push(url);
+        if (url === 'https://example.com/events/') {
+          return { ok: true, text: async () => listingHtml };
+        }
+        if (url.endsWith('.json')) {
+          return { ok: true, text: async () => JSON.stringify({ url }) };
+        }
+        if (url.endsWith('.xml')) {
+          return { ok: true, text: async () => '<Event/>' };
+        }
+        return { ok: false, status: 404 };
+      });
+
+      const autoloader = new EventAutoloader({
+        source: {
+          type: 'apache-listing',
+          url: 'https://example.com/events/',
+        },
+        onEvent,
+      });
+
+      await (autoloader as any).poll();
+      return { requested, onEvent };
+    };
+
+    const domResult = await runWithListing();
+    expect(domResult.requested).toEqual([
+      'https://example.com/events/',
+      'https://example.com/events/root-rel.json',
+      'https://example.com/events/bare.json',
+      'https://cdn.example.com/abs.xml',
+    ]);
+    expect(domResult.onEvent).toHaveBeenCalledTimes(3);
+
+    const originalDOMParser = global.DOMParser;
+    try {
+      (global as any).DOMParser = undefined;
+      const regexResult = await runWithListing();
+      expect(regexResult.requested).toEqual([
+        'https://example.com/events/',
+        'https://example.com/events/root-rel.json',
+        'https://example.com/events/bare.json',
+        'https://cdn.example.com/abs.xml',
+      ]);
+      expect(regexResult.onEvent).toHaveBeenCalledTimes(3);
+    } finally {
+      global.DOMParser = originalDOMParser;
+    }
+  });
 });
