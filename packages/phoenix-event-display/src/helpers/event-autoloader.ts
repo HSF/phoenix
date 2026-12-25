@@ -132,6 +132,7 @@ export class EventAutoloader {
       try {
         await this.fetchAndEmit(fileUrl);
       } catch (err: any) {
+        this.seenFiles.delete(fileUrl);
         // Log it, but let the loop continue to the next file!
         this.options.onError?.(
           err instanceof Error ? err : new Error(String(err)),
@@ -183,7 +184,12 @@ export class EventAutoloader {
       const fileUrl: string = json.url;
       if (this.seenFiles.has(fileUrl)) return;
       this.seenFiles.add(fileUrl);
-      await this.fetchAndEmit(fileUrl);
+      try {
+        await this.fetchAndEmit(fileUrl);
+      } catch (err) {
+        this.seenFiles.delete(fileUrl);
+        throw err;
+      }
     } else if (json?.data) {
       this.options.onEvent(json.data);
     } else if (json?.events) {

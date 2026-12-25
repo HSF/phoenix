@@ -120,4 +120,93 @@ describe('EventAutoloader', () => {
     expect(onError).toHaveBeenCalledTimes(1);
     expect(onError.mock.calls[0][0].message).toContain('503');
   });
+
+  it('should retry an apache-listing file after a transient parse or fetch failure', async () => {
+    const onEvent = jest.fn();
+    const onError = jest.fn();
+    let attempts = 0;
+
+    global.fetch = jest.fn().mockImplementation(async (url: string) => {
+      if (url === 'https://example.com/events/') {
+        return {
+          ok: true,
+          text: async () => '<a href="event1.json">event1.json</a>',
+        };
+      }
+      if (url === 'https://example.com/events/event1.json') {
+        attempts++;
+        if (attempts === 1) {
+          return { ok: true, text: async () => '{"truncated":' };
+        }
+        return { ok: true, text: async () => JSON.stringify({ event: 1 }) };
+      }
+      return { ok: false, status: 404 };
+    });
+
+    const autoloader = new EventAutoloader({
+      source: {
+        type: 'apache-listing',
+        url: 'https://example.com/events/',
+      },
+      onEvent,
+      onError,
+    });
+
+    await (autoloader as any).poll();
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onEvent).not.toHaveBeenCalled();
+
+    await (autoloader as any).poll();
+    expect(onEvent).toHaveBeenCalledTimes(1);
+    expect(onEvent).toHaveBeenCalledWith({ event: 1 });
+
+    // Once loaded, subsequent polls should not re-fetch or re-emit it
+    await (autoloader as any).poll();
+    expect(attempts).toBe(2);
+    expect(onEvent).toHaveBeenCalledTimes(1);
+  });
+
+  it('should retry a rest-endpoint file URL after a failed fetch', async () => {
+    const onEvent = jest.fn();
+    const onError = jest.fn();
+    let fileAttempts = 0;
+
+    global.fetch = jest.fn().mockImplementation(async (url: string) => {
+      if (url === 'https://example.com/api/latest') {
+        return {
+          ok: true,
+          json: async () => ({ url: 'https://example.com/events/e2.json' }),
+        };
+      }
+      if (url === 'https://example.com/events/e2.json') {
+        fileAttempts++;
+        if (fileAttempts === 1) {
+          return { ok: false, status: 503 };
+        }
+        return { ok: true, text: async () => JSON.stringify({ event: 2 }) };
+      }
+      return { ok: false, status: 404 };
+    });
+
+    const autoloader = new EventAutoloader({
+      source: {
+        type: 'rest-endpoint',
+        url: 'https://example.com/api/latest',
+      },
+      onEvent,
+      onError,
+    });
+
+    await (autoloader as any).poll();
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onEvent).not.toHaveBeenCalled();
+
+    await (autoloader as any).poll();
+    expect(onEvent).toHaveBeenCalledTimes(1);
+    expect(onEvent).toHaveBeenCalledWith({ event: 2 });
+
+    await (autoloader as any).poll();
+    expect(fileAttempts).toBe(2);
+    expect(onEvent).toHaveBeenCalledTimes(1);
+  });
 });
