@@ -532,15 +532,17 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
   ): MissingEnergyParams[] {
     const missingEnergies: MissingEnergyParams[] = [];
 
-    missingEnergyCollection.forEach((rawMissingEnergy: any) => {
+    missingEnergyCollection.forEach((rawMissingEnergy) => {
       const px: number = rawMissingEnergy.momentum.x;
       const py: number = rawMissingEnergy.momentum.y;
       const pz: number = rawMissingEnergy.momentum.z;
       const p = Math.sqrt(Math.pow(px, 2) + Math.pow(py, 2) + Math.pow(pz, 2));
+      const energyMeV = rawMissingEnergy.energy * 1000;
 
       missingEnergies.push({
-        etx: p === 0 ? 0 : ((rawMissingEnergy.energy * px) / p) * 10,
-        ety: p === 0 ? 0 : ((rawMissingEnergy.energy * py) / p) * 10,
+        etx: p === 0 ? 0 : (energyMeV * px) / p,
+        ety: p === 0 ? 0 : (energyMeV * py) / p,
+        displayScale: 0.01, // Preserve the size of the line in EDM4hep scenes.
         color: '#ff69b4',
       });
     });

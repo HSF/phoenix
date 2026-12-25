@@ -3,7 +3,8 @@
  */
 import { Edm4hepJsonLoader } from '../../loaders/edm4hep-json-loader';
 import { PhoenixObjects } from '../../loaders/objects/phoenix-objects';
-import { InstancedMesh } from 'three';
+import { InstancedMesh, Line } from 'three';
+import { summarizeEvent } from '../../helpers/event-summary';
 
 describe('Edm4hepJsonLoader', () => {
   let loader: Edm4hepJsonLoader;
@@ -18,6 +19,28 @@ describe('Edm4hepJsonLoader', () => {
 
   it('should create an instance', () => {
     expect(loader).toBeDefined();
+  });
+
+  it('reports missing transverse energy in MeV and preserves the line length', () => {
+    loader.setRawEventData({
+      event_1: {
+        MissingET: {
+          collID: 1,
+          collType: 'edm4hep::ReconstructedParticleCollection',
+          collection: [{ energy: 50, momentum: { x: -30, y: 40, z: 0 } }],
+        },
+      },
+    });
+    loader.processEventData();
+
+    const eventData = loader.getEventData()['event_1'];
+    const met = eventData.MissingEnergy.MissingET[0];
+    expect(met).toMatchObject({ etx: -30_000, ety: 40_000 });
+    expect(summarizeEvent('event_1', eventData).met).toBe(50_000);
+
+    const line = PhoenixObjects.getMissingEnergy(met) as Line;
+    const position = line.geometry.getAttribute('position');
+    expect([position.getX(1), position.getY(1)]).toEqual([-300, 400]);
   });
 
   it('should extract tracks from valid tracker hits', () => {
