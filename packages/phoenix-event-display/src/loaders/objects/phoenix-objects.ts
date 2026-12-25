@@ -36,6 +36,7 @@ import { CoordinateHelper } from '../../helpers/coordinate-helper';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { TracksMaterial, TracksMesh } from './tracks';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { MissingEnergyParams } from '../../lib/types/event-data';
 
 /**
  * Physics objects that make up an event in Phoenix.
@@ -1057,14 +1058,19 @@ export class PhoenixObjects {
 
   /**
    * Create and return a MET object from the given parameters.
-   * @param metParams Parameters for the Vertex.
+   * @param metParams Parameters for missing transverse energy.
    * @returns MET object.
    */
-  public static getMissingEnergy(metParams: any): Object3D {
-    // geometry
-    const points = [];
-    points.push(new Vector3(0, 0, 0));
-    points.push(new Vector3(metParams.etx, metParams.ety, 0));
+  public static getMissingEnergy(metParams: MissingEnergyParams): Object3D {
+    const displayScale = metParams.displayScale ?? 1;
+    const points = [
+      new Vector3(0, 0, 0),
+      new Vector3(
+        metParams.etx * displayScale,
+        metParams.ety * displayScale,
+        0,
+      ),
+    ];
 
     const geometry = new BufferGeometry().setFromPoints(points);
 

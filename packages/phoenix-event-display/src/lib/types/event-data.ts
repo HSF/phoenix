@@ -205,10 +205,12 @@ export interface VertexParams {
 
 /** Parameters for missing transverse energy. */
 export interface MissingEnergyParams {
-  /** X component of missing ET. */
+  /** X component of missing ET in MeV. */
   etx: number;
-  /** Y component of missing ET. */
+  /** Y component of missing ET in MeV. */
   ety: number;
+  /** Scale applied to the rendered line length. Defaults to 1. */
+  displayScale?: number;
   /** Color for rendering. */
   color?: string | number;
   /** UUID assigned after object creation. Set internally. */
