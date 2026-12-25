@@ -729,13 +729,17 @@ export class EtaPhiPanelOverlayComponent
   private findMarkerAt(eta: number, phi: number): OverlayMarker | null {
     // Hit radius in eta-phi space
     const hitR = 0.15;
-    for (const mk of this.markers) {
-      const de = mk.eta - eta;
-      const dp = mk.phi - phi;
-      if (Math.sqrt(de * de + dp * dp) < (mk.radius ?? hitR)) {
-        return mk;
-      }
-    }
-    return null;
+    const hits = this.markers
+      .map((mk) => ({
+        mk,
+        isJet: mk.type === 'jet',
+        distance: Math.hypot(mk.eta - eta, mk.phi - phi),
+      }))
+      .filter(({ mk, distance }) => distance < (mk.radius ?? hitR))
+      // Jet cones are large, so anything drawn inside one comes first
+      .sort(
+        (a, b) => Number(a.isJet) - Number(b.isJet) || a.distance - b.distance,
+      );
+    return hits[0]?.mk ?? null;
   }
 }
