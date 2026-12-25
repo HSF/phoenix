@@ -19,9 +19,10 @@
           <select
             id="collection"
             name="collection"
-            (change)="changeCollection($event.target.value)"
+            [ngModel]="selectedCollection"
+            (ngModelChange)="changeCollection($event)"
           >
-            <option value="" selected disabled hidden>Choose Collection</option>
+            <option value="" disabled hidden>Choose Collection</option>
             <optgroup *ngFor="let group of collections" [label]="group.type">
               <option
                 *ngFor="let collection of group.collections"

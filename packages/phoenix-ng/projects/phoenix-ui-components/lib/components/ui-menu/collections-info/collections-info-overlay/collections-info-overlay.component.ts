@@ -32,12 +32,26 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
   ];
   hideInvisible: boolean;
   collections: { type: string; collections: string[] }[];
-  selectedCollection: string;
+  selectedCollection = '';
   showingCollection: any;
   collectionColumns: string[];
   getPrettySymbol = PrettySymbols.getPrettySymbol;
   activeObject: ActiveVariable<string>;
   private unsubscribes: (() => void)[] = [];
+  /** Show the new event's objects, or clear the table if it can't. */
+  private refreshTable() {
+    const isAvailable = this.collections?.some(({ collections }) =>
+      collections.includes(this.selectedCollection),
+    );
+    if (this.showObjectsInfo && isAvailable) {
+      this.changeCollection(this.selectedCollection);
+    } else {
+      this.selectedCollection = '';
+      this.showingCollection = undefined;
+      this.collectionColumns = [];
+    }
+  }
+
   /** Index of each shown row's object in its collection, kept when the table is sorted. */
   private collectionIndices = new WeakMap<object, number>();
 
@@ -63,7 +77,10 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
     updateCollections();
 
     this.unsubscribes.push(
-      this.eventDisplay.listenToDisplayedEventChange(() => updateCollections()),
+      this.eventDisplay.listenToDisplayedEventChange(() => {
+        updateCollections();
+        this.refreshTable();
+      }),
     );
 
     this.activeObject = this.eventDisplay.getActiveObjectId();
