@@ -5,6 +5,9 @@ import {
   TextDecoder as NodeTextDecoder,
   TextEncoder as NodeTextEncoder,
 } from 'node:util';
+import { Blob as NodeBlob } from 'node:buffer';
+import { DecompressionStream as NodeDecompressionStream } from 'node:stream/web';
+import { deflateSync } from 'node:zlib';
 
 // jsdom in this runtime lacks TextEncoder/TextDecoder, which the streamed
 // remote-session reader uses. Patch from Node; not shipped to runtime code.
@@ -19,6 +22,7 @@ beforeAll(() => {
 
 import { EventDisplay } from '../../event-display';
 import { URLOptionsManager } from '../../managers/url-options-manager';
+import { StateManager } from '../../managers/state-manager';
 import { Configuration } from '../../lib/types/configuration';
 
 jest.mock('../../event-display', () => {
@@ -391,6 +395,150 @@ describe('URLOptionsManager', () => {
       expect(manager.handleJiveXMLEvent).toHaveBeenCalledWith(
         'https://example.com/events.zip',
       );
+    });
+  });
+
+  describe('applyViewStateOption', () => {
+    const originalUrl = window.location.href;
+    const originalBlob = globalThis.Blob;
+    const originalDecompressionStream = (globalThis as any).DecompressionStream;
+    const originalResponse = (globalThis as any).Response;
+
+    beforeAll(() => {
+      // jsdom lacks Blob.prototype.stream, DecompressionStream, and Response.
+      // Use Node's Web Streams implementation so decompression runs end-to-end.
+      (globalThis as any).Blob = NodeBlob;
+      (globalThis as any).DecompressionStream = NodeDecompressionStream;
+      if (typeof (globalThis as any).Response === 'undefined') {
+        (globalThis as any).Response = class {
+          constructor(private stream: ReadableStream<Uint8Array>) {}
+          async arrayBuffer(): Promise<ArrayBuffer> {
+            const reader = this.stream.getReader();
+            const chunks: Uint8Array[] = [];
+            let total = 0;
+            for (;;) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              chunks.push(value);
+              total += value.byteLength;
+            }
+            const merged = new Uint8Array(total);
+            let offset = 0;
+            for (const chunk of chunks) {
+              merged.set(chunk, offset);
+              offset += chunk.byteLength;
+            }
+            return merged.buffer;
+          }
+        };
+      }
+    });
+
+    afterAll(() => {
+      (globalThis as any).Blob = originalBlob;
+      (globalThis as any).DecompressionStream = originalDecompressionStream;
+      (globalThis as any).Response = originalResponse;
+    });
+
+    afterEach(() => {
+      window.history.replaceState(window.history.state, '', originalUrl);
+      jest.useRealTimers();
+      jest.restoreAllMocks();
+    });
+
+    const sampleState = {
+      phoenixMenu: {
+        Detector: {
+          visible: false,
+          children: {
+            InnerDetector: { visible: false },
+            Calorimeters: { visible: true },
+          },
+        },
+      },
+      eventDisplay: {
+        cameraPosition: [100, 200, 300],
+      },
+    };
+
+    const encodedStateWithPlus = (() => {
+      const deflated = deflateSync(Buffer.from(JSON.stringify(sampleState)));
+      const b64 = deflated.toString('base64');
+      // Guarantee the test payload exercises the literal '+' regression.
+      if (!b64.includes('+')) {
+        throw new Error('Test payload Base64 must contain "+"');
+      }
+      return b64;
+    })();
+
+    async function applyStateFromUrl(url: string) {
+      jest.useFakeTimers();
+      window.history.replaceState(window.history.state, '', url);
+
+      let resolveDone!: () => void;
+      const done = new Promise<void>((resolve) => {
+        resolveDone = resolve;
+      });
+
+      const loadStateSpy = jest
+        .spyOn(StateManager.prototype, 'loadStateFromJSON')
+        .mockImplementation(() => {
+          resolveDone();
+        });
+      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {
+        resolveDone();
+      });
+      const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+
+      eventDisplay.getLoadingManager = jest.fn().mockReturnValue({
+        addLoadListenerWithCheck: (onLoad: () => void) => onLoad(),
+      });
+
+      const manager: any = new URLOptionsManager(eventDisplay, configuration);
+      manager.applyViewStateOption();
+      jest.runOnlyPendingTimers();
+      jest.useRealTimers();
+
+      // Wait for async DecompressionStream pipeline to finish.
+      await done;
+
+      return { manager, loadStateSpy, errorSpy, logSpy };
+    }
+
+    it('should decode and restore state from a hash-routed URL containing literal "+"', async () => {
+      expect(encodedStateWithPlus).toContain('+');
+
+      const { loadStateSpy, errorSpy, logSpy } = await applyStateFromUrl(
+        `/#/atlas?state=${encodedStateWithPlus}`,
+      );
+
+      expect(errorSpy).not.toHaveBeenCalled();
+      expect(logSpy).toHaveBeenCalledWith('Applying view state from URL');
+      expect(loadStateSpy).toHaveBeenCalledTimes(1);
+      expect(loadStateSpy).toHaveBeenCalledWith(sampleState);
+    });
+
+    it('should decode and restore state from a query-string URL containing literal "+"', async () => {
+      expect(encodedStateWithPlus).toContain('+');
+
+      const { loadStateSpy, errorSpy, logSpy } = await applyStateFromUrl(
+        `/atlas?state=${encodedStateWithPlus}`,
+      );
+
+      expect(errorSpy).not.toHaveBeenCalled();
+      expect(logSpy).toHaveBeenCalledWith('Applying view state from URL');
+      expect(loadStateSpy).toHaveBeenCalledTimes(1);
+      expect(loadStateSpy).toHaveBeenCalledWith(sampleState);
+    });
+
+    it('should preserve standard URLSearchParams "+" decoding for non-Base64 parameters', async () => {
+      const { manager, loadStateSpy, errorSpy } = await applyStateFromUrl(
+        `/#/atlas?file=my+events.json&state=${encodedStateWithPlus}`,
+      );
+
+      expect(errorSpy).not.toHaveBeenCalled();
+      expect(loadStateSpy).toHaveBeenCalledWith(sampleState);
+      expect(manager.getURLOptions().get('file')).toBe('my events.json');
     });
   });
 });
