@@ -41,4 +41,13 @@ describe('LoadingManager', () => {
     loadingManager.addLoadableItem('item2');
     expect(callback).toHaveBeenCalled();
   });
+
+  it('should stop reporting loading after reset', () => {
+    loadingManager.addLoadableItem('event-file');
+    expect(loadingManager.isCurrentlyLoading()).toBe(true);
+
+    loadingManager.reset();
+
+    expect(loadingManager.isCurrentlyLoading()).toBe(false);
+  });
 });
