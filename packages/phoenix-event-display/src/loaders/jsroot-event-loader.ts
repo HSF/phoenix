@@ -128,7 +128,7 @@ export class JSRootEventLoader extends PhoenixLoader {
 
     const npoints = Math.round(track.fNpoints / 4);
     const positions = [];
-    for (let k = 0; k < npoints - 1; ++k) {
+    for (let k = 0; k < npoints; ++k) {
       positions.push([
         track.fPoints[k * 4],
         track.fPoints[k * 4 + 1],
@@ -151,7 +151,7 @@ export class JSRootEventLoader extends PhoenixLoader {
 
     const trackObj: { [key: string]: any } = {};
     const positions = [];
-    for (let i = 0; i < track.fN - 1; i++) {
+    for (let i = 0; i < track.fN; i++) {
       positions.push([
         track.fP[i * 3],
         track.fP[i * 3 + 1],

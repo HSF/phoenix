@@ -35,9 +35,34 @@ describe('JSRootEventLoader', () => {
       fPoints: [1, 2, 3, 0, 4, 5, 6, 0, 7, 8, 9, 0],
     };
     (jsrootLoader as any).processItemsList(mockTGeoTrack);
-    expect(
-      (jsrootLoader as any).fileEventData.Tracks['TGeoTracks'].length,
-    ).toBeGreaterThan(0);
+    expect((jsrootLoader as any).fileEventData.Tracks['TGeoTracks']).toEqual([
+      {
+        pos: [
+          [1, 2, 3],
+          [4, 5, 6],
+          [7, 8, 9],
+        ],
+      },
+    ]);
+  });
+
+  it('should get TEveTrack with all its points', () => {
+    (jsrootLoader as any).processItemsList({
+      _typename: 'TEveTrack',
+      fN: 3,
+      fP: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      fTitle: 'Index=0',
+    });
+    expect((jsrootLoader as any).fileEventData.Tracks['TEveTrack(s)']).toEqual([
+      {
+        Index: '0',
+        pos: [
+          [1, 2, 3],
+          [4, 5, 6],
+          [7, 8, 9],
+        ],
+      },
+    ]);
   });
 
   it('should not get TGeoTrack', () => {
