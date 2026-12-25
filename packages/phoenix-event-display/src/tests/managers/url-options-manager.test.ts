@@ -20,6 +20,8 @@ beforeAll(() => {
 import { EventDisplay } from '../../event-display';
 import { URLOptionsManager } from '../../managers/url-options-manager';
 import { Configuration } from '../../lib/types/configuration';
+import { PhoenixLoader } from '../../loaders/phoenix-loader';
+import { JiveXMLLoader } from '../../loaders/jivexml-loader';
 
 jest.mock('../../event-display', () => {
   return {
@@ -333,6 +335,71 @@ describe('URLOptionsManager', () => {
       );
     });
   });
+
+  describe('handleJiveXMLEvent', () => {
+    const jiveXML =
+      '<?xml version="1.0"?><Event eventNumber="42" runNumber="7"></Event>';
+
+    /** Build a manager for a configuration and record the built event. */
+    const setUpManager = (config: Configuration) => {
+      const buildEventDataFromJSON = jest.fn();
+      const display: any = { buildEventDataFromJSON };
+      window.fetch = jest.fn().mockResolvedValue({
+        status: 200,
+        text: async () => jiveXML,
+      }) as any;
+      jest.spyOn(console, 'log').mockImplementation(() => {});
+      const manager: any = new URLOptionsManager(display, config);
+      return { manager, buildEventDataFromJSON };
+    };
+
+    it('should load a JiveXML file when the configured loader is not a JiveXMLLoader', async () => {
+      const phoenixLoader = new PhoenixLoader();
+      const config: Configuration = {
+        ...configuration,
+        eventDataLoader: phoenixLoader,
+      };
+      const { manager, buildEventDataFromJSON } = setUpManager(config);
+
+      await manager.handleJiveXMLEvent('https://example.com/event.xml');
+
+      expect(buildEventDataFromJSON).toHaveBeenCalledTimes(1);
+      expect(buildEventDataFromJSON.mock.calls[0][0]).toMatchObject({
+        eventNumber: '42',
+        runNumber: '7',
+      });
+      // The experiment's own loader still builds the event
+      expect(config.eventDataLoader).toBe(phoenixLoader);
+    });
+
+    it('should use a JiveXMLLoader when no loader is configured', async () => {
+      const config: Configuration = { ...configuration };
+      const { manager, buildEventDataFromJSON } = setUpManager(config);
+
+      await manager.handleJiveXMLEvent('https://example.com/event.xml');
+
+      expect(config.eventDataLoader).toBeInstanceOf(JiveXMLLoader);
+      expect(buildEventDataFromJSON.mock.calls[0][0]).toMatchObject({
+        eventNumber: '42',
+      });
+    });
+
+    it('should keep using a configured JiveXMLLoader', async () => {
+      const jiveXMLLoader = new JiveXMLLoader();
+      const processSpy = jest.spyOn(jiveXMLLoader, 'process');
+      const config: Configuration = {
+        ...configuration,
+        eventDataLoader: jiveXMLLoader,
+      };
+      const { manager } = setUpManager(config);
+
+      await manager.handleJiveXMLEvent('https://example.com/event.xml');
+
+      expect(processSpy).toHaveBeenCalledWith(jiveXML);
+      expect(config.eventDataLoader).toBe(jiveXMLLoader);
+    });
+  });
+
   describe('applyEventOptions file type', () => {
     /** Build a manager for the given query string and stub the loaders. */
     const setUpManager = (query: string) => {
