@@ -104,6 +104,39 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Export the currently displayed collection rows as a CSV file.
+   */
+  exportCSV() {
+    if (!this.showingCollection?.length || !this.collectionColumns?.length) {
+      return;
+    }
+
+    const escapeCell = (value: any): string => {
+      const text = value == null ? '' : String(value);
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+
+    const rows = this.showingCollection.filter(
+      (row: any) => !(this.hideInvisible && row.isCut),
+    );
+    const header = this.collectionColumns.map(escapeCell).join(',');
+    const body = rows.map((row: any) =>
+      this.collectionColumns.map((col) => escapeCell(row[col])).join(','),
+    );
+    const csv = [header, ...body].join('\n');
+    const filename = `${this.selectedCollection || 'collection'}.csv`;
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  /**
    * Check whether an object is hidden by filtering.
    * For InstancedMesh CaloCells, checks the instance matrix for zero-scale.
    */
