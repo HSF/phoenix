@@ -395,6 +395,7 @@ export class EventDisplay {
     // once the menu state and cuts have been applied to it
     this.graphicsLibrary.refreshFixedOverlay();
     this.triggerStateChange();
+    this.graphicsLibrary.requestRender();
   }
 
   /**

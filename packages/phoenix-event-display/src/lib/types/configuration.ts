@@ -27,4 +27,6 @@ export interface Configuration {
   allowUrlOptions?: boolean;
   /** Whether to force a theme ('dark' or 'light' are current options) */
   forceColourTheme?: string;
+  /** Whether to only draw frames when the picture changes, to save energy (true by default). */
+  renderOnDemand?: boolean;
 }
