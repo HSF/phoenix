@@ -3,7 +3,7 @@
  */
 import { Edm4hepJsonLoader } from '../../loaders/edm4hep-json-loader';
 import { PhoenixObjects } from '../../loaders/objects/phoenix-objects';
-import { InstancedMesh, Line } from 'three';
+import { BoxGeometry, InstancedMesh, Line, Mesh } from 'three';
 import { summarizeEvent } from '../../helpers/event-summary';
 
 describe('Edm4hepJsonLoader', () => {
@@ -19,6 +19,25 @@ describe('Edm4hepJsonLoader', () => {
 
   it('should create an instance', () => {
     expect(loader).toBeDefined();
+  });
+
+  it('converts cluster energy to MeV while preserving its rendered length', () => {
+    loader.setRawEventData({
+      event_1: {
+        Clusters: {
+          collID: 1,
+          collType: 'edm4hep::ClusterCollection',
+          collection: [{ energy: 10, position: { x: 1000, y: 0, z: 0 } }],
+        },
+      },
+    });
+    loader.processEventData();
+
+    const cluster = loader.getEventData().event_1.CaloClusters.Clusters[0];
+    expect(cluster.energy).toBe(10_000);
+    const mesh = PhoenixObjects.getCluster(cluster) as Mesh<BoxGeometry>;
+    expect(mesh.geometry.parameters.depth).toBeCloseTo(30);
+    expect(mesh.userData.energy).toBe(10_000);
   });
 
   it('reports missing transverse energy in MeV and preserves the line length', () => {
