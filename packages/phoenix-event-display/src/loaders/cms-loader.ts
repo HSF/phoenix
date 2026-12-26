@@ -1,5 +1,5 @@
 import { PhoenixLoader } from './phoenix-loader';
-import { Vector3, QuadraticBezierCurve3 } from 'three';
+import { Vector3, CubicBezierCurve3 } from 'three';
 import { CMSObjects } from './objects/cms-objects';
 import { ObjectTypeConfig } from './object-type-registry';
 import JSZip from 'jszip';
@@ -518,14 +518,12 @@ export class CMSLoader extends PhoenixLoader {
         // Position 1 of current track
         p1 = new Vector3(extras[ei][0][0], extras[ei][0][1], extras[ei][0][2]);
         // Direction of position 1 of current track
-        d1 = new Vector3(extras[ei][1][0], extras[ei][1][1], extras[ei][1][2]);
-        d1.normalize();
+        d1 = this.normalizeDirection(extras[ei][1]);
 
         // Position 2 of current track
         p2 = new Vector3(extras[ei][2][0], extras[ei][2][1], extras[ei][2][2]);
         // Direction of position 2 of current track
-        d2 = new Vector3(extras[ei][3][0], extras[ei][3][1], extras[ei][3][2]);
-        d2.normalize();
+        d2 = this.normalizeDirection(extras[ei][3]);
 
         // Calculate the distance from position 1 to position 2
         distance = p1.distanceTo(p2);
@@ -538,13 +536,13 @@ export class CMSLoader extends PhoenixLoader {
           p1.z + scale * d1.z,
         );
         cp2 = new Vector3(
-          p2.x + scale * d2.x,
-          p2.y + scale * d2.y,
-          p2.z + scale * d2.z,
+          p2.x - scale * d2.x,
+          p2.y - scale * d2.y,
+          p2.z - scale * d2.z,
         );
 
         // Create the track curve
-        curve = new QuadraticBezierCurve3(p1, cp1, p2);
+        curve = new CubicBezierCurve3(p1, cp1, cp2, p2);
 
         const positions = [];
         // Divide the curve into points to put into positions array
@@ -564,6 +562,27 @@ export class CMSLoader extends PhoenixLoader {
     }
 
     return Tracks;
+  }
+
+  /**
+   * Return a unit direction vector, or the zero vector when missing, zero-length, or non-finite.
+   * @param direction Raw direction tuple from CMS track extras.
+   * @returns Normalized direction vector or zero vector.
+   */
+  private normalizeDirection(direction: number[] | undefined): Vector3 {
+    if (!Array.isArray(direction) || direction.length < 3) {
+      return new Vector3();
+    }
+    const [x, y, z] = direction;
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
+      return new Vector3();
+    }
+    const vector = new Vector3(x, y, z);
+    const length = vector.length();
+    if (length === 0 || !Number.isFinite(length)) {
+      return new Vector3();
+    }
+    return vector.divideScalar(length);
   }
 
   /**
