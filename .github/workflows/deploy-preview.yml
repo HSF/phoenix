@@ -91,7 +91,10 @@ jobs:
 
             core.setOutput('pr_number', String(prNumber));
             core.setOutput('head_sha', headSha);
-            core.setOutput('url', `http://phoenix-pr-${prNumber}.surge.sh`);
+            // The scheme also sets Surge's redirect: `https://` forces HTTPS and
+            // `http://` would force HTTP, redirecting HTTPS visits back down.
+            // The in-browser model (#942) needs WebGPU, which needs HTTPS.
+            core.setOutput('url', `https://phoenix-pr-${prNumber}.surge.sh`);
 
       - name: Deploy to surge.sh
         env:
