@@ -483,7 +483,8 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
       clusters.push({
         eta: rho === 0 ? 0 : Math.asinh(z / rho), // Check because '0 / 0 = NaN'
         phi: Math.atan2(y, x),
-        energy: rawCluster.energy * 100,
+        energy: rawCluster.energy * 1000,
+        displayScale: 0.1,
         radius: Math.sqrt(Math.pow(x, 2) + Math.pow(y, 2) + Math.pow(z, 2)),
         // z: (overrides z position)
         side: 4,

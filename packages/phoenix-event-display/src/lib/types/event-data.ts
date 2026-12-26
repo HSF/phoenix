@@ -99,6 +99,8 @@ export interface CaloClusterParams {
   side?: number;
   /** Length (depth) of the cluster box. */
   length?: number;
+  /** Scale applied to the energy used for the rendered cluster length. */
+  displayScale?: number;
   /** Color for rendering. */
   color?: string;
   /** Polar angle. Derived from eta if absent. */

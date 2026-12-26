@@ -609,6 +609,7 @@ export class PhoenixObjects {
       z?: number;
       side?: number;
       length?: number;
+      displayScale?: number;
       color?: string;
       theta?: number;
       uuid?: string;
@@ -617,7 +618,8 @@ export class PhoenixObjects {
     defaultZ: number = 3600,
     energyScaling: number = 0.03,
   ): Object3D {
-    const clusterLength = clusterParams.energy * energyScaling;
+    const clusterLength =
+      clusterParams.energy * energyScaling * (clusterParams.displayScale ?? 1);
     const clusterWidth = clusterParams.side ?? 40;
 
     // geometry
