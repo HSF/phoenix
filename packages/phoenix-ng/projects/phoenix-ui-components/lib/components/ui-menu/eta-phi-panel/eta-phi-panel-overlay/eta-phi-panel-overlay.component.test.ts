@@ -58,6 +58,29 @@ describe('EtaPhiPanelOverlayComponent', () => {
     fixture.detectChanges();
   });
 
+  /** Move or click the mouse over the given eta and phi. */
+  const mouseAt = (type: string, eta: number, phi: number) => {
+    const canvas = component.canvasRef.nativeElement;
+    jest.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: canvas.width,
+      height: canvas.height,
+    } as DOMRect);
+    const { etaRange, phiRange } = (component as any).config;
+    const { top, right, bottom, left } = (component as any).MARGIN;
+    const plotW = canvas.width - left - right;
+    const plotH = canvas.height - top - bottom;
+    canvas.dispatchEvent(
+      new MouseEvent(type, {
+        clientX:
+          left + ((eta - etaRange[0]) / (etaRange[1] - etaRange[0])) * plotW,
+        clientY:
+          top + ((phiRange[1] - phi) / (phiRange[1] - phiRange[0])) * plotH,
+      }),
+    );
+  };
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -87,5 +110,23 @@ describe('EtaPhiPanelOverlayComponent', () => {
       (m: any) => m.type === 'track',
     );
     expect(trackMarker).toBeUndefined();
+  });
+
+  it('should select the closest object, and a jet only if nothing else is there', () => {
+    (component as any).markers = [
+      { type: 'jet', label: 'Jet 1', eta: 0, phi: 0, radius: 0.4 },
+      { type: 'track', label: 'Track 1', uuid: 'trk1', eta: 0.1, phi: 0 },
+      { type: 'track', label: 'Track 2', uuid: 'trk2', eta: 0.2, phi: 0 },
+    ];
+
+    mouseAt('mousemove', 0.1, 0);
+    expect((component as any).currentTooltip).toBe('Track 1');
+    mouseAt('mousemove', 0.2, 0);
+    expect((component as any).currentTooltip).toBe('Track 2');
+    mouseAt('click', 0.2, 0);
+    expect(mockEventDisplay.lookAtObject).toHaveBeenLastCalledWith('trk2');
+
+    mouseAt('mousemove', -0.3, 0);
+    expect((component as any).currentTooltip).toBe('Jet 1');
   });
 });
