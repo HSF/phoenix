@@ -4,7 +4,7 @@ import {
   ComponentRef,
   type OnDestroy,
 } from '@angular/core';
-import { Overlay } from '@angular/cdk/overlay';
+import { Overlay, type OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { ObjectSelectionOverlayComponent } from './object-selection-overlay/object-selection-overlay.component';
 import { EventDisplayService } from '../../../services/event-display.service';
@@ -19,6 +19,7 @@ export class ObjectSelectionComponent implements OnInit, OnDestroy {
   // Attributes for displaying the information of selected objects
   hiddenSelectedInfo = true;
   overlayWindow: ComponentRef<ObjectSelectionOverlayComponent>;
+  private overlayRef?: OverlayRef;
 
   constructor(
     private overlay: Overlay,
@@ -26,14 +27,15 @@ export class ObjectSelectionComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    const overlayRef = this.overlay.create();
+    this.overlayRef = this.overlay.create();
     const overlayPortal = new ComponentPortal(ObjectSelectionOverlayComponent);
-    this.overlayWindow = overlayRef.attach(overlayPortal);
+    this.overlayWindow = this.overlayRef.attach(overlayPortal);
     this.overlayWindow.instance.hiddenSelectedInfo = this.hiddenSelectedInfo;
   }
 
   ngOnDestroy(): void {
-    this.overlayWindow.destroy();
+    this.overlayWindow?.destroy();
+    this.overlayRef?.dispose();
   }
 
   toggleOverlay() {
