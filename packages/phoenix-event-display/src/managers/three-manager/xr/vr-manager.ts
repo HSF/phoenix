@@ -56,11 +56,14 @@ export class VRManager extends XRManager {
   ) {
     super.setXRSession(
       renderer,
-      onSessionStarted,
+      () => {
+        // Only add the controllers once the session has actually started
+        this.setupVRControls();
+        onSessionStarted?.();
+      },
       onSessionEnded,
       onSessionError,
     );
-    this.setupVRControls();
   }
 
   /**
