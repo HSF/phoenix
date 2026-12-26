@@ -249,9 +249,13 @@ export class AnimationsManager {
             new Vector3(0, 0, 0),
           );
 
+          if (!hasPosition && !eventObject.geometry?.boundingSphere) {
+            eventObject.geometry?.computeBoundingSphere?.();
+          }
           let position = hasPosition
             ? eventObject.position
-            : eventObject.geometry.boundingSphere.center;
+            : (eventObject.geometry?.boundingSphere?.center ??
+              eventObject.position);
 
           // Remember whether the object was visible before the animation
           // hid it. Objects filtered out by a cut are already invisible, and
