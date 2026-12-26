@@ -2,8 +2,11 @@
  * @jest-environment jsdom
  */
 import JSZip from 'jszip';
+import { build } from 'jsroot/geom';
+import { openFile } from 'jsroot';
 import { Group, Object3D } from 'three';
 import { EventDisplay } from '../event-display';
+import { LoadingManager } from '../managers/loading-manager';
 
 describe('EventDisplay', () => {
   describe('cleanup', () => {
@@ -70,6 +73,94 @@ describe('EventDisplay', () => {
 
       expect(calls).toEqual(['menu state', 'refresh overlay']);
     });
+  });
+
+  describe('loading geometries', () => {
+    let eventDisplay: any;
+    let onLoad: jest.Mock;
+
+    beforeEach(() => {
+      eventDisplay = Object.create(EventDisplay.prototype);
+      eventDisplay.loadingManager = new LoadingManager();
+      eventDisplay.loadingManager.reset();
+      eventDisplay.infoLogger = { add: jest.fn() };
+      eventDisplay.ui = { addGeometry: jest.fn() };
+      onLoad = jest.fn();
+      eventDisplay.loadingManager.addLoadListener(onLoad);
+    });
+
+    it('should finish loading if one of the geometries fails', async () => {
+      const error = new Error('Failed to fetch');
+      eventDisplay.graphicsLibrary = {
+        loadGLTFGeometry: jest.fn(async (url: string) => {
+          if (url === 'missing.gltf') throw error;
+          return [{ object: new Object3D(), menuNodeName: 'Detector' }];
+        }),
+      };
+
+      const results = await Promise.allSettled([
+        eventDisplay.loadGLTFGeometry('missing.gltf', 'Missing'),
+        eventDisplay.loadGLTFGeometry('good.gltf', 'Good'),
+      ]);
+
+      // The caller still gets the error.
+      expect(results[0]).toEqual({ status: 'rejected', reason: error });
+      expect(results[1].status).toBe('fulfilled');
+      expect(eventDisplay.ui.addGeometry).toHaveBeenCalledTimes(1);
+      expect(onLoad).toHaveBeenCalledTimes(1);
+      expect(eventDisplay.loadingManager.isCurrentlyLoading()).toBe(false);
+      expect(eventDisplay.infoLogger.add).toHaveBeenCalledWith(
+        'Could not load Missing.',
+        'Error',
+      );
+    });
+
+    it.each([
+      ['loadOBJGeometry', ['a.obj', 'A', 0, 'Detector', false]],
+      ['loadJSONGeometry', ['a.json', 'A']],
+      ['parseGLTFGeometry', [{ name: 'a.gltf' }]],
+    ])('should finish loading if %s fails', async (method, args) => {
+      eventDisplay.graphicsLibrary = {
+        [method]: jest.fn().mockRejectedValue(new Error('Broken file')),
+      };
+
+      await expect(eventDisplay[method](...args)).rejects.toThrow(
+        'Broken file',
+      );
+      expect(onLoad).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ['loadRootGeometry', (name: string) => [name, 'geometry', name]],
+      ['loadRootJSONGeometry', (name: string) => [name, name]],
+    ])(
+      'should track the progress of each file with %s',
+      async (method, getArgs) => {
+        (openFile as jest.Mock).mockResolvedValue({ readObject: jest.fn() });
+        (build as jest.Mock).mockReturnValue({ toJSON: jest.fn() });
+        const finish: { [name: string]: () => void } = {};
+        eventDisplay.loadJSONGeometry = jest.fn(
+          (_json: any, name: string) =>
+            new Promise<void>((resolve) => (finish[name] = resolve)),
+        );
+        const onProgress = jest.fn();
+        eventDisplay.loadingManager.addProgressListener(onProgress);
+
+        const first = eventDisplay[method](...getArgs('first'));
+        const second = eventDisplay[method](...getArgs('second'));
+        await new Promise((resolve) => setTimeout(resolve));
+
+        finish['first']();
+        await first;
+        expect(onProgress).toHaveBeenLastCalledWith(50);
+        expect(onLoad).not.toHaveBeenCalled();
+
+        finish['second']();
+        await second;
+        expect(onProgress).toHaveBeenLastCalledWith(100);
+        expect(onLoad).toHaveBeenCalledTimes(1);
+      },
+    );
   });
 
   describe('parseZipEventData', () => {
