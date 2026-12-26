@@ -178,6 +178,6 @@ export class VRManager extends XRManager {
 
     // Move the camera in the given direction
     this.cameraGroup?.position.addScaledVector(direction, stepDistance);
-    this.xrCamera.position.addScaledVector(direction, stepDistance);
+    this.xrCamera?.position.addScaledVector(direction, stepDistance);
   }
 }
