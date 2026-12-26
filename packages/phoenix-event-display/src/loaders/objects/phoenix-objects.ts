@@ -918,16 +918,20 @@ export class PhoenixObjects {
    * @returns Geometry.
    */
   public static getPlanarCaloCells(caloCells: any[]): Object3D {
+    if (!Array.isArray(caloCells) || caloCells.length === 0) {
+      return new Object3D();
+    }
+
     const geoms = [];
     for (const caloCell of caloCells) {
-      const position = caloCell.pos;
-      if (!position) {
+      const position = caloCell?.pos;
+      const plane = caloCell?.plane;
+      if (!position || !plane) {
         continue;
       }
 
       const length = caloCell.energy * 0.22;
       const size = caloCell.cellSize;
-      const plane = caloCell.plane;
 
       // geometry
       const geometry = new BoxGeometry(size, size, length);
@@ -941,14 +945,22 @@ export class PhoenixObjects {
       geoms.push(geometry);
     }
 
+    if (geoms.length === 0) {
+      return new Object3D();
+    }
+
     const material = new MeshPhongMaterial({
-      color: caloCells[0].color ?? EVENT_DATA_TYPE_COLORS.PlanarCaloCells,
+      color: caloCells[0]?.color ?? EVENT_DATA_TYPE_COLORS.PlanarCaloCells,
     });
 
     const mergedGeometry = BufferGeometryUtils.mergeGeometries(geoms);
     // Dispose intermediate geometries to free GPU memory
     for (const geom of geoms) {
       geom.dispose();
+    }
+    if (!mergedGeometry) {
+      material.dispose();
+      return new Object3D();
     }
 
     const outerBox = new Mesh(mergedGeometry, material);
