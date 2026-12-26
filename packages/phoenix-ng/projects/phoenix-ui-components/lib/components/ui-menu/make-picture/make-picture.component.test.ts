@@ -62,4 +62,24 @@ describe('MakePictureComponent', () => {
     component.toggleSSMode();
     expect(component.ssMode).toBe(false);
   });
+
+  it('should cancel pending listener attachment when toggled off before timeout fires', () => {
+    jest.useFakeTimers();
+    const exitFullscreen = jest.fn();
+    Object.defineProperty(document, 'exitFullscreen', {
+      configurable: true,
+      value: exitFullscreen,
+    });
+
+    try {
+      component.toggleSSMode();
+      component.toggleSSMode();
+      jest.runAllTimers();
+
+      document.dispatchEvent(new Event('click'));
+      expect(exitFullscreen).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });
