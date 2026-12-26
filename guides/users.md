@@ -156,6 +156,15 @@ You can also save the added labels in a JSON file from the options of "Labels" P
 
 ![Phoenix labels](images/phoenix-labels.png "Phoenix labels")
 
+### Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Shift + T` | Toggle dark / light theme |
+| `Shift + R` | Toggle auto-rotate |
+
+You can also view shortcuts inside the app via the **Shortcuts** button in the Phoenix menu.
+
 ### URL options
 
 Some options can be passed to the event display through the URL parameters. They are passed through the URL like this:
