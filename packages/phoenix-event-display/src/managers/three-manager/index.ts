@@ -19,6 +19,8 @@ import {
   Vector2,
   Raycaster,
   OrthographicCamera,
+  BoxHelper,
+  Ray,
 } from 'three';
 import html2canvas from 'html2canvas';
 import type { Configuration } from '../../lib/types/configuration';
@@ -43,6 +45,9 @@ import { ColorManager } from './color-manager';
 import { XRManager, XRSessionType } from './xr/xr-manager';
 import { VRManager } from './xr/vr-manager';
 import { ARManager } from './xr/ar-manager';
+import { XRUIManager } from './xr/ui/xr-ui-manager';
+import { XRUIDomPointer } from './xr/ui/xr-ui-dom-pointer';
+import { PrettySymbols } from '../../helpers/pretty-symbols';
 import type { GeometryUIParameters } from '../../lib/types/geometry-ui-parameters';
 
 (function () {
@@ -82,6 +87,16 @@ export class ThreeManager {
   private vrManager: VRManager;
   /** AR manager for AR related operations. */
   private arManager: ARManager;
+  /** The user interface shown inside the scene in VR and AR. */
+  private xrUIManager: XRUIManager = new XRUIManager();
+  /** Mouse and touch input for the XR user interface outside of XR. */
+  private xrUIDomPointer?: XRUIDomPointer;
+  /** XR manager of the session which is running. */
+  private activeXRManager?: XRManager;
+  /** Box around the object selected in XR. */
+  private xrSelectionBox?: BoxHelper;
+  /** Time of the last frame rendered in XR. */
+  private xrLastFrameTime: number = 0;
   /** Coloring manager for three.js functions related to coloring of objects. */
   private colorManager: ColorManager;
   /** Shared tween.js group for all animation tweens. */
@@ -200,12 +215,18 @@ export class ThreeManager {
       this.tweenGroup,
     );
     // VR manager
-    this.vrManager = new VRManager();
+    this.vrManager = new VRManager(this.sceneManager.getScene());
     // AR manager
     this.arManager = new ARManager(
       this.sceneManager.getScene(),
       this.controlsManager.getMainCamera() as PerspectiveCamera,
     );
+    // XR user interface
+    for (const xrManager of [this.vrManager, this.arManager]) {
+      xrManager.setUI(this.xrUIManager);
+      xrManager.pickObject = (ray) => this.selectXRObject(ray);
+    }
+    this.xrUIManager.onInfoClosed = () => this.clearXRSelection();
     // Coloring manager
     this.colorManager = new ColorManager(this.sceneManager);
     // Selection manager
@@ -335,6 +356,7 @@ export class ThreeManager {
         this.controlsManager.getOverlayCamera(),
       );
     }
+    this.updateXRUIPreview(now);
     this.sceneManager.updateLights(this.controlsManager.getMainCamera());
     this.effectsManager.render(
       this.sceneManager.getScene(),
@@ -358,6 +380,11 @@ export class ThreeManager {
    */
   public xrRender(xrManager: XRManager) {
     this.uiLoop();
+    const now = performance.now();
+    // Capped, so a pause of the session does not become a leap
+    const delta = Math.min((now - this.xrLastFrameTime) / 1000, 0.1);
+    this.xrLastFrameTime = now;
+    xrManager.update(delta, now);
     this.rendererManager
       .getMainRenderer()
       .render(this.sceneManager.getScene(), xrManager.getXRCamera());
@@ -1870,6 +1897,10 @@ export class ThreeManager {
     const xrManager =
       xrSessionType === XRSessionType.VR ? this.vrManager : this.arManager;
 
+    // The session shows the XR user interface itself
+    this.setXRUIPreview(false);
+    this.xrLastFrameTime = performance.now();
+
     // Set up main renderer for VR
     const mainRenderer = this.rendererManager.getMainRenderer();
     mainRenderer.xr.enabled = true;
@@ -1885,6 +1916,8 @@ export class ThreeManager {
         this.controlsManager.getMainCamera(),
       );
       this.sceneManager.getScene().add(cameraGroup);
+      this.activeXRManager = xrManager;
+      xrManager.attachUI();
     };
 
     const onXRSessionError = (error: any) => {
@@ -1912,11 +1945,179 @@ export class ThreeManager {
       xrSessionType === XRSessionType.VR ? this.vrManager : this.arManager;
 
     this.sceneManager.getScene().remove(xrManager.getCameraGroup());
+    if (this.activeXRManager === xrManager) this.activeXRManager = undefined;
+    this.clearXRSelection();
     const mainRenderer = this.rendererManager.getMainRenderer();
     mainRenderer.xr.setAnimationLoop(null);
     mainRenderer.xr.enabled = false;
 
     xrManager.endXRSession();
+  }
+
+  /**
+   * Get the user interface shown inside the scene in VR and AR.
+   * @returns The XR user interface.
+   */
+  public getXRUIManager(): XRUIManager {
+    return this.xrUIManager;
+  }
+
+  /**
+   * Whether an XR session is running.
+   * @returns Whether an XR session is running.
+   */
+  public isXRActive(): boolean {
+    return !!this.activeXRManager?.isActive();
+  }
+
+  /**
+   * Show the XR user interface in the normal view, fixed to the screen and
+   * used with the mouse or by touch. This is for trying out and developing
+   * the XR user interface without an XR device.
+   * @param enabled Whether to show the XR user interface.
+   */
+  public setXRUIPreview(enabled: boolean) {
+    if (enabled === this.isXRUIPreview()) return;
+    if (enabled) {
+      if (this.isXRActive()) return;
+      this.xrUIManager.attach(this.sceneManager.getScene(), 'hud');
+      this.xrUIDomPointer = new XRUIDomPointer(
+        this.xrUIManager,
+        this.rendererManager.getMainRenderer().domElement,
+        () => this.controlsManager.getMainCamera(),
+      );
+      this.xrUIDomPointer.enable();
+    } else {
+      this.xrUIDomPointer?.disable();
+      this.xrUIDomPointer = undefined;
+      this.xrUIManager.detach();
+    }
+  }
+
+  /**
+   * Whether the XR user interface is shown in the normal view.
+   * @returns Whether the preview of the XR user interface is on.
+   */
+  public isXRUIPreview(): boolean {
+    return !!this.xrUIDomPointer;
+  }
+
+  /**
+   * Show the event display at the next of the preset sizes of VR.
+   */
+  public nextXRScale() {
+    this.vrManager.nextScalePreset();
+    this.clearXRSelection();
+  }
+
+  /**
+   * Get the name of the size the event display is shown at in VR.
+   * @returns Name of the scale preset, or undefined outside of VR.
+   */
+  public getXRScaleName(): string | undefined {
+    return this.activeXRManager === this.vrManager
+      ? this.vrManager.getScalePreset()?.name
+      : undefined;
+  }
+
+  /**
+   * End the XR session which is running, as its own exit button would.
+   */
+  public exitXR() {
+    this.activeXRManager?.endXRSession();
+  }
+
+  /**
+   * Bring the panels of the XR user interface back in front of the user.
+   */
+  public recenterXRUI() {
+    this.activeXRManager?.recenterUI();
+  }
+
+  /**
+   * Keep the XR user interface fixed to the normal view while it is previewed.
+   * @param time Current time in milliseconds.
+   */
+  private updateXRUIPreview(time: number) {
+    if (!this.xrUIDomPointer) return;
+    const camera = this.controlsManager.getMainCamera();
+    camera.updateMatrixWorld();
+    // Any distance well inside the near and far planes of the camera
+    this.xrUIManager.updateHud(
+      camera.matrixWorld,
+      camera.projectionMatrix,
+      (camera as PerspectiveCamera | OrthographicCamera).near * 10,
+    );
+    this.xrUIManager.update(time);
+  }
+
+  /**
+   * Select the event data object a ray points at and show its properties in
+   * the XR user interface.
+   * @param ray Ray in world coordinates, like the one of a VR controller.
+   * @returns Whether an object was selected.
+   */
+  private selectXRObject(ray: Ray): boolean {
+    const eventData = this.sceneManager.getEventData();
+    if (!eventData) return false;
+
+    const raycaster = new Raycaster(ray.origin, ray.direction);
+    // Lines are infinitely thin, so they get a tolerance which is about a
+    // degree seen from where the ray starts. It is in the units of the event
+    // data, which is scaled in XR.
+    const scale = eventData.scale.x || 1;
+    const distance = ray.origin.distanceTo(
+      eventData.getWorldPosition(new Vector3()),
+    );
+    raycaster.params.Line = {
+      threshold: Math.max((distance * 0.015) / scale, 5),
+    };
+
+    const isShown = (object: Object3D | null): boolean =>
+      !object || object === eventData
+        ? true
+        : object.visible && isShown(object.parent);
+    const hit = raycaster
+      .intersectObject(eventData, true)
+      .find((intersection) => isShown(intersection.object));
+    if (!hit) return false;
+
+    const object = hit.object;
+    const params = PrettySymbols.getPrettyParams(object.userData ?? {});
+    const entries: [string, string][] = [];
+    for (const key of Object.keys(params)) {
+      const value = params[key];
+      if (typeof value === 'number') {
+        entries.push([key, String(parseFloat(value.toPrecision(5)))]);
+      } else if (typeof value === 'string' || typeof value === 'boolean') {
+        entries.push([key, String(value)]);
+      }
+    }
+    const collection = object.parent?.name;
+    this.xrUIManager.showInfo(object.name || collection || 'Object', entries);
+
+    // Mark what is selected. An instanced mesh is many objects in one, so a
+    // box around all of it would say nothing.
+    this.clearXRSelection(false);
+    if (!(object as any).isInstancedMesh) {
+      this.xrSelectionBox = new BoxHelper(object, 0xffee00);
+      (this.xrSelectionBox.material as any).depthTest = false;
+      this.sceneManager.getScene().add(this.xrSelectionBox);
+    }
+    return true;
+  }
+
+  /**
+   * Remove the mark of the object selected in XR.
+   * @param hideInfo Whether to also hide its properties.
+   */
+  private clearXRSelection(hideInfo: boolean = true) {
+    if (this.xrSelectionBox) {
+      this.xrSelectionBox.removeFromParent();
+      this.xrSelectionBox.geometry.dispose();
+      this.xrSelectionBox = undefined;
+    }
+    if (hideInfo) this.xrUIManager.hideInfo();
   }
 
   /**
@@ -2031,6 +2232,13 @@ export class ThreeManager {
    * Cleanup event listeners and resources before re-initialization.
    */
   public cleanup() {
+    // Remove the XR user interface
+    if (this.xrUIManager) {
+      this.setXRUIPreview(false);
+      this.clearXRSelection();
+      this.xrUIManager.dispose();
+    }
+
     // Remove keyboard listener
     if (this.keydownHandler) {
       document.removeEventListener('keydown', this.keydownHandler);
