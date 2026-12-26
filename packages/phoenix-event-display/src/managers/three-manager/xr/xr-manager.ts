@@ -89,6 +89,8 @@ export class XRManager {
   protected hasHeadPose = false;
   /** Whether the user interface still has to be put in front of the user. */
   private uiNeedsPlacing = false;
+  /** Whether the user interface is waiting for the first frame to be shown. */
+  private uiPending = false;
 
   /**
    * Create the XR manager.
@@ -162,6 +164,7 @@ export class XRManager {
       this.boundOnXRSessionEnded = undefined;
     }
     this.currentXRSession = null;
+    this.uiPending = false;
     this.ui?.detach();
     this.teardownControllers();
     this.hasHeadPose = false;
@@ -238,10 +241,8 @@ export class XRManager {
    */
   public attachUI() {
     if (!this.ui || !this.xrActive) return;
-    const layout = this.getUILayout();
-    if (!layout) return;
-    this.ui.attach(this.getCameraGroup(), layout);
-    this.uiNeedsPlacing = true;
+    // How to lay it out can depend on what the first frame is rendered for
+    this.uiPending = true;
   }
 
   /**
@@ -260,6 +261,15 @@ export class XRManager {
   public update(delta: number, time: number) {
     if (!this.xrActive) return;
     this.updateHeadPose();
+
+    if (this.uiPending && this.ui && this.hasHeadPose) {
+      this.uiPending = false;
+      const layout = this.getUILayout();
+      if (layout) {
+        this.ui.attach(this.getCameraGroup(), layout);
+        this.uiNeedsPlacing = true;
+      }
+    }
 
     const ui = this.ui?.isAttached() ? this.ui : undefined;
     if (ui && this.hasHeadPose) {
@@ -289,7 +299,13 @@ export class XRManager {
     // on top of the session.
     if (session?.domOverlayState) return null;
     // A handheld screen is pointed at by touching it
-    return session?.interactionMode === 'screen-space' ? 'hud' : 'world';
+    if (session?.interactionMode) {
+      return session.interactionMode === 'screen-space' ? 'hud' : 'world';
+    }
+    // Not every browser says which it is, the WebXR Viewer for iOS being
+    // one. A handheld screen is rendered once, a headset once per eye.
+    const views = (this.renderer.xr.getCamera() as ArrayCamera)?.cameras;
+    return views?.length === 1 ? 'hud' : 'world';
   }
 
   /**

@@ -25,8 +25,8 @@ export class FakeSession {
 
 /** Stand-in for the WebXR side of the three.js renderer. */
 export class FakeRenderer {
-  /** The camera of the session, with the view of one eye. */
-  camera = new ArrayCamera([new PerspectiveCamera()]);
+  /** The camera of the session, with the views of the two eyes of a headset. */
+  camera = new ArrayCamera([new PerspectiveCamera(), new PerspectiveCamera()]);
   controllers = [new Group(), new Group()];
   grips = [new Group(), new Group()];
   xr = {

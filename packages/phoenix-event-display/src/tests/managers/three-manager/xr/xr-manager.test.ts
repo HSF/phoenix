@@ -168,6 +168,19 @@ describe('XRManager', () => {
       expect(ui.getLayout()).toBe('hud');
     });
 
+    it('should take a single view for a handheld screen when the browser does not say', async () => {
+      renderer.camera.cameras.length = 1;
+      await start();
+      expect(ui.getLayout()).toBe('hud');
+    });
+
+    it('should believe the browser over the number of views', async () => {
+      renderer.camera.cameras.length = 1;
+      session.interactionMode = 'world-space';
+      await start();
+      expect(ui.getLayout()).toBe('world');
+    });
+
     it('should leave the user interface to the web page with a DOM overlay', async () => {
       session.domOverlayState = { type: 'screen' };
       await start();
