@@ -541,4 +541,25 @@ describe('PhoenixObjects', () => {
     expect(Number.isFinite(cluster.position.y)).toBe(true);
     expect(Number.isFinite(cluster.position.z)).toBe(true);
   });
+
+  it('should not allocate cube geometry/material when cluster or calo cell position is non-finite', () => {
+    const spy = jest.spyOn(PhoenixObjects as any, 'getCaloCube');
+
+    const cluster = PhoenixObjects.getCluster({
+      energy: 100,
+      eta: NaN,
+      phi: 0,
+    });
+    const cell = PhoenixObjects.getCaloCell({
+      energy: 100,
+      eta: NaN,
+      phi: 0,
+      uuid: 'nan-cell',
+    });
+
+    expect(spy).not.toHaveBeenCalled();
+    expect(cluster.children).toHaveLength(0);
+    expect(cell.children).toHaveLength(0);
+    spy.mockRestore();
+  });
 });
