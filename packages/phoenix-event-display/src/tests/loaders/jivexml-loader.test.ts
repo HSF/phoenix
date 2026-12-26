@@ -263,4 +263,73 @@ describe('JiveXMLLoader', () => {
       expect(getCaloCells()['LAr']).toHaveLength(1);
     });
   });
+
+  describe('compound object energies', () => {
+    const getEventData = () => {
+      const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">
+        <Electron count="1" storeGateKey="Electrons">
+          <author>egamma</author>
+          <energy>50.0</energy>
+          <eta>1.5</eta>
+          <phi>0.8</phi>
+          <pt>5.0</pt>
+          <pdgId>11</pdgId>
+        </Electron>
+        <Muon count="1" storeGateKey="Muons">
+          <chi2>1.0</chi2>
+          <energy>60.0</energy>
+          <eta>2.5</eta>
+          <phi>-2.4</phi>
+          <pt>15.0</pt>
+          <pdgId>13</pdgId>
+        </Muon>
+        <Photon count="1" storeGateKey="Photons">
+          <author>author4</author>
+          <energy>80.0</energy>
+          <eta>-0.46</eta>
+          <phi>-0.75</phi>
+          <pt>22.0</pt>
+        </Photon>
+      </Event>`;
+
+      const loader = new JiveXMLLoader();
+      loader.process(xml);
+      return loader.getEventData();
+    };
+
+    it('should convert electron, muon and photon energies from GeV to MeV', () => {
+      const eventData = getEventData();
+
+      // JiveXML writes these energies in GeV, like pt and the jet and cluster
+      // energies, which the loader already converts.
+      expect(eventData.Electrons.Electrons[0].energy).toBeCloseTo(50000);
+      expect(eventData.Muons.Muons[0].energy).toBeCloseTo(60000);
+      expect(eventData.Photons.Photons[0].energy).toBeCloseTo(80000);
+    });
+
+    it('should keep the energy and the pt of a compound object in the same units', () => {
+      const photon = getEventData().Photons.Photons[0];
+
+      // The fixture stores energy 80 and pt 22; both are converted to MeV,
+      // so their ratio is unchanged.
+      expect(photon.pt).toBeCloseTo(22000);
+      expect(photon.energy / photon.pt).toBeCloseTo(80000 / 22000);
+    });
+
+    it('should draw a photon cluster whose depth scales with its energy', () => {
+      const photon = getEventData().Photons.Photons[0];
+      const cluster: any = PhoenixObjects.getCluster({
+        energy: photon.energy,
+        phi: photon.phi,
+        eta: photon.eta,
+      });
+
+      // The cluster depth is energy * 0.03, so 80 GeV gives 2400 mm. In GeV
+      // the depth would be 2.4 mm and the 40 mm minimum width would win.
+      expect(cluster.geometry.parameters.depth).toBeCloseTo(
+        photon.energy * 0.03,
+      );
+      expect(cluster.geometry.parameters.depth).toBeGreaterThan(40);
+    });
+  });
 });
