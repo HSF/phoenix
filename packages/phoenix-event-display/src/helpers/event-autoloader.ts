@@ -52,6 +52,11 @@ export class EventAutoloader {
   private seenFiles = new Set<string>();
   /** Whether the autoloader has been started and not yet stopped. */
   private running = false;
+  /**
+   * Incremented by {@link stop}, so a poll still in flight when the
+   * autoloader is stopped (or restarted) can tell its results are stale.
+   */
+  private generation = 0;
 
   /**
    * Create an event autoloader. Call {@link start} to begin watching.
@@ -81,6 +86,7 @@ export class EventAutoloader {
   /** Stop watching. */
   stop() {
     this.running = false;
+    this.generation++;
     if (this.intervalId !== null) {
       clearInterval(this.intervalId);
       this.intervalId = null;
@@ -99,17 +105,40 @@ export class EventAutoloader {
   /** Polls the configured source once and reports any error through `onError`. */
   private async poll() {
     const { source } = this.options;
+    const generation = this.generation;
     try {
       if (source.type === 'apache-listing') {
-        await this.pollApacheListing(source.url);
+        await this.pollApacheListing(source.url, generation);
       } else if (source.type === 'rest-endpoint') {
-        await this.pollRestEndpoint(source.url);
+        await this.pollRestEndpoint(source.url, generation);
       }
     } catch (err: any) {
-      this.options.onError?.(
-        err instanceof Error ? err : new Error(String(err)),
-      );
+      this.reportError(err, generation);
     }
+  }
+
+  /**
+   * Whether work started in the given generation is still wanted, i.e. the
+   * autoloader has not been stopped since.
+   */
+  private isCurrent(generation: number) {
+    return generation === this.generation;
+  }
+
+  /** Emits event data, unless the autoloader was stopped since the poll began. */
+  private emit(data: any, generation: number, fileUrl?: string) {
+    if (!this.isCurrent(generation)) {
+      // Not loaded after all, so a later start() can still load it.
+      if (fileUrl) this.seenFiles.delete(fileUrl);
+      return;
+    }
+    this.options.onEvent(data);
+  }
+
+  /** Reports an error, unless the autoloader was stopped since the poll began. */
+  private reportError(err: any, generation: number) {
+    if (!this.isCurrent(generation)) return;
+    this.options.onError?.(err instanceof Error ? err : new Error(String(err)));
   }
 
   /**
@@ -117,7 +146,7 @@ export class EventAutoloader {
    * .json and .xml files, and loads any that haven't been seen yet.
    * Compatible with the JSROOT file listing format at root.cern.ch/js/files/.
    */
-  private async pollApacheListing(url: string) {
+  private async pollApacheListing(url: string, generation: number) {
     const res = await fetch(url);
     if (!res.ok)
       throw new Error(`Directory listing fetch failed: ${res.status}`);
@@ -126,16 +155,15 @@ export class EventAutoloader {
     const newFiles = this.parseApacheListing(html, url);
 
     for (const fileUrl of newFiles) {
+      if (!this.isCurrent(generation)) return;
       if (this.seenFiles.has(fileUrl)) continue;
       this.seenFiles.add(fileUrl);
 
       try {
-        await this.fetchAndEmit(fileUrl);
+        await this.fetchAndEmit(fileUrl, generation);
       } catch (err: any) {
         // Log it, but let the loop continue to the next file!
-        this.options.onError?.(
-          err instanceof Error ? err : new Error(String(err)),
-        );
+        this.reportError(err, generation);
       }
     }
   }
@@ -174,7 +202,7 @@ export class EventAutoloader {
    * - `{ data: object }` — emits the data directly
    * - `{ events: object }` — emits the events object directly (Phoenix format)
    */
-  private async pollRestEndpoint(url: string) {
+  private async pollRestEndpoint(url: string, generation: number) {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`REST endpoint fetch failed: ${res.status}`);
     const json = await res.json();
@@ -183,19 +211,19 @@ export class EventAutoloader {
       const fileUrl: string = json.url;
       if (this.seenFiles.has(fileUrl)) return;
       this.seenFiles.add(fileUrl);
-      await this.fetchAndEmit(fileUrl);
+      await this.fetchAndEmit(fileUrl, generation);
     } else if (json?.data) {
-      this.options.onEvent(json.data);
+      this.emit(json.data, generation);
     } else if (json?.events) {
-      this.options.onEvent(json.events);
+      this.emit(json.events, generation);
     } else {
       // Treat the whole response as event data
-      this.options.onEvent(json);
+      this.emit(json, generation);
     }
   }
 
   /** Fetches a .json or .xml(.zip) file and emits its parsed content. */
-  private async fetchAndEmit(fileUrl: string) {
+  private async fetchAndEmit(fileUrl: string, generation: number) {
     const res = await fetch(fileUrl);
     if (!res.ok)
       throw new Error(`Event file fetch failed (${fileUrl}): ${res.status}`);
@@ -215,10 +243,10 @@ export class EventAutoloader {
     }
 
     if (rawExt === 'json') {
-      this.options.onEvent(JSON.parse(text));
+      this.emit(JSON.parse(text), generation, fileUrl);
     } else if (rawExt === 'xml') {
       // Emit raw XML string — caller's JiveXMLLoader handles parsing
-      this.options.onEvent({ __jivexml__: text });
+      this.emit({ __jivexml__: text }, generation, fileUrl);
     }
   }
 
