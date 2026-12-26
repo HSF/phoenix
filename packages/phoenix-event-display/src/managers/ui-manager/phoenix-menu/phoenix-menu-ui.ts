@@ -836,6 +836,17 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
    * @param cuts Array of Cut instances to register.
    */
   public setCollectionCuts(collectionName: string, cuts: Cut[]): void {
-    this.collectionCuts[collectionName] = cuts;
+    const menuCuts = this.collectionCuts[collectionName];
+    if (!menuCuts) {
+      this.collectionCuts[collectionName] = cuts;
+      return;
+    }
+
+    // The sliders and the reset button hold on to these instances, so update
+    // them in place. Replacing them would leave the menu changing other cuts
+    // than the ones which are saved and used to filter the collection.
+    for (const menuCut of menuCuts) {
+      menuCut.restoreFrom(cuts.find((cut) => cut.field === menuCut.field));
+    }
   }
 }

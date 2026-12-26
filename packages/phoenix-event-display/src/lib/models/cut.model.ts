@@ -275,6 +275,24 @@ export class Cut {
   }
 
   /**
+   * Take over the state of a saved cut, keeping this instance, its defaults and its slider.
+   * @param savedCut Cut to take the state from. If undefined, this cut is switched off.
+   */
+  restoreFrom(savedCut?: Cut) {
+    this.minValue = savedCut?.minValue ?? this.minValue;
+    this.maxValue = savedCut?.maxValue ?? this.maxValue;
+    this.minCutActive = savedCut?.minCutActive ?? false;
+    this.maxCutActive = savedCut?.maxCutActive ?? false;
+
+    if (this.configRangeSlider != undefined) {
+      this.configRangeSlider.enableMin = this.minCutActive;
+      this.configRangeSlider.enableMax = this.maxCutActive;
+      this.configRangeSlider.value = this.minValue;
+      this.configRangeSlider.highValue = this.maxValue;
+    }
+  }
+
+  /**
    * Builds a config range slider for the cut to be used in Phoenix Menu
    */
   public getConfigRangeSlider(
