@@ -62,6 +62,10 @@ export class AtlasMasterclassComponent implements OnInit, OnDestroy {
     showGeometryBrowser: false,
     showMasterclassPanel: true,
     showHistogramPanel: true,
+    // Off until the maintainers decide whether students get the palette: this
+    // hides the toolbar button and, because the palette is not mounted, the
+    // Ctrl/Cmd+K shortcut with it.
+    showCommandPalette: false,
   };
 
   /** ATLAS Z-path masterclass config (electron, muon, photon tags). */

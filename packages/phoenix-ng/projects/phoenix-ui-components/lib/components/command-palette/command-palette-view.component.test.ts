@@ -1,0 +1,285 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { keywordFallback } from 'phoenix-event-display';
+import { CommandPaletteComponent } from './command-palette.component';
+import { CommandPaletteService } from '../../services/command-palette.service';
+import { EventDisplayService } from '../../services/event-display.service';
+import { NotificationService } from '../../services/notification.service';
+import { NaturalLanguageService } from '../../services/natural-language.service';
+
+/**
+ * The palette's real template, rendered. The other palette tests drive the
+ * component class directly; these check what a student actually sees.
+ */
+
+function command(name: string, title: string, mutates = true) {
+  return {
+    name,
+    title,
+    description: title,
+    category: 'View',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+      additionalProperties: false,
+    },
+    mutates,
+    run: () => undefined,
+  };
+}
+
+async function render(nlOver: Record<string, any> = {}) {
+  const registry = {
+    list: jest.fn(() => [
+      command('describe-event', 'Describe event', false),
+      command('set-theme', 'Set theme'),
+      command('toggle-auto-rotate', 'Auto-rotate'),
+    ]),
+    execute: jest.fn(async () => ({ ok: true })),
+  };
+  const nl = {
+    ask: jest.fn(),
+    isModelAvailable: jest.fn(() => false),
+    enableModel: jest.fn(async () => undefined),
+    status: 'idle',
+    progress: { progress: 0, text: '' },
+    ...nlOver,
+  };
+  await TestBed.configureTestingModule({
+    declarations: [CommandPaletteComponent],
+    imports: [FormsModule],
+    providers: [
+      {
+        provide: EventDisplayService,
+        useValue: {
+          getCommandRegistry: () => registry,
+          getCollections: () => ({}),
+          getUIManager: () => ({ getPresetViews: () => [] }),
+          getEventsData: () => ({}),
+        },
+      },
+      { provide: NotificationService, useValue: { error: jest.fn() } },
+      { provide: NaturalLanguageService, useValue: nl },
+      CommandPaletteService,
+    ],
+    // cdkTrapFocus is not under test here.
+    schemas: [NO_ERRORS_SCHEMA],
+  }).compileComponents();
+  const fixture = TestBed.createComponent(CommandPaletteComponent);
+  fixture.detectChanges();
+  const c = fixture.componentInstance;
+  c.openPalette();
+  c.setMode('ask');
+  fixture.detectChanges();
+  const el = fixture.nativeElement as HTMLElement;
+  return { fixture, c, nl, registry, el };
+}
+
+/** Ask a request whose outcome is given, and render the result. */
+async function askWith(outcome: any, nlOver: Record<string, any> = {}) {
+  const r = await render(nlOver);
+  r.nl.ask.mockResolvedValueOnce(outcome);
+  r.c.askText = 'anything';
+  await r.c.runAsk();
+  r.fixture.detectChanges();
+  return r;
+}
+
+const NOTE_OFF =
+  'Turning on local AI downloads a large model that then runs on this computer. It can pick the wrong action.';
+const NOTE_ON =
+  "Requests the keywords don't catch go to an AI model on this computer. It can pick the wrong action. Answers to questions come from checked text.";
+
+/** The text of the AI note, or undefined when there is none. */
+const note = (el: HTMLElement) =>
+  el.querySelector('.cmdp-ai-note')?.textContent?.replace(/\s+/g, ' ').trim();
+
+describe('AI disclosure (EU AI Act Art. 50(1))', () => {
+  it('says what turning the model on does, until it is on', async () => {
+    for (const status of ['idle', 'loading']) {
+      TestBed.resetTestingModule();
+      const { el } = await render({ isModelAvailable: () => true, status });
+      expect({ status, note: note(el) }).toEqual({ status, note: NOTE_OFF });
+    }
+  });
+
+  it('says the model is in use while it is on', async () => {
+    for (const status of ['ready', 'thinking']) {
+      TestBed.resetTestingModule();
+      const { el } = await render({ isModelAvailable: () => true, status });
+      expect({ status, note: note(el) }).toEqual({ status, note: NOTE_ON });
+    }
+  });
+
+  it('the button says the model downloads once per browser', async () => {
+    const { el } = await render({ isModelAvailable: () => true });
+    expect(el.textContent).toContain(
+      'Enable local AI (downloads once per browser',
+    );
+    expect(el.textContent).not.toContain('one-time');
+  });
+
+  it('is not shown in keyword-only mode', async () => {
+    const { el } = await render({ isModelAvailable: () => false });
+    expect(el.textContent).toContain('Keyword mode');
+    expect(note(el)).toBeUndefined();
+  });
+
+  it('is not shown once the model failed and keywords are used', async () => {
+    const { el } = await render({
+      isModelAvailable: () => true,
+      status: 'error',
+    });
+    expect(note(el)).toBeUndefined();
+  });
+});
+
+describe('what ran, and its result', () => {
+  it('shows "Done:" with what was done and a query result as text', async () => {
+    const { el } = await askWith({
+      ok: true,
+      command: 'describe-event',
+      result: { eventKey: 'Event 2', metadata: [] },
+      usedFallback: true,
+    });
+    expect(el.textContent).toContain('Done: describe this event');
+    expect(el.querySelector('.cmdp-done-result')?.textContent).toContain(
+      'Event: Event 2',
+    );
+  });
+
+  it('shows no result block for a command that changes the view', async () => {
+    const { el } = await askWith({
+      ok: true,
+      command: 'set-theme',
+      args: { dark: true },
+      result: true,
+      usedFallback: true,
+    });
+    expect(el.textContent).toContain('Done: dark theme');
+    expect(el.querySelector('.cmdp-done-result')).toBeNull();
+  });
+
+  it('shows a result from a loaded file as text, never as markup', async () => {
+    const { el } = await askWith({
+      ok: true,
+      command: 'describe-event',
+      result: { eventKey: '<img src=x onerror="window.pwned=1">' },
+    });
+    expect(el.querySelector('.cmdp-done-result img')).toBeNull();
+    expect(el.querySelector('.cmdp-done-result')?.textContent).toContain(
+      '<img',
+    );
+  });
+});
+
+describe('a read-only command from the Commands tab', () => {
+  it('shows its result above the list', async () => {
+    const { c, el, registry, fixture } = await render();
+    registry.execute.mockResolvedValueOnce({
+      ok: true,
+      result: { eventKey: 'Event 3' },
+    } as any);
+    c.setMode('commands');
+    await c.choose(c.filtered.find((x) => x.name === 'describe-event')!);
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Done: describe this event');
+    expect(el.querySelector('.cmdp-done-result')?.textContent).toContain(
+      'Event: Event 3',
+    );
+    expect(el.querySelector('.cmdp-list')).not.toBeNull();
+  });
+});
+
+describe('offered commands', () => {
+  it('offers both readings when a request asked for both directions', async () => {
+    const { el, registry, c, fixture } = await askWith({
+      ok: false,
+      none: true,
+      suggestion: {
+        command: 'toggle-auto-rotate',
+        args: { on: true },
+        label: 'start auto-rotate',
+        alternatives: [
+          {
+            command: 'toggle-auto-rotate',
+            args: { on: false },
+            label: 'stop auto-rotate',
+          },
+        ],
+      },
+    });
+    const box = el.querySelector('.cmdp-suggestion')!;
+    expect(box.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Did you mean start auto-rotate or stop auto-rotate ?',
+    );
+    // Nothing ran until a chip is clicked.
+    expect(registry.execute).not.toHaveBeenCalled();
+    const chips = box.querySelectorAll('button');
+    (chips[1] as HTMLButtonElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable(); // ngModel writes the box asynchronously
+    expect(registry.execute).toHaveBeenCalledWith('toggle-auto-rotate', {
+      on: false,
+    });
+    expect(el.textContent).toContain('Done: stop auto-rotate');
+    // The request was dealt with, so the box is empty for the next one.
+    expect(c.askText).toBe('');
+    expect(el.querySelector<HTMLInputElement>('input.cmdp-input')!.value).toBe(
+      '',
+    );
+  });
+
+  it('a question that names a command offers "Run" next to the answer', async () => {
+    const { el } = await askWith({
+      ok: true,
+      answer: { title: 'Axes', body: 'The axis helper.', related: [] },
+      suggestion: {
+        command: 'show-axis',
+        args: { show: false },
+        label: 'hide the axes',
+        lead: 'Run',
+      },
+    });
+    expect(el.textContent).toContain('The axis helper.');
+    expect(
+      el
+        .querySelector('.cmdp-suggestion')
+        ?.textContent?.replace(/\s+/g, ' ')
+        .trim(),
+    ).toBe('Run hide the axes ?');
+  });
+});
+
+describe('example requests shown in the app really work', () => {
+  /** Quoted phrases inside an element's text. */
+  const quoted = (text: string | null | undefined) =>
+    [...(text ?? '').matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+
+  it('the keyword-mode hint', async () => {
+    const { el } = await render();
+    const examples = quoted(el.querySelector('.cmdp-hint')?.textContent);
+    expect(examples.length).toBeGreaterThan(0);
+    for (const e of examples) {
+      // No live names, so these work on every experiment's page.
+      expect({ e, ok: !!keywordFallback(e) }).toEqual({ e, ok: true });
+    }
+  });
+
+  it('the empty-request hint', async () => {
+    const { el, c, fixture } = await render();
+    c.askText = '';
+    await c.runAsk();
+    fixture.detectChanges();
+    const hint = Array.from(el.querySelectorAll('.cmdp-ask-status')).find((n) =>
+      n.textContent?.includes('Type a request'),
+    );
+    const examples = quoted(hint?.textContent);
+    expect(examples.length).toBeGreaterThan(0);
+    for (const e of examples) {
+      expect({ e, ok: !!keywordFallback(e) }).toEqual({ e, ok: true });
+    }
+  });
+});
