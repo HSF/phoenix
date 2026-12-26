@@ -53,6 +53,21 @@ describe('AnimateCameraComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should update animationPresetsKeys when animationPresets input changes', () => {
+    const customPresets = {
+      'Custom Preset': {
+        positions: [{ position: [1, 2, 3], duration: 1000 }],
+        animateEventAfterInterval: 1000,
+        collisionDuration: 2000,
+      },
+    };
+
+    component.animationPresets = customPresets;
+
+    expect(component.animationPresets).toBe(customPresets);
+    expect(component.animationPresetsKeys).toEqual(['Custom Preset']);
+  });
+
   it('should start animation on toggle', () => {
     expect(component.isAnimating).toBe(false);
 
