@@ -145,4 +145,44 @@ describe('SSModeComponent teardown during the deferred listener timer', () => {
     freshFixture.destroy();
     document.onfullscreenchange = null;
   });
+
+  describe('when fullscreen does not start', () => {
+    /** Turn screenshot mode on, then tap once the listeners are attached. */
+    const enterAndTap = async () => {
+      component.toggleSSMode();
+      await Promise.resolve();
+      jest.runAllTimers();
+      document.dispatchEvent(new Event('click'));
+    };
+
+    it('leaves screenshot mode on a tap if the API is missing', async () => {
+      (document.documentElement as any).requestFullscreen = undefined;
+
+      await enterAndTap();
+
+      expect(component.ssMode).toBe(false);
+      expect(document.body.classList.contains('ss-mode')).toBe(false);
+    });
+
+    it('leaves screenshot mode on a tap if the request is refused', async () => {
+      document.documentElement.requestFullscreen = jest.fn(() =>
+        Promise.reject(new TypeError('Fullscreen request denied')),
+      );
+
+      await enterAndTap();
+
+      expect(component.ssMode).toBe(false);
+      expect(document.body.classList.contains('ss-mode')).toBe(false);
+    });
+
+    it('stays in screenshot mode on a tap while the request is pending', async () => {
+      document.documentElement.requestFullscreen = jest.fn(
+        () => new Promise<void>(() => {}),
+      );
+
+      await enterAndTap();
+
+      expect(component.ssMode).toBe(true);
+    });
+  });
 });
