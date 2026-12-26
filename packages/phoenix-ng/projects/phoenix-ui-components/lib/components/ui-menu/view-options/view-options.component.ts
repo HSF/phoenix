@@ -27,6 +27,8 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
   show3DPoints: boolean;
   origin: Vector3 = new Vector3(0, 0, 0);
   sub: Subscription;
+  private initialCameraPos: Vector3 | null = null;
+  private initialCameraTarget: Vector3 | null = null;
 
   constructor(
     private eventDisplay: EventDisplayService,
@@ -40,6 +42,16 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
       .originChanged.subscribe((intersect) => {
         this.origin = intersect;
       });
+    const controls = this.eventDisplay
+      .getThreeManager?.()
+      ?.getControlsManager?.()
+      ?.getMainControls?.();
+    if (controls?.object?.position) {
+      this.initialCameraPos = controls.object.position.clone();
+    }
+    if (controls?.target) {
+      this.initialCameraTarget = controls.target.clone();
+    }
   }
 
   openCartesianGridConfigDialog() {
@@ -89,6 +101,23 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
   toggleShowDistance(change: MatCheckboxChange) {
     this.trigger.closeMenu();
     this.eventDisplay.getUIManager().show3DDistance(change.checked);
+  }
+
+  resetCamera() {
+    const controls = this.eventDisplay
+      .getThreeManager?.()
+      ?.getControlsManager?.()
+      ?.getMainControls?.();
+    if (!controls) {
+      return;
+    }
+    if (this.initialCameraPos) {
+      controls.object.position.copy(this.initialCameraPos);
+    }
+    if (this.initialCameraTarget) {
+      controls.target.copy(this.initialCameraTarget);
+    }
+    controls.update();
   }
 
   ngOnDestroy(): void {
