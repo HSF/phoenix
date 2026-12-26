@@ -976,12 +976,26 @@ export class JiveXMLLoader extends PhoenixLoader {
           eta: eta[i],
           phi: phi[i],
           pt: pt[i] * 1000, // JiveXML uses GeV
-          pdgId: pdgId[i],
+          pdgId: this.chargeSignedPdgId(pdgId[i]),
         });
       }
       const key = collection.getAttribute('storeGateKey');
       if (key) eventData.Muons[key] = temp;
     }
+  }
+
+  /**
+   * Give a lepton PDG code the sign Phoenix expects.
+   *
+   * `PhoenixLoader.getCompound` reads the sign of `pdgId` as the sign of the
+   * charge, but JiveXML uses the PDG convention, where negative leptons have
+   * positive codes (a mu- is +13, an e- is +11). Flip the sign so extrapolated
+   * muon and electron tracks bend the right way, as the ESD loader does.
+   * @param pdgId PDG code from the JiveXML file.
+   * @returns The PDG code with the sign of the charge.
+   */
+  private chargeSignedPdgId(pdgId: number): number {
+    return pdgId === undefined ? pdgId : -pdgId;
   }
 
   /**
@@ -1009,7 +1023,7 @@ export class JiveXMLLoader extends PhoenixLoader {
           eta: eta[i],
           phi: phi[i],
           pt: pt[i] * 1000, // JiveXML uses GeV
-          pdgId: pdgId[i],
+          pdgId: this.chargeSignedPdgId(pdgId[i]),
         });
       }
       const key = collection.getAttribute('storeGateKey');
