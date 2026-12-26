@@ -3,39 +3,38 @@
 [![License][license-img]][license-url]
 [![Build Status][build-img]][build-link]
 [![Coverage Status](https://coveralls.io/repos/github/HSF/phoenix/badge.svg?branch=main)](https://coveralls.io/github/HSF/phoenix?branch=main)
+[![Gitter](https://badges.gitter.im/phoenix-developers/community.svg)](https://gitter.im/phoenix-developers/community)
 
 [build-img]: https://github.com/HSF/phoenix/actions/workflows/main.yml/badge.svg?branch=main
 [build-link]: https://github.com/HSF/phoenix/actions/workflows/main.yml?query=branch%3Amain
 [license-img]: https://img.shields.io/github/license/hsf/phoenix.svg
 [license-url]: https://github.com/hsf/phoenix/blob/main/LICENSE
 
-![Phoenix event display logo](https://raw.github.com/HSF/phoenix/main/packages/phoenix-ng/projects/phoenix-app/src/assets/images/logo-text.svg)
+![Phoenix logo](https://raw.github.com/HSF/phoenix/main/packages/phoenix-ng/projects/phoenix-app/src/assets/images/logo-text.svg)
 
-# Phoenix event display
+# Phoenix
 
-The Phoenix event display is an experiment-independent TypeScript framework for visualising detector geometry and event data in 3D with [three.js](https://threejs.org). Experiments can share menus, controls and propagators and add their own extensions.
+Phoenix is an experiment-independent event display framework written in TypeScript. It uses [three.js](https://threejs.org) to visualise detector geometry and event data in 3D. Experiments can share menus, controls and propagators and add their own extensions.
 
 The repository includes the [TypeScript core library](./packages/phoenix-event-display/README.md) and an [Angular example application](./packages/phoenix-ng/README.md). A [React example](https://github.com/9inpachi/phoenix-react) is also available.
 
-The Phoenix event display is supported by the [HEP Software Foundation](https://hepsoftwarefoundation.org) and is the official web event display of the [ATLAS experiment](https://atlas.cern).
+Phoenix is supported by the [HEP Software Foundation](https://hepsoftwarefoundation.org) and is the official web event display of the [ATLAS experiment](https://atlas.cern).
 
 It was selected for Google Summer of Code support in 2019, 2020 and 2021.
 
 ## Quick start
 
-[Open the Phoenix event display](https://hepsoftwarefoundation.org/phoenix/) and select an experiment to explore sample events. No installation is required.
+[Open Phoenix](https://hepsoftwarefoundation.org/phoenix/) and select an experiment to explore sample events. No installation is required. You can also [try the development build](http://phoenix-dev2.surge.sh/).
 
 ### Use the library in a web app
 
-Install the package in an app that uses a JavaScript bundler. The library imports `EventEmitter` from `@angular/core`, so include Angular Core if your app doesn't already have it.
+In an existing Angular app, install the library from the project root.
 
 ```sh
 npm install phoenix-event-display
-# Only if @angular/core is missing
-npm install @angular/core@20
 ```
 
-Add `<div id="eventDisplay"></div>` to your HTML. Once the element is in the DOM, run this code in your app's JavaScript module to display a single jet.
+Add `<div id="eventDisplay"></div>` to your component template. Put the import at the top of the component file and run the remaining lines in `ngAfterViewInit()` to display a single jet.
 
 ```js
 import { EventDisplay, PhoenixLoader } from 'phoenix-event-display';
@@ -66,12 +65,12 @@ The `9inpachi/phoenix` image on Docker Hub predates the current release. See the
 
 ## Demo
 
-[![Phoenix event display demo](https://raw.github.com/HSF/phoenix/main/packages/phoenix-ng/projects/phoenix-app/src/assets/images/video-cover.png)](https://www.youtube.com/watch?v=ETtkZ-mnzgQ)
+[![Phoenix demo](https://raw.github.com/HSF/phoenix/main/packages/phoenix-ng/projects/phoenix-app/src/assets/images/video-cover.png)](https://www.youtube.com/watch?v=ETtkZ-mnzgQ)
 
 ## Packages
 
 * [`phoenix-event-display`](./packages/phoenix-event-display/)  
-  Phoenix event display framework
+  TypeScript event display framework
 * [`phoenix-ng`](./packages/phoenix-ng/)  
   Angular example application
 
@@ -89,7 +88,7 @@ The [browser configuration](./packages/phoenix-ng/projects/phoenix-app/browsersl
 
 ### Building from source
 
-Use **[Node.js](https://nodejs.org/en/download/) 24** and **Yarn 3.3.1** via Corepack to match the release workflow. The main CI workflow and Dockerfile use Node.js 20, but the repository's commitlint version requires Node.js 22.12 or newer.
+The main CI workflow, commitlint workflow and Dockerfile use **[Node.js](https://nodejs.org/en/download/) 20**. The release workflow uses **Node.js 24**. Use Corepack to run the repository's pinned **Yarn 3.3.1**.
 
 CI runs on Ubuntu. If you need to compile native dependencies locally, install Python 3 and a C++ toolchain. Additional packages depend on your operating system.
 
@@ -122,7 +121,7 @@ yarn install
 yarn start
 ```
 
-Open [http://localhost:4200](http://localhost:4200) to view the app. Both `phoenix-event-display` and `phoenix-app` run in watch mode. You can also [preview the development version](http://phoenix-dev2.surge.sh) without building locally.
+Open [http://localhost:4200](http://localhost:4200) to view the app. Both `phoenix-event-display` and `phoenix-app` run in watch mode.
 
 ### Picking up changes to `phoenix-event-display`
 
@@ -171,10 +170,10 @@ rm -rf packages/phoenix-ng/.angular/cache
 
 ## Presentations and publications
 
-* The Phoenix event display was presented at the 2020 [HSF/WLCG virtual workshop](https://indico.cern.ch/event/941278/contributions/4084836/) and the presentation can be watched on [YouTube](https://www.youtube.com/watch?v=aFvlf9TpyEc&t=347s)
-* The Phoenix event display was shown at CHEP 2021 ([abstract](https://www.epj-conferences.org/articles/epjconf/pdf/2021/05/epjconf_chep2021_01007.pdf)).
+* Phoenix was presented at the 2020 [HSF/WLCG virtual workshop](https://indico.cern.ch/event/941278/contributions/4084836/) and the presentation can be watched on [YouTube](https://www.youtube.com/watch?v=aFvlf9TpyEc&t=347s)
+* Phoenix was shown at CHEP 2021 ([abstract](https://www.epj-conferences.org/articles/epjconf/pdf/2021/05/epjconf_chep2021_01007.pdf)).
 
-## Experiments using the Phoenix event display
+## Experiments using Phoenix
 
 ### ATLAS
 
@@ -184,15 +183,15 @@ ATLAS has also used it for embedded events in Physics briefings, e.g. [Heavyweig
 
 ### FCC
 
-The [Future Circular Collider](https://fcc.web.cern.ch) uses the [Phoenix event display](https://fccsw.web.cern.ch/fccsw/phoenix/).
+The [Future Circular Collider](https://fcc.web.cern.ch) uses [Phoenix](https://fccsw.web.cern.ch/fccsw/phoenix/).
 
 ### LHCb
 
-[LHCb](https://lhcb.web.cern.ch) uses the [Phoenix event display](https://lhcb-eventdisplay.web.cern.ch/).
+[LHCb](https://lhcb.web.cern.ch) uses [Phoenix](https://lhcb-eventdisplay.web.cern.ch/).
 
 ### Belle II
 
-[Belle II](https://www.belle2.org) uses the [Phoenix event display](https://display.belle2.org/).
+[Belle II](https://www.belle2.org) uses [Phoenix](https://display.belle2.org/).
 
 ## Contact
 
