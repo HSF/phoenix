@@ -263,4 +263,40 @@ describe('JiveXMLLoader', () => {
       expect(getCaloCells()['LAr']).toHaveLength(1);
     });
   });
+
+  describe('whitespace and boundary handling', () => {
+    it('should parse arrays with multiple spaces, tabs, and newlines without inserting zeros', () => {
+      const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">
+        <Track count="2" storeGateKey="SomeTracks">
+          <chi2></chi2>
+          <numDoF></numDoF>
+          <pt>  10.0   \t  20.0
+          </pt>
+          <d0>0.1   0.2</d0>
+          <z0>1.0\t\t2.0</z0>
+          <phi0>0.5   1.0</phi0>
+          <cotTheta>1.0   -1.0</cotTheta>
+        </Track>
+      </Event>`;
+
+      const loader = new JiveXMLLoader();
+      loader.process(xml);
+      const tracks = loader.getEventData().Tracks.SomeTracks;
+
+      expect(tracks).toHaveLength(2);
+      expect(tracks[0].pT).toBeCloseTo(10000);
+      expect(tracks[1].pT).toBeCloseTo(20000);
+      expect(tracks[0].chi2).toBe(0);
+      expect(tracks[0].dof).toBe(0);
+    });
+
+    it('should return undefined when Event element is missing or data is empty', () => {
+      const loader = new JiveXMLLoader();
+      loader.process('<InvalidXml></InvalidXml>');
+      expect(loader.getEventData()).toBeUndefined();
+
+      loader.process('');
+      expect(loader.getEventData()).toBeUndefined();
+    });
+  });
 });
