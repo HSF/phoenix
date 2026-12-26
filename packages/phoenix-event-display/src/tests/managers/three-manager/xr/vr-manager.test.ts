@@ -1,47 +1,176 @@
 /**
  * @jest-environment jsdom
  */
+import { PerspectiveCamera, Scene, Vector3 } from 'three';
 import { VRManager } from '../../../../managers/three-manager/xr/vr-manager';
+import { SceneManager } from '../../../../managers/three-manager/scene-manager';
+import { FakeRenderer, FakeSession, createScene } from './fake-xr';
 
 describe('VRManager', () => {
-  it('should stop the movement interval when the session ends mid-press', () => {
-    jest.useFakeTimers();
+  let scene: Scene;
+  let renderer: FakeRenderer;
+  let session: FakeSession;
+  let vrManager: VRManager;
 
-    const vrManager: any = Object.create(VRManager.prototype);
+  const eventData = () => scene.getObjectByName(SceneManager.EVENT_DATA_ID)!;
+  const rig = () => vrManager.getCameraGroup();
+  /** Run a number of frames of a given length in seconds. */
+  const frames = (count: number, delta: number = 0.1) => {
+    for (let i = 0; i < count; i++) vrManager.update(delta, 0);
+  };
 
-    const controller = {
-      position: { toArray: () => [0, 0, 0] },
-      add: jest.fn(),
-      addEventListener: jest.fn(),
-      removeEventListener: jest.fn(),
-    };
+  beforeEach(async () => {
+    scene = createScene();
+    renderer = new FakeRenderer();
+    session = new FakeSession();
+    vrManager = new VRManager(scene);
+    (vrManager as any).renderer = renderer;
+    await (vrManager as any).onXRSessionStarted(session);
+    // What the three manager does once the session started
+    scene.add(vrManager.getCameraGroup(new PerspectiveCamera()));
+    renderer.setHead(new Vector3(0, 1.6, 0));
+  });
 
-    vrManager.renderer = {
-      xr: {
-        getController: () => controller,
-        getControllerGrip: () => ({ add: jest.fn() }),
-      },
-    };
-    vrManager.getCameraGroup = () => ({ add: jest.fn() });
-    vrManager.cameraGroup = { position: { toArray: () => [0, 0, 0] } };
-    vrManager.moveInDirection = jest.fn();
-    vrManager.currentXRSession = { removeEventListener: jest.fn() };
+  it('should show the event display at the default size', () => {
+    expect(vrManager.getScalePreset()?.name).toBe('Room');
+    expect(eventData().scale.x).toBe(0.0001);
+    // Beside the detector, with the beamline above the floor
+    expect(rig().position.x).toBeGreaterThan(0);
+    expect(rig().position.y).toBeLessThan(0);
+  });
 
-    vrManager.setupVRControls();
+  it('should set the camera up for a scene in metres', () => {
+    const camera = vrManager.getXRCamera() as PerspectiveCamera;
+    expect(camera.near).toBeLessThan(0.1);
+    expect(camera.far).toBeLessThan(10000);
+  });
 
-    // The trigger is pressed, which starts the movement interval.
-    vrManager.onControllerSelectStart();
-    jest.advanceTimersByTime(100);
-    expect(vrManager.moveInDirection).toHaveBeenCalled();
+  it('should step through the sizes and start over', () => {
+    const names = VRManager.scalePresets.map((preset) => preset.name);
+    const start = names.indexOf('Room');
+    for (let i = 1; i <= names.length; i++) {
+      vrManager.nextScalePreset();
+      expect(vrManager.getScalePreset()?.name).toBe(
+        names[(start + i) % names.length],
+      );
+    }
+    vrManager.setScalePreset('Real size');
+    expect(eventData().scale.x).toBe(0.001);
+  });
 
-    // The session ends while the trigger is still held, so "selectend" never fires.
-    vrManager.onXRSessionEnded();
+  it('should ignore a size which does not exist', () => {
+    vrManager.setScalePreset('Gigantic');
+    expect(vrManager.getScalePreset()?.name).toBe('Room');
+  });
 
-    vrManager.moveInDirection.mockClear();
-    jest.advanceTimersByTime(1000);
+  it('should put the scene back as it was when the session ends', () => {
+    session.end();
+    expect(eventData().scale.x).toBe(1);
+    expect(scene.children).not.toContain(rig());
+  });
 
-    expect(vrManager.moveInDirection).not.toHaveBeenCalled();
+  it('should keep the size for the next session', async () => {
+    vrManager.setScalePreset('Tabletop');
+    session.end();
+    await (vrManager as any).onXRSessionStarted(new FakeSession());
+    vrManager.getCameraGroup(new PerspectiveCamera());
+    expect(eventData().scale.x).toBe(0.00002);
+  });
 
-    jest.useRealTimers();
+  it('should leave the scene alone when it was not given one', async () => {
+    const plain = new VRManager();
+    (plain as any).renderer = new FakeRenderer();
+    await (plain as any).onXRSessionStarted(new FakeSession());
+    plain.getCameraGroup(new PerspectiveCamera());
+    expect(plain.getScalePreset()).toBeUndefined();
+    expect(eventData().scale.x).toBe(0.0001);
+  });
+
+  it('should fly where the controller points while the trigger is held', () => {
+    renderer.connect(1, new Vector3(0, 1, 0), new Vector3(0, 1, -5));
+    const start = rig().position.clone();
+    const forward = new Vector3(0, 0, -1).transformDirection(rig().matrixWorld);
+
+    renderer.select(1, true);
+    frames(5);
+    const moved = rig().position.clone().sub(start);
+    // Half a second at the speed of the size
+    expect(moved.length()).toBeCloseTo(vrManager.getScalePreset()!.speed * 0.5);
+    expect(moved.normalize().dot(forward)).toBeCloseTo(1);
+
+    renderer.select(1, false);
+    const stopped = rig().position.clone();
+    frames(5);
+    expect(rig().position.distanceTo(stopped)).toBeCloseTo(0);
+  });
+
+  it('should stop flying when the session ends with the trigger held', () => {
+    renderer.connect(1, new Vector3(0, 1, 0), new Vector3(0, 1, -5));
+    renderer.select(1, true);
+    frames(2);
+
+    // The session ends while the trigger is held, so "selectend" never arrives
+    session.end();
+    expect((vrManager as any).flyingController).toBeNull();
+  });
+
+  it('should walk with the left thumbstick, staying level', () => {
+    const inputSource = renderer.connect(
+      0,
+      new Vector3(0, 1, 0),
+      new Vector3(0, 1, -5),
+      { handedness: 'left', gamepad: { axes: [0, 0, 0, -1] } },
+    );
+    const start = rig().position.clone();
+
+    frames(5);
+    const moved = rig().position.clone().sub(start);
+    expect(moved.y).toBeCloseTo(0);
+    expect(moved.length()).toBeCloseTo(vrManager.getScalePreset()!.speed * 0.5);
+
+    // Letting go of the stick stops
+    inputSource.gamepad.axes = [0, 0, 0, 0];
+    const stopped = rig().position.clone();
+    frames(5);
+    expect(rig().position.distanceTo(stopped)).toBeCloseTo(0);
+  });
+
+  it('should turn once per push of the right thumbstick, around the head', () => {
+    const inputSource = renderer.connect(
+      1,
+      new Vector3(0, 1, 0),
+      new Vector3(0, 1, -5),
+      { handedness: 'right', gamepad: { axes: [0, 0, 0, 0] } },
+    );
+    frames(1);
+    const headBefore = new Vector3().setFromMatrixPosition(
+      (vrManager as any).headMatrixWorld,
+    );
+    const turnBefore = rig().rotation.y;
+
+    inputSource.gamepad.axes = [0, 0, 1, 0];
+    frames(5);
+    expect(rig().rotation.y).toBeCloseTo(turnBefore - Math.PI / 6);
+    const headAfter = new Vector3().setFromMatrixPosition(
+      (vrManager as any).headMatrixWorld,
+    );
+    expect(headAfter.distanceTo(headBefore)).toBeCloseTo(0);
+
+    // Only after the stick was let go does it turn again
+    inputSource.gamepad.axes = [0, 0, 0, 0];
+    frames(1);
+    inputSource.gamepad.axes = [0, 0, -1, 0];
+    frames(1);
+    expect(rig().rotation.y).toBeCloseTo(turnBefore);
+  });
+
+  it('should move up and down with the right thumbstick', () => {
+    renderer.connect(1, new Vector3(0, 1, 0), new Vector3(0, 1, -5), {
+      handedness: 'right',
+      gamepad: { axes: [0, 0, 0, -1] },
+    });
+    const start = rig().position.y;
+    frames(5);
+    expect(rig().position.y).toBeGreaterThan(start);
   });
 });

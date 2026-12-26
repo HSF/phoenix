@@ -2,10 +2,15 @@ import {
   ArrayCamera,
   Camera,
   Group,
+  Matrix4,
   PerspectiveCamera,
+  Ray,
+  Scene,
   Vector3,
   WebGLRenderer,
 } from 'three';
+import { SceneManager } from '../scene-manager';
+import type { XRUIHit, XRUILayout, XRUIManager } from './ui/xr-ui-manager';
 
 // NOTE: This was created on 28/06/2021
 // It might become outdated given how WebXR is still a work in progress
@@ -17,6 +22,33 @@ export enum XRSessionType {
   VR = 'VR',
   AR = 'AR',
 }
+
+/** What is known about one XR controller, hand or screen touch. */
+export interface XRControllerState {
+  /** Index of the controller in the renderer. */
+  index: number;
+  /** Object which follows the pointing ray of the controller. */
+  controller: any;
+  /** The WebXR input source behind the controller, while it is connected. */
+  inputSource?: any;
+  /** Presses and releases which were not handled yet, in order. */
+  pending: ('down' | 'up')[];
+  /** Pointing ray in world coordinates, as of the last frame it had a pose. */
+  ray: Ray;
+  /** Whether the ray was ever set. */
+  hasRay: boolean;
+  /** What the press in progress went to. */
+  press: 'ui' | 'object' | 'world' | null;
+  /** Listeners added to the controller, to remove them again. */
+  listeners: { type: string; listener: (event: any) => void }[];
+}
+
+/** Distance of the view-fixed user interface from the camera, in metres. */
+const HUD_DISTANCE = 0.25;
+/** How far a thumbstick has to be pushed to count. */
+const THUMBSTICK_DEADZONE = 0.15;
+/** Pixels per second a fully pushed thumbstick scrolls a panel by. */
+const THUMBSTICK_SCROLL_SPEED = 1200;
 
 /**
  * XR manager for XR related operations.
@@ -38,6 +70,25 @@ export class XRManager {
   public cameraGroup: Group | undefined;
   /** The camera used by XR. */
   public xrCamera: Camera;
+  /**
+   * Called when a controller is pressed while pointing at neither the user
+   * interface nor anything else that handles it, to select what it points at.
+   * Returns whether something was selected.
+   */
+  public pickObject?: (ray: Ray) => boolean;
+
+  /** The three.js scene, for the managers which scale it. */
+  protected scene?: Scene;
+  /** The user interface shown inside the scene during the session. */
+  protected ui?: XRUIManager;
+  /** Controllers of the session. */
+  protected controllers: XRControllerState[] = [];
+  /** World matrix of the head of the user, as of the last update. */
+  protected headMatrixWorld = new Matrix4();
+  /** Whether the head matrix was ever set in this session. */
+  protected hasHeadPose = false;
+  /** Whether the user interface still has to be put in front of the user. */
+  private uiNeedsPlacing = false;
 
   /**
    * Create the XR manager.
@@ -89,6 +140,7 @@ export class XRManager {
     // Record the session before awaiting, so that a session ending while
     // setSession is still in flight is still cleaned up.
     this.currentXRSession = session;
+    this.setupControllers();
     await this.renderer.xr.setSession(session);
   }
 
@@ -110,6 +162,12 @@ export class XRManager {
       this.boundOnXRSessionEnded = undefined;
     }
     this.currentXRSession = null;
+    this.ui?.detach();
+    this.teardownControllers();
+    this.hasHeadPose = false;
+    // Take the group out of the scene here: once it is forgotten nothing else
+    // can find it to remove it.
+    this.cameraGroup?.removeFromParent();
     this.cameraGroup = undefined;
     this.onSessionEnded?.();
   }
@@ -155,5 +213,276 @@ export class XRManager {
    */
   public getXRCamera() {
     return this.xrCamera;
+  }
+
+  /**
+   * Whether an XR session is running.
+   * @returns Whether an XR session is running.
+   */
+  public isActive(): boolean {
+    return this.xrActive;
+  }
+
+  /**
+   * Set the user interface to show inside the scene during the session.
+   * @param ui The XR user interface.
+   */
+  public setUI(ui: XRUIManager) {
+    this.ui = ui;
+  }
+
+  /**
+   * Show the user interface, once the session started and the camera group
+   * is in the scene. Nothing is shown where the web page itself is visible
+   * on top of the session.
+   */
+  public attachUI() {
+    if (!this.ui || !this.xrActive) return;
+    const layout = this.getUILayout();
+    if (!layout) return;
+    this.ui.attach(this.getCameraGroup(), layout);
+    this.uiNeedsPlacing = true;
+  }
+
+  /**
+   * Bring the panels of the user interface back in front of the user.
+   */
+  public recenterUI() {
+    this.uiNeedsPlacing = true;
+  }
+
+  /**
+   * Update the user interface, the controllers and the movement.
+   * To be called on every frame of the session, before rendering.
+   * @param delta Time since the last frame in seconds.
+   * @param time Current time in milliseconds.
+   */
+  public update(delta: number, time: number) {
+    if (!this.xrActive) return;
+    this.updateHeadPose();
+
+    const ui = this.ui?.isAttached() ? this.ui : undefined;
+    if (ui && this.hasHeadPose) {
+      if (ui.getLayout() === 'hud') {
+        const view = (this.renderer.xr.getCamera() as ArrayCamera).cameras[0];
+        ui.updateHud(this.headMatrixWorld, view.projectionMatrix, HUD_DISTANCE);
+      } else if (this.uiNeedsPlacing) {
+        ui.placeInFrontOf(this.headMatrixWorld);
+        this.uiNeedsPlacing = false;
+      }
+    }
+
+    for (const state of this.controllers) {
+      this.updateController(state, delta, ui);
+    }
+    this.updateMovement(delta);
+    ui?.update(time);
+  }
+
+  /**
+   * How the user interface is laid out in the current session.
+   * @returns The layout, or null if the user interface is not to be shown.
+   */
+  protected getUILayout(): XRUILayout | null {
+    const session = this.currentXRSession;
+    // With a DOM overlay the web page, and so the usual Phoenix UI, is shown
+    // on top of the session.
+    if (session?.domOverlayState) return null;
+    // A handheld screen is pointed at by touching it
+    return session?.interactionMode === 'screen-space' ? 'hud' : 'world';
+  }
+
+  /**
+   * Scale the event display to a size fit for XR, where one unit is a metre.
+   * @param scale Number to scale the scene to.
+   */
+  protected scaleWorld(scale: number) {
+    [
+      SceneManager.EVENT_DATA_ID,
+      SceneManager.GEOMETRIES_ID,
+      SceneManager.LABELS_ID,
+    ].forEach((groupName) => {
+      this.scene?.getObjectByName(groupName)?.scale.setScalar(scale);
+    });
+  }
+
+  /**
+   * The scale of the event display in the scene.
+   * @returns The scale, 1 if it is not scaled.
+   */
+  protected getWorldScale(): number {
+    return (
+      this.scene?.getObjectByName(SceneManager.EVENT_DATA_ID)?.scale.x ?? 1
+    );
+  }
+
+  /**
+   * Called on every frame with where the ray of a controller hits the user
+   * interface, to draw the ray.
+   * @param _state The controller.
+   * @param _hit Where the ray hits, or null if it does not.
+   */
+  protected onControllerRay(_state: XRControllerState, _hit: XRUIHit | null) {}
+
+  /**
+   * Called when a controller is pressed or released while pointing at nothing.
+   * @param _state The controller.
+   * @param _pressed Whether it is pressed or released.
+   */
+  protected onWorldPress(_state: XRControllerState, _pressed: boolean) {}
+
+  /**
+   * Called on every frame a thumbstick is pushed while its controller is not
+   * pointing at the user interface.
+   * @param _state The controller.
+   * @param _x How far the stick is pushed to the right, -1 to 1.
+   * @param _y How far the stick is pulled back, -1 to 1.
+   * @param _delta Time since the last frame in seconds.
+   */
+  protected onThumbstick(
+    _state: XRControllerState,
+    _x: number,
+    _y: number,
+    _delta: number,
+  ) {}
+
+  /**
+   * Called on every frame to move the user.
+   * @param _delta Time since the last frame in seconds.
+   */
+  protected updateMovement(_delta: number) {}
+
+  /**
+   * Start following the controllers of the session.
+   */
+  private setupControllers() {
+    const xr: any = this.renderer?.xr;
+    if (!xr?.getController || this.controllers.length > 0) return;
+
+    for (const index of [0, 1]) {
+      const controller = xr.getController(index);
+      if (!controller) continue;
+      const state: XRControllerState = {
+        index,
+        controller,
+        pending: [],
+        ray: new Ray(),
+        hasRay: false,
+        press: null,
+        listeners: [],
+      };
+      const listen = (type: string, listener: (event: any) => void) => {
+        controller.addEventListener(type, listener);
+        state.listeners.push({ type, listener });
+      };
+      // The pose of the controller is only updated right before a frame is
+      // rendered, which for a touch on a screen is after it is reported. So
+      // presses are queued and handled in the next update.
+      listen('selectstart', () => state.pending.push('down'));
+      listen('selectend', () => state.pending.push('up'));
+      listen('squeezestart', () => this.recenterUI());
+      listen('connected', (event) => (state.inputSource = event.data));
+      listen('disconnected', () => (state.inputSource = undefined));
+
+      this.getCameraGroup().add(controller);
+      this.controllers.push(state);
+    }
+  }
+
+  /**
+   * Stop following the controllers.
+   */
+  private teardownControllers() {
+    for (const state of this.controllers) {
+      if (state.press === 'world') this.onWorldPress(state, false);
+      for (const { type, listener } of state.listeners) {
+        state.controller.removeEventListener(type, listener);
+      }
+      state.controller.removeFromParent?.();
+    }
+    this.controllers = [];
+  }
+
+  /**
+   * Work out where the head of the user is. The XR camera itself only gets
+   * its place in the world when the frame is rendered, which is too late for
+   * what is positioned from it in the same frame.
+   */
+  private updateHeadPose() {
+    const view = (this.renderer.xr.getCamera() as ArrayCamera)?.cameras?.[0];
+    if (!view) return;
+    const rig = this.getCameraGroup();
+    rig.updateWorldMatrix(true, false);
+    this.headMatrixWorld.multiplyMatrices(rig.matrixWorld, view.matrix);
+    this.hasHeadPose = true;
+  }
+
+  /**
+   * Point with a controller and handle its presses and its thumbstick.
+   */
+  private updateController(
+    state: XRControllerState,
+    delta: number,
+    ui: XRUIManager | undefined,
+  ) {
+    const controller = state.controller;
+    // three.js hides a controller which has no pose
+    const hasPose = !!controller.visible && !!state.inputSource;
+    let hit: XRUIHit | null = null;
+
+    if (hasPose) {
+      controller.updateWorldMatrix(true, false);
+      state.ray.origin.setFromMatrixPosition(controller.matrixWorld);
+      state.ray.direction
+        .set(0, 0, -1)
+        .transformDirection(controller.matrixWorld);
+      state.hasRay = true;
+      hit = ui?.pointerMove(state.index, state.ray) ?? null;
+    }
+
+    while (state.pending.length > 0) {
+      if (state.pending[0] === 'down') {
+        if (!hasPose) {
+          // Released again before any pose arrived: nothing to act on.
+          // Otherwise wait for the pose.
+          if (state.pending[1] !== 'up') break;
+          state.pending.splice(0, 2);
+          continue;
+        }
+        if (ui?.pointerDown(state.index, state.ray)) {
+          state.press = 'ui';
+        } else if (this.pickObject?.(state.ray)) {
+          state.press = 'object';
+        } else {
+          state.press = 'world';
+          this.onWorldPress(state, true);
+        }
+      } else {
+        if (state.press === 'ui') ui?.pointerUp(state.index);
+        if (state.press === 'world') this.onWorldPress(state, false);
+        state.press = null;
+      }
+      state.pending.shift();
+    }
+
+    // A pointer which is gone, like a finger lifted off the screen, must not
+    // leave a panel highlighted.
+    if (!hasPose && !state.press) ui?.removePointer(state.index);
+    this.onControllerRay(state, hasPose ? hit : null);
+
+    const axes: number[] = state.inputSource?.gamepad?.axes ?? [];
+    // The thumbstick comes after the touchpad in the standard mapping
+    const x = axes.length >= 4 ? axes[2] : (axes[0] ?? 0);
+    const y = axes.length >= 4 ? axes[3] : (axes[1] ?? 0);
+    if (
+      Math.abs(x) < THUMBSTICK_DEADZONE &&
+      Math.abs(y) < THUMBSTICK_DEADZONE
+    ) {
+      this.onThumbstick(state, 0, 0, delta);
+    } else if (hit) {
+      ui?.pointerScroll(state.index, y * THUMBSTICK_SCROLL_SPEED * delta);
+    } else {
+      this.onThumbstick(state, x, y, delta);
+    }
   }
 }

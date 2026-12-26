@@ -1,5 +1,4 @@
 import { PerspectiveCamera, Scene } from 'three';
-import { SceneManager } from '../scene-manager';
 import { XRManager, XRSessionType } from './xr-manager';
 
 // NOTE: This was created on 28/06/2021
@@ -28,10 +27,11 @@ export class ARManager extends XRManager {
    * @override
    */
   constructor(
-    private scene: Scene,
+    scene: Scene,
     private camera: PerspectiveCamera,
   ) {
     super(XRSessionType.AR);
+    this.scene = scene;
 
     this.previousValues.sceneScale = scene.scale.x;
     this.previousValues.cameraNear = camera.near;
@@ -54,7 +54,7 @@ export class ARManager extends XRManager {
     document.body.style.setProperty('background-color', 'transparent');
     this.previousValues.sceneScale = this.scene.scale.x;
     this.previousValues.cameraNear = this.camera.near;
-    this.scaleScene(0.00001);
+    this.scaleWorld(0.00001);
     this.camera.near = 0.01;
     this.renderer.xr.setReferenceSpaceType('local');
     await super.onXRSessionStarted(session);
@@ -66,22 +66,8 @@ export class ARManager extends XRManager {
    */
   protected onXRSessionEnded() {
     document.body.style.removeProperty('background-color');
-    this.scaleScene(this.previousValues.sceneScale);
+    this.scaleWorld(this.previousValues.sceneScale);
     this.camera.near = this.previousValues.cameraNear;
     super.onXRSessionEnded();
-  }
-
-  /**
-   * Scale the three.js scene.
-   * @param scale Number to scale the scene to.
-   */
-  private scaleScene(scale: number) {
-    [
-      SceneManager.EVENT_DATA_ID,
-      SceneManager.GEOMETRIES_ID,
-      SceneManager.LABELS_ID,
-    ].forEach((groupName) => {
-      this.scene.getObjectByName(groupName)?.scale.setScalar(scale);
-    });
   }
 }
