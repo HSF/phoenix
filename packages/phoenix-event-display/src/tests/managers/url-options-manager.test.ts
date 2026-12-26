@@ -124,6 +124,18 @@ describe('URLOptionsManager', () => {
     );
   });
 
+  it('should preview the XR user interface if "xrPreview" option from the URL is true', () => {
+    const setXRUIPreview = jest.fn();
+    eventDisplay.setXRUIPreview = setXRUIPreview;
+
+    urlOptionsManager.applyXRPreviewOption();
+    expect(setXRUIPreview).not.toHaveBeenCalled();
+
+    urlOptionsManagerPrivate.urlOptions.set('xrPreview', 'true');
+    urlOptionsManager.applyXRPreviewOption();
+    expect(setXRUIPreview).toHaveBeenCalledWith(true);
+  });
+
   it('should get options from URL set through query parameters', () => {
     expect(urlOptionsManager.getURLOptions()).toBeInstanceOf(URLSearchParams);
   });

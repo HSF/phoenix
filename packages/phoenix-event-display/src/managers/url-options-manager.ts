@@ -20,6 +20,8 @@ export const phoenixURLOptions = {
   replay: '',
   /** Remote URL pointing at a `.phnxreplay` JSON file (#883). */
   session: '',
+  /** Show the user interface of VR and AR in the normal view, to try it out. */
+  xrPreview: false,
 };
 
 /**
@@ -73,6 +75,17 @@ export class URLOptionsManager {
     this.applyHideWidgetsOptions();
     this.applyEmbedOption();
     this.applySessionReplayOption();
+    this.applyXRPreviewOption();
+  }
+
+  /**
+   * Show the user interface of VR and AR in the normal view if asked for
+   * through the URL.
+   */
+  public applyXRPreviewOption() {
+    if (this.urlOptions.get('xrPreview') === 'true') {
+      this.eventDisplay.setXRUIPreview(true);
+    }
   }
 
   /**
