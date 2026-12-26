@@ -92,11 +92,18 @@ export class XRUIManager {
   private pointers = new Map<number | string, PointerState>();
 
   // Scratch objects, to not allocate on every frame
+
+  /** Scratch matrix for an inverse. */
   private readonly inverse = new Matrix4();
+  /** Scratch matrix. */
   private readonly matrix = new Matrix4();
+  /** Scratch ray in the coordinates of a panel. */
   private readonly localRay = new Ray();
+  /** Scratch position. */
   private readonly position = new Vector3();
+  /** Scratch rotation. */
   private readonly quaternion = new Quaternion();
+  /** Scratch scale. */
   private readonly scale = new Vector3();
 
   /**

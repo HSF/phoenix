@@ -101,6 +101,7 @@ export class XRUIDomPointer {
     if (event.cancelable) event.preventDefault();
   }
 
+  /** Point at the user interface when the mouse or a finger moves. */
   private onPointerMove = (event: PointerEvent) => {
     if (!this.pressed && event.target !== this.canvas) {
       if (this.overUI) {
@@ -114,6 +115,7 @@ export class XRUIDomPointer {
     if (this.overUI || this.pressed) this.stop(event);
   };
 
+  /** Press the user interface. */
   private onPointerDown = (event: PointerEvent) => {
     if (event.target !== this.canvas || event.button !== 0) return;
     this.setRay(event);
@@ -123,6 +125,7 @@ export class XRUIDomPointer {
     this.stop(event);
   };
 
+  /** Release the press on the user interface. */
   private onPointerUp = (event: PointerEvent) => {
     if (!this.pressed) return;
     this.pressed = false;
@@ -137,12 +140,14 @@ export class XRUIDomPointer {
     }
   };
 
+  /** Scroll the panel under the mouse with its wheel. */
   private onWheel = (event: WheelEvent) => {
     if (!this.overUI || event.target !== this.canvas) return;
     this.ui.pointerScroll(POINTER_ID, event.deltaY);
     this.stop(event);
   };
 
+  /** Keep an event on the user interface from the event display. */
   private swallow = (event: Event) => {
     const isLateClick =
       (event.type === 'click' || event.type === 'dblclick') &&

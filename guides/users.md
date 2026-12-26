@@ -170,6 +170,7 @@ Available options are:
    * **type** : type of the event data file (`json`, `jivexml` or `zip`)
    * **config** : path or URL to the config or state file (this is the JSON file you get when you save state from the Phoenix menu)
    * **hideWidgets** : hide all overlay widgets including Phoenix menu and iconbar
+   * **xrPreview** : show the user interface of the AR/VR mode in the normal view, to try it out without an AR/VR device
 
 For example, event from a JSON event data file served through `/assets/event_data/data.json` can be loaded through the following URL:
 

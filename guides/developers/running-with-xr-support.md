@@ -14,3 +14,62 @@ Now navigate to `https://localhost:4200` (notice the **https**) in your browser 
 ## Debugging XR in the browser
 
 Check out the [WebXR API Emulator extension](https://github.com/MozillaReality/WebXR-emulator-extension#how-to-use) to test and debug XR directly in the browser.
+
+The [Immersive Web Emulator](https://github.com/meta-quest/immersive-web-emulator) extension emulates a Quest headset with its controllers, which is the closest to the real thing without a headset.
+
+## The user interface in XR
+
+In VR and AR the web page is not visible, and with it neither are the Phoenix menu and the bar at the bottom. Phoenix shows a user interface inside the 3D scene instead:
+
+* a **toolbar** which stands in for the bottom bar: previous and next event, menu, size (VR), recenter and exit,
+* the **Phoenix menu**, with the same nodes and options as on the web page,
+* an **info panel** with the properties of the object which was selected.
+
+The menu is a view of the same `PhoenixMenuNode` tree the Phoenix menu of the web page shows. It is not a separate implementation of `PhoenixUI`, so whatever is added to the Phoenix menu appears in XR, and what is changed in XR is changed on the web page and in a saved state as well. This needs `phoenixMenuRoot` to be set in the configuration.
+
+How it is laid out depends on the session:
+
+| Session | Layout |
+| --- | --- |
+| VR, or AR on a headset | Panels standing in the world around the user, pointed at with the controllers |
+| AR on a handheld screen without DOM overlay | Panels fixed to the screen, used by touch |
+| AR with DOM overlay | None: the web page itself is shown on top of the camera image |
+
+### Controls in VR
+
+* **Trigger** on a panel: press it. On an event data object: select it. On nothing: fly where the controller points, for as long as it is held.
+* **Left thumbstick**: walk. **Right thumbstick**: turn in steps, and move up and down. On a panel either thumbstick scrolls it.
+* **Grip**: bring the panels back in front of you.
+
+The **Size** button of the toolbar steps through the sizes the event display is shown at, which are `VRManager.scalePresets`: tabletop (1:50), room (1:10) and real size. `VRManager.defaultScalePreset` is the one a session starts with.
+
+### Trying it without an XR device
+
+The same user interface can be shown in the normal view, where it is fixed to the screen and used with the mouse or by touch. Add `xrPreview=true` to the URL, best together with `hideWidgets=true` so that the web page's own widgets are out of the way:
+
+```
+http://localhost:4200/atlas?xrPreview=true&hideWidgets=true
+```
+
+or call `eventDisplay.setXRUIPreview(true)`. This shows the panels as a handheld AR session does. It does not start an XR session, so it says nothing about controllers, movement or scale.
+
+### Adding to the toolbar
+
+```ts
+eventDisplay.getXRUIManager().addToolbarAction({
+  id: 'clipping',
+  label: 'Clipping',
+  onClick: () => toggleClipping(),
+  isActive: () => isClippingOn(),
+});
+```
+
+### Code
+
+Everything is in `packages/phoenix-event-display/src/managers/three-manager/xr`:
+
+* `ui/xr-canvas-panel.ts`: base of the panels. A panel is a mesh drawn with the 2D canvas API, which is given pointer positions and knows nothing about WebXR.
+* `ui/xr-menu-panel.ts`, `ui/xr-toolbar-panel.ts`, `ui/xr-info-panel.ts`: the panels.
+* `ui/xr-ui-manager.ts`: lays the panels out and routes pointer rays to them.
+* `ui/xr-ui-dom-pointer.ts`: mouse and touch input for the preview.
+* `xr-manager.ts`, `vr-manager.ts`, `ar-manager.ts`: the sessions, with their controllers, scale and movement.
