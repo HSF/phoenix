@@ -1,6 +1,8 @@
 /**
  * @jest-environment jsdom
  */
+import { Group, Object3D } from 'three';
+import { SceneManager } from 'phoenix-event-display';
 import { KinematicsPanelOverlayComponent } from './kinematics-panel-overlay.component';
 
 /**
@@ -86,5 +88,54 @@ describe('KinematicsPanelOverlayComponent export', () => {
     jest.runAllTimers();
 
     expect(document.querySelectorAll('a[download]')).toHaveLength(0);
+  });
+});
+
+describe('KinematicsPanelOverlayComponent data', () => {
+  it('should only collect the data while the panel is open', () => {
+    const scene = new Group();
+    const eventData = new Group();
+    eventData.name = SceneManager.EVENT_DATA_ID;
+    scene.add(eventData);
+    const [shown, hidden] = [new Object3D(), new Object3D()];
+    hidden.visible = false;
+    eventData.add(shown, hidden);
+
+    let eventChanged: () => void;
+    const getCollection = jest
+      .fn()
+      .mockReturnValue([
+        { uuid: shown.uuid },
+        { uuid: hidden.uuid },
+        { uuid: 'not in the scene' },
+      ]);
+    const component = new KinematicsPanelOverlayComponent(
+      {
+        listenToDisplayedEventChange: (callback: () => void) => {
+          eventChanged = callback;
+          return jest.fn();
+        },
+        getActiveObjectId: () => ({ onUpdate: () => jest.fn() }),
+        getCollections: () => ({ Tracks: ['Tracks'] }),
+        getCollection,
+        getThreeManager: () => ({
+          getSceneManager: () => ({ getScene: () => scene }),
+        }),
+      } as any,
+      { detectChanges: jest.fn() } as any,
+    );
+    component.config = { columns: [] } as any;
+    component.ngOnInit();
+
+    eventChanged();
+    expect(getCollection).not.toHaveBeenCalled();
+
+    component.showKinematics = true;
+    expect(getCollection).toHaveBeenCalledTimes(1);
+    const isCut = (component as any).allRows.map((row: any) => row.isCut);
+    expect(isCut).toEqual([false, true, true]);
+
+    eventChanged();
+    expect(getCollection).toHaveBeenCalledTimes(2);
   });
 });
