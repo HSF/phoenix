@@ -739,7 +739,7 @@ export class EventDisplay {
     doubleSided?: boolean,
     initiallyVisible: boolean = true,
   ) {
-    await this.trackLoading('root_json_geom', name, async () => {
+    await this.trackLoading(`root_json_geom_${name}`, name, async () => {
       const object = await httpRequest(url, 'object');
       await this.loadJSONGeometry(
         build(object, { dflt_colors: true }).toJSON(),
@@ -771,7 +771,7 @@ export class EventDisplay {
     doubleSided?: boolean,
     initiallyVisible: boolean = true,
   ) {
-    await this.trackLoading('root_geom', name, async () => {
+    await this.trackLoading(`root_geom_${name}`, name, async () => {
       // See https://github.com/root-project/jsroot/blob/19ce116b68701ab45e0a092c673119bf97ede0c2/modules/core.mjs#L241.
       jsrootSettings.UseStamp = false;
 

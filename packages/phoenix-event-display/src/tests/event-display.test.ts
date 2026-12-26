@@ -2,6 +2,8 @@
  * @jest-environment jsdom
  */
 import JSZip from 'jszip';
+import { build } from 'jsroot/geom';
+import { openFile } from 'jsroot';
 import { Group, Object3D } from 'three';
 import { EventDisplay } from '../event-display';
 import { LoadingManager } from '../managers/loading-manager';
@@ -127,6 +129,38 @@ describe('EventDisplay', () => {
       );
       expect(onLoad).toHaveBeenCalledTimes(1);
     });
+
+    it.each([
+      ['loadRootGeometry', (name: string) => [name, 'geometry', name]],
+      ['loadRootJSONGeometry', (name: string) => [name, name]],
+    ])(
+      'should track the progress of each file with %s',
+      async (method, getArgs) => {
+        (openFile as jest.Mock).mockResolvedValue({ readObject: jest.fn() });
+        (build as jest.Mock).mockReturnValue({ toJSON: jest.fn() });
+        const finish: { [name: string]: () => void } = {};
+        eventDisplay.loadJSONGeometry = jest.fn(
+          (_json: any, name: string) =>
+            new Promise<void>((resolve) => (finish[name] = resolve)),
+        );
+        const onProgress = jest.fn();
+        eventDisplay.loadingManager.addProgressListener(onProgress);
+
+        const first = eventDisplay[method](...getArgs('first'));
+        const second = eventDisplay[method](...getArgs('second'));
+        await new Promise((resolve) => setTimeout(resolve));
+
+        finish['first']();
+        await first;
+        expect(onProgress).toHaveBeenLastCalledWith(50);
+        expect(onLoad).not.toHaveBeenCalled();
+
+        finish['second']();
+        await second;
+        expect(onProgress).toHaveBeenLastCalledWith(100);
+        expect(onLoad).toHaveBeenCalledTimes(1);
+      },
+    );
   });
 
   describe('parseZipEventData', () => {
