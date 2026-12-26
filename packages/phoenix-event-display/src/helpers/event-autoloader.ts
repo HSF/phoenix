@@ -141,6 +141,20 @@ export class EventAutoloader {
   }
 
   /**
+   * Resolves a link href from a directory listing against the listing base URL,
+   * supporting absolute, root-relative, and relative links.
+   */
+  private resolveListingHref(href: string, base: string): string {
+    try {
+      return new URL(href, base).href;
+    } catch {
+      return href.startsWith('http') || href.startsWith('/')
+        ? href
+        : base + href;
+    }
+  }
+
+  /**
    * Parses an Apache/nginx autoindex HTML page and returns absolute URLs
    * for all .json and .xml files listed.
    */
@@ -155,7 +169,7 @@ export class EventAutoloader {
       return anchors
         .map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? '')
         .filter((href) => /\.(json|xml)(\.zip)?$/.test(href))
-        .map((href) => (href.startsWith('http') ? href : base + href));
+        .map((href) => this.resolveListingHref(href, base));
     }
 
     const matches: string[] = [];
@@ -163,7 +177,7 @@ export class EventAutoloader {
     let match: RegExpExecArray | null;
     while ((match = regex.exec(html)) !== null) {
       const href = match[1];
-      matches.push(href.startsWith('http') ? href : base + href);
+      matches.push(this.resolveListingHref(href, base));
     }
     return matches;
   }
