@@ -884,7 +884,7 @@ export class JiveXMLLoader extends PhoenixLoader {
         eta: eta[i],
         phi: phi[i],
         id: id[i],
-        energy: energy[i],
+        energy: energy[i] * 1000, // JiveXML uses GeV
         channel: channel[i],
       };
       eventData.CaloCells[name].push(cell);
