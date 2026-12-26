@@ -569,12 +569,22 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
 
     // Add range sliders for cuts
     for (const cut of cuts) {
-      cutsOptionsNode.addConfig(
-        cut.getConfigRangeSlider(() => {
-          this.sceneManager.collectionFilter(collectionName, cuts);
-          this.onStateChange?.();
-        }),
-      );
+      cutsOptionsNode
+        .addConfig(
+          cut.getConfigRangeSlider(() => {
+            this.sceneManager.collectionFilter(collectionName, cuts);
+            this.onStateChange?.();
+          }),
+        )
+        .addConfig({
+          type: 'button',
+          label: `Reset ${cut.field}`,
+          onClick: () => {
+            cut.reset();
+            this.sceneManager.collectionFilter(collectionName, cuts);
+            this.onStateChange?.();
+          },
+        });
     }
   }
 
