@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialogRef } from '@angular/material/dialog';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { URLOptionsManager } from 'phoenix-event-display';
+import QRCode from 'qrcode';
 import { PhoenixUIModule } from '../../../phoenix-ui.module';
 import { EventDisplayService } from '../../../../services/event-display.service';
 
@@ -100,6 +101,31 @@ describe('ShareLinkDialogComponent', () => {
     );
     // Else case
     component.setOptionValue('type', undefined);
+  });
+
+  it('hides the outdated QR code while the link is too long for one', async () => {
+    openDialog();
+    const canvas = fixture.nativeElement.querySelector('.qrcode canvas');
+    const message = () => fixture.nativeElement.querySelector('.qrcode p');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(canvas.hidden).toBe(false);
+    expect(message()).toBeNull();
+
+    (QRCode.toCanvas as jest.Mock).mockRejectedValueOnce(
+      new Error('The amount of data is too big to be stored in a QR Code'),
+    );
+    component.setOptionValue('state', 'long view state');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(canvas.hidden).toBe(true);
+    expect(message().textContent).toContain('too long for a QR code');
+
+    component.setOptionValue('state', '');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(canvas.hidden).toBe(false);
+    expect(message()).toBeNull();
   });
 
   it('should update copy status', () => {

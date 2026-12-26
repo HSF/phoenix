@@ -20,6 +20,8 @@ export class ShareLinkDialogComponent implements AfterViewInit, OnDestroy {
   baseLink: string;
   shareLink: ActiveVariable<string>;
   embedLink: string;
+  /** Whether the QR code shows the current share link. */
+  qrCodeAvailable: boolean = true;
   urlOptions = Object.assign({}, phoenixURLOptions);
   @ViewChild('qrcodeCanvas') qrcodeCanvas: ElementRef<HTMLCanvasElement>;
   private unsubscribe: () => void;
@@ -153,7 +155,14 @@ export class ShareLinkDialogComponent implements AfterViewInit, OnDestroy {
     }, 2000);
   }
 
-  updateQRCode(link: string) {
-    QRCode.toCanvas(this.qrcodeCanvas.nativeElement, link);
+  async updateQRCode(link: string) {
+    try {
+      await QRCode.toCanvas(this.qrcodeCanvas.nativeElement, link);
+      this.qrCodeAvailable = true;
+    } catch {
+      // The link does not fit in a QR code, e.g. with the view state included.
+      // The canvas still shows the previous link, so it has to be hidden.
+      this.qrCodeAvailable = false;
+    }
   }
 }
