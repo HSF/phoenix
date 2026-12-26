@@ -1,6 +1,7 @@
 import { cameraPosition, countVisible } from '../support/scene';
 
-describe('CMS', () => {
+// The geometry comes from root.cern, so try again if it could not be reached.
+describe('CMS', { retries: { runMode: 1 } }, () => {
   beforeEach(() => {
     cy.visitDisplay('/cms');
   });

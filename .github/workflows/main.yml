@@ -124,6 +124,8 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # The CMS tests need root.cern, so do not block pull requests on this job yet.
+    continue-on-error: true
 
     steps:
       - name: Checkout
