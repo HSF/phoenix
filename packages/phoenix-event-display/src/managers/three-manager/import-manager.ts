@@ -464,6 +464,10 @@ export class ImportManager {
                   mesh.renderOrder = val.renderOrder;
                   scene.add(mesh);
                 }
+                // Dispose intermediate geometries to free GPU memory
+                for (const geom of val.geoms) {
+                  geom.dispose();
+                }
               } catch (e) {
                 console.warn('Failed to merge geometries:', e);
                 // Fallback to adding individual meshes if merging fails
@@ -472,11 +476,6 @@ export class ImportManager {
                   mesh.renderOrder = val.renderOrder;
                   scene.add(mesh);
                 }
-              }
-
-              // Dispose intermediate geometries to free GPU memory
-              for (const geom of val.geoms) {
-                geom.dispose();
               }
             }
 
