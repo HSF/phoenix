@@ -38,6 +38,15 @@
         >
           Hide Invisible Objects
         </mat-checkbox>
+        <input
+          *ngIf="showingCollection"
+          type="search"
+          class="form-control form-control-sm ms-2"
+          placeholder="Search..."
+          aria-label="Search collection rows"
+          [value]="searchQuery"
+          (input)="searchQuery = $event.target.value"
+        />
       </div>
     </div>
 
@@ -87,7 +96,8 @@
               'active-object':
                 activeObject && activeObject.value === object.uuid,
               'is-cut': object.isCut,
-              'd-none': object.isCut && hideInvisible,
+              'd-none':
+                (object.isCut && hideInvisible) || !matchesSearch(object),
             }"
           >
             <td data-label="No.">#{{ i }}</td>
