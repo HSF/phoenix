@@ -32,7 +32,7 @@ How it is laid out depends on the session:
 | Session | Layout |
 | --- | --- |
 | VR, or AR on a headset | Panels standing in the world around the user, pointed at with the controllers |
-| AR on a handheld screen | Panels fixed to the screen, used by touch. The **Menus** button of the toolbar changes to panels standing in the world and back |
+| AR on a handheld screen | Panels fixed to the screen, used by touch. The **2D menu** / **3D menu** button of the toolbar changes to panels standing in the world and back |
 | AR with DOM overlay | None: the web page itself is shown on top of the camera image |
 
 AR starts without DOM overlay. An application which prefers the web page on top of the camera image, in the browsers which can do that, sets `ARManager.enableDomOverlay = true` before AR is started.
