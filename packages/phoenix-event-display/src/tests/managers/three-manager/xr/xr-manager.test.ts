@@ -174,9 +174,9 @@ describe('XRManager', () => {
       expect(ui.getLayout()).toBe('hud');
     });
 
-    it('should take a single view for a handheld screen whatever the browser says', async () => {
-      renderer.camera.cameras.length = 1;
-      session.interactionMode = 'world-space';
+    it('should take two views from the same place for a handheld screen', async () => {
+      // What the WebXR Viewer for iOS gives a phone
+      renderer.eyeDistance = 0;
       await start();
       expect(ui.getLayout()).toBe('hud');
     });

@@ -300,11 +300,12 @@ export class XRManager {
     if (session?.domOverlayState) return null;
     // A handheld screen is pointed at by touching it
     if (session?.interactionMode === 'screen-space') return 'hud';
-    // A handheld screen is rendered once, a headset once per eye. This counts
-    // for more than an interaction mode of `world-space`, which the WebXR
-    // Viewer for iOS reports for a phone.
-    const views = (this.renderer.xr.getCamera() as ArrayCamera)?.cameras;
-    return views?.length === 1 ? 'hud' : 'world';
+    // Not every browser says which it is. A headset has a view for each eye,
+    // some way apart. A handheld screen has a single view, or, with the
+    // WebXR Viewer for iOS, two views from the very same place.
+    const views = (this.renderer.xr.getCamera() as ArrayCamera)?.cameras ?? [];
+    const apart = views.some((view) => !view.matrix.equals(views[0].matrix));
+    return apart ? 'world' : 'hud';
   }
 
   /**

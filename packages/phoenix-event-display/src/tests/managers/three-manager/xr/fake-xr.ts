@@ -25,6 +25,8 @@ export class FakeSession {
 
 /** Stand-in for the WebXR side of the three.js renderer. */
 export class FakeRenderer {
+  /** Distance between the eyes of a headset in metres. */
+  eyeDistance = 0.064;
   /** The camera of the session, with the views of the two eyes of a headset. */
   camera = new ArrayCamera([new PerspectiveCamera(), new PerspectiveCamera()]);
   controllers = [new Group(), new Group()];
@@ -37,6 +39,7 @@ export class FakeRenderer {
   };
 
   constructor() {
+    this.setHead(new Vector3());
     // three.js hides a controller until it has a pose
     this.controllers.forEach((controller) => (controller.visible = false));
   }
@@ -46,10 +49,12 @@ export class FakeRenderer {
    * @param position Position of the head.
    */
   setHead(position: Vector3) {
-    this.camera.cameras[0].matrix.makeTranslation(
-      position.x,
-      position.y,
-      position.z,
+    this.camera.cameras.forEach((view, index) =>
+      view.matrix.makeTranslation(
+        position.x + index * this.eyeDistance,
+        position.y,
+        position.z,
+      ),
     );
   }
 
