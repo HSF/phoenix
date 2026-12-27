@@ -464,7 +464,7 @@ describe('PhoenixObjects', () => {
     expect(cellsParams[2].uuid).toBe(mesh.uuid);
   });
 
-  it('should create a Vertex from the given parameters and get it as a MET object', () => {
+  it('should use unscaled MET components for the line by default', () => {
     const metParams = {
       etx: 1,
       ety: 1,
@@ -477,6 +477,8 @@ describe('PhoenixObjects', () => {
     expect(metObject.name).toBe('Missing Energy');
     expect(metObject.type).toBe('Line');
 
+    const position = metObject.geometry.getAttribute('position');
+    expect([position.getX(1), position.getY(1)]).toEqual([1, 1]);
     expect(metParams).toMatchObject(metObject.userData);
   });
 
