@@ -85,6 +85,8 @@ export class XRManager {
   protected controllers: XRControllerState[] = [];
   /** World matrix of the head of the user, as of the last update. */
   protected headMatrixWorld = new Matrix4();
+  /** Vector reused in calculations. */
+  private scratchVector = new Vector3();
   /** Whether the head matrix was ever set in this session. */
   protected hasHeadPose = false;
   /** Whether the user interface still has to be put in front of the user. */
@@ -434,6 +436,24 @@ export class XRManager {
   }
 
   /**
+   * Make the ray of a touch on a handheld screen go from the eye through
+   * where the screen was touched. The ray starts at the touch, on the near
+   * plane of the view, but its direction cannot be relied on: the WebXR Viewer
+   * for iOS gives one which is off by up to a degree away from the middle of
+   * the screen, enough to press the row next to the one touched.
+   */
+  private aimFromEye(state: XRControllerState) {
+    if (state.inputSource?.targetRayMode !== 'screen' || !this.hasHeadPose) {
+      return;
+    }
+    const eye = this.scratchVector.setFromMatrixPosition(this.headMatrixWorld);
+    const fromEye = eye.subVectors(state.ray.origin, eye);
+    // A ray which starts at the eye itself says nothing about the touch
+    if (fromEye.lengthSq() > 1e-12)
+      state.ray.direction.copy(fromEye.normalize());
+  }
+
+  /**
    * Point with a controller and handle its presses and its thumbstick.
    */
   private updateController(
@@ -452,6 +472,7 @@ export class XRManager {
       state.ray.direction
         .set(0, 0, -1)
         .transformDirection(controller.matrixWorld);
+      this.aimFromEye(state);
       state.hasRay = true;
       hit = ui?.pointerMove(state.index, state.ray) ?? null;
     }

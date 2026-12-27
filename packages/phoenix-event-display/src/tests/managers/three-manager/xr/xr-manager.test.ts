@@ -181,6 +181,22 @@ describe('XRManager', () => {
       expect(ui.getLayout()).toBe('hud');
     });
 
+    it('should aim a touch on a handheld screen from the eye, not along its ray', async () => {
+      renderer.eyeDistance = 0;
+      await start();
+      // The touch is where the toolbar is seen, but its ray points elsewhere
+      const eye = new Vector3(0, 1.6, 0);
+      const touch = eye.clone().lerp(toolbar(), 0.1);
+      renderer.connect(0, touch, touch.clone().add(new Vector3(0, 1, -1)), {
+        targetRayMode: 'screen',
+      });
+      renderer.select(0, true);
+      renderer.select(0, false);
+      xrManager.update(0.02, 0);
+
+      expect(onClick).toHaveBeenCalledTimes(1);
+    });
+
     it('should leave the user interface to the web page with a DOM overlay', async () => {
       session.domOverlayState = { type: 'screen' };
       await start();
