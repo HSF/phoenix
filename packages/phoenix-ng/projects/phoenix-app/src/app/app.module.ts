@@ -4,6 +4,7 @@ import { HttpClientModule } from '@angular/common/http';
 
 import { AppComponent } from './app.component';
 import { HomeComponent } from './home/home.component';
+import { AboutComponent } from './about/about.component';
 import { GeometryComponent } from './sections/geometry/geometry.component';
 import { AtlasComponent } from './sections/atlas/atlas.component';
 import { AtlasMasterclassComponent } from './sections/atlas-masterclass/atlas-masterclass.component';
@@ -25,6 +26,7 @@ const singleEvent = environment?.singleEvent;
 const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'home', component: HomeComponent },
+  { path: 'about', component: AboutComponent },
   { path: 'geometry', component: GeometryComponent },
   { path: 'atlas', component: AtlasComponent },
   { path: 'atlas-masterclass', component: AtlasMasterclassComponent },
@@ -39,6 +41,7 @@ const routes: Routes = [
   declarations: [
     AppComponent,
     HomeComponent,
+    AboutComponent,
     GeometryComponent,
     AtlasComponent,
     AtlasMasterclassComponent,
