@@ -12,8 +12,12 @@ import { XRManager, XRSessionType } from './xr-manager';
 export class ARManager extends XRManager {
   /** Session type to use for AR. */
   static readonly SESSION_TYPE: string = 'immersive-ar';
-  /** Whether to enable DOM overlay which shows Phoenix overlays on top of the AR scene. */
-  public static enableDomOverlay: boolean = true;
+  /**
+   * Whether to enable DOM overlay, which shows the web page on top of the AR
+   * scene in place of the XR user interface. Off by default, since the XR user
+   * interface is made for AR and works in browsers without DOM overlay too.
+   */
+  public static enableDomOverlay: boolean = false;
   /** Previous values of scene scale, camera near and camera position. */
   private previousValues = {
     sceneScale: 1,
