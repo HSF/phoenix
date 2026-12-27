@@ -86,6 +86,8 @@ export class XRUIManager {
   private menuVisible = true;
   /** Whether the info panel is shown. */
   private infoVisible = false;
+  /** Whether the toolbar is collapsed and the other panels are hidden. */
+  private toolbarCollapsed = false;
   /** Whether the view is too narrow for the menu next to the info panel. */
   private narrow = false;
   /** Pointers by their ID. */
@@ -188,6 +190,8 @@ export class XRUIManager {
     // On a handheld screen the menu would cover most of the view
     this.menuVisible = layout === 'world' && !!this.menuRoot;
     this.infoVisible = false;
+    this.toolbarCollapsed = false;
+    this.toolbar?.setCollapsed(false);
     this.applyVisibility();
     if (layout === 'world') this.applyWorldLayout();
     this.panels().forEach((panel) => panel.invalidate());
@@ -232,6 +236,25 @@ export class XRUIManager {
    */
   public isMenuVisible(): boolean {
     return this.menuVisible;
+  }
+
+  /**
+   * Collapse the toolbar to the buttons which stay when collapsed and hide
+   * the other panels, to clear the view, or bring them all back.
+   * @param collapsed Whether to collapse. Toggles if not given.
+   */
+  public setToolbarCollapsed(collapsed: boolean = !this.toolbarCollapsed) {
+    this.toolbarCollapsed = collapsed;
+    this.toolbar?.setCollapsed(collapsed);
+    this.applyVisibility();
+  }
+
+  /**
+   * Whether the toolbar is collapsed.
+   * @returns Whether the toolbar is collapsed.
+   */
+  public isToolbarCollapsed(): boolean {
+    return this.toolbarCollapsed;
   }
 
   /**
@@ -506,8 +529,9 @@ export class XRUIManager {
 
   /** Show and hide the panels as the state says. */
   private applyVisibility() {
-    if (this.menu) this.menu.visible = this.menuVisible;
-    if (this.info) this.info.visible = this.infoVisible;
+    const expanded = !this.toolbarCollapsed;
+    if (this.menu) this.menu.visible = expanded && this.menuVisible;
+    if (this.info) this.info.visible = expanded && this.infoVisible;
   }
 
   /**

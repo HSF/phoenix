@@ -66,6 +66,33 @@ describe('XRToolbarPanel', () => {
     expect(panel.height).toBeGreaterThan(height);
   });
 
+  it('should collapse to the buttons which stay', () => {
+    const stays = jest.fn();
+    panel.setActions([
+      { id: 'first', label: 'First', onClick: jest.fn() },
+      { id: 'second', label: 'Second', onClick: jest.fn() },
+      { id: 'stays', label: 'Stays', onClick: stays, showWhenCollapsed: true },
+    ]);
+    panel.setStatus(() => 'Event 1');
+    panel.update();
+    const { width, height } = panel;
+
+    panel.setCollapsed(true);
+    panel.update();
+    expect(panel.isCollapsed()).toBe(true);
+    expect((panel as any).regions).toHaveLength(1);
+    expect(panel.width).toBeLessThan(width);
+    expect(panel.height).toBeLessThan(height);
+    clickRegion(panel, 0);
+    expect(stays).toHaveBeenCalledTimes(1);
+
+    panel.setCollapsed(false);
+    panel.update();
+    expect((panel as any).regions).toHaveLength(3);
+    expect(panel.width).toBe(width);
+    expect(panel.height).toBe(height);
+  });
+
   it('should notice when a button changes', () => {
     let active = false;
     let visible = true;

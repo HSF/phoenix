@@ -231,6 +231,30 @@ describe('XRUIManager', () => {
       expect((ui as any).info.visible).toBe(false);
     });
 
+    it('should hide the other panels while the toolbar is collapsed', () => {
+      ui.setMenuVisible(true);
+      ui.showInfo('Track', [['pT', '12.5']]);
+
+      ui.setToolbarCollapsed();
+      expect(ui.isToolbarCollapsed()).toBe(true);
+      expect((ui as any).toolbar.isCollapsed()).toBe(true);
+      expect((ui as any).menu.visible).toBe(false);
+      expect((ui as any).info.visible).toBe(false);
+
+      ui.setToolbarCollapsed();
+      expect(ui.isToolbarCollapsed()).toBe(false);
+      expect((ui as any).menu.visible).toBe(true);
+      expect((ui as any).info.visible).toBe(true);
+    });
+
+    it('should not stay collapsed when it is attached again', () => {
+      ui.setToolbarCollapsed(true);
+      ui.detach();
+      ui.attach(scene, 'hud');
+      expect(ui.isToolbarCollapsed()).toBe(false);
+      expect((ui as any).toolbar.isCollapsed()).toBe(false);
+    });
+
     it('should wrap the toolbar on a narrow view', () => {
       ui.setToolbarActions(
         [1, 2, 3, 4, 5, 6].map((n) => ({

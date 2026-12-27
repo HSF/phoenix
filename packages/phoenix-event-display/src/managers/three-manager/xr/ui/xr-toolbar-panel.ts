@@ -12,6 +12,8 @@ export interface XRToolbarAction {
   isActive?: () => boolean;
   /** Whether the button is shown. Shown if not given. */
   isVisible?: () => boolean;
+  /** Whether the button stays when the toolbar is collapsed. */
+  showWhenCollapsed?: boolean;
 }
 
 /** Width of a button in pixels. */
@@ -43,6 +45,8 @@ export class XRToolbarPanel extends XRCanvasPanel {
   private status?: () => string;
   /** Most buttons in a row. */
   private maxColumns = 8;
+  /** Whether only the buttons which stay when collapsed are shown. */
+  private collapsed = false;
   /** Fingerprint of what the last repaint showed. */
   private paintedSignature = '';
   /** Time of the last check for changes. */
@@ -86,6 +90,25 @@ export class XRToolbarPanel extends XRCanvasPanel {
   }
 
   /**
+   * Collapse the toolbar to the buttons marked to stay, without the status
+   * text, so that it covers as little of the view as possible.
+   * @param collapsed Whether to collapse the toolbar.
+   */
+  public setCollapsed(collapsed: boolean) {
+    if (collapsed === this.collapsed) return;
+    this.collapsed = collapsed;
+    this.layout();
+  }
+
+  /**
+   * Whether the toolbar is collapsed.
+   * @returns Whether the toolbar is collapsed.
+   */
+  public isCollapsed(): boolean {
+    return this.collapsed;
+  }
+
+  /**
    * Repaint the panel if it needs to be, which includes the buttons having
    * changed their text or state.
    * @param time Current time in milliseconds.
@@ -116,7 +139,7 @@ export class XRToolbarPanel extends XRCanvasPanel {
     const height = this.canvas.height;
     const actions = this.visibleActions();
     const columns = this.columns(actions.length);
-    const status = this.status?.() ?? '';
+    const status = this.statusText();
 
     ctx.fillStyle = THEME.background;
     this.roundRect(0, 0, width, height, 26);
@@ -187,7 +210,7 @@ export class XRToolbarPanel extends XRCanvasPanel {
     const count = this.visibleActions().length;
     const columns = this.columns(count);
     const rows = Math.max(1, Math.ceil(count / columns));
-    const status = this.status?.() ? STATUS_HEIGHT : 0;
+    const status = this.statusText() ? STATUS_HEIGHT : 0;
     this.setCanvasSize(
       2 * PAD + columns * BUTTON_WIDTH + (columns - 1) * GAP,
       2 * PAD + status + rows * BUTTON_HEIGHT + (rows - 1) * GAP,
@@ -197,7 +220,16 @@ export class XRToolbarPanel extends XRCanvasPanel {
 
   /** The actions whose buttons are shown. */
   private visibleActions(): XRToolbarAction[] {
-    return this.actions.filter((action) => action.isVisible?.() ?? true);
+    return this.actions.filter(
+      (action) =>
+        (action.isVisible?.() ?? true) &&
+        (!this.collapsed || action.showWhenCollapsed),
+    );
+  }
+
+  /** The status text which is shown, empty for none. */
+  private statusText(): string {
+    return this.collapsed ? '' : (this.status?.() ?? '');
   }
 
   /** Number of columns for a number of buttons. */
@@ -213,7 +245,7 @@ export class XRToolbarPanel extends XRCanvasPanel {
   /** Fingerprint of everything the toolbar displays, to notice changes. */
   private signature(): string {
     return [
-      this.status?.() ?? '',
+      this.statusText(),
       this.maxColumns,
       ...this.visibleActions().map(
         (action) =>

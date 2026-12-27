@@ -53,6 +53,8 @@ http://localhost:4200/atlas?xrPreview=true&hideWidgets=true
 
 or call `eventDisplay.setXRUIPreview(true)`. This shows the panels as a handheld AR session does. It does not start an XR session, so it says nothing about controllers, movement or scale.
 
+Where the panels are fixed to the screen, the toolbar has a **Hide toolbar** button, which hides the panels and leaves a single **Show toolbar** button, to clear the view.
+
 ### Adding to the toolbar
 
 ```ts
@@ -63,6 +65,8 @@ eventDisplay.getXRUIManager().addToolbarAction({
   isActive: () => isClippingOn(),
 });
 ```
+
+An action with `showWhenCollapsed: true` keeps its button while the toolbar is hidden.
 
 ### Code
 

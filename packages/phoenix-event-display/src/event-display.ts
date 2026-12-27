@@ -471,9 +471,18 @@ export class EventDisplay {
       },
       {
         id: 'exit',
-        label: () => (three.isXRActive() ? 'Exit' : 'Close\npreview'),
-        onClick: () =>
-          three.isXRActive() ? three.exitXR() : three.setXRUIPreview(false),
+        label: 'Exit',
+        onClick: () => three.exitXR(),
+        isVisible: () => three.isXRActive(),
+      },
+      {
+        // Fixed to the view, the toolbar is in the way of what is behind it
+        id: 'collapse',
+        label: () =>
+          xrUI.isToolbarCollapsed() ? 'Show\ntoolbar' : 'Hide\ntoolbar',
+        onClick: () => xrUI.setToolbarCollapsed(),
+        isVisible: () => xrUI.getLayout() === 'hud',
+        showWhenCollapsed: true,
       },
     ]);
   }
