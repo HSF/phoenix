@@ -87,6 +87,8 @@ export class XRManager {
   protected headMatrixWorld = new Matrix4();
   /** Vector reused in calculations. */
   private scratchVector = new Vector3();
+  /** Whether the session is shown on a handheld screen. */
+  private handheld = false;
   /** Whether the head matrix was ever set in this session. */
   protected hasHeadPose = false;
   /** Whether the user interface still has to be put in front of the user. */
@@ -167,6 +169,7 @@ export class XRManager {
     }
     this.currentXRSession = null;
     this.uiPending = false;
+    this.handheld = false;
     this.ui?.detach();
     this.teardownControllers();
     this.hasHeadPose = false;
@@ -248,6 +251,27 @@ export class XRManager {
   }
 
   /**
+   * Whether the session is shown on a handheld screen, like that of a phone.
+   * @returns Whether it is a handheld screen. False until the first frame.
+   */
+  public isHandheld(): boolean {
+    return this.xrActive && this.handheld;
+  }
+
+  /**
+   * On a handheld screen, change between the panels being fixed to the
+   * screen and standing in the world. A headset only has the latter.
+   * @param layout The layout to change to. The other one if not given.
+   */
+  public setUILayout(layout?: XRUILayout) {
+    if (!this.ui?.isAttached() || !this.isHandheld()) return;
+    layout ??= this.ui.getLayout() === 'hud' ? 'world' : 'hud';
+    if (layout === this.ui.getLayout()) return;
+    this.ui.attach(this.getCameraGroup(), layout);
+    this.uiNeedsPlacing = true;
+  }
+
+  /**
    * Bring the panels of the user interface back in front of the user.
    */
   public recenterUI() {
@@ -267,6 +291,7 @@ export class XRManager {
     if (this.uiPending && this.ui && this.hasHeadPose) {
       this.uiPending = false;
       const layout = this.getUILayout();
+      this.handheld = layout === 'hud';
       if (layout) {
         this.ui.attach(this.getCameraGroup(), layout);
         this.uiNeedsPlacing = true;

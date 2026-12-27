@@ -433,6 +433,7 @@ export class EventDisplay {
     const xrUI = three.getXRUIManager();
     const hasSeveralEvents = () =>
       Object.keys(this.eventsData ?? {}).length > 1;
+    let animating = false;
 
     xrUI.setMenuRoot(configuration.phoenixMenuRoot);
     xrUI.onStateChange = () => this.triggerStateChange();
@@ -458,6 +459,17 @@ export class EventDisplay {
         isVisible: () => !!configuration.phoenixMenuRoot,
       },
       {
+        id: 'animate',
+        label: 'Animate\nevent',
+        onClick: () => {
+          // Without event data the animation would never report its end
+          if (animating || !three.getSceneManager().getEventData()) return;
+          animating = true;
+          this.animateEventWithCollision(10000, () => (animating = false));
+        },
+        isActive: () => animating,
+      },
+      {
         id: 'scale',
         label: () => `Size:\n${three.getXRScaleName() ?? ''}`,
         onClick: () => three.nextXRScale(),
@@ -474,7 +486,14 @@ export class EventDisplay {
         label: 'Exit',
         onClick: () => three.exitXR(),
         // A handheld device has its own way out of AR
-        isVisible: () => three.isXRActive() && xrUI.getLayout() === 'world',
+        isVisible: () => three.isXRActive() && !three.isXRHandheld(),
+      },
+      {
+        // A handheld screen can have the panels fixed to it or in the world
+        id: 'layout',
+        label: () => `Menus:\n${xrUI.getLayout() === 'hud' ? '2D' : '3D'}`,
+        onClick: () => three.switchXRUILayout(),
+        isVisible: () => three.isXRHandheld(),
       },
       {
         // Fixed to the view, the toolbar is in the way of what is behind it

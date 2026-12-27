@@ -378,6 +378,9 @@ export class ThreeManager {
   public xrRender(xrManager: XRManager) {
     this.uiLoop();
     const now = performance.now();
+    // The normal render loop, which runs the animations, can stand still
+    // during a session
+    this.tweenGroup.update(now);
     // Capped, so a pause of the session does not become a leap
     const delta = Math.min((now - this.xrLastFrameTime) / 1000, 0.1);
     this.xrLastFrameTime = now;
@@ -2022,6 +2025,23 @@ export class ThreeManager {
    */
   public exitXR() {
     this.activeXRManager?.endXRSession();
+  }
+
+  /**
+   * Whether the XR session is shown on a handheld screen, like a phone in AR.
+   * @returns Whether it is a handheld screen.
+   */
+  public isXRHandheld(): boolean {
+    return !!this.activeXRManager?.isHandheld();
+  }
+
+  /**
+   * On a handheld screen, change between the panels of the XR user interface
+   * being fixed to the screen and standing in the world.
+   */
+  public switchXRUILayout() {
+    this.activeXRManager?.setUILayout();
+    this.clearXRSelection();
   }
 
   /**

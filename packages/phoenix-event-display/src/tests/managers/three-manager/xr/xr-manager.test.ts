@@ -197,6 +197,24 @@ describe('XRManager', () => {
       expect(onClick).toHaveBeenCalledTimes(1);
     });
 
+    it('should let a handheld screen change to panels in the world and back', async () => {
+      renderer.eyeDistance = 0;
+      await start();
+      expect(xrManager.isHandheld()).toBe(true);
+
+      xrManager.setUILayout();
+      expect(ui.getLayout()).toBe('world');
+      xrManager.setUILayout();
+      expect(ui.getLayout()).toBe('hud');
+    });
+
+    it('should keep the panels of a headset in the world', async () => {
+      await start();
+      expect(xrManager.isHandheld()).toBe(false);
+      xrManager.setUILayout('hud');
+      expect(ui.getLayout()).toBe('world');
+    });
+
     it('should leave the user interface to the web page with a DOM overlay', async () => {
       session.domOverlayState = { type: 'screen' };
       await start();
