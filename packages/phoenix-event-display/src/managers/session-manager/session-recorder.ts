@@ -109,6 +109,7 @@ export class SessionRecorder {
     this._autoStopReason = null;
     this.events = [];
     this.cameraSamples = [];
+    this.lastSample = null;
     this.source = options.source ?? {};
     this.createdAt = new Date().toISOString();
     this.startWallTime = Date.now();
