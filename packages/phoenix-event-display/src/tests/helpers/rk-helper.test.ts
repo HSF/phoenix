@@ -101,6 +101,37 @@ describe('RKHelper', () => {
     expect(end[2]).toBeCloseTo(0);
   });
 
+  it.each([1, 5, 20, 200])(
+    'should end a %d GeV track on the radius limit',
+    (energy) => {
+      const pos = RKHelper.extrapolateTrackPositions({
+        dparams: [0, 0, 0.3, Math.PI / 2, 1 / (energy * 1000)],
+      });
+
+      const end = pos[pos.length - 1];
+      expect(Math.hypot(end[0], end[1])).toBeCloseTo(1100, 1);
+    },
+  );
+
+  it('should end a track on the z limit', () => {
+    const pos = RKHelper.extrapolateTrackPositions({
+      dparams: [0, 2500, 0, 0.1, 0],
+    });
+
+    const end = pos[pos.length - 1];
+    expect(end[2]).toBeCloseTo(3000, 1);
+    expect(end[0]).toBeCloseTo(500 * Math.tan(0.1), 1);
+  });
+
+  it('should still extrapolate a track that starts out of bounds', () => {
+    const pos = RKHelper.extrapolateTrackPositions({
+      dparams: [0, 3500, 0, 0.1, 0],
+    });
+
+    expect(pos).toHaveLength(2);
+    expect(pos[1][2]).toBeGreaterThan(4000);
+  });
+
   it('should extrapolate from last measured position to a given radius', () => {
     const track = {
       dparams: [0, 0, 0, 1.5707963705062866, 0.001],
