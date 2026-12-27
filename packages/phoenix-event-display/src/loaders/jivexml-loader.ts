@@ -829,11 +829,18 @@ export class JiveXMLLoader extends PhoenixLoader {
       const cellz = z.length ? z[i] * 10 : 10;
       const celldz = dz.length ? dz[i] * 10 : dx[i];
 
+      // JiveXML writes FCAL cell energy in GeV; convert to MeV to match the rest of the loader.
+      // Skip negative-energy cells so they do not produce negative box lengths.
+      const cellEnergy = energy.length ? energy[i] * 1000 : 0;
+      if (cellEnergy < 0) {
+        continue;
+      }
+
       const cell = {
         pos: [x[i] * 10, y[i] * 10, cellz],
         length: celldz,
         cellSize: dx[i] * 10,
-        energy: energy.length ? energy[i] : 0,
+        energy: cellEnergy,
         id: id[i],
         slot: slot[i],
         channel: channel[i],
