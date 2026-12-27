@@ -236,9 +236,11 @@ export class AnimationsManager {
             (updatedScale: { x: number; y: number; z: number }) => {
               const previousScale = eventObject.scale.x;
               eventObject.scale.setScalar(updatedScale.x);
-              eventObject.position
-                .divideScalar(previousScale)
-                .multiplyScalar(updatedScale.x);
+              if (previousScale !== 0) {
+                eventObject.position
+                  .divideScalar(previousScale)
+                  .multiplyScalar(updatedScale.x);
+              }
             },
           );
           allTweens.push(scaleTween);
