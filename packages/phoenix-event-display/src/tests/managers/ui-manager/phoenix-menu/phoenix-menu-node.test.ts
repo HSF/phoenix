@@ -1,6 +1,7 @@
 /**
  * @jest-environment jsdom
  */
+import { Cut } from '../../../../lib/models/cut.model';
 import { PhoenixMenuNode } from '../../../../managers/ui-manager/phoenix-menu/phoenix-menu-node';
 
 /**
@@ -523,5 +524,32 @@ describe('PhoenixMenuNode', () => {
       expect(node.configs.length).toBe(1);
       expect(node.configs[0].label).toBe('Keep');
     });
+  });
+
+  it('should keep its own config functions when given the state of the previous event', () => {
+    // On an event change the state is not serialized, so it has functions
+    const build = () => {
+      const cut = new Cut('pT', 0, 100);
+      const node = new PhoenixMenuNode('Cut Options')
+        .addConfig(cut.getConfigRangeSlider(() => {}))
+        .addConfig({
+          type: 'button',
+          label: 'Reset cuts',
+          onClick: () => cut.reset(),
+        });
+      return { cut, node };
+    };
+    const previous = build();
+    const { cut, node } = build();
+    node.loadStateFromJSON(previous.node.getNodeState());
+    const [slider, resetButton] = node.configs as any[];
+
+    slider.setEnableMin(false);
+    expect(cut.minCutActive).toBe(false);
+    expect(previous.cut.minCutActive).toBe(true);
+
+    cut.minValue = 50;
+    resetButton.onClick();
+    expect(cut.minValue).toBe(0);
   });
 });
