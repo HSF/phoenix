@@ -37,4 +37,21 @@ describe('ActiveVariable', () => {
     expect(callback2).toHaveBeenCalledWith(1);
     expect(callback1).toHaveBeenCalledTimes(1);
   });
+
+  it('should not skip the next callback when a callback unsubscribes itself during update', () => {
+    let unsub1: () => void;
+    const callback1 = jest.fn(() => unsub1());
+    const callback2 = jest.fn();
+
+    unsub1 = activeVariable.onUpdate(callback1);
+    activeVariable.onUpdate(callback2);
+
+    activeVariable.update(1);
+    expect(callback1).toHaveBeenCalledWith(1);
+    expect(callback2).toHaveBeenCalledWith(1);
+
+    activeVariable.update(2);
+    expect(callback1).toHaveBeenCalledTimes(1);
+    expect(callback2).toHaveBeenCalledWith(2);
+  });
 });

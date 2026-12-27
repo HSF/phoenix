@@ -22,7 +22,7 @@ export class ActiveVariable<T = any> {
    */
   public update(updatedValue: T) {
     this.value = updatedValue;
-    this.callbacks.forEach((callback) => callback(updatedValue));
+    [...this.callbacks].forEach((callback) => callback(updatedValue));
   }
 
   /**
