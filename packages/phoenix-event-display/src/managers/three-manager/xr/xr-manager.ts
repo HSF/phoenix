@@ -299,11 +299,10 @@ export class XRManager {
     // on top of the session.
     if (session?.domOverlayState) return null;
     // A handheld screen is pointed at by touching it
-    if (session?.interactionMode) {
-      return session.interactionMode === 'screen-space' ? 'hud' : 'world';
-    }
-    // Not every browser says which it is, the WebXR Viewer for iOS being
-    // one. A handheld screen is rendered once, a headset once per eye.
+    if (session?.interactionMode === 'screen-space') return 'hud';
+    // A handheld screen is rendered once, a headset once per eye. This counts
+    // for more than an interaction mode of `world-space`, which the WebXR
+    // Viewer for iOS reports for a phone.
     const views = (this.renderer.xr.getCamera() as ArrayCamera)?.cameras;
     return views?.length === 1 ? 'hud' : 'world';
   }
