@@ -80,7 +80,8 @@ export class PhoenixObjects {
       }
       if (track.d0 == null) {
         if (d_xy > 0) {
-          track.d0 = (p0[0] * dy - p0[1] * dx) / d_xy;
+          // Same sign as in dparams: the perigee is (-d0 sin(phi), d0 cos(phi))
+          track.d0 = (p0[1] * dx - p0[0] * dy) / d_xy;
         } else {
           track.d0 = Math.sqrt(p0[0] * p0[0] + p0[1] * p0[1]);
         }

@@ -13,6 +13,7 @@ import {
 } from 'three';
 import { PhoenixObjects } from '../../../loaders/objects/phoenix-objects';
 import { EVENT_DATA_TYPE_COLORS } from '../../../helpers/constants';
+import { RKHelper } from '../../../helpers/rk-helper';
 
 describe('PhoenixObjects', () => {
   let phoenixObjects: PhoenixObjects;
@@ -109,10 +110,31 @@ describe('PhoenixObjects', () => {
     expect(trackParams).toHaveProperty('dca');
     expect(trackParams).toHaveProperty('angle');
 
-    expect(trackParams.d0).toBeCloseTo(-10, 4);
+    expect(trackParams.d0).toBeCloseTo(10, 4);
     expect(trackParams.dca).toBeCloseTo(10, 4);
     expect(trackParams.angle).toBeCloseTo(45, 4);
   });
+
+  it.each([
+    [5, 0],
+    [5, 2],
+    [-3, -1],
+  ])(
+    'should derive d0 = %d (phi = %d) from pos with the sign it has in dparams',
+    (d0, phi) => {
+      // Very high momentum, so that the track is straight
+      const pos = RKHelper.extrapolateTrackPositions({
+        dparams: [d0, 7, phi, 1.2, 1e-9],
+      });
+      const trackParams: any = { pos };
+
+      PhoenixObjects.getTrack(trackParams);
+
+      expect(trackParams.d0).toBeCloseTo(d0, 3);
+      expect(trackParams.z0).toBeCloseTo(7, 3);
+      expect(trackParams.dca).toBeCloseTo(Math.abs(d0), 3);
+    },
+  );
 
   it('should preserve valid 0 values for track parameters and not treat them as missing', () => {
     const trackParams: any = {
