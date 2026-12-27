@@ -13,6 +13,8 @@ describe('ScriptLoader', () => {
 
   afterEach(() => {
     scriptLoader = undefined;
+    document.head.innerHTML = '';
+    jest.restoreAllMocks();
   });
 
   it('should create an instance', () => {
@@ -36,5 +38,64 @@ describe('ScriptLoader', () => {
 
     expect(document.scripts.length).toBe(1);
     expect(document.scripts[0].src).toBe('http://localhost/' + scriptURL);
+  });
+
+  it('should resolve and mark data-loaded when script loads', async () => {
+    const scriptURL = 'load-ok.js';
+    const promise = ScriptLoader.loadScript(scriptURL);
+
+    const script = document.querySelector<HTMLScriptElement>(
+      `script[src="${scriptURL}"]`,
+    );
+    script.dispatchEvent(new Event('load'));
+
+    await expect(promise).resolves.toBeUndefined();
+    expect(script.getAttribute('data-loaded')).toBe('true');
+  });
+
+  it('should resolve immediately when script is already loaded', async () => {
+    const scriptURL = 'already-loaded.js';
+    const existing = document.createElement('script');
+    existing.src = scriptURL;
+    existing.dataset.loaded = 'true';
+    document.head.appendChild(existing);
+
+    await expect(ScriptLoader.loadScript(scriptURL)).resolves.toBeUndefined();
+    expect(document.querySelectorAll(`script[src="${scriptURL}"]`).length).toBe(
+      1,
+    );
+  });
+
+  it('should wait for existing pending script load event', async () => {
+    const scriptURL = 'pending.js';
+    const first = ScriptLoader.loadScript(scriptURL);
+    const second = ScriptLoader.loadScript(scriptURL);
+
+    const script = document.querySelector<HTMLScriptElement>(
+      `script[src="${scriptURL}"]`,
+    );
+    script.dispatchEvent(new Event('load'));
+
+    await expect(Promise.all([first, second])).resolves.toEqual([
+      undefined,
+      undefined,
+    ]);
+    expect(document.querySelectorAll(`script[src="${scriptURL}"]`).length).toBe(
+      1,
+    );
+  });
+
+  it('should reject and log error when script fails to load', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const scriptURL = 'fail.js';
+    const promise = ScriptLoader.loadScript(scriptURL);
+
+    const script = document.querySelector<HTMLScriptElement>(
+      `script[src="${scriptURL}"]`,
+    );
+    script.onerror(new Event('error'));
+
+    await expect(promise).rejects.toBeUndefined();
+    expect(errorSpy).toHaveBeenCalled();
   });
 });
