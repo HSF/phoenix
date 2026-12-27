@@ -740,6 +740,25 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
       label: 'Load Labels',
       onClick: onLoadLabels,
     });
+
+    this.labelsFolder.addConfig({
+      type: 'button',
+      label: 'Clear Labels',
+      onClick: () => {
+        if (
+          !this.labelsFolder?.children.length ||
+          !window.confirm('Clear all labels?')
+        ) {
+          return;
+        }
+        const labelNodes = [...this.labelsFolder.children];
+        for (const labelNode of labelNodes) {
+          this.sceneManager.removeLabel(labelNode.name);
+          this.removeLabel(labelNode.name, labelNode);
+        }
+        this.onStateChange?.();
+      },
+    });
   }
 
   /**
