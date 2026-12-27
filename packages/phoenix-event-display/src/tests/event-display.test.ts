@@ -51,6 +51,64 @@ describe('EventDisplay', () => {
     });
   });
 
+  describe('event navigation shortcuts', () => {
+    let display: any;
+    let target: HTMLDivElement;
+
+    beforeEach(() => {
+      display = Object.create(EventDisplay.prototype);
+      display.ui = { enableKeyboardControls: jest.fn(), cleanup: jest.fn() };
+      display.graphicsLibrary = {
+        enableKeyboardControls: jest.fn(),
+        cleanup: jest.fn(),
+      };
+      display.eventBus = new Map();
+      display.eventBusWildcard = new Set();
+      display.nextEvent = jest.fn();
+      display.previousEvent = jest.fn();
+      display.enableKeyboardControls();
+      target = document.body.appendChild(document.createElement('div'));
+    });
+
+    afterEach(() => {
+      display.cleanup();
+      target.remove();
+    });
+
+    function pressShiftArrow(code: string) {
+      const event = new KeyboardEvent('keydown', {
+        code,
+        shiftKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      target.dispatchEvent(event);
+      return event;
+    }
+
+    it.each(['ArrowLeft', 'ArrowRight'])(
+      'preserves Shift+%s text selection in editable content',
+      (code) => {
+        // jsdom does not compute isContentEditable.
+        Object.defineProperty(target, 'isContentEditable', { value: true });
+
+        expect(pressShiftArrow(code).defaultPrevented).toBe(false);
+        expect(display.previousEvent).not.toHaveBeenCalled();
+        expect(display.nextEvent).not.toHaveBeenCalled();
+      },
+    );
+
+    it('keeps both shortcuts active outside editable content', () => {
+      expect(pressShiftArrow('ArrowLeft').defaultPrevented).toBe(true);
+      expect(display.previousEvent).toHaveBeenCalledTimes(1);
+      expect(display.nextEvent).not.toHaveBeenCalled();
+
+      expect(pressShiftArrow('ArrowRight').defaultPrevented).toBe(true);
+      expect(display.nextEvent).toHaveBeenCalledTimes(1);
+      expect(display.previousEvent).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('buildEventDataFromJSON', () => {
     it('should refresh a fixed overlay after the menu state and cuts are applied', () => {
       const calls: string[] = [];

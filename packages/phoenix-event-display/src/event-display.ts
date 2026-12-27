@@ -1243,7 +1243,14 @@ export class EventDisplay {
         target?.tagName.toLowerCase(),
       );
       const hasFocusableContent = target?.hasAttribute('tabindex');
-      if (isTyping || hasFocusableContent || !e.shiftKey) return;
+      if (
+        target?.isContentEditable ||
+        isTyping ||
+        hasFocusableContent ||
+        !e.shiftKey
+      ) {
+        return;
+      }
 
       if (e.code === 'ArrowRight') {
         e.preventDefault();
