@@ -364,7 +364,8 @@ export class XRMenuPanel extends XRCanvasPanel {
       ctx.closePath();
       ctx.fill();
     }
-    x += 32;
+    // Room between the two, so that a finger can tell them apart
+    x += 48;
 
     // Toggle
     const isOn = node.toggleState ?? true;
@@ -378,9 +379,9 @@ export class XRMenuPanel extends XRCanvasPanel {
       ctx.fill();
       this.addRegion(
         {
-          x: x - 8,
+          x: x - 10,
           y,
-          w: 74,
+          w: 80,
           h: ROW,
           onClick: () => {
             node.toggleSelfAndDescendants(!isOn);
@@ -389,7 +390,7 @@ export class XRMenuPanel extends XRCanvasPanel {
         },
         clip,
       );
-      x += 72;
+      x += 74;
     }
 
     // Options button
