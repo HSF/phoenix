@@ -2,7 +2,10 @@ import {
   SessionManager,
   SessionManagerHost,
 } from '../../../managers/session-manager/session-manager';
-import { SessionV1 } from '../../../managers/session-manager/session-format';
+import {
+  MAX_RECORDING_DURATION_MS,
+  SessionV1,
+} from '../../../managers/session-manager/session-format';
 
 function makeHost() {
   const emits: Array<{ n: string; d: any }> = [];
@@ -82,5 +85,61 @@ describe('SessionManager pending (click-to-play) flow', () => {
     const sm = new SessionManager(host);
     expect(() => sm.prepareFromJsonText('{not json', 'example.com')).toThrow();
     expect(sm.state.value?.kind).toBe('error');
+  });
+});
+
+describe('SessionManager recording cap', () => {
+  let sm: SessionManager;
+  let emitOnBus: (name: string, data: any) => void;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    const { host } = makeHost();
+    host.onAny = (callback) => {
+      emitOnBus = callback;
+      return () => {};
+    };
+    // The camera never rests, so every sample is kept
+    host.getCameraSample = () => ({
+      pos: [Date.now(), 0, 0],
+      target: [0, 0, 0],
+    });
+    sm = new SessionManager(host);
+    sm.startRecording();
+    emitOnBus('particle-tagged', { uuid: 'a' });
+  });
+
+  afterEach(() => {
+    sm.cleanup();
+    jest.useRealTimers();
+  });
+
+  it('offers the recorded session when an event arrives after the cap', () => {
+    jest.setSystemTime(Date.now() + MAX_RECORDING_DURATION_MS + 1);
+    emitOnBus('late', {});
+
+    const state = sm.state.value;
+    expect(state?.kind).toBe('recorded');
+    if (state?.kind === 'recorded') {
+      expect(state.session.events.map((e) => e.name)).toEqual([
+        'particle-tagged',
+      ]);
+    }
+  });
+
+  it('stops at the duration cap without any further event', () => {
+    jest.advanceTimersByTime(MAX_RECORDING_DURATION_MS + 1000);
+
+    expect(sm.isRecording).toBe(false);
+    expect(sm.state.value?.kind).toBe('recorded');
+  });
+
+  it('records a session that can be loaded again when stopped after the cap', () => {
+    jest.setSystemTime(Date.now() + MAX_RECORDING_DURATION_MS + 1);
+    const session = sm.stopRecording();
+
+    expect(() =>
+      sm.prepareFromJsonText(JSON.stringify(session), 'test'),
+    ).not.toThrow();
   });
 });

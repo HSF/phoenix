@@ -86,7 +86,7 @@ export class SessionManager {
     if (this.recorder?.isRecording) return;
     this.stopPlaybackIfAny();
     this.recorder = new SessionRecorder(this.host);
-    this.recorder.start({ source });
+    this.recorder.start({ source, onAutoStop: () => this.stopRecording() });
     this.state.update({ kind: 'recording', recorder: this.recorder });
   }
 
