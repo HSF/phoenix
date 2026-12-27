@@ -160,8 +160,14 @@ You can also save the added labels in a JSON file from the options of "Labels" P
 
 | Shortcut | Action |
 | --- | --- |
-| `Shift + T` | Toggle dark / light theme |
+| `Shift + ←` / `Shift + →` | Previous / next event |
+| `Shift + S` | Toggle session recording |
 | `Shift + R` | Toggle auto-rotate |
+| `Shift + +` / `Shift + -` | Zoom in / out |
+| `Shift + V` | Switch perspective / orthographic view |
+| `Shift + C` | Toggle clipping |
+| `Shift + T` | Toggle dark / light theme |
+| `Shift + 1`–`9` | Switch to preset views |
 
 You can also view shortcuts inside the app via the **Shortcuts** button in the Phoenix menu.
 
