@@ -463,10 +463,19 @@ export class ImportManager {
                   const mesh = new Mesh(mergedGeometry, val.material);
                   mesh.renderOrder = val.renderOrder;
                   scene.add(mesh);
-                }
-                // Dispose intermediate geometries to free GPU memory
-                for (const geom of val.geoms) {
-                  geom.dispose();
+                  // Dispose intermediate geometries to free GPU memory
+                  for (const geom of val.geoms) {
+                    geom.dispose();
+                  }
+                } else {
+                  console.warn(
+                    'Failed to merge geometries: mergeGeometries returned null',
+                  );
+                  for (const geom of val.geoms) {
+                    const mesh = new Mesh(geom, val.material);
+                    mesh.renderOrder = val.renderOrder;
+                    scene.add(mesh);
+                  }
                 }
               } catch (e) {
                 console.warn('Failed to merge geometries:', e);
