@@ -19,7 +19,6 @@ import {
   Vector2,
   Raycaster,
   OrthographicCamera,
-  BoxHelper,
   Ray,
 } from 'three';
 import html2canvas from 'html2canvas';
@@ -93,8 +92,6 @@ export class ThreeManager {
   private xrUIDomPointer?: XRUIDomPointer;
   /** XR manager of the session which is running. */
   private activeXRManager?: XRManager;
-  /** Box around the object selected in XR. */
-  private xrSelectionBox?: BoxHelper;
   /** Time of the last frame rendered in XR. */
   private xrLastFrameTime: number = 0;
   /** Coloring manager for three.js functions related to coloring of objects. */
@@ -2096,14 +2093,13 @@ export class ThreeManager {
     const collection = object.parent?.name;
     this.xrUIManager.showInfo(object.name || collection || 'Object', entries);
 
-    // Mark what is selected. An instanced mesh is many objects in one, so a
-    // box around all of it would say nothing.
-    this.clearXRSelection(false);
-    if (!(object as any).isInstancedMesh) {
-      this.xrSelectionBox = new BoxHelper(object, 0xffee00);
-      (this.xrSelectionBox.material as any).depthTest = false;
-      this.sceneManager.getScene().add(this.xrSelectionBox);
-    }
+    // Paint what is selected in the selection colour, as for a selected track
+    // of the normal view. The outline used there is a post-processing pass,
+    // which does not run in XR. An instanced mesh is many objects in one, so
+    // painting all of it would say nothing.
+    this.effectsManager.setHighlightOverlay(
+      (object as any).isInstancedMesh ? null : object,
+    );
     return true;
   }
 
@@ -2112,11 +2108,7 @@ export class ThreeManager {
    * @param hideInfo Whether to also hide its properties.
    */
   private clearXRSelection(hideInfo: boolean = true) {
-    if (this.xrSelectionBox) {
-      this.xrSelectionBox.removeFromParent();
-      this.xrSelectionBox.geometry.dispose();
-      this.xrSelectionBox = undefined;
-    }
+    this.effectsManager?.setHighlightOverlay(null);
     if (hideInfo) this.xrUIManager.hideInfo();
   }
 
