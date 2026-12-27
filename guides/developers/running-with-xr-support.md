@@ -25,6 +25,8 @@ In VR and AR the web page is not visible, and with it neither are the Phoenix me
 * the **Phoenix menu**, with the same nodes and options as on the web page,
 * an **info panel** with the properties of the object which was selected.
 
+![The toolbar and the Phoenix menu of the XR user interface](../images/xr-ui-menu.png "The toolbar and the Phoenix menu of the XR user interface, shown in the normal view with xrPreview=true")
+
 The menu is a view of the same `PhoenixMenuNode` tree the Phoenix menu of the web page shows. It is not a separate implementation of `PhoenixUI`, so whatever is added to the Phoenix menu appears in XR, and what is changed in XR is changed on the web page and in a saved state as well. This needs `phoenixMenuRoot` to be set in the configuration.
 
 How it is laid out depends on the session:
@@ -53,7 +55,9 @@ The same user interface can be shown in the normal view, where it is fixed to th
 http://localhost:4200/atlas?xrPreview=true&hideWidgets=true
 ```
 
-or call `eventDisplay.setXRUIPreview(true)`. This shows the panels as a handheld AR session does. It does not start an XR session, so it says nothing about controllers, movement or scale.
+or call `eventDisplay.setXRUIPreview(true)`. This shows the panels as a handheld AR session does. It does not start an XR session, so it says nothing about controllers, movement or scale. The screenshots on this page were taken this way.
+
+<img src="../images/xr-ui-handheld.png" alt="The toolbar of the XR user interface on a phone held upright" title="The toolbar on a phone held upright" width="300" />
 
 Where the panels are fixed to the screen, the toolbar has a **Hide toolbar** button, which hides the panels and leaves a single **Show toolbar** button, to clear the view.
 
@@ -64,6 +68,8 @@ For an exhibit, or anywhere it has to be very simple, **Kiosk mode** replaces th
 Kiosk mode is turned on with the **Kiosk mode** button of the toolbar, with `xrKiosk=true` in the URL, or with `eventDisplay.getXRUIManager().setKiosk(true)`. It stays on from one session to the next. A toolbar action with `showInKiosk: true` gets a button on the ground.
 
 The buttons lie at the bottom of the detector, or on the floor where that is higher, as it is in VR at real size. In AR the detector floats in front of where the session started, so there the buttons are level with its bottom and not on the real floor.
+
+![Buttons on the ground next to the detector in kiosk mode](../images/xr-ui-kiosk.png "Kiosk mode: buttons on the ground next to the detector")
 
 ### Adding to the toolbar
 
