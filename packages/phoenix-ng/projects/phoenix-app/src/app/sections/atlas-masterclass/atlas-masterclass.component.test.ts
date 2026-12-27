@@ -1,7 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 import { AtlasMasterclassComponent } from './atlas-masterclass.component';
-import { EventDisplayService } from 'phoenix-ui-components';
+import {
+  CommandPaletteComponent,
+  CommandPaletteToggleComponent,
+  EventDisplayService,
+  NaturalLanguageService,
+  NotificationService,
+  UiMenuComponent,
+  UiMenuWrapperComponent,
+  defaultUIMenuConfig,
+  type UIMenuConfig,
+} from 'phoenix-ui-components';
 
 describe('AtlasMasterclassComponent', () => {
   let component: AtlasMasterclassComponent;
@@ -71,5 +84,107 @@ describe('AtlasMasterclassComponent', () => {
     // Wide enough for J/psi, Z and Higgs candidates
     expect(component.histogramConfig.xmin).toBe(0);
     expect(component.histogramConfig.xmax).toBe(200);
+  });
+
+  it('should turn the command palette off for students', () => {
+    expect(component.uiConfig.showCommandPalette).toBe(false);
+  });
+});
+
+/**
+ * Renders the real toolbar chain (ui-menu, wrapper, palette button, palette)
+ * with the page's own uiConfig, so the check covers the button AND the global
+ * Ctrl/Cmd+K listener, not just the flag value.
+ */
+describe('AtlasMasterclassComponent toolbar palette wiring', () => {
+  function ctrlK(key: 'ctrlKey' | 'metaKey'): KeyboardEvent {
+    return new KeyboardEvent('keydown', {
+      key: 'k',
+      [key]: true,
+      bubbles: true,
+      cancelable: true,
+    });
+  }
+
+  function mountToolbar(uiConfig: UIMenuConfig) {
+    TestBed.configureTestingModule({
+      declarations: [
+        UiMenuComponent,
+        UiMenuWrapperComponent,
+        CommandPaletteToggleComponent,
+        CommandPaletteComponent,
+      ],
+      schemas: [NO_ERRORS_SCHEMA],
+      imports: [CommonModule, FormsModule],
+      providers: [
+        {
+          provide: EventDisplayService,
+          useValue: { getCommandRegistry: () => ({ list: () => [] }) },
+        },
+        { provide: NotificationService, useValue: {} },
+        { provide: NaturalLanguageService, useValue: {} },
+      ],
+    });
+    const fixture = TestBed.createComponent(UiMenuComponent);
+    fixture.componentInstance.uiConfig = uiConfig;
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  function pageUiConfig(): UIMenuConfig {
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: EventDisplayService,
+          useValue: {
+            init: jest.fn(),
+            loadGLTFGeometry: jest.fn(),
+            getLoadingManager: jest.fn().mockReturnThis(),
+            addProgressListener: jest.fn(),
+            addLoadListenerWithCheck: jest.fn(),
+          },
+        },
+      ],
+    });
+    const page = TestBed.createComponent(AtlasMasterclassComponent);
+    const config = page.componentInstance.uiConfig;
+    page.destroy();
+    TestBed.resetTestingModule();
+    return config;
+  }
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('shows no palette button and ignores Ctrl+K and Cmd+K on the page config', () => {
+    const fixture = mountToolbar(pageUiConfig());
+    const root: HTMLElement = fixture.nativeElement;
+
+    expect(root.querySelector('app-command-palette-toggle')).toBeNull();
+    expect(root.querySelector('app-command-palette')).toBeNull();
+
+    for (const key of ['ctrlKey', 'metaKey'] as const) {
+      const event = ctrlK(key);
+      document.dispatchEvent(event);
+      fixture.detectChanges();
+      expect(event.defaultPrevented).toBe(false);
+      expect(root.querySelector('.cmdp-panel')).toBeNull();
+    }
+    fixture.destroy();
+  });
+
+  it('control: the default config shows the button and Ctrl+K opens the palette', () => {
+    const fixture = mountToolbar({ ...defaultUIMenuConfig });
+    const root: HTMLElement = fixture.nativeElement;
+
+    expect(root.querySelector('app-command-palette-toggle')).not.toBeNull();
+
+    const event = ctrlK('ctrlKey');
+    document.dispatchEvent(event);
+    fixture.detectChanges();
+    expect(event.defaultPrevented).toBe(true);
+    expect(root.querySelector('.cmdp-panel')).not.toBeNull();
+    fixture.destroy();
   });
 });
