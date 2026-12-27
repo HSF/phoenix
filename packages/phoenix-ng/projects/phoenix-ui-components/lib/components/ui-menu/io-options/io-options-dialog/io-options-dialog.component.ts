@@ -168,10 +168,21 @@ export class IOOptionsDialogComponent implements OnInit {
 
   handleJiveXMLDataInput(files: FileList) {
     const callback = (content: any) => {
-      const jiveloader = this.getJiveXMLLoader();
-      jiveloader.process(content);
-      const eventData = jiveloader.getEventData();
-      this.eventDisplay.buildEventDataFromJSON(eventData);
+      try {
+        const jiveloader = this.getJiveXMLLoader();
+        jiveloader.process(content);
+        const eventData = jiveloader.getEventData();
+        if (!eventData) {
+          throw new Error('No event data found in the JiveXML file.');
+        }
+        this.eventDisplay.buildEventDataFromJSON(eventData);
+      } catch (error) {
+        const message =
+          'Could not parse JiveXML file. Please ensure it is valid JiveXML with an <Event> element.';
+        this.eventDisplay.getInfoLogger().add(message, 'Error');
+        this.notificationService.error(message);
+        console.error('Error parsing JiveXML file:', error);
+      }
     };
     this.handleFileInput(files[0], 'xml', callback);
   }
@@ -188,6 +199,16 @@ export class IOOptionsDialogComponent implements OnInit {
 
   handleOBJInput(files: FileList) {
     const callback = (content: any, name: string) => {
+      // The OBJ loader skips lines it does not understand instead of throwing,
+      // so a file without vertices would load as an empty geometry.
+      if (!/^\s*v\s/m.test(content)) {
+        const message =
+          'Could not load OBJ file. Please ensure it is a valid OBJ file with vertices.';
+        this.eventDisplay.getInfoLogger().add(message, 'Error');
+        this.notificationService.error(message);
+        console.error(`Error loading OBJ file "${name}": no vertices found.`);
+        return;
+      }
       this.eventDisplay.parseOBJGeometry(content, name);
     };
     this.handleFileInput(files[0], 'obj', callback);
@@ -200,12 +221,18 @@ export class IOOptionsDialogComponent implements OnInit {
     this.handleFileInput(files[0], 'phnx', callback);
   }
 
-  handleGLTFInput(files: FileList) {
-    const callback = (file: File) => {
-      this.eventDisplay.parseGLTFGeometry(file);
-    };
-    if (this.isFileOfExtension(files[0].name, 'gltf,glb,gltf.zip,glb.zip')) {
-      callback(files[0]);
+  async handleGLTFInput(files: FileList) {
+    if (!this.isFileOfExtension(files[0].name, 'gltf,glb,gltf.zip,glb.zip')) {
+      return;
+    }
+
+    try {
+      await this.eventDisplay.parseGLTFGeometry(files[0]);
+    } catch (error) {
+      this.notificationService.error(
+        'Could not load glTF file. Please ensure it is a valid .gltf or .glb file.',
+      );
+      console.error('Error loading glTF file:', error);
     }
   }
 
@@ -257,6 +284,12 @@ export class IOOptionsDialogComponent implements OnInit {
         rootObjectName,
         files[0].name.split('.')[0],
       );
+    } catch (error) {
+      this.notificationService.error(
+        'Could not load ROOT geometry. Please ensure it is a valid ROOT file and the object name is correct.',
+      );
+      console.error('Error loading ROOT geometry:', error);
+      return;
     } finally {
       URL.revokeObjectURL(objectUrl);
     }
