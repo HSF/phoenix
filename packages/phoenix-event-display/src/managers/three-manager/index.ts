@@ -2,6 +2,7 @@ import { EventEmitter } from '@angular/core';
 import { Group as TweenGroup, Tween } from '@tweenjs/tween.js';
 import type { Object3DEventMap, Intersection } from 'three';
 import {
+  Box3,
   Group,
   Object3D,
   Vector3,
@@ -92,6 +93,10 @@ export class ThreeManager {
   private xrUIDomPointer?: XRUIDomPointer;
   /** XR manager of the session which is running. */
   private activeXRManager?: XRManager;
+  /** Box around the detector the buttons on the ground were placed by. */
+  private xrGroundBox = new Box3();
+  /** Time the detector was last checked for changes. */
+  private xrGroundChecked = 0;
   /** Time of the last frame rendered in XR. */
   private xrLastFrameTime: number = 0;
   /** Coloring manager for three.js functions related to coloring of objects. */
@@ -224,6 +229,7 @@ export class ThreeManager {
       xrManager.pickObject = (ray) => this.selectXRObject(ray);
     }
     this.xrUIManager.onInfoClosed = () => this.clearXRSelection();
+    this.xrUIManager.onGroundNeedsPlacing = () => this.placeXRGround();
     // Coloring manager
     this.colorManager = new ColorManager(this.sceneManager);
     // Selection manager
@@ -385,6 +391,7 @@ export class ThreeManager {
     const delta = Math.min((now - this.xrLastFrameTime) / 1000, 0.1);
     this.xrLastFrameTime = now;
     xrManager.update(delta, now);
+    this.updateXRGround(now);
     this.rendererManager
       .getMainRenderer()
       .render(this.sceneManager.getScene(), xrManager.getXRCamera());
@@ -2008,6 +2015,7 @@ export class ThreeManager {
   public nextXRScale() {
     this.vrManager.nextScalePreset();
     this.clearXRSelection();
+    this.placeXRGround();
   }
 
   /**
@@ -2049,6 +2057,54 @@ export class ThreeManager {
    */
   public recenterXRUI() {
     this.activeXRManager?.recenterUI();
+    this.placeXRGround();
+  }
+
+  /**
+   * Box around the detector, or around the event data where there is no
+   * detector, as it is in the scene now.
+   * @returns The box in world coordinates, empty if there is neither.
+   */
+  private getXRGroundBox(): Box3 {
+    const box = new Box3();
+    for (const group of [
+      this.sceneManager.getGeometries(),
+      this.sceneManager.getEventData(),
+    ]) {
+      if (!group) continue;
+      group.updateWorldMatrix(true, true);
+      box.setFromObject(group);
+      if (!box.isEmpty()) break;
+    }
+    return box;
+  }
+
+  /**
+   * Lay the buttons of the kiosk mode of the XR user interface on the ground
+   * next to the detector, on the side the user is on.
+   */
+  private placeXRGround() {
+    if (!this.xrUIManager.isKiosk() || !this.xrUIManager.isAttached()) return;
+    const box = this.getXRGroundBox();
+    const xrManager = this.activeXRManager;
+    const viewer =
+      xrManager?.getHeadPosition(new Vector3()) ??
+      this.controlsManager.getMainCamera().getWorldPosition(new Vector3());
+    this.xrGroundBox = box;
+    this.xrUIManager.placeGround(box, viewer, xrManager?.getFloorHeight());
+  }
+
+  /**
+   * Put the buttons on the ground where they belong again if the detector
+   * changed, which it does when a geometry is loaded. Otherwise they stay
+   * where they are, also when the user walks around the detector.
+   * @param time Current time in milliseconds.
+   */
+  private updateXRGround(time: number) {
+    if (!this.xrUIManager.isKiosk() || !this.xrUIManager.isAttached()) return;
+    if (Math.abs(time - this.xrGroundChecked) < 2000) return;
+    this.xrGroundChecked = time;
+    if (!this.getXRGroundBox().equals(this.xrGroundBox)) this.placeXRGround();
   }
 
   /**
@@ -2066,6 +2122,7 @@ export class ThreeManager {
       (camera as PerspectiveCamera | OrthographicCamera).near * 10,
     );
     this.xrUIManager.update(time);
+    this.updateXRGround(time);
   }
 
   /**

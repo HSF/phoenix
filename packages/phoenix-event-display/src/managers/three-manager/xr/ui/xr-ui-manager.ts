@@ -1,4 +1,5 @@
 import {
+  Box3,
   CircleGeometry,
   Group,
   Matrix4,
@@ -53,10 +54,18 @@ const HUD_MARGIN = 0.03;
 /** Fewest buttons in a full row of the toolbar in the `hud` layout. */
 const HUD_MIN_COLUMNS = 4;
 
+/** Width of the buttons on the ground, as a fraction of that of the detector. */
+const GROUND_WIDTH = 0.8;
+/** Gap between the detector and the buttons on the ground, as a fraction of their width. */
+const GROUND_GAP = 0.15;
+
 /**
  * The user interface shown inside the 3D scene in VR and AR, where the web
  * page with its Phoenix menu and bottom bar cannot be seen: a toolbar, the
  * Phoenix menu and a panel for the selected object.
+ *
+ * In kiosk mode all of that is replaced by a few big buttons lying on the
+ * ground next to the detector, for when it has to be very simple.
  *
  * It is independent of WebXR. Whoever uses it tells it where the head or the
  * camera is and feeds it pointer rays, which can come from VR controllers,
@@ -69,6 +78,13 @@ export class XRUIManager {
   public onStateChange?: () => void;
   /** Called when the info panel is closed. */
   public onInfoClosed?: () => void;
+  /** Group holding the buttons on the ground, which stay with the detector. */
+  public readonly groundAnchor = new Group();
+  /**
+   * Called when the buttons on the ground come into use and have to be put
+   * next to the detector with `placeGround`.
+   */
+  public onGroundNeedsPlacing?: () => void;
 
   /** The toolbar. */
   private toolbar?: XRToolbarPanel;
@@ -76,6 +92,10 @@ export class XRUIManager {
   private menu?: XRMenuPanel;
   /** The panel for the selected object. */
   private info?: XRInfoPanel;
+  /** The buttons on the ground of kiosk mode. */
+  private ground?: XRToolbarPanel;
+  /** Whether only the buttons on the ground are shown. */
+  private kiosk = false;
   /** Root node of the Phoenix menu. */
   private menuRoot?: PhoenixMenuNode;
   /** Buttons of the toolbar. */
@@ -118,6 +138,7 @@ export class XRUIManager {
    */
   constructor(private createCanvas?: () => HTMLCanvasElement) {
     this.anchor.name = 'XR_UI';
+    this.groundAnchor.name = 'XR_UI_GROUND';
   }
 
   /**
@@ -136,6 +157,7 @@ export class XRUIManager {
   public setToolbarActions(actions: XRToolbarAction[]) {
     this.actions = [...actions];
     this.toolbar?.setActions(this.actions);
+    this.ground?.setActions(this.groundActions());
   }
 
   /**
@@ -188,6 +210,10 @@ export class XRUIManager {
     this.anchor.quaternion.identity();
     this.anchor.scale.setScalar(1);
     parent.add(this.anchor);
+    // The buttons on the ground do not move with the user or the view
+    let root = parent;
+    while (root.parent) root = root.parent;
+    root.add(this.groundAnchor);
 
     // On a handheld screen the menu would cover most of the view
     this.menuVisible = layout === 'world' && !!this.menuRoot;
@@ -197,12 +223,14 @@ export class XRUIManager {
     this.applyVisibility();
     if (layout === 'world') this.applyWorldLayout();
     this.panels().forEach((panel) => panel.invalidate());
+    if (this.kiosk) this.onGroundNeedsPlacing?.();
   }
 
   /** Hide the user interface. */
   public detach() {
     this.clearPointers();
     this.anchor.removeFromParent();
+    this.groundAnchor.removeFromParent();
   }
 
   /**
@@ -257,6 +285,74 @@ export class XRUIManager {
    */
   public isToolbarCollapsed(): boolean {
     return this.toolbarCollapsed;
+  }
+
+  /**
+   * Turn kiosk mode on or off. In kiosk mode the toolbar, the menu and the
+   * info panel are replaced by buttons lying on the ground next to the
+   * detector: those of the toolbar actions with `showInKiosk`, and one to
+   * leave kiosk mode. It stays on from one session to the next.
+   * @param kiosk Whether to turn kiosk mode on. Toggles if not given.
+   */
+  public setKiosk(kiosk: boolean = !this.kiosk) {
+    if (kiosk === this.kiosk) return;
+    this.kiosk = kiosk;
+    this.clearPointers();
+    this.applyVisibility();
+    this.panels().forEach((panel) => panel.invalidate());
+    if (kiosk && this.isAttached()) this.onGroundNeedsPlacing?.();
+  }
+
+  /**
+   * Whether kiosk mode is on.
+   * @returns Whether kiosk mode is on.
+   */
+  public isKiosk(): boolean {
+    return this.kiosk;
+  }
+
+  /**
+   * Lay the buttons of kiosk mode on the ground next to the detector, on the
+   * side of the viewer and readable from there.
+   * @param box Box around the detector, in world coordinates.
+   * @param viewer Where the viewer is, in world coordinates.
+   * @param floor Height of the floor in world coordinates, if it is known.
+   * The buttons lie at the bottom of the detector, but not below the floor.
+   */
+  public placeGround(box: Box3, viewer: Vector3, floor?: number) {
+    const ground = this.ground;
+    if (!ground || box.isEmpty()) return;
+    const centre = box.getCenter(new Vector3());
+    const half = box.getSize(new Vector3()).multiplyScalar(0.5);
+
+    // Horizontal direction from the detector to the viewer
+    const towards = new Vector3(viewer.x - centre.x, 0, viewer.z - centre.z);
+    if (towards.lengthSq() < 1e-12) towards.set(0, 0, 1);
+    towards.normalize();
+
+    const width = GROUND_WIDTH * Math.max(half.x, half.z);
+    const scale = width / ground.width;
+    const depth = ground.height * scale;
+    // How far it is from the centre of the box to its side, towards the viewer
+    const reach = Math.min(
+      half.x / Math.max(Math.abs(towards.x), 1e-9),
+      half.z / Math.max(Math.abs(towards.z), 1e-9),
+    );
+
+    this.groundAnchor.position
+      .copy(centre)
+      .addScaledVector(towards, reach + GROUND_GAP * width + depth / 2)
+      .setY(Math.max(box.min.y, floor ?? -Infinity));
+    // Lying face up, with the top of the text away from the viewer
+    const up = new Vector3(0, 1, 0);
+    const top = towards.clone().negate();
+    this.groundAnchor.quaternion.setFromRotationMatrix(
+      this.matrix.makeBasis(new Vector3().crossVectors(top, up), top, up),
+    );
+    this.groundAnchor.scale.setScalar(1);
+    ground.setDisplayScale(scale);
+    ground.mesh.position.set(0, 0, 0);
+    ground.mesh.rotation.set(0, 0, 0);
   }
 
   /**
@@ -403,6 +499,7 @@ export class XRUIManager {
     if (!this.isAttached()) return null;
     const state = this.pointerState(id);
     this.anchor.updateWorldMatrix(true, true);
+    this.groundAnchor.updateWorldMatrix(true, true);
 
     // A pressed panel keeps the pointer, also when it moves off the panel
     if (state.captured) {
@@ -505,14 +602,26 @@ export class XRUIManager {
   public dispose() {
     this.detach();
     this.panels().forEach((panel) => panel.dispose());
-    this.toolbar = this.menu = this.info = undefined;
+    this.toolbar = this.menu = this.info = this.ground = undefined;
   }
 
   /** The panels which exist. */
   private panels(): XRCanvasPanel[] {
-    return [this.toolbar, this.menu, this.info].filter(
+    return [this.toolbar, this.menu, this.info, this.ground].filter(
       (panel): panel is XRToolbarPanel | XRMenuPanel | XRInfoPanel => !!panel,
     );
+  }
+
+  /** The buttons on the ground: those chosen for kiosk mode and the way out. */
+  private groundActions(): XRToolbarAction[] {
+    return [
+      ...this.actions.filter((action) => action.showInKiosk),
+      {
+        id: 'leave-kiosk',
+        label: 'Full\nmenu',
+        onClick: () => this.setKiosk(false),
+      },
+    ];
   }
 
   /** Create the panels if they do not exist yet. */
@@ -521,6 +630,9 @@ export class XRUIManager {
     this.toolbar = new XRToolbarPanel(this.createCanvas?.());
     this.menu = new XRMenuPanel(this.createCanvas?.());
     this.info = new XRInfoPanel(this.createCanvas?.());
+    this.ground = new XRToolbarPanel(this.createCanvas?.());
+    this.ground.setActions(this.groundActions());
+    this.groundAnchor.add(this.ground.mesh);
 
     this.toolbar.setActions(this.actions);
     this.toolbar.setStatus(this.status);
@@ -530,14 +642,18 @@ export class XRUIManager {
       this.hideInfo();
       this.onInfoClosed?.();
     };
-    this.panels().forEach((panel) => this.anchor.add(panel.mesh));
+    [this.toolbar, this.menu, this.info].forEach((panel) =>
+      this.anchor.add(panel.mesh),
+    );
   }
 
   /** Show and hide the panels as the state says. */
   private applyVisibility() {
-    const expanded = !this.toolbarCollapsed;
+    const expanded = !this.toolbarCollapsed && !this.kiosk;
+    if (this.toolbar) this.toolbar.visible = !this.kiosk;
     if (this.menu) this.menu.visible = expanded && this.menuVisible;
     if (this.info) this.info.visible = expanded && this.infoVisible;
+    if (this.ground) this.ground.visible = this.kiosk;
   }
 
   /**
@@ -549,7 +665,7 @@ export class XRUIManager {
     const { toolbar, menu, info } = this;
     if (!toolbar || !menu || !info) return;
     toolbar.setMaxColumns(8);
-    this.panels().forEach((panel) => panel.setDisplayScale(1));
+    [toolbar, menu, info].forEach((panel) => panel.setDisplayScale(1));
     toolbar.mesh.position.set(0, -0.42, -0.8);
     toolbar.mesh.rotation.set(-0.48, 0, 0);
     menu.mesh.position.set(-0.62, -0.05, -0.8);
@@ -643,6 +759,10 @@ export class XRUIManager {
     if (state.cursor.parent !== this.anchor) this.anchor.add(state.cursor);
     state.cursor.visible = true;
     state.cursor.position.copy(this.anchor.worldToLocal(hit.point.clone()));
-    state.cursor.quaternion.copy(hit.panel.mesh.quaternion);
+    // Turned like the panel, which need not be in the same group
+    state.cursor.quaternion
+      .copy(this.anchor.getWorldQuaternion(this.quaternion))
+      .invert()
+      .multiply(hit.panel.mesh.getWorldQuaternion(this.quaternion));
   }
 }

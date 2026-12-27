@@ -251,6 +251,25 @@ export class XRManager {
   }
 
   /**
+   * Where the head of the user is.
+   * @param target Vector to write the position to, in world coordinates.
+   * @returns The vector, or null as long as the session has no pose.
+   */
+  public getHeadPosition(target: Vector3): Vector3 | null {
+    return this.hasHeadPose
+      ? target.setFromMatrixPosition(this.headMatrixWorld)
+      : null;
+  }
+
+  /**
+   * Height of the floor the user stands on.
+   * @returns The height in world coordinates, or undefined if it is not known.
+   */
+  public getFloorHeight(): number | undefined {
+    return undefined;
+  }
+
+  /**
    * Whether the session is shown on a handheld screen, like that of a phone.
    * @returns Whether it is a handheld screen. False until the first frame.
    */

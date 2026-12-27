@@ -22,6 +22,8 @@ export const phoenixURLOptions = {
   session: '',
   /** Show the user interface of VR and AR in the normal view, to try it out. */
   xrPreview: false,
+  /** Start the user interface of VR and AR in kiosk mode, with only a few buttons on the ground. */
+  xrKiosk: false,
 };
 
 /**
@@ -83,6 +85,9 @@ export class URLOptionsManager {
    * through the URL.
    */
   public applyXRPreviewOption() {
+    if (this.urlOptions.get('xrKiosk') === 'true') {
+      this.eventDisplay.getXRUIManager().setKiosk(true);
+    }
     if (this.urlOptions.get('xrPreview') === 'true') {
       this.eventDisplay.setXRUIPreview(true);
     }

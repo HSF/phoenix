@@ -14,6 +14,8 @@ export interface XRToolbarAction {
   isVisible?: () => boolean;
   /** Whether the button stays when the toolbar is collapsed. */
   showWhenCollapsed?: boolean;
+  /** Whether the button is among those on the ground in kiosk mode. */
+  showInKiosk?: boolean;
 }
 
 /** Width of a button in pixels. */

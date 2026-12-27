@@ -157,6 +157,16 @@ export class VRManager extends XRManager {
   }
 
   /**
+   * Height of the floor the user stands on, which is where the group of the
+   * camera is.
+   * @returns The height in world coordinates.
+   * @override
+   */
+  public getFloorHeight(): number | undefined {
+    return this.cameraGroup?.position.y;
+  }
+
+  /**
    * Get the size the event display is shown at.
    * @returns The scale preset, or undefined before the first session.
    */

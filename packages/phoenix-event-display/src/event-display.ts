@@ -468,6 +468,7 @@ export class EventDisplay {
           this.animateEventWithCollision(10000, () => (animating = false));
         },
         isActive: () => animating,
+        showInKiosk: true,
       },
       {
         id: 'scale',
@@ -487,6 +488,12 @@ export class EventDisplay {
         onClick: () => three.exitXR(),
         // A handheld device has its own way out of AR
         isVisible: () => three.isXRActive() && !three.isXRHandheld(),
+      },
+      {
+        // Only a few big buttons on the ground next to the detector
+        id: 'kiosk',
+        label: 'Kiosk\nmode',
+        onClick: () => xrUI.setKiosk(true),
       },
       {
         // A handheld screen can have the panels fixed to it or in the world

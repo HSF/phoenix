@@ -138,6 +138,19 @@ describe('URLOptionsManager', () => {
     expect(setXRUIPreview).toHaveBeenCalledWith(true);
   });
 
+  it('should start the XR user interface in kiosk mode if "xrKiosk" option from the URL is true', () => {
+    const setKiosk = jest.fn();
+    eventDisplay.setXRUIPreview = jest.fn();
+    eventDisplay.getXRUIManager = () => ({ setKiosk }) as any;
+
+    urlOptionsManager.applyXRPreviewOption();
+    expect(setKiosk).not.toHaveBeenCalled();
+
+    urlOptionsManagerPrivate.urlOptions.set('xrKiosk', 'true');
+    urlOptionsManager.applyXRPreviewOption();
+    expect(setKiosk).toHaveBeenCalledWith(true);
+  });
+
   it('should get options from URL set through query parameters', () => {
     expect(urlOptionsManager.getURLOptions()).toBeInstanceOf(URLSearchParams);
   });

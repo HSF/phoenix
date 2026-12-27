@@ -1,4 +1,4 @@
-import { Group, Matrix4, PerspectiveCamera, Ray, Vector3 } from 'three';
+import { Box3, Group, Matrix4, PerspectiveCamera, Ray, Vector3 } from 'three';
 import { PhoenixMenuNode } from '../../../../../managers/ui-manager/phoenix-menu/phoenix-menu-node';
 import { XRUIManager } from '../../../../../managers/three-manager/xr/ui/xr-ui-manager';
 import { createFakeCanvas } from './fake-canvas';
@@ -287,6 +287,99 @@ describe('XRUIManager', () => {
       const toolbar = (ui as any).toolbar;
       expect(toolbar.height).toBe(oneRow);
       expect(toolbar.mesh.scale.x).toBeLessThan(toolbar.width);
+    });
+  });
+
+  describe('in kiosk mode', () => {
+    const animate = jest.fn();
+    const box = new Box3(new Vector3(-2, -1, -4), new Vector3(2, 1, 4));
+    const viewer = new Vector3(10, 1.6, 0);
+    /** Middle of a button on the ground, in world coordinates. */
+    const button = (index: number, count: number) => {
+      const mesh = (ui as any).ground.mesh;
+      mesh.updateWorldMatrix(true, false);
+      return new Vector3((index + 0.5) / count - 0.5, 0, 0).applyMatrix4(
+        mesh.matrixWorld,
+      );
+    };
+    const tap = (target: Vector3) => {
+      const ray = new Ray(viewer, target.clone().sub(viewer).normalize());
+      const pressed = ui.pointerDown(0, ray);
+      ui.pointerUp(0);
+      return pressed;
+    };
+
+    beforeEach(() => {
+      animate.mockClear();
+      ui.setToolbarActions([
+        { id: 'other', label: 'Other', onClick: jest.fn() },
+        {
+          id: 'animate',
+          label: 'Animate',
+          onClick: animate,
+          showInKiosk: true,
+        },
+      ]);
+      ui.onGroundNeedsPlacing = () => ui.placeGround(box, viewer, -3);
+      ui.attach(scene, 'world');
+      ui.setKiosk(true);
+      ui.update();
+    });
+
+    it('should show the buttons on the ground in place of the panels', () => {
+      expect(ui.isKiosk()).toBe(true);
+      expect((ui as any).ground.visible).toBe(true);
+      expect((ui as any).toolbar.visible).toBe(false);
+      expect((ui as any).menu.visible).toBe(false);
+      expect(ui.groundAnchor.parent).toBe(scene);
+    });
+
+    it('should lay the buttons beside the detector, on the side of the viewer', () => {
+      const ground = (ui as any).ground;
+      const position = ui.groundAnchor.position;
+      ground.mesh.updateWorldMatrix(true, false);
+      // Beyond the detector towards the viewer, at its bottom
+      expect(position.x).toBeGreaterThan(box.max.x);
+      expect(position.x).toBeLessThan(viewer.x);
+      expect(position.z).toBeCloseTo(0);
+      expect(position.y).toBeCloseTo(box.min.y);
+      // Facing up
+      const normal = new Vector3(0, 0, 1).transformDirection(
+        ground.mesh.matrixWorld,
+      );
+      expect(normal.y).toBeCloseTo(1);
+      // The top of the text is away from the viewer
+      const top = new Vector3(0, 1, 0).transformDirection(
+        ground.mesh.matrixWorld,
+      );
+      expect(top.x).toBeCloseTo(-1);
+    });
+
+    it('should not lay the buttons below the floor', () => {
+      ui.placeGround(box, viewer, 0.5);
+      expect(ui.groundAnchor.position.y).toBeCloseTo(0.5);
+    });
+
+    it('should press a button on the ground', () => {
+      expect(tap(button(0, 2))).toBe(true);
+      expect(animate).toHaveBeenCalledTimes(1);
+    });
+
+    it('should bring the panels back with the last button', () => {
+      tap(button(1, 2));
+      expect(ui.isKiosk()).toBe(false);
+      expect((ui as any).ground.visible).toBe(false);
+      expect((ui as any).toolbar.visible).toBe(true);
+    });
+
+    it('should stay in kiosk mode when it is attached again', () => {
+      const placed = jest.fn();
+      ui.onGroundNeedsPlacing = placed;
+      ui.detach();
+      expect(ui.groundAnchor.parent).toBeNull();
+      ui.attach(scene, 'hud');
+      expect(ui.isKiosk()).toBe(true);
+      expect(placed).toHaveBeenCalledTimes(1);
     });
   });
 

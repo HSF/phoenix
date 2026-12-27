@@ -21,7 +21,7 @@ The [Immersive Web Emulator](https://github.com/meta-quest/immersive-web-emulato
 
 In VR and AR the web page is not visible, and with it neither are the Phoenix menu and the bar at the bottom. Phoenix shows a user interface inside the 3D scene instead:
 
-* a **toolbar** which stands in for the bottom bar: previous and next event, menu, animate event, size (VR), recenter and exit (on a headset), or menus in 2D/3D and hide toolbar (on a handheld screen),
+* a **toolbar** which stands in for the bottom bar: previous and next event, menu, animate event, kiosk mode, size (VR), recenter and exit (on a headset), or menus in 2D/3D and hide toolbar (on a handheld screen),
 * the **Phoenix menu**, with the same nodes and options as on the web page,
 * an **info panel** with the properties of the object which was selected.
 
@@ -56,6 +56,14 @@ http://localhost:4200/atlas?xrPreview=true&hideWidgets=true
 or call `eventDisplay.setXRUIPreview(true)`. This shows the panels as a handheld AR session does. It does not start an XR session, so it says nothing about controllers, movement or scale.
 
 Where the panels are fixed to the screen, the toolbar has a **Hide toolbar** button, which hides the panels and leaves a single **Show toolbar** button, to clear the view.
+
+### Kiosk mode
+
+For an exhibit, or anywhere it has to be very simple, **Kiosk mode** replaces the toolbar, the menu and the info panel by a few big buttons lying on the ground next to the detector, on the side the user starts on. By default these are **Animate event** and **Full menu**, which brings everything else back.
+
+Kiosk mode is turned on with the **Kiosk mode** button of the toolbar, with `xrKiosk=true` in the URL, or with `eventDisplay.getXRUIManager().setKiosk(true)`. It stays on from one session to the next. A toolbar action with `showInKiosk: true` gets a button on the ground.
+
+The buttons lie at the bottom of the detector, or on the floor where that is higher, as it is in VR at real size. In AR the detector floats in front of where the session started, so there the buttons are level with its bottom and not on the real floor.
 
 ### Adding to the toolbar
 
