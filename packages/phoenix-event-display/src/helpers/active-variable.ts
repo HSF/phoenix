@@ -22,7 +22,8 @@ export class ActiveVariable<T = any> {
    */
   public update(updatedValue: T) {
     this.value = updatedValue;
-    this.callbacks.forEach((callback) => callback(updatedValue));
+    // Unsubscribing during notification must not shift the remaining listeners.
+    this.callbacks.slice().forEach((callback) => callback(updatedValue));
   }
 
   /**
@@ -31,10 +32,16 @@ export class ActiveVariable<T = any> {
    * @returns Unsubscribe function to remove the callback.
    */
   public onUpdate(callback: CallbackFunction<T>): () => void {
-    this.callbacks.push(callback);
+    // A listener can be cancelled while it is still in the current snapshot.
+    let active = true;
+    const listener = (value: T) => {
+      if (active) callback(value);
+    };
+    this.callbacks.push(listener);
     return () => {
-      const index = this.callbacks.indexOf(callback);
+      const index = this.callbacks.indexOf(listener);
       if (index > -1) {
+        active = false;
         this.callbacks.splice(index, 1);
       }
     };
