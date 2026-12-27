@@ -21,7 +21,7 @@ The [Immersive Web Emulator](https://github.com/meta-quest/immersive-web-emulato
 
 In VR and AR the web page is not visible, and with it neither are the Phoenix menu and the bar at the bottom. Phoenix shows a user interface inside the 3D scene instead:
 
-* a **toolbar** which stands in for the bottom bar: previous and next event, menu, size (VR), recenter and exit,
+* a **toolbar** which stands in for the bottom bar: previous and next event, menu, size (VR), recenter and exit (on a headset) or hide toolbar (on a handheld screen),
 * the **Phoenix menu**, with the same nodes and options as on the web page,
 * an **info panel** with the properties of the object which was selected.
 
@@ -32,8 +32,10 @@ How it is laid out depends on the session:
 | Session | Layout |
 | --- | --- |
 | VR, or AR on a headset | Panels standing in the world around the user, pointed at with the controllers |
-| AR on a handheld screen without DOM overlay | Panels fixed to the screen, used by touch |
+| AR on a handheld screen | Panels fixed to the screen, used by touch |
 | AR with DOM overlay | None: the web page itself is shown on top of the camera image |
+
+AR starts without DOM overlay. An application which prefers the web page on top of the camera image, in the browsers which can do that, sets `ARManager.enableDomOverlay = true` before AR is started.
 
 ### Controls in VR
 

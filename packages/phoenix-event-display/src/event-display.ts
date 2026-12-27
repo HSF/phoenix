@@ -473,7 +473,8 @@ export class EventDisplay {
         id: 'exit',
         label: 'Exit',
         onClick: () => three.exitXR(),
-        isVisible: () => three.isXRActive(),
+        // A handheld device has its own way out of AR
+        isVisible: () => three.isXRActive() && xrUI.getLayout() === 'world',
       },
       {
         // Fixed to the view, the toolbar is in the way of what is behind it
