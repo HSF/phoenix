@@ -65,6 +65,7 @@ export class CMSComponent implements OnInit, OnDestroy {
     cmsLoader.readIgArchive(
       'assets/files/cms/Hto4l_120-130GeV.ig',
       (allEvents: any[]) => {
+        if (this.isDestroyed) return;
         const allEventsData = cmsLoader.getAllEventsData(allEvents);
         this.eventDisplay.parsePhoenixEvents(allEventsData);
       },
