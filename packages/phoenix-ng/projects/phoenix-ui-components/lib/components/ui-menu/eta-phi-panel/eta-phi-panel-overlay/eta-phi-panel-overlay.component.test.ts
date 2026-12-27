@@ -66,7 +66,27 @@ describe('EtaPhiPanelOverlayComponent', () => {
     expect(mockEventDisplay.listenToStateChange).toHaveBeenCalled();
   });
 
+  it('should only collect the data while the panel is open', () => {
+    const eventChanged =
+      mockEventDisplay.listenToDisplayedEventChange.mock.calls.at(-1)[0];
+    const stateChanged =
+      mockEventDisplay.listenToStateChange.mock.calls.at(-1)[0];
+    mockEventDisplay.isItemVisible.mockClear();
+
+    eventChanged();
+    stateChanged();
+    expect(mockEventDisplay.isItemVisible).not.toHaveBeenCalled();
+
+    component.showPanel = true;
+    expect((component as any).markers).toHaveLength(2);
+
+    mockEventDisplay.isItemVisible.mockClear();
+    eventChanged();
+    expect(mockEventDisplay.isItemVisible).toHaveBeenCalled();
+  });
+
   it('should filter markers when a collection is not visible', () => {
+    component.showPanel = true;
     mockEventDisplay.isCollectionVisible.mockImplementation(
       (collName: string) => collName !== 'TracksCollection',
     );
@@ -78,6 +98,7 @@ describe('EtaPhiPanelOverlayComponent', () => {
   });
 
   it('should filter markers when item is hidden by cuts', () => {
+    component.showPanel = true;
     mockEventDisplay.isCollectionVisible.mockReturnValue(true);
     mockEventDisplay.isItemVisible.mockImplementation(
       (_collName: string, item: any) => item.uuid !== 'trk1',
