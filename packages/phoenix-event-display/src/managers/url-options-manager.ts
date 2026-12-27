@@ -288,6 +288,7 @@ export class URLOptionsManager {
         'uiMenu', // UI menu
         'experimentInfo', // Experiment info
         'phoenixMenu', // Phoenix menu
+        'shortcutsButton', // Button for the keyboard shortcuts
         'statsElement', // Stats at the bottom left
         'gui', // dat.GUI menu
       ],
@@ -307,6 +308,7 @@ export class URLOptionsManager {
           'uiMenu', // UI menu
           'experimentInfo', // Experiment info
           'phoenixMenu', // Phoenix menu
+          'shortcutsButton', // Button for the keyboard shortcuts
           'statsElement', // Stats at the bottom left
           'gui', // dat.GUI menu
         ],
