@@ -2,6 +2,7 @@ import {
   Component,
   ElementRef,
   Input,
+  Optional,
   type OnInit,
   type OnDestroy,
 } from '@angular/core';
@@ -11,6 +12,7 @@ import {
   SceneManager,
 } from 'phoenix-event-display';
 import { EventDisplayService } from '../../../../services/event-display.service';
+import { NotificationService } from '../../../../services/notification.service';
 
 @Component({
   standalone: false,
@@ -58,6 +60,7 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
   constructor(
     private elementRef: ElementRef,
     private eventDisplay: EventDisplayService,
+    @Optional() private notificationService?: NotificationService,
   ) {}
 
   ngOnInit() {
@@ -132,6 +135,37 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
 
     for (const row of this.showingCollection) {
       row.isCut = this.isObjectCut(row, sceneObjects.get(row.uuid));
+    }
+  }
+
+  /**
+   * Copy displayed coordinates and attributes of an object row to the clipboard.
+   */
+  async copyObject(object: any) {
+    const columns = this.collectionColumns ?? [];
+    const summary = columns
+      .filter((col) => object[col] !== undefined)
+      .map((col) => `${col}: ${JSON.stringify(object[col])}`)
+      .join(', ');
+
+    if (!summary) {
+      return;
+    }
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(summary);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = summary;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      this.notificationService?.success('Copied to clipboard');
+    } catch {
+      this.notificationService?.error('Failed to copy to clipboard');
     }
   }
 
