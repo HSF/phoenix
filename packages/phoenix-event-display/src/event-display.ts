@@ -491,7 +491,7 @@ export class EventDisplay {
       {
         // A handheld screen can have the panels fixed to it or in the world
         id: 'layout',
-        label: () => `Menus:\n${xrUI.getLayout() === 'hud' ? '2D' : '3D'}`,
+        label: () => `${xrUI.getLayout() === 'hud' ? '2D' : '3D'}\nmenu`,
         onClick: () => three.switchXRUILayout(),
         isVisible: () => three.isXRHandheld(),
       },

@@ -270,6 +270,24 @@ describe('XRUIManager', () => {
       place();
       expect((ui as any).toolbar.height).toBeGreaterThan(wide);
     });
+
+    it('should shrink the toolbar to keep four buttons in a row', () => {
+      ui.setToolbarActions(
+        [1, 2, 3, 4].map((n) => ({
+          id: `action-${n}`,
+          label: `Action ${n}`,
+          onClick: jest.fn(),
+        })),
+      );
+      place();
+      const oneRow = (ui as any).toolbar.height;
+
+      camera.aspect = 9 / 19;
+      place();
+      const toolbar = (ui as any).toolbar;
+      expect(toolbar.height).toBe(oneRow);
+      expect(toolbar.mesh.scale.x).toBeLessThan(toolbar.width);
+    });
   });
 
   it('should add, replace and remove toolbar actions', () => {

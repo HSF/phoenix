@@ -50,6 +50,8 @@ interface PointerState {
 const HUD_HEIGHT = 1.3;
 /** Margin between the panels and the edge of the view in the `hud` layout. */
 const HUD_MARGIN = 0.03;
+/** Fewest buttons in a full row of the toolbar in the `hud` layout. */
+const HUD_MIN_COLUMNS = 4;
 
 /**
  * The user interface shown inside the 3D scene in VR and AR, where the web
@@ -340,7 +342,11 @@ export class XRUIManager {
     const hh = HUD_HEIGHT / 2;
     const availableWidth = 2 * hw - 2 * HUD_MARGIN;
 
-    toolbar.setMaxColumns(availableWidth / XRToolbarPanel.BUTTON_PITCH);
+    // A row has at least HUD_MIN_COLUMNS buttons, shrunk to fit where the
+    // view is too narrow for them, as that of a phone held upright is
+    toolbar.setMaxColumns(
+      Math.max(HUD_MIN_COLUMNS, availableWidth / XRToolbarPanel.BUTTON_PITCH),
+    );
     const toolbarScale = Math.min(1, availableWidth / toolbar.width);
     toolbar.setDisplayScale(toolbarScale);
     const toolbarHeight = toolbar.height * toolbarScale;
