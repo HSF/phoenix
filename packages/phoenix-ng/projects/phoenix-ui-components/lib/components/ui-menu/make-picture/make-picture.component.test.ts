@@ -11,7 +11,6 @@ describe('MakePictureComponent', () => {
   const mockEventDisplay = {
     makeScreenShot: jest.fn(),
     getThreeManager: jest.fn().mockReturnThis(),
-    checkScreenShotCanvasSize: jest.fn().mockReturnValue(true),
   };
 
   const getSizeInputs = (): HTMLInputElement[] =>
@@ -19,8 +18,6 @@ describe('MakePictureComponent', () => {
 
   beforeEach(async () => {
     mockEventDisplay.makeScreenShot.mockClear();
-    mockEventDisplay.checkScreenShotCanvasSize.mockClear();
-    mockEventDisplay.checkScreenShotCanvasSize.mockReturnValue(true);
 
     await TestBed.configureTestingModule({
       declarations: [MakePictureComponent],
@@ -93,35 +90,16 @@ describe('MakePictureComponent', () => {
     }
   });
 
-  it('should disable picture creation when the renderer does not support the size', () => {
-    mockEventDisplay.checkScreenShotCanvasSize.mockReturnValue(false);
+  it('should allow sizes larger than the GPU renderbuffer limit', () => {
+    component.setWidth('20000');
+    component.setHeight('20000');
 
-    component.setWidth('100000');
-
-    expect(mockEventDisplay.checkScreenShotCanvasSize).toHaveBeenCalledWith(
-      100000,
-      2160,
-      'Crop',
-    );
-    expect(component.sizeTooLarge).toBe(true);
-    expect(component.disabled).toBe(true);
-  });
-
-  it('should allow picture creation again after a valid size is entered', () => {
-    mockEventDisplay.checkScreenShotCanvasSize
-      .mockReturnValueOnce(false)
-      .mockReturnValue(true);
-
-    component.setWidth('100000');
-    expect(component.disabled).toBe(true);
-
-    component.setWidth('3840');
     expect(component.disabled).toBe(false);
 
     component.makePicture();
     expect(mockEventDisplay.makeScreenShot).toHaveBeenCalledWith(
-      3840,
-      2160,
+      20000,
+      20000,
       'Crop',
     );
   });

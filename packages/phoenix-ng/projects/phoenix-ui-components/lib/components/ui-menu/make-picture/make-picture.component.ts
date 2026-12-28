@@ -22,8 +22,6 @@ export class MakePictureComponent implements OnInit, OnDestroy {
   widthInvalid: boolean = false;
   /** Whether the height input is not a positive whole number. */
   heightInvalid: boolean = false;
-  /** Whether the requested size exceeds what the renderer supports. */
-  sizeTooLarge: boolean = false;
   ssMode: boolean = false;
   private ssTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private fullscreenHandler: (() => void) | null = null;
@@ -39,19 +37,17 @@ export class MakePictureComponent implements OnInit, OnDestroy {
 
   /** Whether the picture cannot be created with the current size. */
   get disabled(): boolean {
-    return this.widthInvalid || this.heightInvalid || this.sizeTooLarge;
+    return this.widthInvalid || this.heightInvalid;
   }
 
   setWidth(value: string | number) {
     this.width = this.parseSize(value);
     this.widthInvalid = !this.isValidDimension(this.width);
-    this.checkCanvasSize();
   }
 
   setHeight(value: string | number) {
     this.height = this.parseSize(value);
     this.heightInvalid = !this.isValidDimension(this.height);
-    this.checkCanvasSize();
   }
 
   buttonText() {
@@ -67,16 +63,6 @@ export class MakePictureComponent implements OnInit, OnDestroy {
 
   private isValidDimension(value: number): boolean {
     return Number.isSafeInteger(value) && value > 0;
-  }
-
-  private checkCanvasSize() {
-    if (this.widthInvalid || this.heightInvalid) {
-      this.sizeTooLarge = false;
-      return;
-    }
-    this.sizeTooLarge = !this.eventDisplay
-      .getThreeManager()
-      .checkScreenShotCanvasSize(this.width, this.height, this.fitting);
   }
   toggleSSMode() {
     this.ssMode = !this.ssMode;

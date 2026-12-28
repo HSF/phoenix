@@ -11,7 +11,7 @@
       [value]="width"
       (input)="setWidth(widthInput.value)"
       (click)="$event.stopPropagation()"
-      [class.badSize]="widthInvalid || sizeTooLarge"
+      [class.badSize]="widthInvalid"
     />
   </button>
   <button mat-menu-item (click)="$event.stopPropagation()" class="size-input">
@@ -23,7 +23,7 @@
       [value]="height"
       (input)="setHeight(heightInput.value)"
       (click)="$event.stopPropagation()"
-      [class.badSize]="heightInvalid || sizeTooLarge"
+      [class.badSize]="heightInvalid"
     />
   </button>
   <button mat-menu-item (click)="$event.stopPropagation()">
