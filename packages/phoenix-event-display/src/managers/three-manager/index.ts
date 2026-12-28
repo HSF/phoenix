@@ -2333,7 +2333,13 @@ export class ThreeManager {
 
     // Cleanup sub-managers
     if (this.rendererManager) {
+      // Drawing the scene again would keep its memory
+      this.stopAnimationLoop();
+      this.animationLoop = undefined;
       this.rendererManager.cleanup();
+    }
+    if (this.importManager) {
+      this.importManager.cleanup();
     }
     if (this.controlsManager) {
       this.controlsManager.cleanup();
@@ -2343,6 +2349,9 @@ export class ThreeManager {
     }
     if (this.selectionManager) {
       this.selectionManager.cleanup();
+    }
+    if (this.sceneManager) {
+      this.sceneManager.cleanup();
     }
   }
 }

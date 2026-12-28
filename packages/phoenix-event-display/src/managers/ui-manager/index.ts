@@ -784,12 +784,15 @@ export class UIManager {
   }
 
   /**
-   * Cleanup event listeners before re-initialization.
+   * Cleanup event listeners and menus before re-initialization.
    */
   public cleanup() {
     if (this.keydownHandler) {
       document.removeEventListener('keydown', this.keydownHandler);
       this.keydownHandler = null;
     }
+    // The options in the menus hold on to the objects they change
+    this.clearUI();
+    this.uiMenus = [];
   }
 }

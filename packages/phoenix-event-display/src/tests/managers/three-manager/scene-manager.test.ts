@@ -60,6 +60,22 @@ describe('SceneManager', () => {
     expect(cleanScene.children.length).toBe(0);
   });
 
+  it('should dispose the detector and the event data on cleanup', () => {
+    const detector = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+    sceneManager.getGeometries().add(detector);
+    const track = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+    sceneManager.addEventDataTypeGroup('Tracks').add(track);
+    const disposed = [detector, track].flatMap(({ geometry, material }) => [
+      jest.spyOn(geometry, 'dispose'),
+      jest.spyOn(material, 'dispose'),
+    ]);
+
+    sceneManager.cleanup();
+
+    disposed.forEach((dispose) => expect(dispose).toHaveBeenCalled());
+    expect(sceneManager.getScene().children).toEqual([]);
+  });
+
   it('should remove a label from the scene', () => {
     const labelObject = new Object3D();
     labelObject.name = 'label';

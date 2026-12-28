@@ -38,6 +38,8 @@ export class ImportManager {
 
   /** Cached GLTFLoader instance */
   private gltfLoader?: GLTFLoader;
+  /** Cached DRACOLoader instance */
+  private dracoLoader?: DRACOLoader;
   /** Cached OBJLoader instance */
   private objLoader?: OBJLoader;
   /** Cached ObjectLoader instance */
@@ -66,14 +68,23 @@ export class ImportManager {
   private getGLTFLoader(): GLTFLoader {
     if (!this.gltfLoader) {
       this.gltfLoader = new GLTFLoader();
-      const dracoLoader = new DRACOLoader();
+      this.dracoLoader = new DRACOLoader();
       // Optimization Note: Consider hosting these files locally in production
-      dracoLoader.setDecoderPath(
+      this.dracoLoader.setDecoderPath(
         `https://cdn.jsdelivr.net/npm/three@0.${REVISION}.0/examples/jsm/libs/draco/`,
       );
-      this.gltfLoader.setDRACOLoader(dracoLoader);
+      this.gltfLoader.setDRACOLoader(this.dracoLoader);
     }
     return this.gltfLoader;
+  }
+
+  /**
+   * Stop the workers which decode compressed geometries.
+   */
+  public cleanup() {
+    this.dracoLoader?.dispose();
+    this.dracoLoader = undefined;
+    this.gltfLoader = undefined;
   }
 
   /**

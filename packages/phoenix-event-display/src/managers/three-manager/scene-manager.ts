@@ -670,6 +670,16 @@ export class SceneManager {
   }
 
   /**
+   * Dispose everything in the scene, including the geometries of the detector.
+   * The renderer is reused for the next view and would keep them otherwise.
+   */
+  public cleanup() {
+    this.clearEventData();
+    this.disposeObject3D(this.scene);
+    this.scene.clear();
+  }
+
+  /**
    * Recursively disposes of all GPU resources in an Object3D hierarchy.
    * @param object The Object3D to dispose.
    */
