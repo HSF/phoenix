@@ -399,7 +399,9 @@ export class DatGUIMenuUI implements PhoenixUI<GUI> {
     colorMenu.onChange((value) =>
       this.three.getColorManager().collectionColor(collectionName, value),
     );
-    colorMenu.setValue(collectionColor?.getHex());
+    if (collectionColor) {
+      colorMenu.setValue(collectionColor.getHex());
+    }
     // Option to optionally extend measured tracks to a radius
     collFolder
       .add(this.guiParameters[collectionName], 'extendTracks')
