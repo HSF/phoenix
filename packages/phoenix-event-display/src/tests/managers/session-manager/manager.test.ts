@@ -86,6 +86,15 @@ describe('SessionManager pending (click-to-play) flow', () => {
     expect(() => sm.prepareFromJsonText('{not json', 'example.com')).toThrow();
     expect(sm.state.value?.kind).toBe('error');
   });
+
+  it('loadFromJsonText sets state to paused when playback is not started', () => {
+    const { host } = makeHost();
+    const sm = new SessionManager(host);
+    sm.loadFromJsonText(sessionJson());
+
+    expect(sm.state.value?.kind).toBe('paused');
+    expect(sm.isPlaying).toBe(false);
+  });
 });
 
 describe('SessionManager recording cap', () => {
