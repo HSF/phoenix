@@ -98,4 +98,20 @@ describe('ScriptLoader', () => {
     await expect(promise).rejects.toBeUndefined();
     expect(errorSpy).toHaveBeenCalled();
   });
+
+  it('should reject duplicate pending caller when script fails to load', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const scriptURL = 'pending-fail.js';
+    const first = ScriptLoader.loadScript(scriptURL);
+    const second = ScriptLoader.loadScript(scriptURL);
+
+    const script = document.querySelector<HTMLScriptElement>(
+      `script[src="${scriptURL}"]`,
+    );
+    script.dispatchEvent(new Event('error'));
+
+    await expect(first).rejects.toBeUndefined();
+    await expect(second).rejects.toBeUndefined();
+    expect(errorSpy).toHaveBeenCalled();
+  });
 });
