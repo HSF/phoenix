@@ -4,6 +4,19 @@
   </div>
 </div>
 <div id="shortcutsButton" class="shortcuts-button-wrapper mt-2">
+  <button
+    *ngIf="hasExpandableNodes"
+    class="shortcuts-btn"
+    (click)="toggleExpandAll()"
+  >
+    <mat-icon
+      style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle"
+      >{{ allExpanded ? 'unfold_less' : 'unfold_more' }}</mat-icon
+    >
+    <span style="vertical-align: middle">{{
+      allExpanded ? 'Collapse all' : 'Expand all'
+    }}</span>
+  </button>
   <button class="shortcuts-btn" (click)="openShortcutsDialog()">
     <mat-icon
       style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle"

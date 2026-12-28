@@ -33,7 +33,9 @@
 }
 
 .shortcuts-button-wrapper {
-  text-align: right;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
   pointer-events: auto;
 }
 
