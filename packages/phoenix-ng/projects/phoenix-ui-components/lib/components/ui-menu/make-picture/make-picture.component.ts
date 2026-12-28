@@ -50,6 +50,7 @@ export class MakePictureComponent implements OnInit, OnDestroy {
     this.ssMode = !this.ssMode;
     document.body.classList.toggle('ss-mode');
     if (this.ssMode) {
+      this.clearSSTimeout();
       // WORKAROUND - Adding the event listener directly somehow calls it on the first click
       this.ssTimeoutId = setTimeout(() => {
         this.ssTimeoutId = null;
@@ -58,8 +59,17 @@ export class MakePictureComponent implements OnInit, OnDestroy {
       }, 1);
       this.enterFullscreen();
     } else {
+      this.clearSSTimeout();
       document.removeEventListener('click', this.onDocumentClick);
       document.removeEventListener('touchstart', this.onDocumentClick);
+    }
+  }
+
+  /** Cancel the deferred listener attachment, if one is pending. */
+  private clearSSTimeout() {
+    if (this.ssTimeoutId != null) {
+      clearTimeout(this.ssTimeoutId);
+      this.ssTimeoutId = null;
     }
   }
   makePicture() {
@@ -93,10 +103,7 @@ export class MakePictureComponent implements OnInit, OnDestroy {
       document.removeEventListener('fullscreenchange', this.fullscreenHandler);
       this.fullscreenHandler = null;
     }
-    if (this.ssTimeoutId != null) {
-      clearTimeout(this.ssTimeoutId);
-      this.ssTimeoutId = null;
-    }
+    this.clearSSTimeout();
     document.removeEventListener('click', this.onDocumentClick);
     document.removeEventListener('touchstart', this.onDocumentClick);
     if (this.ssMode) {
