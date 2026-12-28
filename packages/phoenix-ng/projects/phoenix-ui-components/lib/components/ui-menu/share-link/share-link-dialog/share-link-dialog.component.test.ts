@@ -5,6 +5,7 @@ import { URLOptionsManager } from 'phoenix-event-display';
 import QRCode from 'qrcode';
 import { PhoenixUIModule } from '../../../phoenix-ui.module';
 import { EventDisplayService } from '../../../../services/event-display.service';
+import { NotificationService } from '../../../../services/notification.service';
 
 import { ShareLinkDialogComponent } from './share-link-dialog.component';
 
@@ -132,14 +133,15 @@ describe('ShareLinkDialogComponent', () => {
     openDialog();
     // document.execCommand is obsolete now, needs a new alternative probably navigator.clipboard.writeText
     document.execCommand = jest.fn();
-    //jest.spyOn(document, 'execCommand');
+    const notificationService = TestBed.inject(NotificationService);
+    const notifySpy = jest.spyOn(notificationService, 'success');
 
     const element = document.createElement('div');
     element.innerText = 'COPY';
     component.copyText('textToCopy', element);
 
     expect(element.innerText).toBe('COPIED');
-    //expect(document.execCommand).toHaveBeenCalledWith('copy');
+    expect(notifySpy).toHaveBeenCalledWith('Link copied to clipboard');
   });
 
   it.each([

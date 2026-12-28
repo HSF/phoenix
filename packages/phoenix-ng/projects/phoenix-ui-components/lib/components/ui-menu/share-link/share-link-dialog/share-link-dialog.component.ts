@@ -9,6 +9,7 @@ import { MatDialogRef } from '@angular/material/dialog';
 import { ActiveVariable, phoenixURLOptions } from 'phoenix-event-display';
 import QRCode from 'qrcode';
 import { EventDisplayService } from '../../../../services/event-display.service';
+import { NotificationService } from '../../../../services/notification.service';
 
 @Component({
   standalone: false,
@@ -33,6 +34,7 @@ export class ShareLinkDialogComponent implements AfterViewInit, OnDestroy {
   constructor(
     private dialogRef: MatDialogRef<ShareLinkDialogComponent>,
     private eventDisplay: EventDisplayService,
+    private notificationService: NotificationService,
   ) {
     if (this.route === this.page) {
       const fragment = new URLSearchParams(this.page.hash.slice(1));
@@ -150,6 +152,7 @@ export class ShareLinkDialogComponent implements AfterViewInit, OnDestroy {
 
     // Set text on copying
     element.innerText = 'COPIED';
+    this.notificationService.success('Link copied to clipboard');
     setTimeout(() => {
       element.innerText = 'COPY';
     }, 2000);
