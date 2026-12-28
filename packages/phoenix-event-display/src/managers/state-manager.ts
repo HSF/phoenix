@@ -214,6 +214,11 @@ export class StateManager {
               jsonData['eventDisplay']['openingClippingAngle'],
             );
         }
+      } else if (startAngle === null || openingAngle === null) {
+        // getStateAsJSON() writes null angles when clipping is off. A state
+        // without the angles at all (undefined) leaves clipping as it is.
+        this.setClippingEnabled(false);
+        this.eventDisplay.getUIManager().setClipping(false);
       }
     }
     // Restore cut state if present in the saved JSON
