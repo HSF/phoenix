@@ -1062,17 +1062,19 @@ export class JiveXMLLoader extends PhoenixLoader {
       const numOfObjects = Number(collection.getAttribute('count'));
       const temp = []; // Ugh
       for (let i = 0; i < numOfObjects; i++) {
-        const et = this.getStringArrayFromHTML(collection, 'et');
+        const sumEt = this.getNumberArrayFromHTML(collection, 'et');
         const etx = this.getNumberArrayFromHTML(collection, 'etx');
         const ety = this.getNumberArrayFromHTML(collection, 'ety');
 
         temp.push({
-          et: et[i],
           // JiveXML writes these in GeV, the event summary expects MeV.
           // `scale` keeps the drawn line the length it had in GeV.
           etx: etx[i] * 1000,
           ety: ety[i] * 1000,
           scale: 0.001,
+          // JiveXML's `et` is the scalar sum ET, not the MET magnitude, so it
+          // travels as `sumEt`, converted like every other energy here.
+          ...(Number.isFinite(sumEt[i]) ? { sumEt: sumEt[i] * 1000 } : {}),
         });
       }
       const key = collection.getAttribute('storeGateKey');
