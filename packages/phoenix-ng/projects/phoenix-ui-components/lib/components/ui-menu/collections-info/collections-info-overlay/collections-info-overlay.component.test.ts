@@ -119,6 +119,36 @@ describe('CollectionsInfoOverlayComponent', () => {
     );
   });
 
+  describe('when the event changes', () => {
+    const changeEvent = () => {
+      const calls = mockEventDisplay.listenToDisplayedEventChange.mock.calls;
+      calls[calls.length - 1][0]();
+    };
+
+    beforeEach(() => {
+      component.showObjectsInfo = true;
+      component.changeCollection('hitsCollection1');
+    });
+
+    it('should show the objects of the new event', () => {
+      mockEventDisplay.getCollection.mockReturnValueOnce([{ uuid: '5678' }]);
+      changeEvent();
+
+      expect(component.selectedCollection).toBe('hitsCollection1');
+      expect(component.showingCollection.map((o) => o.uuid)).toEqual(['5678']);
+    });
+
+    it('should clear the table if the new event does not have the collection', () => {
+      mockEventDisplay.getCollections.mockReturnValueOnce({
+        Tracks: ['trackCollection1'],
+      });
+      changeEvent();
+
+      expect(component.selectedCollection).toBe('');
+      expect(component.showingCollection).toBeUndefined();
+    });
+  });
+
   it('should handle empty collection without throwing when changing collection', () => {
     jest.spyOn(mockEventDisplay, 'getCollection').mockReturnValue([]);
 
