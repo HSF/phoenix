@@ -169,8 +169,11 @@ export class PhoenixMenuNode {
         // Save previous toggle state of children and toggle them false. Only
         // on the way from on to off: an already off node has children it has
         // itself forced to false, and saving those would overwrite what they
-        // were before with the states this node imposed on them.
-        if (isBeingSwitchedOff) {
+        // were before with the states this node imposed on them. A child which
+        // is on under an already off node was not switched off by it - the
+        // loaded event can have a collection the saved state did not - so that
+        // is remembered too.
+        if (isBeingSwitchedOff || child.toggleState) {
           this.childrenToggleState[child.name] = child.toggleState;
         }
         child.toggleSelfAndDescendants(value);
@@ -280,6 +283,14 @@ export class PhoenixMenuNode {
     // serialised with one - `JSON.stringify` drops an `undefined` value
     // entirely, and a state file missing the key cannot restore visibility.
     phoenixNodeJSON['toggleState'] = this.toggleState ?? true;
+    // The children of a node which is off are all off too, so what they go back
+    // to when it is switched on again has to be saved along with them.
+    if (
+      this.toggleState === false &&
+      Object.keys(this.childrenToggleState).length > 0
+    ) {
+      phoenixNodeJSON['childrenToggleState'] = { ...this.childrenToggleState };
+    }
     phoenixNodeJSON['childrenActive'] = this.childrenActive;
     phoenixNodeJSON['configs'] = this.configs;
     phoenixNodeJSON['children'] = [];
@@ -305,6 +316,10 @@ export class PhoenixMenuNode {
 
     if (jsonObject['childrenActive'] !== undefined) {
       this.childrenActive = jsonObject['childrenActive'];
+    }
+
+    if (jsonObject['childrenToggleState']) {
+      this.childrenToggleState = { ...jsonObject['childrenToggleState'] };
     }
 
     if (jsonObject['toggleState'] !== undefined) {
