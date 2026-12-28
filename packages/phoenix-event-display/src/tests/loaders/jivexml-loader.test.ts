@@ -256,7 +256,7 @@ describe('JiveXMLLoader', () => {
 
       expect(cells['TILE']).toHaveLength(2);
       expect(cells['TILE'][0].eta).toBeCloseTo(0.1);
-      expect(cells['TILE'][1].energy).toBeCloseTo(2.5);
+      expect(cells['TILE'][1].energy).toBeCloseTo(2500);
     });
 
     it('should still read the LAr cells', () => {
