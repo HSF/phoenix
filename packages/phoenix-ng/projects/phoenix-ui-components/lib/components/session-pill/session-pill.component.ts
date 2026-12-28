@@ -4,7 +4,11 @@ import {
   type OnDestroy,
   type OnInit,
 } from '@angular/core';
-import { type SessionManager, type SessionState } from 'phoenix-event-display';
+import {
+  saveFile,
+  type SessionManager,
+  type SessionState,
+} from 'phoenix-event-display';
 import { EventDisplayService } from '../../services/event-display.service';
 
 const SPEEDS: ReadonlyArray<0.5 | 1 | 2 | 4> = [0.5, 1, 2, 4] as const;
@@ -127,17 +131,7 @@ export class SessionPillComponent implements OnInit, OnDestroy {
   onDownload(): void {
     const blob = this.sessionManager.getDownloadBlob();
     if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `phoenix-session-${Date.now()}.phnxreplay`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    // The download is started asynchronously by the click above, so revoking
-    // synchronously here can cancel it. Release the URL on the next tick, once
-    // the browser has taken its own reference to the blob.
-    setTimeout(() => URL.revokeObjectURL(url));
+    saveFile(blob, `phoenix-session-${Date.now()}.phnxreplay`);
   }
 
   /**

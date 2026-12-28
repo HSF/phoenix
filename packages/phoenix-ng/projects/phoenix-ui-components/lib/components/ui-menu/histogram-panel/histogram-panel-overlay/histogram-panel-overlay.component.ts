@@ -7,6 +7,7 @@ import {
   ElementRef,
 } from '@angular/core';
 import {
+  saveFile,
   type HistogramConfig,
   ATLAS_MASS_HISTOGRAM,
 } from 'phoenix-event-display';
@@ -355,18 +356,7 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
     }
 
     const filename = c.title.toLowerCase().replace(/\s+/g, '_') + '_data.tsv';
-    const blob = new Blob([tsv], { type: 'text/tab-separated-values' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.style.display = 'none';
-    a.href = url;
-    a.download = filename;
-    a.click();
-    a.remove();
-    // The click above starts the download asynchronously, so revoking here
-    // synchronously can cancel it. Release the URL on the next tick, once the
-    // browser has taken its own reference to the blob.
-    setTimeout(() => URL.revokeObjectURL(url));
+    saveFile(tsv, filename, 'text/tab-separated-values');
   }
 
   // --- localStorage persistence ---
