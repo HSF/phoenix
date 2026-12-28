@@ -2,7 +2,6 @@ import {
   Component,
   ElementRef,
   Input,
-  Optional,
   type OnInit,
   type OnDestroy,
 } from '@angular/core';
@@ -60,7 +59,7 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
   constructor(
     private elementRef: ElementRef,
     private eventDisplay: EventDisplayService,
-    @Optional() private notificationService?: NotificationService,
+    private notificationService: NotificationService,
   ) {}
 
   ngOnInit() {
@@ -163,9 +162,9 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
         document.execCommand('copy');
         document.body.removeChild(textarea);
       }
-      this.notificationService?.success('Copied to clipboard');
+      this.notificationService.success('Copied to clipboard');
     } catch {
-      this.notificationService?.error('Failed to copy to clipboard');
+      this.notificationService.error('Failed to copy to clipboard');
     }
   }
 
