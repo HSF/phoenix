@@ -323,6 +323,7 @@ export class ImportManager {
    * @param menuNodeName Path to the node in Phoenix menu to add the geometry to. Use `>` as a separator.
    * @param scale Scale of the geometry.
    * @param initiallyVisible Whether the geometry is initially visible or not.
+   * @param signal Signal to cancel the download.
    * @returns Promise for loading the geometry.
    */
   public async loadGLTFGeometry(
@@ -331,8 +332,9 @@ export class ImportManager {
     menuNodeName: string,
     scale: number,
     initiallyVisible: boolean,
+    signal?: AbortSignal,
   ): Promise<GeometryUIParameters[]> {
-    const response = await fetch(sceneUrl);
+    const response = await fetch(sceneUrl, { signal });
     if (!response.ok) throw new Error(`Failed to fetch ${sceneUrl}`);
 
     const data = await response.arrayBuffer();

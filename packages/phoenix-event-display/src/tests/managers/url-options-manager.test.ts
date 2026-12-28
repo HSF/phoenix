@@ -297,6 +297,65 @@ describe('URLOptionsManager', () => {
     });
   });
 
+  describe('when the view is left before everything is loaded', () => {
+    const originalUrl = window.location.href;
+    let view: AbortController;
+    let display: any;
+
+    beforeEach(() => {
+      view = new AbortController();
+      const loadingManager = {
+        addLoadableItem: jest.fn(),
+        itemLoaded: jest.fn(),
+        addLoadListenerWithCheck: jest.fn(),
+      };
+      const infoLogger = { add: jest.fn() };
+      display = {
+        loadingManager,
+        infoLogger,
+        getLoadingManager: () => loadingManager,
+        getInfoLogger: () => infoLogger,
+      };
+      // A request which only ends when it is cancelled
+      window.fetch = jest.fn(
+        (_url, { signal }) =>
+          new Promise<any>((_resolve, reject) => {
+            signal.addEventListener('abort', () =>
+              reject(new DOMException('Aborted', 'AbortError')),
+            );
+          }),
+      );
+    });
+
+    afterEach(() => {
+      window.history.replaceState(window.history.state, '', originalUrl);
+    });
+
+    it.each([
+      ['a JiveXML event', '/atlas?file=event.xml&type=jivexml'],
+      ['JSON events', '/atlas?file=events.json&type=json'],
+      ['zipped events', '/atlas?file=events.zip'],
+      ['the configuration', '/atlas?config=config.json'],
+    ])('should cancel loading %s without a trace', async (_, url) => {
+      window.history.replaceState(window.history.state, '', url);
+      const unhandled = jest.fn();
+      process.on('unhandledRejection', unhandled);
+
+      new URLOptionsManager(display, {}, view.signal).applyOptions();
+      expect(window.fetch).toHaveBeenCalledTimes(1);
+      expect(display.loadingManager.addLoadableItem).toHaveBeenCalledTimes(1);
+      view.abort();
+      await new Promise((resolve) => setTimeout(resolve));
+
+      // The next view may be waiting for an item with the same ID
+      expect(display.loadingManager.itemLoaded).not.toHaveBeenCalled();
+      expect(display.infoLogger.add).not.toHaveBeenCalled();
+      expect(window.fetch).toHaveBeenCalledTimes(1);
+      expect(unhandled).not.toHaveBeenCalled();
+      process.off('unhandledRejection', unhandled);
+    });
+  });
+
   describe('handleZipFileEvents', () => {
     /** Build a manager whose event display records what it is handed. */
     const setUpManager = () => {

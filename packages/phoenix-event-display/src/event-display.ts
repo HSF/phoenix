@@ -88,6 +88,8 @@ export class EventDisplay {
   private isInitialized: boolean = false;
   /** Stored keydown handler for event navigation shortcuts. */
   private eventNavKeydownHandler: ((e: KeyboardEvent) => void) | null = null;
+  /** Cancels what is still loading for the current view (lazy initialized). */
+  private viewLoading: AbortController | null = null;
 
   /**
    * Create the Phoenix event display and intitialize all the elements.
@@ -131,7 +133,11 @@ export class EventDisplay {
     this.graphicsLibrary.setAnimationLoop(uiLoop);
 
     // Process and apply URL options
-    this.urlOptionsManager = new URLOptionsManager(this, configuration);
+    this.urlOptionsManager = new URLOptionsManager(
+      this,
+      configuration,
+      this.getLoadingSignal(),
+    );
     if (configuration.allowUrlOptions !== false) {
       this.urlOptionsManager.applyOptions();
     }
@@ -146,6 +152,9 @@ export class EventDisplay {
    * Cleanup event listeners and resources before re-initialization.
    */
   public cleanup() {
+    // Drop what is still loading, otherwise it would end up in the next view
+    this.viewLoading?.abort();
+    this.viewLoading = null;
     if (this.graphicsLibrary) {
       this.graphicsLibrary.cleanup();
     }
@@ -540,6 +549,7 @@ export class EventDisplay {
    * @param zipData File or ArrayBuffer containing the zip archive data.
    */
   public async parseZipEventData(zipData: File | ArrayBuffer) {
+    const signal = this.getLoadingSignal();
     try {
       const jiveloader =
         this.configuration?.eventDataLoader instanceof JiveXMLLoader
@@ -550,6 +560,9 @@ export class EventDisplay {
         jiveloader,
         this.getInfoLogger(),
       );
+      if (signal.aborted) {
+        return;
+      }
       if (Object.keys(eventsData).length > 0) {
         this.parsePhoenixEvents(eventsData);
       } else {
@@ -721,25 +734,46 @@ export class EventDisplay {
   // **********************
 
   /**
+   * Get the signal which is aborted when the current view is left. The event
+   * display is reused for the next view, so whatever is loaded for this one
+   * has to check it before it changes the scene, the menus or the state.
+   * @returns The signal for everything loaded for the current view.
+   */
+  private getLoadingSignal(): AbortSignal {
+    if (!this.viewLoading) {
+      this.viewLoading = new AbortController();
+    }
+    return this.viewLoading.signal;
+  }
+
+  /**
    * Track the loading of an item until it ends. An item which fails to load
    * also counts as loaded, otherwise the loading screen would never go away.
+   * An item which ends after its view was left is ignored.
    * @param id ID of the item for the loading manager.
    * @param name Name of the item to show in the info panel if it fails to load.
-   * @param load Function which loads the item.
+   * @param load Function which loads the item. It receives the signal which is
+   * aborted when the view is left.
    */
   private async trackLoading(
     id: string,
     name: string,
-    load: () => Promise<void>,
+    load: (signal: AbortSignal) => Promise<void>,
   ): Promise<void> {
+    const signal = this.getLoadingSignal();
     this.loadingManager.addLoadableItem(id);
     try {
-      await load();
+      await load(signal);
     } catch (error) {
+      if (signal.aborted) {
+        return;
+      }
       this.infoLogger.add(`Could not load ${name}.`, 'Error');
       throw error;
     } finally {
-      this.loadingManager.itemLoaded(id);
+      if (!signal.aborted) {
+        this.loadingManager.itemLoaded(id);
+      }
     }
   }
 
@@ -764,7 +798,7 @@ export class EventDisplay {
     initiallyVisible: boolean = true,
     setFlat: boolean = true,
   ): Promise<void> {
-    await this.trackLoading(`obj_geom_${name}`, name, async () => {
+    await this.trackLoading(`obj_geom_${name}`, name, async (signal) => {
       const { object } = await this.graphicsLibrary.loadOBJGeometry(
         filename,
         name,
@@ -773,9 +807,10 @@ export class EventDisplay {
         initiallyVisible,
         setFlat,
       );
+      if (signal.aborted) return;
       this.ui.addGeometry(object, menuNodeName);
+      this.infoLogger.add(name, 'Loaded OBJ geometry');
     });
-    this.infoLogger.add(name, 'Loaded OBJ geometry');
   }
 
   /**
@@ -849,9 +884,10 @@ export class EventDisplay {
    */
   public async parseGLTFGeometry(file: File): Promise<void> {
     const name = file.name.split('/').pop();
-    await this.trackLoading(`parse_gltf_${name}`, name, async () => {
+    await this.trackLoading(`parse_gltf_${name}`, name, async (signal) => {
       const allGeometriesUIParameters =
         await this.graphicsLibrary.parseGLTFGeometry(file);
+      if (signal.aborted) return;
       for (const { object, menuNodeName } of allGeometriesUIParameters) {
         this.ui.addGeometry(object, menuNodeName);
       }
@@ -875,7 +911,7 @@ export class EventDisplay {
     scale: number = 1.0,
     initiallyVisible: boolean = true,
   ): Promise<void> {
-    await this.trackLoading(`gltf_geom_${name}`, name, async () => {
+    await this.trackLoading(`gltf_geom_${name}`, name, async (signal) => {
       const allGeometriesUIParameters =
         await this.graphicsLibrary.loadGLTFGeometry(
           url,
@@ -883,7 +919,9 @@ export class EventDisplay {
           menuNodeName,
           scale,
           initiallyVisible,
+          signal,
         );
+      if (signal.aborted) return;
       for (const { object, menuNodeName } of allGeometriesUIParameters) {
         this.ui.addGeometry(object, menuNodeName);
       }
@@ -908,7 +946,7 @@ export class EventDisplay {
     doubleSided?: boolean,
     initiallyVisible: boolean = true,
   ): Promise<void> {
-    await this.trackLoading(`json_geom_${name}`, name, async () => {
+    await this.trackLoading(`json_geom_${name}`, name, async (signal) => {
       const { object } = await this.graphicsLibrary.loadJSONGeometry(
         json,
         name,
@@ -916,9 +954,10 @@ export class EventDisplay {
         doubleSided,
         initiallyVisible,
       );
+      if (signal.aborted) return;
       this.ui.addGeometry(object, menuNodeName);
+      this.infoLogger.add(name, 'Loaded JSON geometry');
     });
-    this.infoLogger.add(name, 'Loaded JSON geometry');
   }
 
   /**
@@ -938,8 +977,9 @@ export class EventDisplay {
     doubleSided?: boolean,
     initiallyVisible: boolean = true,
   ) {
-    await this.trackLoading(`root_json_geom_${name}`, name, async () => {
+    await this.trackLoading(`root_json_geom_${name}`, name, async (signal) => {
       const object = await httpRequest(url, 'object');
+      if (signal.aborted) return;
       await this.loadJSONGeometry(
         build(object, { dflt_colors: true }).toJSON(),
         name,
@@ -970,12 +1010,13 @@ export class EventDisplay {
     doubleSided?: boolean,
     initiallyVisible: boolean = true,
   ) {
-    await this.trackLoading(`root_geom_${name}`, name, async () => {
+    await this.trackLoading(`root_geom_${name}`, name, async (signal) => {
       // See https://github.com/root-project/jsroot/blob/19ce116b68701ab45e0a092c673119bf97ede0c2/modules/core.mjs#L241.
       jsrootSettings.UseStamp = false;
 
       const file = await openFile(url);
       const obj = await file.readObject(objectName);
+      if (signal.aborted) return;
 
       await this.loadJSONGeometry(
         build(obj, { dflt_colors: true }).toJSON(),
