@@ -285,4 +285,19 @@ describe('CollectionsInfoOverlayComponent', () => {
       'b',
     );
   });
+
+  it('should report visible and total row counts', () => {
+    component.showingCollection = [
+      { uuid: '1', isCut: false },
+      { uuid: '2', isCut: true },
+      { uuid: '3', isCut: false },
+    ];
+    component.hideInvisible = false;
+    expect(component.totalRowCount).toBe(3);
+    expect(component.visibleRowCount).toBe(3);
+
+    component.toggleInvisible(true);
+    expect(component.visibleRowCount).toBe(2);
+    expect(component.totalRowCount).toBe(3);
+  });
 });

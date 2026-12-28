@@ -39,6 +39,9 @@
         >
           Hide Invisible Objects
         </mat-checkbox>
+        <span *ngIf="showingCollection" class="ms-2 row-count">
+          Showing {{ visibleRowCount }} of {{ totalRowCount }}
+        </span>
       </div>
     </div>
 
