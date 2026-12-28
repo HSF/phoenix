@@ -59,6 +59,59 @@ describe('JiveXMLLoader', () => {
     });
   });
 
+  describe('getMuons and getElectrons', () => {
+    const getLeptons = () => {
+      const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">
+        <Muon count="2" storeGateKey="SomeMuons">
+          <chi2>1.0 1.0</chi2>
+          <energy>20.0 20.0</energy>
+          <eta>0.5 0.5</eta>
+          <phi>1.0 1.0</phi>
+          <pt>10.0 10.0</pt>
+          <pdgId>13 -13</pdgId>
+        </Muon>
+        <Electron count="2" storeGateKey="SomeElectrons">
+          <author>1 1</author>
+          <energy>20.0 20.0</energy>
+          <eta>0.5 0.5</eta>
+          <phi>1.0 1.0</phi>
+          <pt>10.0 10.0</pt>
+          <pdgId>11 -11</pdgId>
+        </Electron>
+      </Event>`;
+
+      const loader = new JiveXMLLoader();
+      loader.process(xml);
+      const eventData = loader.getEventData();
+      return {
+        muons: eventData.Muons.SomeMuons,
+        electrons: eventData.Electrons.SomeElectrons,
+      };
+    };
+
+    it('should give negative muons and electrons a negative charge sign', () => {
+      const { muons, electrons } = getLeptons();
+
+      // mu- is +13 and e- is +11 in the PDG convention used by JiveXML
+      expect(Math.sign(muons[0].pdgId)).toBe(-1);
+      expect(Math.sign(electrons[0].pdgId)).toBe(-1);
+    });
+
+    it('should give positive muons and electrons a positive charge sign', () => {
+      const { muons, electrons } = getLeptons();
+
+      expect(Math.sign(muons[1].pdgId)).toBe(1);
+      expect(Math.sign(electrons[1].pdgId)).toBe(1);
+    });
+
+    it('should keep the magnitude of the PDG code', () => {
+      const { muons, electrons } = getLeptons();
+
+      expect(Math.abs(muons[0].pdgId)).toBe(13);
+      expect(Math.abs(electrons[0].pdgId)).toBe(11);
+    });
+  });
+
   describe('getTracks without chi2 and numDoF', () => {
     it('should keep the default chi2 and dof of every track', () => {
       // Some JiveXML collections carry no chi2 or numDoF arrays at all.
