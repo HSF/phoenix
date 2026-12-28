@@ -110,14 +110,20 @@ This displays some more details about the various collections. And under the **S
 
 ### Keyboard controls
 
-Phoenix support various keyboard controls:
+Phoenix supports the following keyboard shortcuts:
 
-   * **Shift-T** : change theme
-   * **Shift-Number** : switch to that numbered preset view
-   * **Shift-R** : rotate view
-   * **+/-** : zoom
-   * **Shift-C** : enable clipping
-   * **Shift-V** : switch between orthographic and perspective
+| Shortcut | Action |
+| --- | --- |
+| `Shift + ←` / `Shift + →` | Previous / next event |
+| `Shift + S` | Toggle session recording |
+| `Shift + R` | Toggle auto-rotate |
+| `Shift + +` / `Shift + -` | Zoom in / out |
+| `Shift + V` | Switch perspective / orthographic view |
+| `Shift + C` | Toggle clipping |
+| `Shift + T` | Toggle dark / light theme |
+| `Shift + 1`–`9` | Switch to preset views (if the experiment defines them) |
+
+You can also view shortcuts inside the app via the **Shortcuts** button in the Phoenix menu.
 
 ### AR/VR mode
 
@@ -155,21 +161,6 @@ Labels can be added to individual physics objects from the collections info pane
 You can also save the added labels in a JSON file from the options of "Labels" Phoenix menu node and load them later.
 
 ![Phoenix labels](images/phoenix-labels.png "Phoenix labels")
-
-### Keyboard shortcuts
-
-| Shortcut | Action |
-| --- | --- |
-| `Shift + ←` / `Shift + →` | Previous / next event |
-| `Shift + S` | Toggle session recording |
-| `Shift + R` | Toggle auto-rotate |
-| `Shift + +` / `Shift + -` | Zoom in / out |
-| `Shift + V` | Switch perspective / orthographic view |
-| `Shift + C` | Toggle clipping |
-| `Shift + T` | Toggle dark / light theme |
-| `Shift + 1`–`9` | Switch to preset views |
-
-You can also view shortcuts inside the app via the **Shortcuts** button in the Phoenix menu.
 
 ### URL options
 
