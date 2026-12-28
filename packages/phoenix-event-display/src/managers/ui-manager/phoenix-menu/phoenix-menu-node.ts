@@ -399,6 +399,11 @@ export class PhoenixMenuNode {
             // version of Phoenix can group a config differently, or not at all.
             continue;
           }
+          // On an event change the state still has the functions of the
+          // previous event's configs, which act on the previous event's data.
+          if (typeof configState[prop] === 'function') {
+            continue;
+          }
           if (nodeConfig.type === 'rangeSlider') {
             if (
               prop === 'min' ||
