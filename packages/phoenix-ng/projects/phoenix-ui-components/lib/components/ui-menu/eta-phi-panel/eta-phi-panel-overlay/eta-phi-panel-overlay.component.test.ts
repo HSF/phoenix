@@ -151,4 +151,31 @@ describe('EtaPhiPanelOverlayComponent', () => {
     mouseAt('mousemove', -0.3, 0);
     expect((component as any).currentTooltip).toBe('Jet 1');
   });
+
+  it('should not hover or select overlays that are turned off', () => {
+    (component as any).markers = [
+      {
+        type: 'jet',
+        label: 'Jet 1',
+        uuid: 'jet1',
+        eta: 0,
+        phi: 0,
+        radius: 0.4,
+      },
+    ];
+    mockEventDisplay.lookAtObject.mockClear();
+
+    mouseAt('mousemove', 0, 0);
+    expect((component as any).currentTooltip).toBe('Jet 1');
+    mouseAt('click', 0, 0);
+    expect(mockEventDisplay.lookAtObject).toHaveBeenCalledWith('jet1');
+    mockEventDisplay.lookAtObject.mockClear();
+
+    component.toggleOverlays();
+
+    mouseAt('mousemove', 0, 0);
+    expect((component as any).currentTooltip).toBeNull();
+    mouseAt('click', 0, 0);
+    expect(mockEventDisplay.lookAtObject).not.toHaveBeenCalled();
+  });
 });

@@ -763,6 +763,7 @@ export class EtaPhiPanelOverlayComponent
   }
 
   private findMarkerAt(eta: number, phi: number): OverlayMarker | null {
+    if (!this.showOverlays) return null;
     // Hit radius in eta-phi space
     const hitR = 0.15;
     const hits = this.markers
