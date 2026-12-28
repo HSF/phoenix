@@ -220,7 +220,7 @@ export class SessionManager {
   public loadFromJsonText(text: string): SessionV1 {
     try {
       const session = decodeSessionFromJson(text);
-      this.attachPlayer(new SessionPlayer(this.host, session));
+      this.attachPlayer(new SessionPlayer(this.host, session), 'paused');
       return session;
     } catch (e) {
       this.state.update({ kind: 'error', message: errorMessage(e) });
@@ -310,10 +310,14 @@ export class SessionManager {
 
   /**
    * Replace any active player with a new one and wire its tick/complete
-   * callbacks into the reactive state. Transitions state to 'playing'.
+   * callbacks into the reactive state.
    * @param player The player to attach.
+   * @param initialKind Initial state kind ('playing' by default).
    */
-  private attachPlayer(player: SessionPlayer): void {
+  private attachPlayer(
+    player: SessionPlayer,
+    initialKind: 'playing' | 'paused' = 'playing',
+  ): void {
     this.stopPlaybackIfAny();
     this.player = player;
     this.tickUnsub = player.onTick((t) => {
@@ -324,7 +328,7 @@ export class SessionManager {
     this.completeUnsub = player.onComplete(() => {
       this.state.update({ kind: 'finished', player });
     });
-    this.state.update({ kind: 'playing', player, currentTime: 0 });
+    this.state.update({ kind: initialKind, player, currentTime: 0 });
   }
 
   /** Stop and detach the active player and its callbacks, if any. */
