@@ -51,6 +51,12 @@ function referenceWork(): number {
  * Cost of `reps` runs of `fn` in reference units: cheapest of `rounds` timings
  * of the workload over cheapest of the interleaved reference timings.
  *
+ * The reference is always timed at least `MIN_REF_ROUNDS` times, even when the
+ * workload is timed once (the negative controls). A single reference sample
+ * that a GC or a preemption lands on inflates the denominator and shrinks the
+ * ratio: CI once measured the batch control's reference at 15 ms (about 3 ms
+ * normally), which dragged a 174 ms regressed batch under its budget.
+ *
  * `reps` brings the workload up to the same millisecond scale as the reference.
  * A single call to these functions takes a fraction of the reference, and the
  * ratio of a 0.09 ms measurement to a 12 ms one is mostly timer noise: measured
@@ -63,10 +69,11 @@ function costInReferenceUnits(
 ): { ratio: number; ms: number; refMs: number } {
   let ms = Infinity;
   let refMs = Infinity;
-  for (let r = 0; r < rounds; r++) {
+  for (let r = 0; r < Math.max(rounds, MIN_REF_ROUNDS); r++) {
     let t0 = performance.now();
     if (referenceWork() === 0) throw new Error('reference optimised away');
     refMs = Math.min(refMs, performance.now() - t0);
+    if (r >= rounds) continue;
     t0 = performance.now();
     for (let i = 0; i < reps; i++) fn();
     ms = Math.min(ms, performance.now() - t0);
@@ -79,6 +86,9 @@ function costInReferenceUnits(
     refMs: Number(refMs.toFixed(3)),
   };
 }
+
+/** Fewest reference timings behind any ratio. */
+const MIN_REF_ROUNDS = 7;
 
 /** Verdict object, so a failure prints every number that produced it. */
 function budget(
@@ -320,17 +330,36 @@ describe('performance budgets: the NL layer never blocks the frame', () => {
     // Stands in for the caches being removed: the "warm" call gets a fresh
     // base and fresh words, so it pays cold work again. The same ratio check
     // must fail.
+    //
+    // The real check times its cold side ONCE (a question is only cold the
+    // first time) against the cheapest of several warm timings. A pause can
+    // only inflate that single cold sample, which pushes the real ratio DOWN,
+    // towards passing, so the real check does not flake. Here, though, it
+    // pushed the control's ratio below the line: a pause in the one cold
+    // sample made a cache-less "warm" call look twice as cheap, and the
+    // control failed on CI. Every call here is genuinely cold, so the cold
+    // side can be repeated too: the two sides alternate, so they sample the
+    // same stretch of runner load, and each takes the cheapest of its timings.
     let n = 0;
     const ask = () =>
       findKnowledge(
         `why do particle physicists histogram dijet mass qq${n++}zz`,
         [...KNOWLEDGE_BASE],
       );
-    const t0 = performance.now();
-    ask();
-    const cold = performance.now() - t0;
-    const warm = costInReferenceUnits(ask, 1).ms;
-    expect(warm / Math.max(cold, 0.01) < 0.5).toBe(false);
+    let cold = Infinity;
+    let warm = Infinity;
+    for (let r = 0; r < 7; r++) {
+      let t0 = performance.now();
+      ask();
+      cold = Math.min(cold, performance.now() - t0);
+      t0 = performance.now();
+      ask();
+      warm = Math.min(warm, performance.now() - t0);
+    }
+    const ratio = warm / Math.max(cold, 0.01);
+    expect({ cachesHelp: ratio < 0.5, warm, cold, ratio }).toEqual(
+      expect.objectContaining({ cachesHelp: false }),
+    );
   });
 
   it('repeated asking does not degrade (no per-call growth)', () => {
