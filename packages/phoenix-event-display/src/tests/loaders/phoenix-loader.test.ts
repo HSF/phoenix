@@ -1,10 +1,11 @@
 /**
  * @jest-environment jsdom
  */
-import { Group } from 'three';
+import { Group, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
 import { InfoLogger } from '../../helpers/info-logger';
 import { PhoenixLoader } from '../../loaders/phoenix-loader';
 import { ThreeManager } from '../../managers/three-manager/index';
+import { SceneManager } from '../../managers/three-manager/scene-manager';
 import { UIManager } from '../../managers/ui-manager/index';
 
 jest.mock('../../managers/three-manager/index');
@@ -133,6 +134,56 @@ describe('PhoenixLoader', () => {
     expect(
       phoenixLoader.addScaleOptions('configKey', 'configLabel', () => {}),
     ).toBeInstanceOf(Function);
+  });
+
+  it('should scale the length of calo cells without moving them', () => {
+    const infoLogger = new InfoLogger();
+    const threeManager = new ThreeManager(infoLogger);
+    const uiManager = new UIManager(threeManager);
+    const sceneManager = new SceneManager([]);
+    jest.spyOn(threeManager, 'getSceneManager').mockReturnValue(sceneManager);
+    jest
+      .spyOn(threeManager, 'addEventDataTypeGroup')
+      .mockImplementation((typeName) =>
+        sceneManager.addEventDataTypeGroup(typeName),
+      );
+    const addScaleOptions = jest.spyOn(phoenixLoader, 'addScaleOptions');
+
+    phoenixLoader.buildEventData(
+      {
+        CaloCells: {
+          cells: [{ energy: 1000, phi: 1, eta: 1, side: 20, length: 40 }],
+        },
+      } as any,
+      threeManager,
+      uiManager,
+      infoLogger,
+    );
+
+    const cells = sceneManager
+      .getObjectByName('CaloCells')
+      .getObjectByName('CaloCell') as InstancedMesh;
+    const getCell = () => {
+      const matrix = new Matrix4();
+      const position = new Vector3();
+      const scale = new Vector3();
+      cells.getMatrixAt(0, matrix);
+      cells.updateMatrix();
+      matrix
+        .premultiply(cells.matrix)
+        .decompose(position, new Quaternion(), scale);
+      return { position, scale };
+    };
+    const before = getCell();
+
+    const scaleCells = addScaleOptions.mock.calls.find(
+      ([key]) => key === 'caloCellsScale',
+    )[2];
+    scaleCells(2);
+
+    const after = getCell();
+    expect(after.position.distanceTo(before.position)).toBeCloseTo(0);
+    expect(after.scale.z).toBeCloseTo(80, 3);
   });
 
   it('should add label of event object to the labels object', () => {
