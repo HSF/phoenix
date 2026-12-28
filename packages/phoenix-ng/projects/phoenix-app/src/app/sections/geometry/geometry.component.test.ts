@@ -38,15 +38,27 @@ describe('GeometryComponent', () => {
     fixture.detectChanges();
   });
 
+  const originalClipboardDescriptor = Object.getOwnPropertyDescriptor(
+    navigator,
+    'clipboard',
+  );
+
+  afterEach(() => {
+    if (originalClipboardDescriptor) {
+      Object.defineProperty(navigator, 'clipboard', originalClipboardDescriptor);
+    } else {
+      delete (navigator as any).clipboard;
+    }
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
   it('should copy code using Clipboard API and notify', async () => {
-    const codeEl = document.createElement('div');
-    codeEl.id = 'geometryCode';
+    const codeEl: HTMLElement =
+      fixture.nativeElement.querySelector('#geometryCode');
     codeEl.textContent = 'const x = 1;';
-    document.body.appendChild(codeEl);
 
     const writeText = jest.fn(() => Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', {
@@ -58,24 +70,19 @@ describe('GeometryComponent', () => {
       'success',
     );
 
-    try {
-      await component.copyCode();
-      expect(writeText).toHaveBeenCalledWith('const x = 1;');
-      expect(notifySpy).toHaveBeenCalledWith('Code copied to clipboard');
-    } finally {
-      document.body.removeChild(codeEl);
-    }
+    await component.copyCode();
+    expect(writeText).toHaveBeenCalledWith('const x = 1;');
+    expect(notifySpy).toHaveBeenCalledWith('Code copied to clipboard');
   });
 
-  it('should fall back to execCommand when Clipboard API is unavailable', async () => {
-    const codeEl = document.createElement('div');
-    codeEl.id = 'geometryCode';
+  it('should fall back to execCommand when Clipboard API rejects', async () => {
+    const codeEl: HTMLElement =
+      fixture.nativeElement.querySelector('#geometryCode');
     codeEl.textContent = 'const y = 2;';
-    document.body.appendChild(codeEl);
 
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
-      value: undefined,
+      value: { writeText: jest.fn(() => Promise.reject(new Error('denied'))) },
     });
     const execSpy = jest.fn(() => true);
     document.execCommand = execSpy;
@@ -86,14 +93,26 @@ describe('GeometryComponent', () => {
       'success',
     );
 
-    try {
-      await component.copyCode();
-      expect(execSpy).toHaveBeenCalledWith('copy');
-      expect(appendSpy).toHaveBeenCalled();
-      expect(removeSpy).toHaveBeenCalled();
-      expect(notifySpy).toHaveBeenCalledWith('Code copied to clipboard');
-    } finally {
-      document.body.removeChild(codeEl);
-    }
+    await component.copyCode();
+    expect(execSpy).toHaveBeenCalledWith('copy');
+    expect(appendSpy).toHaveBeenCalled();
+    expect(removeSpy).toHaveBeenCalled();
+    expect(notifySpy).toHaveBeenCalledWith('Code copied to clipboard');
+  });
+
+  it('should show error notification when fallback copy returns false', async () => {
+    const codeEl: HTMLElement =
+      fixture.nativeElement.querySelector('#geometryCode');
+    codeEl.textContent = 'const z = 3;';
+
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: undefined,
+    });
+    document.execCommand = jest.fn(() => false);
+    const errorSpy = jest.spyOn(TestBed.inject(NotificationService), 'error');
+
+    await component.copyCode();
+    expect(errorSpy).toHaveBeenCalledWith('Failed to copy code');
   });
 });

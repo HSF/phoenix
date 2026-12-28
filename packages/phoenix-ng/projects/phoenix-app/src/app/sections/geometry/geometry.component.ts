@@ -66,17 +66,30 @@ export class GeometryComponent implements OnInit, OnDestroy {
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(code);
-      } else {
-        const inputElement = document.createElement('input');
-        document.body.appendChild(inputElement);
-        inputElement.value = code;
-        inputElement.select();
-        document.execCommand('copy');
-        document.body.removeChild(inputElement);
+        this.notificationService.success('Code copied to clipboard');
+        return;
       }
-      this.notificationService.success('Code copied to clipboard');
     } catch {
+      // Fall back to execCommand when Clipboard API is blocked or rejects.
+    }
+    if (this.legacyCopy(code)) {
+      this.notificationService.success('Code copied to clipboard');
+    } else {
       this.notificationService.error('Failed to copy code');
+    }
+  }
+
+  private legacyCopy(text: string): boolean {
+    const inputElement = document.createElement('input');
+    inputElement.value = text;
+    document.body.appendChild(inputElement);
+    try {
+      inputElement.select();
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      document.body.removeChild(inputElement);
     }
   }
 }
