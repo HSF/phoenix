@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EventDisplayService } from 'phoenix-ui-components';
+import {
+  EventDisplayService,
+  NotificationService,
+} from 'phoenix-ui-components';
 
 import { GeometryComponent } from './geometry.component';
 
@@ -39,19 +42,58 @@ describe('GeometryComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should copy code', () => {
-    const inputElement = document.createElement('input');
-    inputElement.value = 'test';
+  it('should copy code using Clipboard API and notify', async () => {
+    const codeEl = document.createElement('div');
+    codeEl.id = 'geometryCode';
+    codeEl.textContent = 'const x = 1;';
+    document.body.appendChild(codeEl);
 
-    jest.spyOn(document.body, 'appendChild');
-    jest.spyOn(document.body, 'removeChild');
+    const writeText = jest.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    const notifySpy = jest.spyOn(
+      TestBed.inject(NotificationService),
+      'success',
+    );
 
-    document.execCommand = jest.fn();
+    try {
+      await component.copyCode();
+      expect(writeText).toHaveBeenCalledWith('const x = 1;');
+      expect(notifySpy).toHaveBeenCalledWith('Code copied to clipboard');
+    } finally {
+      document.body.removeChild(codeEl);
+    }
+  });
 
-    component.copyCode();
+  it('should fall back to execCommand when Clipboard API is unavailable', async () => {
+    const codeEl = document.createElement('div');
+    codeEl.id = 'geometryCode';
+    codeEl.textContent = 'const y = 2;';
+    document.body.appendChild(codeEl);
 
-    expect(document.execCommand).toHaveBeenCalledWith('copy');
-    expect(document.body.appendChild).toHaveBeenCalledWith(inputElement);
-    expect(document.body.removeChild).toHaveBeenCalledWith(inputElement);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: undefined,
+    });
+    const execSpy = jest.fn(() => true);
+    document.execCommand = execSpy;
+    const appendSpy = jest.spyOn(document.body, 'appendChild');
+    const removeSpy = jest.spyOn(document.body, 'removeChild');
+    const notifySpy = jest.spyOn(
+      TestBed.inject(NotificationService),
+      'success',
+    );
+
+    try {
+      await component.copyCode();
+      expect(execSpy).toHaveBeenCalledWith('copy');
+      expect(appendSpy).toHaveBeenCalled();
+      expect(removeSpy).toHaveBeenCalled();
+      expect(notifySpy).toHaveBeenCalledWith('Code copied to clipboard');
+    } finally {
+      document.body.removeChild(codeEl);
+    }
   });
 });
