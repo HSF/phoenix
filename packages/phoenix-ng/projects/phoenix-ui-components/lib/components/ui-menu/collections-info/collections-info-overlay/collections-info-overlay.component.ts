@@ -181,6 +181,19 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
     this.hideInvisible = checked;
   }
 
+  get totalRowCount(): number {
+    return this.showingCollection?.length ?? 0;
+  }
+
+  get visibleRowCount(): number {
+    if (!this.showingCollection) {
+      return 0;
+    }
+    return this.showingCollection.filter(
+      (object: any) => !(object.isCut && this.hideInvisible),
+    ).length;
+  }
+
   formatValue(value: any): string {
     if (typeof value === 'number') {
       return Number.isInteger(value) ? String(value) : value.toFixed(2);
