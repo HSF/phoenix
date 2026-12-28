@@ -174,3 +174,211 @@ export function getAvailableColumns(summaries: EventSummary[]): string[] {
   }
   return [...reco, ...detector];
 }
+
+/** Criteria for filtering a list of {@link EventSummary} entries. */
+export interface EventSummaryFilter {
+  /** Case-insensitive substring matched against eventKey, eventNumber, or runNumber. */
+  query?: string;
+  /** Minimum total physics object count (inclusive). */
+  minObjects?: number;
+  /** Maximum total physics object count (inclusive). */
+  maxObjects?: number;
+  /** Minimum missing transverse energy in MeV (inclusive). */
+  minMet?: number;
+  /** Maximum missing transverse energy in MeV (inclusive). */
+  maxMet?: number;
+  /** Collection types that must have at least one object in the event. */
+  requiredTypes?: string[];
+}
+
+/**
+ * Filter event summaries by text query, object count bounds, MET bounds,
+ * and required collection types.
+ */
+export function filterEventSummaries(
+  summaries: EventSummary[],
+  filter: EventSummaryFilter = {},
+): EventSummary[] {
+  if (!Array.isArray(summaries)) {
+    return [];
+  }
+
+  const query = filter.query?.trim().toLowerCase() ?? '';
+  const hasMinObj =
+    filter.minObjects !== undefined && Number.isFinite(filter.minObjects);
+  const hasMaxObj =
+    filter.maxObjects !== undefined && Number.isFinite(filter.maxObjects);
+  const hasMinMet =
+    filter.minMet !== undefined && Number.isFinite(filter.minMet);
+  const hasMaxMet =
+    filter.maxMet !== undefined && Number.isFinite(filter.maxMet);
+  const required = filter.requiredTypes?.filter(Boolean) ?? [];
+
+  return summaries.filter((s) => {
+    if (query) {
+      const keyMatch = s.eventKey.toLowerCase().includes(query);
+      const evtMatch =
+        s.eventNumber !== undefined &&
+        String(s.eventNumber).toLowerCase().includes(query);
+      const runMatch =
+        s.runNumber !== undefined &&
+        String(s.runNumber).toLowerCase().includes(query);
+      if (!keyMatch && !evtMatch && !runMatch) return false;
+    }
+
+    if (hasMinObj && s.totalObjects < filter.minObjects!) return false;
+    if (hasMaxObj && s.totalObjects > filter.maxObjects!) return false;
+
+    if (hasMinMet && (!Number.isFinite(s.met) || s.met < filter.minMet!)) {
+      return false;
+    }
+    if (hasMaxMet && (!Number.isFinite(s.met) || s.met > filter.maxMet!)) {
+      return false;
+    }
+
+    for (const reqType of required) {
+      if ((s.collectionCounts[reqType] ?? 0) <= 0) {
+        return false;
+      }
+    }
+
+    return true;
+  });
+}
+
+/** Field name to sort {@link EventSummary} entries by (or a collection type name). */
+export type EventSummarySortField =
+  | 'eventKey'
+  | 'eventNumber'
+  | 'runNumber'
+  | 'totalObjects'
+  | 'met'
+  | (string & {});
+
+/**
+ * Return a new array of event summaries sorted by the given field.
+ * Missing or non-finite values always sort after valid values.
+ */
+export function sortEventSummaries(
+  summaries: EventSummary[],
+  field: EventSummarySortField,
+  direction: 'asc' | 'desc' = 'asc',
+): EventSummary[] {
+  if (!Array.isArray(summaries)) {
+    return [];
+  }
+  const dir = direction === 'desc' ? -1 : 1;
+
+  const getValue = (s: EventSummary): string | number | undefined => {
+    switch (field) {
+      case 'eventKey':
+        return s.eventKey;
+      case 'eventNumber':
+        return s.eventNumber;
+      case 'runNumber':
+        return s.runNumber;
+      case 'totalObjects':
+        return s.totalObjects;
+      case 'met':
+        return Number.isFinite(s.met) ? s.met : undefined;
+      default:
+        return s.collectionCounts[field] ?? 0;
+    }
+  };
+
+  return [...summaries].sort((a, b) => {
+    const va = getValue(a);
+    const vb = getValue(b);
+    const aMissing =
+      va === undefined || (typeof va === 'number' && !Number.isFinite(va));
+    const bMissing =
+      vb === undefined || (typeof vb === 'number' && !Number.isFinite(vb));
+    if (aMissing && bMissing) return 0;
+    if (aMissing) return 1;
+    if (bMissing) return -1;
+
+    if (typeof va === 'number' && typeof vb === 'number') {
+      return (va - vb) * dir;
+    }
+    const na = Number(va);
+    const nb = Number(vb);
+    if (Number.isFinite(na) && Number.isFinite(nb)) {
+      return (na - nb) * dir;
+    }
+    return String(va).localeCompare(String(vb)) * dir;
+  });
+}
+
+/** Aggregate statistics across a dataset of {@link EventSummary} entries. */
+export interface DatasetStats {
+  /** Number of events in the dataset. */
+  eventCount: number;
+  /** Sum of physics objects across all events. */
+  totalObjects: number;
+  /** Minimum object count per event (0 if empty). */
+  minObjects: number;
+  /** Maximum object count per event (0 if empty). */
+  maxObjects: number;
+  /** Mean object count per event (0 if empty). */
+  meanObjects: number;
+  /** Number of events with a finite MET value. */
+  metCount: number;
+  /** Minimum finite MET in MeV (NaN if no finite MET). */
+  minMet: number;
+  /** Maximum finite MET in MeV (NaN if no finite MET). */
+  maxMet: number;
+  /** Mean finite MET in MeV (NaN if no finite MET). */
+  meanMet: number;
+}
+
+/**
+ * Compute aggregate object-count and MET statistics across event summaries.
+ */
+export function computeDatasetStats(summaries: EventSummary[]): DatasetStats {
+  if (!Array.isArray(summaries) || summaries.length === 0) {
+    return {
+      eventCount: 0,
+      totalObjects: 0,
+      minObjects: 0,
+      maxObjects: 0,
+      meanObjects: 0,
+      metCount: 0,
+      minMet: NaN,
+      maxMet: NaN,
+      meanMet: NaN,
+    };
+  }
+
+  let totalObjects = 0;
+  let minObjects = Infinity;
+  let maxObjects = -Infinity;
+  let metCount = 0;
+  let sumMet = 0;
+  let minMet = Infinity;
+  let maxMet = -Infinity;
+
+  for (const s of summaries) {
+    totalObjects += s.totalObjects;
+    if (s.totalObjects < minObjects) minObjects = s.totalObjects;
+    if (s.totalObjects > maxObjects) maxObjects = s.totalObjects;
+
+    if (Number.isFinite(s.met)) {
+      metCount++;
+      sumMet += s.met;
+      if (s.met < minMet) minMet = s.met;
+      if (s.met > maxMet) maxMet = s.met;
+    }
+  }
+
+  return {
+    eventCount: summaries.length,
+    totalObjects,
+    minObjects,
+    maxObjects,
+    meanObjects: totalObjects / summaries.length,
+    metCount,
+    minMet: metCount > 0 ? minMet : NaN,
+    maxMet: metCount > 0 ? maxMet : NaN,
+    meanMet: metCount > 0 ? sumMet / metCount : NaN,
+  };
+}

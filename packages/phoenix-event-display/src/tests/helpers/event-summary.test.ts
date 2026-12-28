@@ -1,6 +1,9 @@
 import {
   buildEventSummaries,
+  computeDatasetStats,
+  filterEventSummaries,
   getAvailableColumns,
+  sortEventSummaries,
   summarizeEvent,
 } from '../../helpers/event-summary';
 import type {
@@ -194,6 +197,143 @@ describe('event-summary helpers', () => {
     it('should return no columns when there are no collections', () => {
       expect(getAvailableColumns([])).toEqual([]);
       expect(getAvailableColumns([summarizeEvent('empty', {})])).toEqual([]);
+    });
+  });
+
+  describe('filterEventSummaries', () => {
+    const sample = [
+      summarizeEvent('run100_evt1', {
+        'event number': 1,
+        'run number': 100,
+        Tracks: { Tracks: [{ pT: 10 }, { pT: 20 }] },
+        Jets: { AntiKt4: [{ eta: 0, phi: 0 }] },
+        MissingEnergy: { MET: [{ etx: 30, ety: 40 }] }, // met = 50
+      }),
+      summarizeEvent('run100_evt2', {
+        'event number': 2,
+        'run number': 100,
+        Tracks: { Tracks: [{ pT: 5 }] },
+      }),
+      summarizeEvent('run200_evt3', {
+        'event number': 3,
+        'run number': 200,
+        Jets: {
+          AntiKt4: [
+            { eta: 1, phi: 1 },
+            { eta: 2, phi: 2 },
+          ],
+        },
+        MissingEnergy: { MET: [{ etx: 0, ety: 120 }] }, // met = 120
+      }),
+    ];
+
+    it('should filter by text query across eventKey, eventNumber, and runNumber', () => {
+      expect(
+        filterEventSummaries(sample, { query: 'RUN200' }).map(
+          (s) => s.eventKey,
+        ),
+      ).toEqual(['run200_evt3']);
+      expect(
+        filterEventSummaries(sample, { query: '2' }).map((s) => s.eventKey),
+      ).toEqual(['run100_evt2', 'run200_evt3']);
+    });
+
+    it('should filter by object count and MET bounds, excluding NaN MET', () => {
+      expect(
+        filterEventSummaries(sample, { minObjects: 2, maxObjects: 3 }).map(
+          (s) => s.eventKey,
+        ),
+      ).toEqual(['run200_evt3']);
+      expect(
+        filterEventSummaries(sample, { minMet: 40, maxMet: 100 }).map(
+          (s) => s.eventKey,
+        ),
+      ).toEqual(['run100_evt1']);
+    });
+
+    it('should filter by requiredTypes and handle degenerate inputs', () => {
+      expect(
+        filterEventSummaries(sample, {
+          requiredTypes: ['Tracks', 'Jets'],
+        }).map((s) => s.eventKey),
+      ).toEqual(['run100_evt1']);
+      expect(filterEventSummaries(null as any, {})).toEqual([]);
+    });
+  });
+
+  describe('sortEventSummaries', () => {
+    const sample = [
+      summarizeEvent('b', {
+        'event number': 10,
+        Tracks: { Tracks: [{ pT: 1 }] },
+      }),
+      summarizeEvent('a', {
+        'event number': 2,
+        Tracks: { Tracks: [{ pT: 1 }, { pT: 2 }, { pT: 3 }] },
+        MissingEnergy: { MET: [{ etx: 6, ety: 8 }] }, // met = 10
+      }),
+      summarizeEvent('c', {
+        MissingEnergy: { MET: [{ etx: 3, ety: 4 }] }, // met = 5
+      }),
+    ];
+
+    it('should sort immutably and place missing/NaN values last', () => {
+      const byMet = sortEventSummaries(sample, 'met', 'desc');
+      expect(byMet.map((s) => s.eventKey)).toEqual(['a', 'c', 'b']);
+
+      const byEvtNum = sortEventSummaries(sample, 'eventNumber', 'asc');
+      expect(byEvtNum.map((s) => s.eventKey)).toEqual(['a', 'b', 'c']);
+
+      const byTracks = sortEventSummaries(sample, 'Tracks', 'desc');
+      expect(byTracks.map((s) => s.eventKey)).toEqual(['a', 'b', 'c']);
+      expect(sortEventSummaries(null as any, 'met')).toEqual([]);
+    });
+  });
+
+  describe('computeDatasetStats', () => {
+    it('should compute object and MET statistics ignoring NaN MET entries', () => {
+      const sample = [
+        summarizeEvent('e1', {
+          Tracks: { Tracks: [{ pT: 1 }] },
+          MissingEnergy: { MET: [{ etx: 30, ety: 40 }] }, // 50
+        }),
+        summarizeEvent('e2', {
+          Tracks: { Tracks: [{ pT: 1 }] },
+        }),
+        summarizeEvent('e3', {
+          Jets: {
+            AntiKt4: [
+              { eta: 0, phi: 0 },
+              { eta: 1, phi: 0 },
+            ],
+          },
+          MissingEnergy: { MET: [{ etx: 0, ety: 100 }] }, // 100
+        }),
+      ];
+
+      const stats = computeDatasetStats(sample);
+      expect(stats).toEqual({
+        eventCount: 3,
+        totalObjects: 6,
+        minObjects: 1,
+        maxObjects: 3,
+        meanObjects: 2,
+        metCount: 2,
+        minMet: 50,
+        maxMet: 100,
+        meanMet: 75,
+      });
+    });
+
+    it('should return safe defaults for empty or MET-less datasets', () => {
+      const empty = computeDatasetStats([]);
+      expect(empty.eventCount).toBe(0);
+      expect(empty.minMet).toBeNaN();
+
+      const noMet = computeDatasetStats([summarizeEvent('only', {})]);
+      expect(noMet.eventCount).toBe(1);
+      expect(noMet.metCount).toBe(0);
+      expect(noMet.meanMet).toBeNaN();
     });
   });
 });
