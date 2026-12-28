@@ -195,11 +195,18 @@ export class URLOptionsManager {
         return response;
       })
     ).text();
-    if (!this.configuration.eventDataLoader) {
-      this.configuration.eventDataLoader = new JiveXMLLoader();
+    // Only a JiveXMLLoader can parse the XML. With another loader (e.g. a
+    // PhoenixLoader), parse it with a new one and let the configured loader
+    // build the event, as for a zip file.
+    let loader: JiveXMLLoader;
+    if (this.configuration.eventDataLoader instanceof JiveXMLLoader) {
+      loader = this.configuration.eventDataLoader;
+    } else {
+      loader = new JiveXMLLoader();
+      if (!this.configuration.eventDataLoader) {
+        this.configuration.eventDataLoader = loader;
+      }
     }
-    // Parse the XML to extract events and their data
-    const loader = this.configuration.eventDataLoader as JiveXMLLoader;
     loader.process(fileData);
     const eventData = loader.getEventData();
     this.eventDisplay.buildEventDataFromJSON(eventData);
