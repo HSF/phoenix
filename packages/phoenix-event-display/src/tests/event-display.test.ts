@@ -51,7 +51,7 @@ describe('EventDisplay', () => {
     });
   });
 
-  describe('event navigation shortcuts', () => {
+  describe('keyboard shortcuts', () => {
     let display: any;
     let target: HTMLDivElement;
 
@@ -75,7 +75,7 @@ describe('EventDisplay', () => {
       target.remove();
     });
 
-    function pressShiftArrow(code: string) {
+    function pressShift(code: string) {
       const event = new KeyboardEvent('keydown', {
         code,
         shiftKey: true,
@@ -92,18 +92,35 @@ describe('EventDisplay', () => {
         // jsdom does not compute isContentEditable.
         Object.defineProperty(target, 'isContentEditable', { value: true });
 
-        expect(pressShiftArrow(code).defaultPrevented).toBe(false);
+        expect(pressShift(code).defaultPrevented).toBe(false);
         expect(display.previousEvent).not.toHaveBeenCalled();
         expect(display.nextEvent).not.toHaveBeenCalled();
       },
     );
 
+    it('leaves arrow keys to elements with a tabindex', () => {
+      target.tabIndex = 0;
+      expect(pressShift('ArrowRight').defaultPrevented).toBe(false);
+      expect(display.nextEvent).not.toHaveBeenCalled();
+    });
+
+    it('only toggles recording outside editable content', () => {
+      const toggleRecording = jest.fn();
+      display.getSessionManager = () => ({ toggleRecording });
+      expect(pressShift('KeyS').defaultPrevented).toBe(true);
+      expect(toggleRecording).toHaveBeenCalledTimes(1);
+
+      Object.defineProperty(target, 'isContentEditable', { value: true });
+      expect(pressShift('KeyS').defaultPrevented).toBe(false);
+      expect(toggleRecording).toHaveBeenCalledTimes(1);
+    });
+
     it('keeps both shortcuts active outside editable content', () => {
-      expect(pressShiftArrow('ArrowLeft').defaultPrevented).toBe(true);
+      expect(pressShift('ArrowLeft').defaultPrevented).toBe(true);
       expect(display.previousEvent).toHaveBeenCalledTimes(1);
       expect(display.nextEvent).not.toHaveBeenCalled();
 
-      expect(pressShiftArrow('ArrowRight').defaultPrevented).toBe(true);
+      expect(pressShift('ArrowRight').defaultPrevented).toBe(true);
       expect(display.nextEvent).toHaveBeenCalledTimes(1);
       expect(display.previousEvent).toHaveBeenCalledTimes(1);
     });

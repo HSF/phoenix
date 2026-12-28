@@ -30,6 +30,7 @@ import { SelectionManager } from './selection-manager';
 import { SceneManager, VisibilitySnapshot } from './scene-manager';
 import { AnimationsManager, type AnimationPreset } from './animations-manager';
 import { InfoLogger } from '../../helpers/info-logger';
+import { isEditableTarget } from '../../helpers/keyboard';
 import { EffectsManager } from './effects-manager';
 import { StateManager } from '../state-manager';
 import { LoadingManager } from '../loading-manager';
@@ -1501,11 +1502,7 @@ export class ThreeManager {
 
     // Store and add new keydown listener
     this.keydownHandler = (e: KeyboardEvent) => {
-      const isTyping = ['input', 'textarea'].includes(
-        (e.target as HTMLElement)?.tagName.toLowerCase(),
-      );
-
-      if (!isTyping && e.shiftKey) {
+      if (e.shiftKey && !isEditableTarget(e.target)) {
         switch (e.code) {
           case 'KeyR': // shift + "r"
             this.autoRotate(!this.controlsManager.getMainControls().autoRotate);

@@ -2,6 +2,7 @@ import { httpRequest, settings as jsrootSettings, openFile } from 'jsroot';
 import { build } from 'jsroot/geom';
 import { ActiveVariable } from './helpers/active-variable';
 import { InfoLogger } from './helpers/info-logger';
+import { isEditableTarget } from './helpers/keyboard';
 import { getLabelTitle } from './helpers/labels';
 import type { Configuration } from './lib/types/configuration';
 import { PhoenixLoader } from './loaders/phoenix-loader';
@@ -1238,16 +1239,10 @@ export class EventDisplay {
 
     // Shift+ArrowRight = next event, Shift+ArrowLeft = previous event
     this.eventNavKeydownHandler = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      const isTyping = ['input', 'textarea', 'select'].includes(
-        target?.tagName.toLowerCase(),
-      );
-      const hasFocusableContent = target?.hasAttribute('tabindex');
       if (
-        target?.isContentEditable ||
-        isTyping ||
-        hasFocusableContent ||
-        !e.shiftKey
+        !e.shiftKey ||
+        isEditableTarget(e.target) ||
+        (e.target instanceof Element && e.target.hasAttribute('tabindex'))
       ) {
         return;
       }
@@ -1269,13 +1264,8 @@ export class EventDisplay {
 
     // Shift+S = toggle session recording
     this.sessionRecordKeydownHandler = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      const isTyping = ['input', 'textarea', 'select'].includes(
-        target?.tagName.toLowerCase(),
-      );
-      if (isTyping) return;
       if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.code !== 'KeyS') return;
+      if (e.code !== 'KeyS' || isEditableTarget(e.target)) return;
 
       e.preventDefault();
       this.getSessionManager().toggleRecording();
