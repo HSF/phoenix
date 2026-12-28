@@ -16,19 +16,18 @@ export class FileLoaderService {
   async unzip(data: ArrayBuffer) {
     const archive = new JSZip();
     await archive.loadAsync(data);
-    let fileData = '';
-    let multiFile = false;
-    for (const filePath in archive.files) {
-      if (multiFile) {
-        console.error(
-          'Zip archive contains more than one file. Ignoring all but first',
-        );
-        break;
-      }
-      fileData = await archive.file(filePath).async('string');
-      multiFile = true;
+    // Folders are entries of the archive too (e.g. "events/" when the event
+    // file is stored in a folder), so only look at the files.
+    const files = Object.values(archive.files).filter((entry) => !entry.dir);
+    if (files.length === 0) {
+      throw new Error('Zip archive does not contain any file');
     }
-    return fileData;
+    if (files.length > 1) {
+      console.error(
+        'Zip archive contains more than one file. Ignoring all but first',
+      );
+    }
+    return files[0].async('string');
   }
 
   // returns whether an error was found
