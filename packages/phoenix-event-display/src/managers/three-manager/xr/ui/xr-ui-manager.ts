@@ -594,7 +594,11 @@ export class XRUIManager {
     const state = this.pointers.get(id);
     if (!state) return;
     (state.captured ?? state.hovered)?.pointerLeave();
-    state.cursor?.removeFromParent();
+    if (state.cursor) {
+      state.cursor.removeFromParent();
+      state.cursor.geometry.dispose();
+      (state.cursor.material as MeshBasicMaterial).dispose();
+    }
     this.pointers.delete(id);
   }
 

@@ -121,8 +121,12 @@ describe('XRUIManager', () => {
       expect(cursor.visible).toBe(true);
       expect(cursor.parent).toBe(ui.anchor);
 
+      const disposeGeometry = jest.spyOn(cursor.geometry, 'dispose');
+      const disposeMaterial = jest.spyOn(cursor.material, 'dispose');
       ui.removePointer(0);
       expect(cursor.parent).toBeNull();
+      expect(disposeGeometry).toHaveBeenCalled();
+      expect(disposeMaterial).toHaveBeenCalled();
     });
 
     it('should show and hide information about an object', () => {
