@@ -608,4 +608,44 @@ describe('URLOptionsManager', () => {
       expect(manager.getURLOptions().get('file')).toBe('my events.json');
     });
   });
+
+  describe('loadConfig error handling', () => {
+    it('catches failed config fetches, logs the error, and marks url_config loaded', async () => {
+      const infoAdd = jest.fn();
+      const itemLoaded = jest.fn();
+      const errorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
+      jest.spyOn(console, 'log').mockImplementation(() => {});
+      window.fetch = jest.fn().mockResolvedValue({
+        ok: false,
+        status: 404,
+        statusText: 'Not Found',
+        json: jest.fn(),
+      }) as any;
+
+      const display: any = {
+        getLoadingManager: () => ({
+          addLoadableItem: jest.fn(),
+          itemLoaded,
+          addLoadListenerWithCheck: jest.fn(),
+        }),
+        getInfoLogger: () => ({ add: infoAdd }),
+      };
+      const manager: any = new URLOptionsManager(display, { ...configuration });
+      manager.urlOptions = new URLSearchParams(
+        '?config=https://example.com/missing.json',
+      );
+
+      manager.applyEventOptions('', '');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(infoAdd).toHaveBeenCalledWith(
+        'Could not load the configuration file specified in URL.',
+        'Error',
+      );
+      expect(errorSpy).toHaveBeenCalled();
+      expect(itemLoaded).toHaveBeenCalledWith('url_config');
+    });
+  });
 });
