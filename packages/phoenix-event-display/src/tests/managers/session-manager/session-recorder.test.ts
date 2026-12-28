@@ -96,6 +96,23 @@ describe('SessionRecorder', () => {
     jest.useRealTimers();
   });
 
+  it('keeps the camera still until it moves again', () => {
+    jest.useFakeTimers();
+    const { host, setSample } = makeHost();
+    const rec = new SessionRecorder(host);
+    rec.start({ cameraSampleIntervalMs: 100 });
+    jest.advanceTimersByTime(1000);
+    setSample({ pos: [10, 0, 0], target: [0, 0, 0] });
+    jest.advanceTimersByTime(100);
+    const session = rec.stop();
+    expect(session.cameraSamples.map(({ t, pos }) => [t, pos[0]])).toEqual([
+      [0, 0],
+      [1000, 0],
+      [1100, 10],
+    ]);
+    jest.useRealTimers();
+  });
+
   it('updates duration as events arrive', () => {
     jest.useFakeTimers();
     const { host, emit } = makeHost();

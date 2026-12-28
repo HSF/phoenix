@@ -65,6 +65,8 @@ export class SessionRecorder {
   private _autoStopReason: 'cap-events' | 'cap-duration' | null = null;
   /** Most recent camera sample, used to skip identical consecutive samples. */
   private lastSample: CameraSample | null = null;
+  /** Time of the latest skipped sample, or null if the camera has just moved. */
+  private lastSampleHeldUntil: number | null = null;
   /** Callback for when a cap stops the recording. */
   private onAutoStop: (() => void) | undefined;
 
@@ -114,6 +116,7 @@ export class SessionRecorder {
     this.events = [];
     this.cameraSamples = [];
     this.lastSample = null;
+    this.lastSampleHeldUntil = null;
     this.source = options.source ?? {};
     this.onAutoStop = options.onAutoStop;
     this.createdAt = new Date().toISOString();
@@ -248,7 +251,17 @@ export class SessionRecorder {
         this.lastSample.target[0] === sample.target[0] &&
         this.lastSample.target[1] === sample.target[1] &&
         this.lastSample.target[2] === sample.target[2];
-      if (samePos && sameTarget) return;
+      if (samePos && sameTarget) {
+        this.lastSampleHeldUntil = elapsed;
+        return;
+      }
+      if (this.lastSampleHeldUntil !== null) {
+        // Mark the end of the pause, so replay does not drift through it
+        this.cameraSamples.push({
+          ...this.lastSample,
+          t: this.lastSampleHeldUntil,
+        });
+      }
     }
     const next: CameraSample = {
       t: elapsed,
@@ -257,5 +270,6 @@ export class SessionRecorder {
     };
     this.cameraSamples.push(next);
     this.lastSample = next;
+    this.lastSampleHeldUntil = null;
   }
 }
