@@ -179,6 +179,105 @@ export function invariantMass(momenta: FourMomentum[]): number {
   return m2 > 0 ? Math.sqrt(m2) : 0;
 }
 
+/** A pair of tagged particles and their combined invariant mass. */
+export interface InvariantMassPair {
+  /** The two tagged particles forming the pair. */
+  pair: [TaggedParticle, TaggedParticle];
+  /** Invariant mass of the pair in MeV. */
+  mass: number;
+}
+
+/**
+ * Compute all unique pairwise invariant masses from a list of tagged particles,
+ * sorted in descending order of mass. Useful for multi-lepton channels (e.g.
+ * identifying Z1 / Z2 candidates in 4-lepton Higgs decays).
+ * @param particles Tagged particles to pair.
+ * @param filterTag Optional tag id to restrict pairing to particles of one type.
+ */
+export function pairwiseInvariantMasses(
+  particles: TaggedParticle[],
+  filterTag?: string,
+): InvariantMassPair[] {
+  if (!Array.isArray(particles) || particles.length < 2) {
+    return [];
+  }
+
+  const pool = filterTag
+    ? particles.filter((p) => p?.tag === filterTag)
+    : particles;
+
+  const results: InvariantMassPair[] = [];
+  for (let i = 0; i < pool.length; i++) {
+    const p1 = pool[i];
+    if (!p1?.fourMomentum) continue;
+    for (let j = i + 1; j < pool.length; j++) {
+      const p2 = pool[j];
+      if (!p2?.fourMomentum) continue;
+      results.push({
+        pair: [p1, p2],
+        mass: invariantMass([p1.fourMomentum, p2.fourMomentum]),
+      });
+    }
+  }
+
+  return results.sort((a, b) => b.mass - a.mass);
+}
+
+/**
+ * Compute the transverse mass M_T (in MeV) of a particle and missing
+ * transverse energy vector (metX, metY):
+ * M_T² = 2 * p_T * E_T^miss - 2 * (px * metX + py * metY).
+ * @param momentum Particle 4-momentum in MeV.
+ * @param metX Missing transverse energy x-component in MeV.
+ * @param metY Missing transverse energy y-component in MeV.
+ */
+export function transverseMass(
+  momentum: FourMomentum,
+  metX: number,
+  metY: number,
+): number {
+  if (
+    !momentum ||
+    !Number.isFinite(momentum.px) ||
+    !Number.isFinite(momentum.py) ||
+    !Number.isFinite(metX) ||
+    !Number.isFinite(metY)
+  ) {
+    return 0;
+  }
+
+  const pt = Math.hypot(momentum.px, momentum.py);
+  const met = Math.hypot(metX, metY);
+  const mt2 = 2 * (pt * met - (momentum.px * metX + momentum.py * metY));
+  return mt2 > 0 ? Math.sqrt(mt2) : 0;
+}
+
+/**
+ * Compute the angular separation ΔR = sqrt(Δη² + Δφ²) between two objects,
+ * wrapping Δφ into [-π, π].
+ * @param p1 First object with eta and phi (radians).
+ * @param p2 Second object with eta and phi (radians).
+ */
+export function deltaR(
+  p1: { eta: number; phi: number },
+  p2: { eta: number; phi: number },
+): number {
+  if (
+    !p1 ||
+    !p2 ||
+    !Number.isFinite(p1.eta) ||
+    !Number.isFinite(p1.phi) ||
+    !Number.isFinite(p2.eta) ||
+    !Number.isFinite(p2.phi)
+  ) {
+    return NaN;
+  }
+
+  const dEta = p1.eta - p2.eta;
+  const dPhi = Math.atan2(Math.sin(p1.phi - p2.phi), Math.cos(p1.phi - p2.phi));
+  return Math.hypot(dEta, dPhi);
+}
+
 /**
  * Default event classifier for ATLAS Z-path masterclass.
  * Classifies events by electron/muon/photon counts.

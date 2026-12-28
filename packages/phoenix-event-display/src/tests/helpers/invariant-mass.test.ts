@@ -3,6 +3,10 @@ import {
   fourMomentumFromCluster,
   invariantMass,
   atlasClassifyEvent,
+  pairwiseInvariantMasses,
+  transverseMass,
+  deltaR,
+  type TaggedParticle,
 } from '../../helpers/invariant-mass';
 
 describe('invariant-mass', () => {
@@ -78,6 +82,90 @@ describe('invariant-mass', () => {
       expect(atlasClassifyEvent({ muon: 2 })).toBe('m');
       expect(atlasClassifyEvent({ electron: 2, muon: 2 })).toBe('2e2m');
       expect(atlasClassifyEvent({})).toBe('?');
+    });
+  });
+
+  describe('pairwiseInvariantMasses', () => {
+    const makeParticle = (
+      uuid: string,
+      tag: string,
+      pT: number,
+      eta: number,
+      phi: number,
+    ): TaggedParticle => ({
+      uuid,
+      tag,
+      pT,
+      eta,
+      phi,
+      fourMomentum: fourMomentumFromTrack({ pT, eta, phi }, 0.511)!,
+    });
+
+    it('should compute all unique pairs sorted descending by mass', () => {
+      const particles = [
+        makeParticle('1', 'electron', 45000, 0, 0),
+        makeParticle('2', 'electron', 45000, 0, Math.PI),
+        makeParticle('3', 'muon', 20000, 1.0, 0.5),
+      ];
+
+      const pairs = pairwiseInvariantMasses(particles);
+      expect(pairs).toHaveLength(3);
+      expect(pairs[0].mass).toBeGreaterThanOrEqual(pairs[1].mass);
+      expect(pairs[1].mass).toBeGreaterThanOrEqual(pairs[2].mass);
+      expect(pairs[0].mass).toBeCloseTo(90000, 0);
+    });
+
+    it('should filter by tag when filterTag is provided', () => {
+      const particles = [
+        makeParticle('1', 'electron', 45000, 0, 0),
+        makeParticle('2', 'electron', 45000, 0, Math.PI),
+        makeParticle('3', 'muon', 20000, 1.0, 0.5),
+      ];
+
+      const ePairs = pairwiseInvariantMasses(particles, 'electron');
+      expect(ePairs).toHaveLength(1);
+      expect(ePairs[0].pair.map((p) => p.uuid)).toEqual(['1', '2']);
+      expect(pairwiseInvariantMasses(particles, 'muon')).toEqual([]);
+    });
+
+    it('should return empty array for degenerate inputs', () => {
+      expect(pairwiseInvariantMasses([])).toEqual([]);
+      expect(pairwiseInvariantMasses(null as any)).toEqual([]);
+    });
+  });
+
+  describe('transverseMass', () => {
+    it('should compute W-like transverse mass for back-to-back lepton and MET', () => {
+      const lepton = fourMomentumFromTrack({ pT: 40000, eta: 1.2, phi: 0 }, 0)!;
+      // Back-to-back MET along -x: M_T = sqrt(2 * 40000 * 40000 * 2) = 80000
+      expect(transverseMass(lepton, -40000, 0)).toBeCloseTo(80000, 1);
+      // Collinear MET along +x: M_T = 0
+      expect(transverseMass(lepton, 40000, 0)).toBeCloseTo(0, 5);
+    });
+
+    it('should return 0 for invalid or non-finite inputs', () => {
+      expect(transverseMass(null as any, 100, 100)).toBe(0);
+      expect(transverseMass({ E: 100, px: NaN, py: 0, pz: 0 }, 100, 0)).toBe(0);
+      expect(
+        transverseMass({ E: 100, px: 100, py: 0, pz: 0 }, Infinity, 0),
+      ).toBe(0);
+    });
+  });
+
+  describe('deltaR', () => {
+    it('should compute deltaR with proper phi wrapping across +/-PI', () => {
+      expect(
+        deltaR({ eta: 0, phi: Math.PI - 0.1 }, { eta: 0, phi: -Math.PI + 0.1 }),
+      ).toBeCloseTo(0.2, 6);
+      expect(deltaR({ eta: 1.0, phi: 0 }, { eta: 4.0, phi: 4.0 })).toBeCloseTo(
+        Math.hypot(3.0, Math.atan2(Math.sin(-4.0), Math.cos(-4.0))),
+        6,
+      );
+    });
+
+    it('should return NaN for invalid or non-finite inputs', () => {
+      expect(deltaR(null as any, { eta: 0, phi: 0 })).toBeNaN();
+      expect(deltaR({ eta: NaN, phi: 0 }, { eta: 0, phi: 0 })).toBeNaN();
     });
   });
 });
