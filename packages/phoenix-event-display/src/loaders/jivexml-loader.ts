@@ -1068,10 +1068,10 @@ export class JiveXMLLoader extends PhoenixLoader {
 
         temp.push({
           // JiveXML writes these in GeV, the event summary expects MeV.
-          // `scale` keeps the drawn line the length it had in GeV.
+          // `displayScale` keeps the drawn line the length it had in GeV.
           etx: etx[i] * 1000,
           ety: ety[i] * 1000,
-          scale: 0.001,
+          displayScale: 0.001,
           // JiveXML's `et` is the scalar sum ET, not the MET magnitude, so it
           // travels as `sumEt`, converted like every other energy here.
           ...(Number.isFinite(sumEt[i]) ? { sumEt: sumEt[i] * 1000 } : {}),
