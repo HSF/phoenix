@@ -59,6 +59,59 @@ describe('JiveXMLLoader', () => {
     });
   });
 
+  describe('getMuons and getElectrons', () => {
+    const getLeptons = () => {
+      const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">
+        <Muon count="2" storeGateKey="SomeMuons">
+          <chi2>1.0 1.0</chi2>
+          <energy>20.0 20.0</energy>
+          <eta>0.5 0.5</eta>
+          <phi>1.0 1.0</phi>
+          <pt>10.0 10.0</pt>
+          <pdgId>13 -13</pdgId>
+        </Muon>
+        <Electron count="2" storeGateKey="SomeElectrons">
+          <author>1 1</author>
+          <energy>20.0 20.0</energy>
+          <eta>0.5 0.5</eta>
+          <phi>1.0 1.0</phi>
+          <pt>10.0 10.0</pt>
+          <pdgId>11 -11</pdgId>
+        </Electron>
+      </Event>`;
+
+      const loader = new JiveXMLLoader();
+      loader.process(xml);
+      const eventData = loader.getEventData();
+      return {
+        muons: eventData.Muons.SomeMuons,
+        electrons: eventData.Electrons.SomeElectrons,
+      };
+    };
+
+    it('should give negative muons and electrons a negative charge sign', () => {
+      const { muons, electrons } = getLeptons();
+
+      // mu- is +13 and e- is +11 in the PDG convention used by JiveXML
+      expect(Math.sign(muons[0].pdgId)).toBe(-1);
+      expect(Math.sign(electrons[0].pdgId)).toBe(-1);
+    });
+
+    it('should give positive muons and electrons a positive charge sign', () => {
+      const { muons, electrons } = getLeptons();
+
+      expect(Math.sign(muons[1].pdgId)).toBe(1);
+      expect(Math.sign(electrons[1].pdgId)).toBe(1);
+    });
+
+    it('should keep the magnitude of the PDG code', () => {
+      const { muons, electrons } = getLeptons();
+
+      expect(Math.abs(muons[0].pdgId)).toBe(13);
+      expect(Math.abs(electrons[0].pdgId)).toBe(11);
+    });
+  });
+
   describe('getTracks without chi2 and numDoF', () => {
     it('should keep the default chi2 and dof of every track', () => {
       // Some JiveXML collections carry no chi2 or numDoF arrays at all.
@@ -256,11 +309,116 @@ describe('JiveXMLLoader', () => {
 
       expect(cells['TILE']).toHaveLength(2);
       expect(cells['TILE'][0].eta).toBeCloseTo(0.1);
-      expect(cells['TILE'][1].energy).toBeCloseTo(2.5);
+      expect(cells['TILE'][1].energy).toBeCloseTo(2500);
     });
 
     it('should still read the LAr cells', () => {
       expect(getCaloCells()['LAr']).toHaveLength(1);
+    });
+  });
+
+  describe('compound object energies', () => {
+    const getEventData = () => {
+      const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">
+        <Electron count="1" storeGateKey="Electrons">
+          <author>egamma</author>
+          <energy>50.0</energy>
+          <eta>1.5</eta>
+          <phi>0.8</phi>
+          <pt>5.0</pt>
+          <pdgId>11</pdgId>
+        </Electron>
+        <Muon count="1" storeGateKey="Muons">
+          <chi2>1.0</chi2>
+          <energy>60.0</energy>
+          <eta>2.5</eta>
+          <phi>-2.4</phi>
+          <pt>15.0</pt>
+          <pdgId>13</pdgId>
+        </Muon>
+        <Photon count="1" storeGateKey="Photons">
+          <author>author4</author>
+          <energy>80.0</energy>
+          <eta>-0.46</eta>
+          <phi>-0.75</phi>
+          <pt>22.0</pt>
+        </Photon>
+      </Event>`;
+
+      const loader = new JiveXMLLoader();
+      loader.process(xml);
+      return loader.getEventData();
+    };
+
+    it('should convert electron, muon and photon energies from GeV to MeV', () => {
+      const eventData = getEventData();
+
+      // JiveXML writes these energies in GeV, like pt and the jet and cluster
+      // energies, which the loader already converts.
+      expect(eventData.Electrons.Electrons[0].energy).toBeCloseTo(50000);
+      expect(eventData.Muons.Muons[0].energy).toBeCloseTo(60000);
+      expect(eventData.Photons.Photons[0].energy).toBeCloseTo(80000);
+    });
+
+    it('should keep the energy and the pt of a compound object in the same units', () => {
+      const photon = getEventData().Photons.Photons[0];
+
+      // The fixture stores energy 80 and pt 22; both are converted to MeV,
+      // so their ratio is unchanged.
+      expect(photon.pt).toBeCloseTo(22000);
+      expect(photon.energy / photon.pt).toBeCloseTo(80000 / 22000);
+    });
+
+    it('should draw a photon cluster whose depth scales with its energy', () => {
+      const photon = getEventData().Photons.Photons[0];
+      const cluster: any = PhoenixObjects.getCluster({
+        energy: photon.energy,
+        phi: photon.phi,
+        eta: photon.eta,
+      });
+
+      // The cluster depth is energy * 0.03, so 80 GeV gives 2400 mm. In GeV
+      // the depth would be 2.4 mm and the 40 mm minimum width would win.
+      expect(cluster.geometry.parameters.depth).toBeCloseTo(
+        photon.energy * 0.03,
+      );
+      expect(cluster.geometry.parameters.depth).toBeGreaterThan(40);
+    });
+  });
+
+  describe('whitespace and boundary handling', () => {
+    it('should parse arrays with multiple spaces, tabs, and newlines without inserting zeros', () => {
+      const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">
+        <Track count="2" storeGateKey="SomeTracks">
+          <chi2></chi2>
+          <numDoF></numDoF>
+          <pt>  10.0   \t  20.0
+          </pt>
+          <d0>0.1   0.2</d0>
+          <z0>1.0\t\t2.0</z0>
+          <phi0>0.5   1.0</phi0>
+          <cotTheta>1.0   -1.0</cotTheta>
+        </Track>
+      </Event>`;
+
+      const loader = new JiveXMLLoader();
+      loader.process(xml);
+      const tracks = loader.getEventData().Tracks.SomeTracks;
+
+      expect(tracks).toHaveLength(2);
+      expect(tracks[0].pT).toBeCloseTo(10000);
+      expect(tracks[1].pT).toBeCloseTo(20000);
+      expect(tracks[0].chi2).toBe(0);
+      expect(tracks[0].dof).toBe(0);
+    });
+
+    it('should return undefined when Event element is missing or data is empty', () => {
+      const loader = new JiveXMLLoader();
+      loader.process('<InvalidXml></InvalidXml>');
+      expect(loader.getEventData()).toBeUndefined();
+
+      loader.process('');
+      expect(loader.getEventData()).toBeUndefined();
     });
   });
 });

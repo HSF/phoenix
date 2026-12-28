@@ -10,6 +10,7 @@ import { Cut } from '../../lib/models/cut.model';
 import { SceneManager } from '../three-manager/scene-manager';
 import { StateManager } from '../../managers/state-manager';
 import { loadFile, saveFile } from '../../helpers/file';
+import { isEditableTarget } from '../../helpers/keyboard';
 import { DatGUIMenuUI } from './dat-gui-ui';
 import { PhoenixMenuUI } from './phoenix-menu/phoenix-menu-ui';
 import {
@@ -415,6 +416,20 @@ export class UIManager {
   }
 
   /**
+   * Toggle the clipping of detector geometry. Turning it on clips away half of
+   * the geometry. This goes through the state manager, so that the clipping
+   * menu and the saved state follow.
+   */
+  private toggleClipping() {
+    const clipping = !this.stateManager.clippingEnabled.value;
+    if (clipping) {
+      this.rotateStartAngleClipping(0);
+      this.rotateOpeningAngleClipping(180);
+    }
+    this.setClipping(clipping);
+  }
+
+  /**
    * Detect the current theme and set it.
    */
   public detectColorScheme() {
@@ -621,14 +636,13 @@ export class UIManager {
 
     // Store and add new keydown listener
     this.keydownHandler = (e: KeyboardEvent) => {
-      const isTyping = ['input', 'textarea'].includes(
-        (e.target as HTMLElement)?.tagName.toLowerCase(),
-      );
-
-      if (!isTyping && e.shiftKey) {
+      if (e.shiftKey && !isEditableTarget(e.target)) {
         switch (e.code) {
           case 'KeyT': // shift + "t"
             this.setDarkTheme(!this.getDarkTheme());
+            break;
+          case 'KeyC': // shift + "c"
+            this.toggleClipping();
             break;
         }
 

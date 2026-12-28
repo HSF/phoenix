@@ -391,6 +391,49 @@ describe('PhoenixMenuNode', () => {
       expect(group.children[1].toggleState).toBe(false);
     });
 
+    it('should restore the children of a node which was off when its state was saved', () => {
+      const build = () => {
+        const root = new PhoenixMenuNode('Event Data', undefined, jest.fn());
+        const group = root.addChild('Hits', jest.fn());
+        group.addChild('Pixel', jest.fn());
+        group.addChild('SCT', jest.fn());
+        return root;
+      };
+      const saved = build();
+      saved.children[0].children[1].toggleSelfAndDescendants(false); // SCT off
+      saved.toggleSelfAndDescendants(false); // and all of Event Data off
+
+      // The menu is built again for every event, and given the saved state.
+      const loaded = build();
+      loaded.loadStateFromJSON(savedState(saved));
+      const [pixel, sct] = loaded.children[0].children;
+      expect(pixel.toggleState).toBe(false);
+
+      loaded.toggleSelfAndDescendants(true);
+
+      expect(loaded.children[0].toggleState).toBe(true);
+      expect(pixel.toggleState).toBe(true);
+      expect(pixel.onToggle).toHaveBeenLastCalledWith(true);
+      expect(sct.toggleState).toBe(false);
+      expect(sct.onToggle).toHaveBeenLastCalledWith(false);
+    });
+
+    it('should restore children which were added while their node was off', () => {
+      const root = new PhoenixMenuNode('Event Data', undefined, jest.fn());
+      const group = root.addChild('Hits', jest.fn());
+      group.toggleSelfAndDescendants(false);
+      // The next event has a collection the saved state knows nothing about.
+      const pixel = group.addChild('Pixel', jest.fn());
+
+      root.toggleSelfAndDescendants(false);
+      root.toggleSelfAndDescendants(true);
+      expect(group.toggleState).toBe(false);
+      group.toggleSelfAndDescendants(true);
+
+      expect(pixel.toggleState).toBe(true);
+      expect(pixel.onToggle).toHaveBeenLastCalledWith(true);
+    });
+
     it('should save a toggle state for every node', () => {
       const group = eventDataGroup();
       group.loadStateFromJSON({ name: 'Hits', toggleState: false });

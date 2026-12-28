@@ -127,6 +127,24 @@ describe('EffectsManager', () => {
     });
   });
 
+  describe('setHighlightOverlay', () => {
+    it('should keep the highlight of one owner when another removes its own', () => {
+      const selected = createMesh();
+      const selectedInXR = createMesh();
+      effectsManager.setHighlightOverlay(selected);
+      effectsManager.setHighlightOverlay(selectedInXR, 'xr');
+      expect(selected.children).toHaveLength(1);
+      expect(selectedInXR.children).toHaveLength(1);
+
+      effectsManager.setHighlightOverlay(null, 'xr');
+      expect(selected.children).toHaveLength(1);
+      expect(selectedInXR.children).toHaveLength(0);
+
+      effectsManager.clearAllSelections();
+      expect(selected.children).toHaveLength(0);
+    });
+  });
+
   describe('state transitions', () => {
     it('should start with no selected objects', () => {
       expect(

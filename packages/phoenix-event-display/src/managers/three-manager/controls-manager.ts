@@ -121,6 +121,13 @@ export class ControlsManager {
 
     // Store and add new resize listener
     this.resizeHandler = () => {
+      if (
+        !rendererElement ||
+        rendererElement.offsetWidth <= 0 ||
+        rendererElement.offsetHeight <= 0
+      ) {
+        return;
+      }
       const mainCamera = this.getMainCamera() as any;
       if (mainCamera instanceof OrthographicCamera) {
         const ratio =
@@ -235,22 +242,19 @@ export class ControlsManager {
     cameraClass: typeof PerspectiveCamera | typeof OrthographicCamera,
     domElement: HTMLElement,
   ): Camera {
+    const width = domElement?.offsetWidth || 1;
+    const height = domElement?.offsetHeight || 1;
     if (cameraClass === OrthographicCamera) {
       return new OrthographicCamera(
-        domElement.offsetWidth / -2,
-        domElement.offsetWidth / 2,
-        domElement.offsetHeight / 2,
-        domElement.offsetHeight / -2,
+        width / -2,
+        width / 2,
+        height / 2,
+        height / -2,
         10,
         100000,
       );
     } else if (cameraClass === PerspectiveCamera) {
-      return new PerspectiveCamera(
-        75,
-        domElement.offsetWidth / domElement.offsetHeight,
-        10,
-        100000,
-      );
+      return new PerspectiveCamera(75, width / height, 10, 100000);
     }
   }
 
@@ -273,7 +277,9 @@ export class ControlsManager {
       | typeof OrthographicCamera = input instanceof OrbitControls
       ? this.returnReverseType(input.object as Camera)
       : PerspectiveCamera,
-    Iaspect: number = overridden.width / overridden.height,
+    Iaspect: number = overridden?.height > 0
+      ? overridden.width / overridden.height
+      : 1,
   ): OrbitControls {
     const oldCamera =
       input instanceof OrbitControls ? (input.object as Camera) : null;

@@ -80,7 +80,8 @@ export class PhoenixObjects {
       }
       if (track.d0 == null) {
         if (d_xy > 0) {
-          track.d0 = (p0[0] * dy - p0[1] * dx) / d_xy;
+          // Same sign as in dparams: the perigee is (-d0 sin(phi), d0 cos(phi))
+          track.d0 = (p0[1] * dx - p0[0] * dy) / d_xy;
         } else {
           track.d0 = Math.sqrt(p0[0] * p0[0] + p0[1] * p0[1]);
         }
@@ -618,6 +619,21 @@ export class PhoenixObjects {
     defaultZ: number = 3600,
     energyScaling: number = 0.03,
   ): Object3D {
+    const position = PhoenixObjects.getCaloPosition(
+      clusterParams,
+      defaultRadius,
+      defaultZ,
+    );
+
+    // Skip clusters with NaN positions before allocating the cube geometry/material
+    if (
+      !isFinite(position.x) ||
+      !isFinite(position.y) ||
+      !isFinite(position.z)
+    ) {
+      return new Group();
+    }
+
     const clusterLength =
       clusterParams.energy * energyScaling * (clusterParams.displayScale ?? 1);
     const clusterWidth = clusterParams.side ?? 40;
@@ -628,22 +644,8 @@ export class PhoenixObjects {
       clusterWidth,
       clusterLength,
     );
-    const position = PhoenixObjects.getCaloPosition(
-      clusterParams,
-      defaultRadius,
-      defaultZ,
-    );
 
     cube.position.copy(position);
-
-    // Skip clusters with NaN positions to avoid THREE.js warnings
-    if (
-      !isFinite(position.x) ||
-      !isFinite(position.y) ||
-      !isFinite(position.z)
-    ) {
-      return new Group();
-    }
 
     cube.lookAt(new Vector3(0, 0, 0));
     cube.userData = Object.assign({}, clusterParams);
@@ -777,20 +779,13 @@ export class PhoenixObjects {
     const defaultSide = 30;
     const defaultLength = 30;
 
-    // geometry
-    const cube = PhoenixObjects.getCaloCube(
-      caloCellParams,
-      defaultSide,
-      defaultLength,
-    );
     const position = PhoenixObjects.getCaloPosition(
       caloCellParams,
       defaultRadius,
       defaultZ,
     );
-    cube.position.copy(position);
 
-    // Skip cells with NaN positions to avoid THREE.js warnings
+    // Skip cells with NaN positions before allocating the cube geometry/material
     if (
       !isFinite(position.x) ||
       !isFinite(position.y) ||
@@ -798,6 +793,14 @@ export class PhoenixObjects {
     ) {
       return new Group();
     }
+
+    // geometry
+    const cube = PhoenixObjects.getCaloCube(
+      caloCellParams,
+      defaultSide,
+      defaultLength,
+    );
+    cube.position.copy(position);
 
     if (!caloCellParams.radius && !caloCellParams.z) {
       cube.lookAt(new Vector3(0, 0, 0));
@@ -920,16 +923,20 @@ export class PhoenixObjects {
    * @returns Geometry.
    */
   public static getPlanarCaloCells(caloCells: any[]): Object3D {
+    if (!Array.isArray(caloCells) || caloCells.length === 0) {
+      return new Object3D();
+    }
+
     const geoms = [];
     for (const caloCell of caloCells) {
-      const position = caloCell.pos;
-      if (!position) {
+      const position = caloCell?.pos;
+      const plane = caloCell?.plane;
+      if (!position || !plane) {
         continue;
       }
 
       const length = caloCell.energy * 0.22;
       const size = caloCell.cellSize;
-      const plane = caloCell.plane;
 
       // geometry
       const geometry = new BoxGeometry(size, size, length);
@@ -943,14 +950,22 @@ export class PhoenixObjects {
       geoms.push(geometry);
     }
 
+    if (geoms.length === 0) {
+      return new Object3D();
+    }
+
     const material = new MeshPhongMaterial({
-      color: caloCells[0].color ?? EVENT_DATA_TYPE_COLORS.PlanarCaloCells,
+      color: caloCells[0]?.color ?? EVENT_DATA_TYPE_COLORS.PlanarCaloCells,
     });
 
     const mergedGeometry = BufferGeometryUtils.mergeGeometries(geoms);
     // Dispose intermediate geometries to free GPU memory
     for (const geom of geoms) {
       geom.dispose();
+    }
+    if (!mergedGeometry) {
+      material.dispose();
+      return new Object3D();
     }
 
     const outerBox = new Mesh(mergedGeometry, material);

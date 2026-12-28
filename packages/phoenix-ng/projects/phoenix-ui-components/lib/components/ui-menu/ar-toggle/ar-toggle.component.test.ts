@@ -48,10 +48,10 @@ describe('ArToggleComponent', () => {
   it('should toggle AR from OFF to ON and vice-versa', () => {
     expect(component.arActive).toBeFalsy();
 
-    component.toggleAr(true);
+    component.toggleAr();
     expect(component.arActive).toBeTruthy();
 
-    component.toggleAr(false);
+    component.toggleAr();
     expect(component.arActive).toBeFalsy();
   });
 
@@ -61,7 +61,7 @@ describe('ArToggleComponent', () => {
         onSessionError(new Error('AR session failed')),
     );
 
-    component.toggleAr(true);
+    component.toggleAr();
 
     expect(component.arActive).toBe(false);
     expect(mockNotificationService.error).toHaveBeenCalledWith(

@@ -74,8 +74,8 @@ export class EffectsManager {
   private selectedObjectsSet: Set<Mesh> = new Set();
   /** Color of the selection outline and of the highlight overlays. */
   private selectionColor: number = 0xffcc44; // bright amber
-  /** Overlays painted over the highlighted object. */
-  private highlightOverlays: (Mesh | Line)[] = [];
+  /** Overlays painted over the highlighted objects, by what highlights them. */
+  private highlightOverlays = new Map<string, (Mesh | Line)[]>();
   /** OutlinePass for selection silhouette (lazy-initialized on first select) */
   private selectionOutlinePass: OutlinePass | null = null;
 
@@ -317,13 +317,19 @@ export class EffectsManager {
    * Paint an object in the selection color, on top of everything else.
    * Used for tracks, which are too thin for the outline to be visible.
    * @param object The object to be painted, or null to only remove the previous one.
+   * @param owner What highlights the object. Each owner has one highlighted
+   * object, and leaves those of the others alone.
    */
-  public setHighlightOverlay(object: Object3D | null) {
-    for (const overlay of this.highlightOverlays) {
+  public setHighlightOverlay(
+    object: Object3D | null,
+    owner: string = 'selection',
+  ) {
+    for (const overlay of this.highlightOverlays.get(owner) ?? []) {
       overlay.removeFromParent();
       (overlay.material as MeshBasicMaterial | LineBasicMaterial).dispose();
     }
-    this.highlightOverlays = [];
+    const overlays: (Mesh | Line)[] = [];
+    this.highlightOverlays.set(owner, overlays);
 
     const parts: (Mesh | Line)[] = [];
     object?.traverse((child) => {
@@ -346,7 +352,7 @@ export class EffectsManager {
       // The object below should be the one found when hovering or clicking
       overlay.raycast = () => {};
       part.add(overlay);
-      this.highlightOverlays.push(overlay);
+      overlays.push(overlay);
     }
   }
 
@@ -369,7 +375,12 @@ export class EffectsManager {
    * @param object The mesh object to hover outline, or null to clear.
    */
   public setHoverOutline(object: Mesh | null) {
-    this.currentState = object ? EffectsState.HOVERED : EffectsState.DEFAULT;
+    this.currentState =
+      this.selectedObjectsSet.size > 0
+        ? EffectsState.SELECTED
+        : object
+          ? EffectsState.HOVERED
+          : EffectsState.DEFAULT;
     // Clear existing hover outline
     if (this.hoverOutline) {
       this.hoverOutline.removeFromParent();

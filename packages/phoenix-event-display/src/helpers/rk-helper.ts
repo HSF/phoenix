@@ -89,6 +89,17 @@ export class RKHelper {
       inbounds,
     );
 
+    // The steps of a nearly straight track are up to 1 m long, so the last one
+    // can end far out of bounds. End the track where it crosses the limit.
+    const end = traj[traj.length - 1].pos;
+    const inside = (traj[traj.length - 2]?.pos ?? startPos).clone();
+    if (!inbounds(end) && inbounds(inside)) {
+      for (let i = 0; i < 20; i++) {
+        const middle = inside.clone().lerp(end, 0.5);
+        (inbounds(middle) ? inside : end).copy(middle);
+      }
+    }
+
     const extrapolatedPos = traj.map((val) => [
       val.pos.x,
       val.pos.y,

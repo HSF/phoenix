@@ -1,3 +1,4 @@
+import JSZip from 'jszip';
 import { FileLoaderService } from './file-loader.service';
 import { EventDisplayService } from './event-display.service';
 
@@ -46,6 +47,36 @@ describe.skip('FileLoaderService', () => {
     service.reloadLastEvents(mockEventDisplay);
     expect(mockFileLoaderService.loadEvent).toHaveBeenCalledWith(
       'https://example.com/event_data/test.xml',
+    );
+  });
+});
+
+describe('FileLoaderService.unzip', () => {
+  const service = new FileLoaderService();
+  const eventJSON = '{"event":{}}';
+
+  const zipOf = (build: (zip: JSZip) => void) => {
+    const zip = new JSZip();
+    build(zip);
+    return zip.generateAsync({ type: 'arraybuffer' });
+  };
+
+  it('should read the file of an archive', async () => {
+    const data = await zipOf((zip) => zip.file('event.json', eventJSON));
+    await expect(service.unzip(data)).resolves.toBe(eventJSON);
+  });
+
+  it('should read a file stored in a folder', async () => {
+    const data = await zipOf((zip) =>
+      zip.folder('events').file('event.json', eventJSON),
+    );
+    await expect(service.unzip(data)).resolves.toBe(eventJSON);
+  });
+
+  it('should reject an archive without any file', async () => {
+    const data = await zipOf((zip) => zip.folder('events'));
+    await expect(service.unzip(data)).rejects.toThrow(
+      'Zip archive does not contain any file',
     );
   });
 });

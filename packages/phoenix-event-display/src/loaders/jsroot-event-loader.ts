@@ -36,30 +36,55 @@ export class JSRootEventLoader extends PhoenixLoader {
     objects: string[],
     onEventData: (eventData: any) => void,
   ) {
-    openFile(this.rootFileURL).then((file: any) => {
-      let i = 0;
-      for (const objectName of objects) {
-        file.readObject(objectName).then((object: any) => {
-          i++;
-          if (object) {
-            this.processItemsList(object);
+    this.fileEventData = {
+      Hits: {},
+      Tracks: {},
+      Jets: {},
+      CaloClusters: {},
+    };
+
+    if (!objects || objects.length === 0) {
+      onEventData({
+        Hits: undefined,
+        Tracks: undefined,
+        Jets: undefined,
+        CaloClusters: undefined,
+      });
+      return;
+    }
+
+    openFile(this.rootFileURL)
+      .then((file: any) =>
+        Promise.all(
+          objects.map((objectName) =>
+            file
+              .readObject(objectName)
+              .then((object: any) => {
+                if (object) {
+                  this.processItemsList(object);
+                }
+              })
+              .catch((error: any) => {
+                console.error(
+                  `Error reading JSROOT object "${objectName}":`,
+                  error,
+                );
+              }),
+          ),
+        ),
+      )
+      .then(() => {
+        for (const objectType of ['Hits', 'Tracks', 'Jets', 'CaloClusters']) {
+          if (Object.keys(this.fileEventData[objectType]).length === 0) {
+            this.fileEventData[objectType] = undefined;
           }
-          if (i === objects.length) {
-            for (const objectType of [
-              'Hits',
-              'Tracks',
-              'Jets',
-              'CaloClusters',
-            ]) {
-              if (Object.keys(this.fileEventData[objectType]).length === 0) {
-                this.fileEventData[objectType] = undefined;
-              }
-            }
-            onEventData(this.fileEventData);
-          }
-        });
-      }
-    });
+        }
+        onEventData(this.fileEventData);
+      })
+      .catch((error: any) => {
+        console.error('Error opening JSROOT file:', error);
+        onEventData(undefined);
+      });
   }
 
   /**
@@ -128,7 +153,7 @@ export class JSRootEventLoader extends PhoenixLoader {
 
     const npoints = Math.round(track.fNpoints / 4);
     const positions = [];
-    for (let k = 0; k < npoints - 1; ++k) {
+    for (let k = 0; k < npoints; ++k) {
       positions.push([
         track.fPoints[k * 4],
         track.fPoints[k * 4 + 1],
@@ -151,7 +176,7 @@ export class JSRootEventLoader extends PhoenixLoader {
 
     const trackObj: { [key: string]: any } = {};
     const positions = [];
-    for (let i = 0; i < track.fN - 1; i++) {
+    for (let i = 0; i < track.fN; i++) {
       positions.push([
         track.fP[i * 3],
         track.fP[i * 3 + 1],

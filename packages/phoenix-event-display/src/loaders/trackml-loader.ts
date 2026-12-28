@@ -98,6 +98,36 @@ export class TrackmlLoader extends PhoenixLoader {
   }
 
   /**
+   * Order track points along the particle's path. Truth hits are listed by
+   * hit_id, which follows the detector volumes rather than the trajectory.
+   * Starting at the vertex, repeatedly take the nearest remaining point, which
+   * also follows low momentum tracks that curl back towards the vertex.
+   * @param points Track points, with the vertex first.
+   * @returns The points in order along the path.
+   */
+  private orderAlongPath(points: number[][]): number[][] {
+    const [vertex, ...remaining] = points;
+    const ordered = [vertex];
+    const distanceSq = (a: number[], b: number[]) =>
+      (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+
+    while (remaining.length) {
+      const last = ordered[ordered.length - 1];
+      let nearest = 0;
+      for (let i = 1; i < remaining.length; i++) {
+        if (
+          distanceSq(last, remaining[i]) < distanceSq(last, remaining[nearest])
+        ) {
+          nearest = i;
+        }
+      }
+      ordered.push(...remaining.splice(nearest, 1));
+    }
+
+    return ordered;
+  }
+
+  /**
    * Get structured event data from the processed Hits, Truth data and Particles.
    * @param eventNum Event number.
    */
@@ -170,6 +200,10 @@ export class TrackmlLoader extends PhoenixLoader {
             'Processed ' + (100 * i) / truthEntries.length + '% of event data.';
         }
       }
+    }
+
+    for (const particle of eventData.Tracks.Particles) {
+      particle.pos = this.orderAlongPath(particle.pos);
     }
 
     let numParticleStubs = 0;

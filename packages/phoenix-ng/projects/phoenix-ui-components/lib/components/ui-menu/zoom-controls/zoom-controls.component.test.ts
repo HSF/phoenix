@@ -64,4 +64,19 @@ describe('ZoomControlsComponent', () => {
     component.clearZoom();
     expect((component as any).zoomTime).toEqual(200);
   });
+
+  it('should not leave orphaned zoom timers when zoomIn is called repeatedly', () => {
+    jest.useFakeTimers();
+    try {
+      component.zoomIn(true);
+      component.zoomIn(true);
+      expect(mockEventDisplayService.zoomTo).toHaveBeenCalledTimes(2);
+
+      component.clearZoom();
+      jest.advanceTimersByTime(1000);
+      expect(mockEventDisplayService.zoomTo).toHaveBeenCalledTimes(2);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });

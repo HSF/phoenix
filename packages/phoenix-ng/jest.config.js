@@ -31,7 +31,7 @@ module.exports = {
     `/node_modules/(?!.*\\.m?js$|${esModules.join('|')})`,
   ],
 
-  testRegex: '(/__test__/.*|(\\.|/)(component.test))\\.(j|t)sx?$',
+  testRegex: '(/__test__/.*|(\\.|/)(component|service)\\.test)\\.(j|t)sx?$',
 
   verbose: true,
 
@@ -44,10 +44,4 @@ module.exports = {
     '!<rootDir>/projects/phoenix-ui-components/lib/(environments/**/*.ts|test.ts)',
     '!<rootDir>/projects/phoenix-app/cypress/**/*.ts',
   ],
-
-  globals: {
-    'ts-jest': {
-      isolatedModules: true,
-    },
-  },
 };

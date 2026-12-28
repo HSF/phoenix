@@ -14,6 +14,12 @@ export * from './managers/three-manager/selection-manager';
 export * from './managers/three-manager/xr/xr-manager';
 export * from './managers/three-manager/xr/vr-manager';
 export * from './managers/three-manager/xr/ar-manager';
+export * from './managers/three-manager/xr/ui/xr-canvas-panel';
+export * from './managers/three-manager/xr/ui/xr-menu-panel';
+export * from './managers/three-manager/xr/ui/xr-toolbar-panel';
+export * from './managers/three-manager/xr/ui/xr-info-panel';
+export * from './managers/three-manager/xr/ui/xr-ui-manager';
+export * from './managers/three-manager/xr/ui/xr-ui-dom-pointer';
 
 // UI
 export * from './managers/ui-manager/index';
@@ -60,3 +66,4 @@ export * from './managers/state-manager';
 export * from './managers/loading-manager';
 export * from './managers/url-options-manager';
 export * from './managers/session-manager';
+export * from './managers/command-registry';

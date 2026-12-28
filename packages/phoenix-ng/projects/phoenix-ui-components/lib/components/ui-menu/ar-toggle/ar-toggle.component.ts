@@ -29,9 +29,7 @@ export class ArToggleComponent {
       .catch((err: any) => console.warn('Error in AR', err));
   }
 
-  toggleAr(enableDomOverlay: boolean = true) {
-    ARManager.enableDomOverlay = enableDomOverlay;
-
+  toggleAr() {
     // If toggling AR on
     if (!this.arActive) {
       // Set before initXR so a failure callback can always reset it

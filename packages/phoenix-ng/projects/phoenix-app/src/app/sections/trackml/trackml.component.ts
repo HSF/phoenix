@@ -1,4 +1,5 @@
 import { Component, type OnInit, type OnDestroy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { EventDisplayService } from 'phoenix-ui-components';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import {
@@ -34,6 +35,7 @@ export class TrackmlComponent implements OnInit, OnDestroy {
 
   /** Prevents callbacks on destroyed component */
   private isDestroyed = false;
+  private subscriptions: Subscription[] = [];
 
   constructor(
     private eventDisplay: EventDisplayService,
@@ -42,6 +44,8 @@ export class TrackmlComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.isDestroyed = true;
+    this.subscriptions.forEach((sub) => sub.unsubscribe());
+    this.subscriptions = [];
   }
 
   ngOnInit() {
@@ -110,17 +114,30 @@ export class TrackmlComponent implements OnInit, OnDestroy {
   }
 
   private loadTrackMLData() {
-    this.http.get(this.hitsFile, this.httpOptions).subscribe((resHits: any) => {
-      this.loadHits(resHits);
+    this.subscriptions.push(
       this.http
-        .get(this.particlesFile, this.httpOptions)
-        .subscribe((resParticles: any) => {
-          this.loadParticles(resParticles);
-          this.http
-            .get(this.truthFile, this.httpOptions)
-            .subscribe((resTruth: any) => this.loadTruth(resTruth));
-        });
-    });
+        .get(this.hitsFile, this.httpOptions)
+        .subscribe((resHits: any) => {
+          if (this.isDestroyed) return;
+          this.loadHits(resHits);
+          this.subscriptions.push(
+            this.http
+              .get(this.particlesFile, this.httpOptions)
+              .subscribe((resParticles: any) => {
+                if (this.isDestroyed) return;
+                this.loadParticles(resParticles);
+                this.subscriptions.push(
+                  this.http
+                    .get(this.truthFile, this.httpOptions)
+                    .subscribe((resTruth: any) => {
+                      if (this.isDestroyed) return;
+                      this.loadTruth(resTruth);
+                    }),
+                );
+              }),
+          );
+        }),
+    );
   }
 
   private loadHits(res: any) {
@@ -145,6 +162,9 @@ export class TrackmlComponent implements OnInit, OnDestroy {
   }
 
   private finishConversion() {
+    if (this.isDestroyed) {
+      return;
+    }
     if (this.filesProcessed === this.numFiles) {
       const eventData = this.trackMLLoader.getEventData('TrackMLEvent');
       this.eventDisplay.buildEventDataFromJSON(eventData);

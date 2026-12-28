@@ -16,6 +16,8 @@ export class SSModeComponent implements OnInit, OnDestroy {
   ssMode: boolean = false;
   /** Pending timer that defers attaching the document listeners. */
   private ssTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  /** Whether the last fullscreen request didn't start fullscreen. */
+  private fullscreenFailed: boolean = false;
 
   private onFullscreenChange = () => {
     if (!document.fullscreenElement && this.ssMode) {
@@ -37,7 +39,7 @@ export class SSModeComponent implements OnInit, OnDestroy {
         document.addEventListener('click', this.onDocumentClick);
         document.addEventListener('touchstart', this.onDocumentClick);
       }, 1);
-      document.documentElement.requestFullscreen?.();
+      this.enterFullscreen();
     } else {
       this.clearSSTimeout();
       document.removeEventListener('click', this.onDocumentClick);
@@ -53,8 +55,24 @@ export class SSModeComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Request fullscreen, and remember if it didn't start. The API is missing on
+   * iPhone Safari, and the request is refused in some iframes.
+   */
+  private enterFullscreen() {
+    this.fullscreenFailed = !document.documentElement.requestFullscreen;
+    document.documentElement.requestFullscreen?.()?.catch(() => {
+      this.fullscreenFailed = true;
+    });
+  }
+
   private onDocumentClick = () => {
-    document.exitFullscreen?.();
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.();
+    } else if (this.fullscreenFailed) {
+      // No fullscreenchange event will follow, so leave screenshot mode here.
+      this.toggleSSMode();
+    }
   };
 
   /**

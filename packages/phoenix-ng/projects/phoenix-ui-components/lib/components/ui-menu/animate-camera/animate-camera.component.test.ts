@@ -53,6 +53,21 @@ describe('AnimateCameraComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should update animationPresetsKeys when animationPresets input changes', () => {
+    const customPresets = {
+      'Custom Preset': {
+        positions: [{ position: [1, 2, 3], duration: 1000 }],
+        animateEventAfterInterval: 1000,
+        collisionDuration: 2000,
+      },
+    };
+
+    component.animationPresets = customPresets;
+
+    expect(component.animationPresets).toBe(customPresets);
+    expect(component.animationPresetsKeys).toEqual(['Custom Preset']);
+  });
+
   it('should start animation on toggle', () => {
     expect(component.isAnimating).toBe(false);
 
@@ -111,6 +126,31 @@ describe('AnimateCameraComponent', () => {
 
       // The animation started, so the dialog stays up until it finishes.
       expect(close).not.toHaveBeenCalled();
+      fixture.destroy();
+      jest.useRealTimers();
+    });
+
+    it('should clear progress interval, stop recorder, and close dialog on ngOnDestroy', () => {
+      jest.useFakeTimers();
+      const close = jest.fn();
+      const dialog = TestBed.inject(MatDialog);
+      jest.spyOn(dialog, 'open').mockReturnValue({ close } as any);
+
+      const canvas = document.createElement('canvas');
+      (canvas as any).captureStream = jest.fn().mockReturnValue({});
+      (mockEventDisplay as any).getRendererManager = jest
+        .fn()
+        .mockReturnValue({ getMainRenderer: () => ({ domElement: canvas }) });
+
+      const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
+      component.isAnimating = false;
+      component.downloadAnimation();
+
+      expect(close).not.toHaveBeenCalled();
+      component.ngOnDestroy();
+
+      expect(clearIntervalSpy).toHaveBeenCalled();
+      expect(close).toHaveBeenCalled();
       jest.useRealTimers();
     });
   });

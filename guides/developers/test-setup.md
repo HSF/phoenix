@@ -57,20 +57,25 @@ To learn more about Jest and related documentation, we recommend you check out t
 
 While writing end-to-end tests, we make sure to follow these practices:
 
-1. We utilized visual (screenshot) testing a lot in each experiment with a minimum of 1 screenshot covering each experiment except in the case of `CMSComponent` where we have multiple screenshots to test the different user-specific scenarios. 
-2. We make sure that we are taking screenshots only if something changes on the event display as it is rendered on a canvas and we can't really assert anything otherwise. We can also check if the expected elements exist (not all but only 2-3 elements) in the DOM.
+1. Each event display has a test that it loads its detector and an event. The user-specific scenarios are tested on `/cms`.
+2. We check what is on the canvas through the three.js scene and not with screenshots, because the rendered image depends on the machine. `cy.scene()` gives the scene, and `countVisible` and `cameraPosition` in [support/scene.ts](https://github.com/HSF/phoenix/blob/main/packages/phoenix-ng/projects/phoenix-app/cypress/support/scene.ts) help to check what is shown and from where.
 3. We avoid using common classes like `.btn-primary` to access an element as it may change in the future if someone introduces a new button and the test will immediately break. We should either find a more suitable selector that will not change or add `data-testid` attribute to elements so that they can be queried in tests individually.
 4. Most of the tests inside the `CMSComponent` are written while thinking about the most common workflows that a user will go through while browsing the Phoenix app.
-5. We make sure to run and debug the e2e tests locally in the browser provided by Cypress (via `cy.open`) as it helps us to know the reason of failure in a better way. 
-6. Both in the case of unit tests and the e2e tests, we avoid using timeouts as much as possible. We use `cy.wait` only when we are sure that the element will be rendered in the DOM after a certain time.
+5. We make sure to run and debug the e2e tests locally in the browser provided by Cypress (via `yarn e2e:open`) as it helps us to know the reason of failure in a better way. 
+6. Both in the case of unit tests and the e2e tests, we avoid using timeouts as much as possible. Cypress retries an assertion in `should` until it passes, so there is usually no need for `cy.wait`.
 
 ### End-to-End Test Syntax in Cypress Example
 
-```
-describe('CMSComponent', () => {
-  it('should render the CMS component', () => {
-    cy.visit('/cms');
-    cy.get('[data-testid="cms-component"]').should('be.visible');
+```ts
+import { countVisible } from '../support/scene';
+
+describe('CMS', () => {
+  it('should show an event', () => {
+    // Opens the page and waits until everything is loaded
+    cy.visitDisplay('/cms');
+    cy.scene().should((scene) => {
+      expect(countVisible(scene, 'EventData')).to.be.greaterThan(0);
+    });
   });
 });
 ```
@@ -87,6 +92,12 @@ Ideally you test locally before pushing a PR. You can do this with e.g:
 yarn test:ci
 ```
 (please note you will need to have `jest` installed locally for this to work)
+
+The end-to-end tests need a running app. Start it with `yarn start`, and then run this in `packages/phoenix-ng`:
+```
+yarn e2e
+```
+Use `yarn e2e:open` to run and debug them in the Cypress app. The `/cms` tests need an internet connection because the CMS geometry is loaded from `root.cern`.
 
 # Fixing problems
 If you see issues, either in the CI or from your local tests (see above), then follow these tips to help solve the problems.

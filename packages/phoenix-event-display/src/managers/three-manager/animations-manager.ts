@@ -236,9 +236,11 @@ export class AnimationsManager {
             (updatedScale: { x: number; y: number; z: number }) => {
               const previousScale = eventObject.scale.x;
               eventObject.scale.setScalar(updatedScale.x);
-              eventObject.position
-                .divideScalar(previousScale)
-                .multiplyScalar(updatedScale.x);
+              if (previousScale !== 0) {
+                eventObject.position
+                  .divideScalar(previousScale)
+                  .multiplyScalar(updatedScale.x);
+              }
             },
           );
           allTweens.push(scaleTween);
@@ -249,9 +251,13 @@ export class AnimationsManager {
             new Vector3(0, 0, 0),
           );
 
+          if (!hasPosition && !eventObject.geometry?.boundingSphere) {
+            eventObject.geometry?.computeBoundingSphere?.();
+          }
           let position = hasPosition
             ? eventObject.position
-            : eventObject.geometry.boundingSphere.center;
+            : (eventObject.geometry?.boundingSphere?.center ??
+              eventObject.position);
 
           // Remember whether the object was visible before the animation
           // hid it. Objects filtered out by a cut are already invisible, and
@@ -460,7 +466,12 @@ export class AnimationsManager {
 
     const particles = [particle1, particle2];
 
-    this.scene.add(...particles);
+    // The event data is scaled down in XR, and the particles have to be too
+    const holder = new Group();
+    const eventData = this.scene.getObjectByName(SceneManager.EVENT_DATA_ID);
+    if (eventData) holder.scale.copy(eventData.scale);
+    holder.add(...particles);
+    this.scene.add(holder);
 
     const particleTweens = [];
 
@@ -487,7 +498,7 @@ export class AnimationsManager {
     }
 
     particleTweens[0].onComplete(() => {
-      this.scene.remove(...particles);
+      this.scene.remove(holder);
       onEnd?.();
     });
   }

@@ -24,10 +24,10 @@ export class VPToggleComponent {
     ]) {
       sceneManager
         .getObjectByName('VP > Left > ' + item)
-        .position.setComponent(0, pos);
+        ?.position.setComponent(0, pos);
       sceneManager
         .getObjectByName('VP > Right > ' + item)
-        .position.setComponent(0, -pos);
+        ?.position.setComponent(0, -pos);
     }
   }
 

@@ -20,6 +20,10 @@ export const phoenixURLOptions = {
   replay: '',
   /** Remote URL pointing at a `.phnxreplay` JSON file (#883). */
   session: '',
+  /** Show the user interface of VR and AR in the normal view, to try it out. */
+  xrPreview: false,
+  /** Start the user interface of VR and AR in kiosk mode, with only a few buttons on the ground. */
+  xrKiosk: false,
 };
 
 /**
@@ -73,6 +77,20 @@ export class URLOptionsManager {
     this.applyHideWidgetsOptions();
     this.applyEmbedOption();
     this.applySessionReplayOption();
+    this.applyXRPreviewOption();
+  }
+
+  /**
+   * Show the user interface of VR and AR in the normal view if asked for
+   * through the URL.
+   */
+  public applyXRPreviewOption() {
+    if (this.urlOptions.get('xrKiosk') === 'true') {
+      this.eventDisplay.getXRUIManager().setKiosk(true);
+    }
+    if (this.urlOptions.get('xrPreview') === 'true') {
+      this.eventDisplay.setXRUIPreview(true);
+    }
   }
 
   /**
@@ -130,7 +148,14 @@ export class URLOptionsManager {
       if (this.urlOptions.get('config')) {
         this.eventDisplay.getLoadingManager().addLoadableItem('url_config');
         fetch(this.urlOptions.get('config') ?? '')
-          .then((res) => res.json())
+          .then((res) => {
+            if (!res.ok) {
+              throw new Error(
+                `Bad response from server (${res.status} ${res.statusText})`,
+              );
+            }
+            return res.json();
+          })
           .then((jsonState) => {
             console.log(
               'Applying configuration ',
@@ -139,6 +164,18 @@ export class URLOptionsManager {
             );
             const stateManager = new StateManager();
             stateManager.loadStateFromJSON(jsonState);
+          })
+          .catch((error) => {
+            this.eventDisplay
+              .getInfoLogger()
+              .add(
+                'Could not load the configuration file specified in URL.',
+                'Error',
+              );
+            console.error(
+              'Could not load the configuration file specified in URL.',
+              error,
+            );
           })
           .finally(() => {
             this.eventDisplay.getLoadingManager().itemLoaded('url_config');
@@ -195,11 +232,18 @@ export class URLOptionsManager {
         return response;
       })
     ).text();
-    if (!this.configuration.eventDataLoader) {
-      this.configuration.eventDataLoader = new JiveXMLLoader();
+    // Only a JiveXMLLoader can parse the XML. With another loader (e.g. a
+    // PhoenixLoader), parse it with a new one and let the configured loader
+    // build the event, as for a zip file.
+    let loader: JiveXMLLoader;
+    if (this.configuration.eventDataLoader instanceof JiveXMLLoader) {
+      loader = this.configuration.eventDataLoader;
+    } else {
+      loader = new JiveXMLLoader();
+      if (!this.configuration.eventDataLoader) {
+        this.configuration.eventDataLoader = loader;
+      }
     }
-    // Parse the XML to extract events and their data
-    const loader = this.configuration.eventDataLoader as JiveXMLLoader;
     loader.process(fileData);
     const eventData = loader.getEventData();
     this.eventDisplay.buildEventDataFromJSON(eventData);
@@ -239,7 +283,10 @@ export class URLOptionsManager {
 
     const applyState = async () => {
       try {
-        const binary = atob(stateParam);
+        // URLSearchParams decodes literal '+' in query strings and Angular
+        // hash-routed fragments into spaces; restore '+' before Base64 decoding.
+        const normalizedState = stateParam.replace(/ /g, '+');
+        const binary = atob(normalizedState);
         const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
         // Decompress the deflate-compressed state
         const stream = new Blob([bytes])
@@ -272,6 +319,7 @@ export class URLOptionsManager {
         'uiMenu', // UI menu
         'experimentInfo', // Experiment info
         'phoenixMenu', // Phoenix menu
+        'shortcutsButton', // Button for the keyboard shortcuts
         'statsElement', // Stats at the bottom left
         'gui', // dat.GUI menu
       ],
@@ -291,6 +339,7 @@ export class URLOptionsManager {
           'uiMenu', // UI menu
           'experimentInfo', // Experiment info
           'phoenixMenu', // Phoenix menu
+          'shortcutsButton', // Button for the keyboard shortcuts
           'statsElement', // Stats at the bottom left
           'gui', // dat.GUI menu
         ],

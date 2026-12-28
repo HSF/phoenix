@@ -213,6 +213,13 @@ export interface MissingEnergyParams {
   ety: number;
   /** Scale applied to the rendered line length. Defaults to 1. */
   displayScale?: number;
+  /**
+   * Scalar sum ET, in MeV. This is the sum of the transverse energies, not the
+   * MET magnitude, so it is much larger than `Math.hypot(etx, ety)`. Anything
+   * showing a MET value has to compute it from `etx` and `ety`, never read it
+   * from here.
+   */
+  sumEt?: number;
   /** Color for rendering. */
   color?: string | number;
   /** UUID assigned after object creation. Set internally. */

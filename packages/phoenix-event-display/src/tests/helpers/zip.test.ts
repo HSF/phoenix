@@ -15,6 +15,17 @@ describe('Zip Helper', () => {
     expect(contents['test.json']).toBe('{"event": 1}');
   });
 
+  it('should skip directory entries when reading a zip file', async () => {
+    const zip = new JSZip();
+    zip.folder('events');
+    zip.file('events/test.json', '{"event": 1}');
+    const blob = await zip.generateAsync({ type: 'arraybuffer' });
+
+    const contents = await readZipFile(blob);
+    expect(contents['events/']).toBeUndefined();
+    expect(contents['events/test.json']).toBe('{"event": 1}');
+  });
+
   it('should extract and parse JSON events from zip', async () => {
     const zip = new JSZip();
     zip.file('event1.json', '{"Event1": {"Tracks": {}}}');

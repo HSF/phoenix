@@ -14,6 +14,9 @@ export const readZipFile = async (file: File | ArrayBuffer) => {
 
   await archive.loadAsync(file);
   for (const filePath in archive.files) {
+    if (archive.files[filePath].dir) {
+      continue;
+    }
     const fileData =
       (await archive.file(filePath)?.async('string')) ?? 'Unable to read file';
     filesWithData[filePath] = fileData;

@@ -71,4 +71,12 @@ describe('ObjectSelectionComponent', () => {
     //  verify interaction with EventDisplayService
     expect(mockEventDisplay.enableSelecting).toHaveBeenCalledWith(true);
   });
+
+  it('should destroy overlayWindow and dispose overlayRef on ngOnDestroy', () => {
+    const overlayRef = (component as any).overlayRef;
+    component.ngOnDestroy();
+
+    expect(component.overlayWindow.destroy).toHaveBeenCalled();
+    expect(overlayRef.dispose).toHaveBeenCalled();
+  });
 });

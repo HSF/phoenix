@@ -5,6 +5,9 @@ import {
   TextDecoder as NodeTextDecoder,
   TextEncoder as NodeTextEncoder,
 } from 'node:util';
+import { Blob as NodeBlob } from 'node:buffer';
+import { DecompressionStream as NodeDecompressionStream } from 'node:stream/web';
+import { deflateSync } from 'node:zlib';
 
 // jsdom in this runtime lacks TextEncoder/TextDecoder, which the streamed
 // remote-session reader uses. Patch from Node; not shipped to runtime code.
@@ -19,7 +22,10 @@ beforeAll(() => {
 
 import { EventDisplay } from '../../event-display';
 import { URLOptionsManager } from '../../managers/url-options-manager';
+import { StateManager } from '../../managers/state-manager';
 import { Configuration } from '../../lib/types/configuration';
+import { PhoenixLoader } from '../../loaders/phoenix-loader';
+import { JiveXMLLoader } from '../../loaders/jivexml-loader';
 
 jest.mock('../../event-display', () => {
   return {
@@ -88,6 +94,7 @@ describe('URLOptionsManager', () => {
         'uiMenu',
         'experimentInfo',
         'phoenixMenu',
+        'shortcutsButton',
         'statsElement',
         'gui',
       ],
@@ -109,6 +116,7 @@ describe('URLOptionsManager', () => {
         'uiMenu',
         'experimentInfo',
         'phoenixMenu',
+        'shortcutsButton',
         'statsElement',
         'gui',
       ],
@@ -118,6 +126,31 @@ describe('URLOptionsManager', () => {
     expect(urlOptionsManagerPrivate.hideIdsWithURLOption).toHaveBeenCalledWith(
       hideWidgetsOptions,
     );
+  });
+
+  it('should preview the XR user interface if "xrPreview" option from the URL is true', () => {
+    const setXRUIPreview = jest.fn();
+    eventDisplay.setXRUIPreview = setXRUIPreview;
+
+    urlOptionsManager.applyXRPreviewOption();
+    expect(setXRUIPreview).not.toHaveBeenCalled();
+
+    urlOptionsManagerPrivate.urlOptions.set('xrPreview', 'true');
+    urlOptionsManager.applyXRPreviewOption();
+    expect(setXRUIPreview).toHaveBeenCalledWith(true);
+  });
+
+  it('should start the XR user interface in kiosk mode if "xrKiosk" option from the URL is true', () => {
+    const setKiosk = jest.fn();
+    eventDisplay.setXRUIPreview = jest.fn();
+    eventDisplay.getXRUIManager = () => ({ setKiosk }) as any;
+
+    urlOptionsManager.applyXRPreviewOption();
+    expect(setKiosk).not.toHaveBeenCalled();
+
+    urlOptionsManagerPrivate.urlOptions.set('xrKiosk', 'true');
+    urlOptionsManager.applyXRPreviewOption();
+    expect(setKiosk).toHaveBeenCalledWith(true);
   });
 
   it('should get options from URL set through query parameters', () => {
@@ -333,6 +366,71 @@ describe('URLOptionsManager', () => {
       );
     });
   });
+
+  describe('handleJiveXMLEvent', () => {
+    const jiveXML =
+      '<?xml version="1.0"?><Event eventNumber="42" runNumber="7"></Event>';
+
+    /** Build a manager for a configuration and record the built event. */
+    const setUpManager = (config: Configuration) => {
+      const buildEventDataFromJSON = jest.fn();
+      const display: any = { buildEventDataFromJSON };
+      window.fetch = jest.fn().mockResolvedValue({
+        status: 200,
+        text: async () => jiveXML,
+      }) as any;
+      jest.spyOn(console, 'log').mockImplementation(() => {});
+      const manager: any = new URLOptionsManager(display, config);
+      return { manager, buildEventDataFromJSON };
+    };
+
+    it('should load a JiveXML file when the configured loader is not a JiveXMLLoader', async () => {
+      const phoenixLoader = new PhoenixLoader();
+      const config: Configuration = {
+        ...configuration,
+        eventDataLoader: phoenixLoader,
+      };
+      const { manager, buildEventDataFromJSON } = setUpManager(config);
+
+      await manager.handleJiveXMLEvent('https://example.com/event.xml');
+
+      expect(buildEventDataFromJSON).toHaveBeenCalledTimes(1);
+      expect(buildEventDataFromJSON.mock.calls[0][0]).toMatchObject({
+        eventNumber: '42',
+        runNumber: '7',
+      });
+      // The experiment's own loader still builds the event
+      expect(config.eventDataLoader).toBe(phoenixLoader);
+    });
+
+    it('should use a JiveXMLLoader when no loader is configured', async () => {
+      const config: Configuration = { ...configuration };
+      const { manager, buildEventDataFromJSON } = setUpManager(config);
+
+      await manager.handleJiveXMLEvent('https://example.com/event.xml');
+
+      expect(config.eventDataLoader).toBeInstanceOf(JiveXMLLoader);
+      expect(buildEventDataFromJSON.mock.calls[0][0]).toMatchObject({
+        eventNumber: '42',
+      });
+    });
+
+    it('should keep using a configured JiveXMLLoader', async () => {
+      const jiveXMLLoader = new JiveXMLLoader();
+      const processSpy = jest.spyOn(jiveXMLLoader, 'process');
+      const config: Configuration = {
+        ...configuration,
+        eventDataLoader: jiveXMLLoader,
+      };
+      const { manager } = setUpManager(config);
+
+      await manager.handleJiveXMLEvent('https://example.com/event.xml');
+
+      expect(processSpy).toHaveBeenCalledWith(jiveXML);
+      expect(config.eventDataLoader).toBe(jiveXMLLoader);
+    });
+  });
+
   describe('applyEventOptions file type', () => {
     /** Build a manager for the given query string and stub the loaders. */
     const setUpManager = (query: string) => {
@@ -391,6 +489,190 @@ describe('URLOptionsManager', () => {
       expect(manager.handleJiveXMLEvent).toHaveBeenCalledWith(
         'https://example.com/events.zip',
       );
+    });
+  });
+
+  describe('applyViewStateOption', () => {
+    const originalUrl = window.location.href;
+    const originalBlob = globalThis.Blob;
+    const originalDecompressionStream = (globalThis as any).DecompressionStream;
+    const originalResponse = (globalThis as any).Response;
+
+    beforeAll(() => {
+      // jsdom lacks Blob.prototype.stream, DecompressionStream, and Response.
+      // Use Node's Web Streams implementation so decompression runs end-to-end.
+      (globalThis as any).Blob = NodeBlob;
+      (globalThis as any).DecompressionStream = NodeDecompressionStream;
+      if (typeof (globalThis as any).Response === 'undefined') {
+        (globalThis as any).Response = class {
+          constructor(private stream: ReadableStream<Uint8Array>) {}
+          async arrayBuffer(): Promise<ArrayBuffer> {
+            const reader = this.stream.getReader();
+            const chunks: Uint8Array[] = [];
+            let total = 0;
+            for (;;) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              chunks.push(value);
+              total += value.byteLength;
+            }
+            const merged = new Uint8Array(total);
+            let offset = 0;
+            for (const chunk of chunks) {
+              merged.set(chunk, offset);
+              offset += chunk.byteLength;
+            }
+            return merged.buffer;
+          }
+        };
+      }
+    });
+
+    afterAll(() => {
+      (globalThis as any).Blob = originalBlob;
+      (globalThis as any).DecompressionStream = originalDecompressionStream;
+      (globalThis as any).Response = originalResponse;
+    });
+
+    afterEach(() => {
+      window.history.replaceState(window.history.state, '', originalUrl);
+      jest.useRealTimers();
+      jest.restoreAllMocks();
+    });
+
+    const sampleState = {
+      phoenixMenu: {
+        Detector: {
+          visible: false,
+          children: {
+            InnerDetector: { visible: false },
+            Calorimeters: { visible: true },
+          },
+        },
+      },
+      eventDisplay: {
+        cameraPosition: [100, 200, 300],
+      },
+    };
+
+    const encodedStateWithPlus = (() => {
+      const deflated = deflateSync(Buffer.from(JSON.stringify(sampleState)));
+      const b64 = deflated.toString('base64');
+      // Guarantee the test payload exercises the literal '+' regression.
+      if (!b64.includes('+')) {
+        throw new Error('Test payload Base64 must contain "+"');
+      }
+      return b64;
+    })();
+
+    async function applyStateFromUrl(url: string) {
+      jest.useFakeTimers();
+      window.history.replaceState(window.history.state, '', url);
+
+      let resolveDone!: () => void;
+      const done = new Promise<void>((resolve) => {
+        resolveDone = resolve;
+      });
+
+      const loadStateSpy = jest
+        .spyOn(StateManager.prototype, 'loadStateFromJSON')
+        .mockImplementation(() => {
+          resolveDone();
+        });
+      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {
+        resolveDone();
+      });
+      const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+
+      eventDisplay.getLoadingManager = jest.fn().mockReturnValue({
+        addLoadListenerWithCheck: (onLoad: () => void) => onLoad(),
+      });
+
+      const manager: any = new URLOptionsManager(eventDisplay, configuration);
+      manager.applyViewStateOption();
+      jest.runOnlyPendingTimers();
+      jest.useRealTimers();
+
+      // Wait for async DecompressionStream pipeline to finish.
+      await done;
+
+      return { manager, loadStateSpy, errorSpy, logSpy };
+    }
+
+    it('should decode and restore state from a hash-routed URL containing literal "+"', async () => {
+      expect(encodedStateWithPlus).toContain('+');
+
+      const { loadStateSpy, errorSpy, logSpy } = await applyStateFromUrl(
+        `/#/atlas?state=${encodedStateWithPlus}`,
+      );
+
+      expect(errorSpy).not.toHaveBeenCalled();
+      expect(logSpy).toHaveBeenCalledWith('Applying view state from URL');
+      expect(loadStateSpy).toHaveBeenCalledTimes(1);
+      expect(loadStateSpy).toHaveBeenCalledWith(sampleState);
+    });
+
+    it('should decode and restore state from a query-string URL containing literal "+"', async () => {
+      expect(encodedStateWithPlus).toContain('+');
+
+      const { loadStateSpy, errorSpy, logSpy } = await applyStateFromUrl(
+        `/atlas?state=${encodedStateWithPlus}`,
+      );
+
+      expect(errorSpy).not.toHaveBeenCalled();
+      expect(logSpy).toHaveBeenCalledWith('Applying view state from URL');
+      expect(loadStateSpy).toHaveBeenCalledTimes(1);
+      expect(loadStateSpy).toHaveBeenCalledWith(sampleState);
+    });
+
+    it('should preserve standard URLSearchParams "+" decoding for non-Base64 parameters', async () => {
+      const { manager, loadStateSpy, errorSpy } = await applyStateFromUrl(
+        `/#/atlas?file=my+events.json&state=${encodedStateWithPlus}`,
+      );
+
+      expect(errorSpy).not.toHaveBeenCalled();
+      expect(loadStateSpy).toHaveBeenCalledWith(sampleState);
+      expect(manager.getURLOptions().get('file')).toBe('my events.json');
+    });
+  });
+
+  describe('loadConfig error handling', () => {
+    it('catches failed config fetches, logs the error, and marks url_config loaded', async () => {
+      const infoAdd = jest.fn();
+      const itemLoaded = jest.fn();
+      const errorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
+      jest.spyOn(console, 'log').mockImplementation(() => {});
+      window.fetch = jest.fn().mockResolvedValue({
+        ok: false,
+        status: 404,
+        statusText: 'Not Found',
+        json: jest.fn(),
+      }) as any;
+
+      const display: any = {
+        getLoadingManager: () => ({
+          addLoadableItem: jest.fn(),
+          itemLoaded,
+          addLoadListenerWithCheck: jest.fn(),
+        }),
+        getInfoLogger: () => ({ add: infoAdd }),
+      };
+      const manager: any = new URLOptionsManager(display, { ...configuration });
+      manager.urlOptions = new URLSearchParams(
+        '?config=https://example.com/missing.json',
+      );
+
+      manager.applyEventOptions('', '');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(infoAdd).toHaveBeenCalledWith(
+        'Could not load the configuration file specified in URL.',
+        'Error',
+      );
+      expect(errorSpy).toHaveBeenCalled();
+      expect(itemLoaded).toHaveBeenCalledWith('url_config');
     });
   });
 });

@@ -34,11 +34,18 @@ export class JiveXMLLoader extends PhoenixLoader {
    * @returns An object containing all the event data.
    */
   public getEventData(): any {
+    if (typeof this.data !== 'string' || !this.data.trim()) {
+      return undefined;
+    }
+
     const parser = new DOMParser();
     const xmlDoc = parser.parseFromString(this.data, 'text/xml');
 
     // Handle multiple events later (if JiveXML even supports this?)
     const firstEvent = xmlDoc.getElementsByTagName('Event')[0];
+    if (!firstEvent) {
+      return undefined;
+    }
 
     const eventData = {
       eventNumber: firstEvent.getAttribute('eventNumber'),
@@ -107,17 +114,12 @@ export class JiveXMLLoader extends PhoenixLoader {
    * @returns Number array.
    */
   private getNumberArrayFromHTML(collection: Element, key: any) {
-    // console.log(collection);
-    let array = [];
     const elements = collection.getElementsByTagName(key);
     if (elements.length) {
-      array = elements[0].innerHTML
-        .replace(/\r\n|\n|\r/gm, ' ')
-        .trim()
-        .split(' ')
-        .map(Number);
+      const trimmed = elements[0].innerHTML.trim();
+      return trimmed ? trimmed.split(/\s+/).map(Number) : [];
     }
-    return array;
+    return [];
   }
 
   /**
@@ -129,11 +131,8 @@ export class JiveXMLLoader extends PhoenixLoader {
   private getStringArrayFromHTML(collection: Element, key: any): string[] {
     const elements = collection.getElementsByTagName(key);
     if (elements.length) {
-      return elements[0].innerHTML
-        .replace(/\r\n|\n|\r/gm, ' ')
-        .trim()
-        .split(' ')
-        .map(String);
+      const trimmed = elements[0].innerHTML.trim();
+      return trimmed ? trimmed.split(/\s+/).map(String) : [];
     }
     return [];
   }
@@ -222,11 +221,7 @@ export class JiveXMLLoader extends PhoenixLoader {
         const polyLineXHTML = collection.getElementsByTagName('polylineX');
 
         if (polyLineXHTML.length > 0) {
-          polylineX = polyLineXHTML[0].innerHTML
-            .replace(/\r\n|\n|\r/gm, ' ')
-            .trim()
-            .split(' ')
-            .map(Number);
+          polylineX = this.getNumberArrayFromHTML(collection, 'polylineX');
           // Assume the rest are okay.
           polylineY = this.getNumberArrayFromHTML(collection, 'polylineY');
           polylineZ = this.getNumberArrayFromHTML(collection, 'polylineZ');
@@ -884,7 +879,7 @@ export class JiveXMLLoader extends PhoenixLoader {
         eta: eta[i],
         phi: phi[i],
         id: id[i],
-        energy: energy[i],
+        energy: energy[i] * 1000, // JiveXML uses GeV
         channel: channel[i],
       };
       eventData.CaloCells[name].push(cell);
@@ -972,16 +967,30 @@ export class JiveXMLLoader extends PhoenixLoader {
 
         temp.push({
           chi2: chi2[i],
-          energy: energy[i],
+          energy: energy[i] * 1000, // JiveXML uses GeV
           eta: eta[i],
           phi: phi[i],
           pt: pt[i] * 1000, // JiveXML uses GeV
-          pdgId: pdgId[i],
+          pdgId: this.chargeSignedPdgId(pdgId[i]),
         });
       }
       const key = collection.getAttribute('storeGateKey');
       if (key) eventData.Muons[key] = temp;
     }
+  }
+
+  /**
+   * Give a lepton PDG code the sign Phoenix expects.
+   *
+   * `PhoenixLoader.getCompound` reads the sign of `pdgId` as the sign of the
+   * charge, but JiveXML uses the PDG convention, where negative leptons have
+   * positive codes (a mu- is +13, an e- is +11). Flip the sign so extrapolated
+   * muon and electron tracks bend the right way, as the ESD loader does.
+   * @param pdgId PDG code from the JiveXML file.
+   * @returns The PDG code with the sign of the charge.
+   */
+  private chargeSignedPdgId(pdgId: number): number {
+    return pdgId === undefined ? pdgId : -pdgId;
   }
 
   /**
@@ -1005,11 +1014,11 @@ export class JiveXMLLoader extends PhoenixLoader {
 
         temp.push({
           author: author[i],
-          energy: energy[i],
+          energy: energy[i] * 1000, // JiveXML uses GeV
           eta: eta[i],
           phi: phi[i],
           pt: pt[i] * 1000, // JiveXML uses GeV
-          pdgId: pdgId[i],
+          pdgId: this.chargeSignedPdgId(pdgId[i]),
         });
       }
       const key = collection.getAttribute('storeGateKey');
@@ -1036,7 +1045,7 @@ export class JiveXMLLoader extends PhoenixLoader {
         const pt = this.getNumberArrayFromHTML(collection, 'pt');
         temp.push({
           author: author[i],
-          energy: energy[i],
+          energy: energy[i] * 1000, // JiveXML uses GeV
           eta: eta[i],
           phi: phi[i],
           pt: pt[i] * 1000, // JiveXML uses GeV
@@ -1062,14 +1071,19 @@ export class JiveXMLLoader extends PhoenixLoader {
       const numOfObjects = Number(collection.getAttribute('count'));
       const temp = []; // Ugh
       for (let i = 0; i < numOfObjects; i++) {
-        const et = this.getStringArrayFromHTML(collection, 'et');
+        const sumEt = this.getNumberArrayFromHTML(collection, 'et');
         const etx = this.getNumberArrayFromHTML(collection, 'etx');
         const ety = this.getNumberArrayFromHTML(collection, 'ety');
 
         temp.push({
-          et: et[i],
-          etx: etx[i],
-          ety: ety[i],
+          // JiveXML writes these in GeV, the event summary expects MeV.
+          // `displayScale` keeps the drawn line the length it had in GeV.
+          etx: etx[i] * 1000,
+          ety: ety[i] * 1000,
+          displayScale: 0.001,
+          // JiveXML's `et` is the scalar sum ET, not the MET magnitude, so it
+          // travels as `sumEt`, converted like every other energy here.
+          ...(Number.isFinite(sumEt[i]) ? { sumEt: sumEt[i] * 1000 } : {}),
         });
       }
       const key = collection.getAttribute('storeGateKey');

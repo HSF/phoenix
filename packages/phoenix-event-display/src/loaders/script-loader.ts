@@ -56,6 +56,10 @@ export class ScriptLoader {
             resolve();
             loadingManager.itemLoaded('single_script');
           });
+          scriptExists[0].addEventListener('error', () => {
+            reject();
+            loadingManager.itemLoaded('single_script');
+          });
         }
       }
     });
