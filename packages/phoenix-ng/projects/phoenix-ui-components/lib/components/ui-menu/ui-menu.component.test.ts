@@ -72,4 +72,72 @@ describe('UiMenuComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  describe('Shift+F fullscreen shortcut', () => {
+    afterEach(() => {
+      Object.defineProperty(document, 'fullscreenElement', {
+        configurable: true,
+        value: null,
+      });
+      jest.restoreAllMocks();
+    });
+
+    it('should request fullscreen when Shift+F is pressed outside fullscreen', () => {
+      const requestFullscreen = jest.fn(() => Promise.resolve());
+      document.documentElement.requestFullscreen = requestFullscreen;
+
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { shiftKey: true, code: 'KeyF' }),
+      );
+
+      expect(requestFullscreen).toHaveBeenCalledTimes(1);
+    });
+
+    it('should exit fullscreen when Shift+F is pressed inside fullscreen', () => {
+      const exitFullscreen = jest.fn(() => Promise.resolve());
+      document.exitFullscreen = exitFullscreen;
+      Object.defineProperty(document, 'fullscreenElement', {
+        configurable: true,
+        value: document.documentElement,
+      });
+
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { shiftKey: true, code: 'KeyF' }),
+      );
+
+      expect(exitFullscreen).toHaveBeenCalledTimes(1);
+    });
+
+    it('should ignore Shift+F inside form inputs', () => {
+      const requestFullscreen = jest.fn(() => Promise.resolve());
+      document.documentElement.requestFullscreen = requestFullscreen;
+
+      const input = document.createElement('input');
+      document.body.appendChild(input);
+      input.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          shiftKey: true,
+          code: 'KeyF',
+          bubbles: true,
+        }),
+      );
+      document.body.removeChild(input);
+
+      expect(requestFullscreen).not.toHaveBeenCalled();
+    });
+
+    it('should swallow rejected requestFullscreen promises', async () => {
+      const requestFullscreen = jest.fn(() =>
+        Promise.reject(new Error('Fullscreen denied')),
+      );
+      document.documentElement.requestFullscreen = requestFullscreen;
+
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { shiftKey: true, code: 'KeyF' }),
+      );
+      await Promise.resolve();
+
+      expect(requestFullscreen).toHaveBeenCalledTimes(1);
+    });
+  });
 });

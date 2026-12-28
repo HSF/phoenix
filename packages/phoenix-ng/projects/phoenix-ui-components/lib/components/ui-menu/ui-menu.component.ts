@@ -96,12 +96,12 @@ export class UiMenuComponent {
       !event.ctrlKey &&
       !event.metaKey &&
       !event.altKey &&
-      event.key.toLowerCase() === 'f'
+      event.code === 'KeyF'
     ) {
       if (document.fullscreenElement) {
-        document.exitFullscreen?.();
+        document.exitFullscreen?.()?.catch(() => {});
       } else {
-        document.documentElement.requestFullscreen?.();
+        document.documentElement.requestFullscreen?.()?.catch(() => {});
       }
     }
   }
