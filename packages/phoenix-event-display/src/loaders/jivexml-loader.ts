@@ -34,11 +34,18 @@ export class JiveXMLLoader extends PhoenixLoader {
    * @returns An object containing all the event data.
    */
   public getEventData(): any {
+    if (typeof this.data !== 'string' || !this.data.trim()) {
+      return undefined;
+    }
+
     const parser = new DOMParser();
     const xmlDoc = parser.parseFromString(this.data, 'text/xml');
 
     // Handle multiple events later (if JiveXML even supports this?)
     const firstEvent = xmlDoc.getElementsByTagName('Event')[0];
+    if (!firstEvent) {
+      return undefined;
+    }
 
     const eventData = {
       eventNumber: firstEvent.getAttribute('eventNumber'),
@@ -107,17 +114,12 @@ export class JiveXMLLoader extends PhoenixLoader {
    * @returns Number array.
    */
   private getNumberArrayFromHTML(collection: Element, key: any) {
-    // console.log(collection);
-    let array = [];
     const elements = collection.getElementsByTagName(key);
     if (elements.length) {
-      array = elements[0].innerHTML
-        .replace(/\r\n|\n|\r/gm, ' ')
-        .trim()
-        .split(' ')
-        .map(Number);
+      const trimmed = elements[0].innerHTML.trim();
+      return trimmed ? trimmed.split(/\s+/).map(Number) : [];
     }
-    return array;
+    return [];
   }
 
   /**
@@ -129,11 +131,8 @@ export class JiveXMLLoader extends PhoenixLoader {
   private getStringArrayFromHTML(collection: Element, key: any): string[] {
     const elements = collection.getElementsByTagName(key);
     if (elements.length) {
-      return elements[0].innerHTML
-        .replace(/\r\n|\n|\r/gm, ' ')
-        .trim()
-        .split(' ')
-        .map(String);
+      const trimmed = elements[0].innerHTML.trim();
+      return trimmed ? trimmed.split(/\s+/).map(String) : [];
     }
     return [];
   }
@@ -222,11 +221,7 @@ export class JiveXMLLoader extends PhoenixLoader {
         const polyLineXHTML = collection.getElementsByTagName('polylineX');
 
         if (polyLineXHTML.length > 0) {
-          polylineX = polyLineXHTML[0].innerHTML
-            .replace(/\r\n|\n|\r/gm, ' ')
-            .trim()
-            .split(' ')
-            .map(Number);
+          polylineX = this.getNumberArrayFromHTML(collection, 'polylineX');
           // Assume the rest are okay.
           polylineY = this.getNumberArrayFromHTML(collection, 'polylineY');
           polylineZ = this.getNumberArrayFromHTML(collection, 'polylineZ');
