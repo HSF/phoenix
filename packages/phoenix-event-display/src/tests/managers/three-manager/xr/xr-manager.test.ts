@@ -280,6 +280,22 @@ describe('XRManager', () => {
       expect(onClick).toHaveBeenCalledTimes(1);
     });
 
+    it('should press with a tap which is over before the next frame', async () => {
+      await start();
+      renderer.connect(0, hand, toolbar());
+      renderer.select(0, true);
+      renderer.select(0, false);
+      // The finger is lifted, and its input source goes with it
+      (renderer.xr.getController(0) as any).visible = false;
+      (renderer.xr.getController(0) as any).dispatchEvent({
+        type: 'disconnected',
+      });
+      xrManager.update(0.02, 0);
+
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect((xrManager as any).controllers[0].pending).toHaveLength(0);
+    });
+
     it('should drop a press which never had a pose', async () => {
       await start();
       renderer.select(0, true);

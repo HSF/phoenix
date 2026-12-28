@@ -31,8 +31,11 @@ export interface XRControllerState {
   controller: any;
   /** The WebXR input source behind the controller, while it is connected. */
   inputSource?: any;
-  /** Presses and releases which were not handled yet, in order. */
-  pending: ('down' | 'up')[];
+  /**
+   * Presses and releases which were not handled yet, in order. A press has
+   * the ray it was made with, if the controller had a pose at that moment.
+   */
+  pending: { type: 'down' | 'up'; ray?: Ray }[];
   /** Pointing ray in world coordinates, as of the last frame it had a pose. */
   ray: Ray;
   /** Whether the ray was ever set. */
@@ -440,8 +443,15 @@ export class XRManager {
       // The pose of the controller is only updated right before a frame is
       // rendered, which for a touch on a screen is after it is reported. So
       // presses are queued and handled in the next update.
-      listen('selectstart', () => state.pending.push('down'));
-      listen('selectend', () => state.pending.push('up'));
+      // A tap on a screen can also be over before the next update, and its
+      // input source gone with it. three.js updates the pose right before it
+      // reports the press, so the ray of the press is kept from here.
+      listen('selectstart', (event) => {
+        if (event?.data) state.inputSource = event.data;
+        const ray = this.readRay(state) ? state.ray.clone() : undefined;
+        state.pending.push({ type: 'down', ray });
+      });
+      listen('selectend', () => state.pending.push({ type: 'up' }));
       listen('squeezestart', () => this.recenterUI());
       listen('connected', (event) => (state.inputSource = event.data));
       listen('disconnected', () => (state.inputSource = undefined));
@@ -498,6 +508,25 @@ export class XRManager {
   }
 
   /**
+   * Work out the pointing ray of a controller from its pose.
+   * @param state The controller.
+   * @returns Whether the controller has a pose, and so a ray.
+   */
+  private readRay(state: XRControllerState): boolean {
+    const controller = state.controller;
+    // three.js hides a controller which has no pose
+    if (!controller.visible || !state.inputSource) return false;
+    controller.updateWorldMatrix(true, false);
+    state.ray.origin.setFromMatrixPosition(controller.matrixWorld);
+    state.ray.direction
+      .set(0, 0, -1)
+      .transformDirection(controller.matrixWorld);
+    this.aimFromEye(state);
+    state.hasRay = true;
+    return true;
+  }
+
+  /**
    * Point with a controller and handle its presses and its thumbstick.
    */
   private updateController(
@@ -505,34 +534,26 @@ export class XRManager {
     delta: number,
     ui: XRUIManager | undefined,
   ) {
-    const controller = state.controller;
-    // three.js hides a controller which has no pose
-    const hasPose = !!controller.visible && !!state.inputSource;
+    const hasPose = this.readRay(state);
     let hit: XRUIHit | null = null;
 
     if (hasPose) {
-      controller.updateWorldMatrix(true, false);
-      state.ray.origin.setFromMatrixPosition(controller.matrixWorld);
-      state.ray.direction
-        .set(0, 0, -1)
-        .transformDirection(controller.matrixWorld);
-      this.aimFromEye(state);
-      state.hasRay = true;
       hit = ui?.pointerMove(state.index, state.ray) ?? null;
     }
 
     while (state.pending.length > 0) {
-      if (state.pending[0] === 'down') {
-        if (!hasPose) {
-          // Released again before any pose arrived: nothing to act on.
+      if (state.pending[0].type === 'down') {
+        const ray = state.pending[0].ray ?? (hasPose ? state.ray : undefined);
+        if (!ray) {
+          // Released again without ever having a pose: nothing to act on.
           // Otherwise wait for the pose.
-          if (state.pending[1] !== 'up') break;
+          if (state.pending[1]?.type !== 'up') break;
           state.pending.splice(0, 2);
           continue;
         }
-        if (ui?.pointerDown(state.index, state.ray)) {
+        if (ui?.pointerDown(state.index, ray)) {
           state.press = 'ui';
-        } else if (this.pickObject?.(state.ray)) {
+        } else if (this.pickObject?.(ray)) {
           state.press = 'object';
         } else {
           state.press = 'world';
