@@ -28,6 +28,10 @@ export class ZoomControlsComponent implements OnDestroy {
    * @param zoomFactor The factor to zoom by.
    */
   zoomTo(zoomFactor: number) {
+    if (this.zoomTimeout != null) {
+      clearTimeout(this.zoomTimeout);
+    }
+
     this.zoomTime =
       this.zoomTime > 30 ? Math.floor(this.zoomTime / 1.1) : this.zoomTime;
 
@@ -65,10 +69,16 @@ export class ZoomControlsComponent implements OnDestroy {
    */
   clearZoom() {
     this.zoomTime = 200;
-    clearTimeout(this.zoomTimeout);
+    if (this.zoomTimeout != null) {
+      clearTimeout(this.zoomTimeout);
+      this.zoomTimeout = null;
+    }
   }
 
   ngOnDestroy() {
-    clearTimeout(this.zoomTimeout);
+    if (this.zoomTimeout != null) {
+      clearTimeout(this.zoomTimeout);
+      this.zoomTimeout = null;
+    }
   }
 }
