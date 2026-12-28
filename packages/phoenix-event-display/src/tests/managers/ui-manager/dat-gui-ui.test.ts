@@ -161,4 +161,19 @@ describe('DatGUIMenuUI', () => {
     expect(minController.getValue()).toBe(0);
     expect(maxController.getValue()).toBe(100);
   });
+
+  it('should not call colorMenu.setValue when collectionColor is omitted', () => {
+    const collectionColorSpy = jest.fn();
+    datGUIMenuPrivate.three.getColorManager = jest.fn().mockReturnValue({
+      collectionColor: collectionColorSpy,
+      collectionColorRandom: jest.fn(),
+    });
+
+    datGUIMenu.addEventDataFolder();
+    datGUIMenu.addEventDataTypeFolder('Tracks');
+    datGUIMenu.addCollection('Tracks', 'InnerTracks');
+
+    expect(collectionColorSpy).not.toHaveBeenCalled();
+    expect(datGUIMenuPrivate.guiParameters['InnerTracks'].color).toBe(0x000000);
+  });
 });
