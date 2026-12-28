@@ -450,6 +450,18 @@ export class ImportManager {
 
             findMeshes(scene, new Matrix4(), 0);
 
+            const addIndividualMeshes = (val: {
+              material: Material;
+              geoms: BufferGeometry[];
+              renderOrder: number;
+            }) => {
+              for (const geom of val.geoms) {
+                const mesh = new Mesh(geom, val.material);
+                mesh.renderOrder = val.renderOrder;
+                scene.add(mesh);
+              }
+            };
+
             // Improve render order for transparent materials and merge geometries
             scene.remove(...scene.children);
             for (const val of Object.values(materials)) {
@@ -471,20 +483,12 @@ export class ImportManager {
                   console.warn(
                     'Failed to merge geometries: mergeGeometries returned null',
                   );
-                  for (const geom of val.geoms) {
-                    const mesh = new Mesh(geom, val.material);
-                    mesh.renderOrder = val.renderOrder;
-                    scene.add(mesh);
-                  }
+                  addIndividualMeshes(val);
                 }
               } catch (e) {
                 console.warn('Failed to merge geometries:', e);
                 // Fallback to adding individual meshes if merging fails
-                for (const geom of val.geoms) {
-                  const mesh = new Mesh(geom, val.material);
-                  mesh.renderOrder = val.renderOrder;
-                  scene.add(mesh);
-                }
+                addIndividualMeshes(val);
               }
             }
 

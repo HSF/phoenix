@@ -137,5 +137,45 @@ describe('ImportManager', () => {
 
       mergedGeom.dispose();
     });
+
+    it('should keep both meshes in the scene without disposing fallback geometries when mergeGeometries fails for incompatible geometries', async () => {
+      const sharedMaterial = new MeshBasicMaterial({ color: 0xff0000 });
+      const indexedGeom = new BoxGeometry(1, 1, 1);
+      const nonIndexedGeom = new BoxGeometry(2, 2, 2).toNonIndexed();
+
+      const gltfScene = new Scene();
+      gltfScene.name = 'IncompatibleScene';
+      gltfScene.add(
+        new Mesh(indexedGeom, sharedMaterial),
+        new Mesh(nonIndexedGeom, sharedMaterial),
+      );
+
+      jest.spyOn(importManager as any, 'getGLTFLoader').mockReturnValue({
+        parse: (_data: any, _path: string, onLoad: (gltf: any) => void) =>
+          onLoad({ scenes: [gltfScene] }),
+      });
+
+      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const disposeSpy = jest.spyOn(BufferGeometry.prototype, 'dispose');
+      jest
+        .spyOn(BufferGeometryUtils, 'mergeGeometries')
+        .mockReturnValueOnce(null);
+
+      const result = await (importManager as any).parseGLTFData(
+        new ArrayBuffer(0),
+        '',
+        'Test',
+        'Detector',
+        1,
+        true,
+      );
+
+      const fallbackMeshes = result[0].object.children as Mesh[];
+      expect(fallbackMeshes).toHaveLength(2);
+      expect(disposeSpy).not.toHaveBeenCalled();
+
+      warnSpy.mockRestore();
+      jest.restoreAllMocks();
+    });
   });
 });
