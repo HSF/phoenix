@@ -26,4 +26,11 @@ export class InfoLogger {
   getInfoLoggerList(): any[] {
     return this.infoLoggerList;
   }
+
+  /**
+   * Clear all entries from the info logger while preserving the list reference.
+   */
+  clear(): void {
+    this.infoLoggerList.length = 0;
+  }
 }

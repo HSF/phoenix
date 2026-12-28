@@ -36,4 +36,16 @@ describe('InfoLogger', () => {
 
     expect(currentList).toEqual([lastEntry, 'Test data 3']);
   });
+
+  it('should clear entries while preserving the list reference', () => {
+    const listRef = infoLogger.getInfoLoggerList();
+    infoLogger.add('Entry 1');
+    infoLogger.add('Entry 2');
+    expect(listRef.length).toBe(2);
+
+    infoLogger.clear();
+
+    expect(infoLogger.getInfoLoggerList()).toBe(listRef);
+    expect(listRef.length).toBe(0);
+  });
 });

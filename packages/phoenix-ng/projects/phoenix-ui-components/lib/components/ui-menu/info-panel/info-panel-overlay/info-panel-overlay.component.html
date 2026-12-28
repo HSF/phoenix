@@ -4,6 +4,26 @@
   [resizable]="false"
   [active]="showInfoPanel"
 >
+  <div
+    class="info-panel-toolbar d-flex align-items-center justify-content-end gap-1 p-2 border-bottom"
+  >
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-secondary"
+      (click)="copyLogs()"
+      [disabled]="actionsList.length === 0"
+    >
+      {{ copied ? 'Copied' : 'Copy' }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-danger"
+      (click)="clearLogs()"
+      [disabled]="actionsList.length === 0"
+    >
+      Clear
+    </button>
+  </div>
   <ul class="list-group list-group-flush">
     <li class="list-group-item">
       <!-- Show Phoenix Current Version (ON by Default) -->
