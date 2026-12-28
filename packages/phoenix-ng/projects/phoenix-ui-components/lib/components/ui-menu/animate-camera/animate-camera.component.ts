@@ -62,8 +62,16 @@ export const defaultAnimationPresets: {
   styleUrls: ['./animate-camera.component.scss'],
 })
 export class AnimateCameraComponent {
-  @Input() animationPresets = defaultAnimationPresets;
-  animationPresetsKeys = Object.keys(this.animationPresets);
+  private _animationPresets = defaultAnimationPresets;
+  @Input()
+  set animationPresets(value: typeof defaultAnimationPresets) {
+    this._animationPresets = value ?? defaultAnimationPresets;
+    this.animationPresetsKeys = Object.keys(this._animationPresets);
+  }
+  get animationPresets() {
+    return this._animationPresets;
+  }
+  animationPresetsKeys = Object.keys(this._animationPresets);
   isAnimating = false;
 
   constructor(

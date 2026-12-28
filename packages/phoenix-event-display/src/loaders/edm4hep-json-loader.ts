@@ -483,7 +483,8 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
       clusters.push({
         eta: rho === 0 ? 0 : Math.asinh(z / rho), // Check because '0 / 0 = NaN'
         phi: Math.atan2(y, x),
-        energy: rawCluster.energy * 100,
+        energy: rawCluster.energy * 1000,
+        displayScale: 0.1,
         radius: Math.sqrt(Math.pow(x, 2) + Math.pow(y, 2) + Math.pow(z, 2)),
         // z: (overrides z position)
         side: 4,
@@ -532,15 +533,17 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
   ): MissingEnergyParams[] {
     const missingEnergies: MissingEnergyParams[] = [];
 
-    missingEnergyCollection.forEach((rawMissingEnergy: any) => {
+    missingEnergyCollection.forEach((rawMissingEnergy) => {
       const px: number = rawMissingEnergy.momentum.x;
       const py: number = rawMissingEnergy.momentum.y;
       const pz: number = rawMissingEnergy.momentum.z;
       const p = Math.sqrt(Math.pow(px, 2) + Math.pow(py, 2) + Math.pow(pz, 2));
+      const energyMeV = rawMissingEnergy.energy * 1000;
 
       missingEnergies.push({
-        etx: p === 0 ? 0 : ((rawMissingEnergy.energy * px) / p) * 10,
-        ety: p === 0 ? 0 : ((rawMissingEnergy.energy * py) / p) * 10,
+        etx: p === 0 ? 0 : (energyMeV * px) / p,
+        ety: p === 0 ? 0 : (energyMeV * py) / p,
+        displayScale: 0.01, // Preserve the size of the line in EDM4hep scenes.
         color: '#ff69b4',
       });
     });

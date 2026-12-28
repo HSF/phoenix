@@ -369,7 +369,12 @@ export class EffectsManager {
    * @param object The mesh object to hover outline, or null to clear.
    */
   public setHoverOutline(object: Mesh | null) {
-    this.currentState = object ? EffectsState.HOVERED : EffectsState.DEFAULT;
+    this.currentState =
+      this.selectedObjectsSet.size > 0
+        ? EffectsState.SELECTED
+        : object
+          ? EffectsState.HOVERED
+          : EffectsState.DEFAULT;
     // Clear existing hover outline
     if (this.hoverOutline) {
       this.hoverOutline.removeFromParent();

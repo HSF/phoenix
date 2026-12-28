@@ -36,6 +36,7 @@ import { CoordinateHelper } from '../../helpers/coordinate-helper';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { TracksMaterial, TracksMesh } from './tracks';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { MissingEnergyParams } from '../../lib/types/event-data';
 
 /**
  * Physics objects that make up an event in Phoenix.
@@ -608,6 +609,7 @@ export class PhoenixObjects {
       z?: number;
       side?: number;
       length?: number;
+      displayScale?: number;
       color?: string;
       theta?: number;
       uuid?: string;
@@ -616,7 +618,8 @@ export class PhoenixObjects {
     defaultZ: number = 3600,
     energyScaling: number = 0.03,
   ): Object3D {
-    const clusterLength = clusterParams.energy * energyScaling;
+    const clusterLength =
+      clusterParams.energy * energyScaling * (clusterParams.displayScale ?? 1);
     const clusterWidth = clusterParams.side ?? 40;
 
     // geometry
@@ -828,8 +831,10 @@ export class PhoenixObjects {
 
     const count = cellsParams.length;
     const unitBox = new BoxGeometry(1, 1, 1);
+    // The material color is multiplied with the color of each cell, so it has
+    // to stay white.
     const material = new MeshPhongMaterial({
-      color: cellsParams[0]?.color ?? EVENT_DATA_TYPE_COLORS.CaloClusters,
+      color: 0xffffff,
       transparent: true,
       opacity: 0.7,
     });
@@ -1055,18 +1060,19 @@ export class PhoenixObjects {
 
   /**
    * Create and return a MET object from the given parameters.
-   * @param metParams Parameters for the Vertex.
+   * @param metParams Parameters for missing transverse energy.
    * @returns MET object.
    */
-  public static getMissingEnergy(metParams: any): Object3D {
-    // geometry
-    // The components carry the magnitude in the units the event summary uses;
-    // `scale` converts them to the millimetres the line is drawn in. It is 1
-    // unless a loader whose components changed unit says otherwise.
-    const scale = metParams.scale ?? 1;
-    const points = [];
-    points.push(new Vector3(0, 0, 0));
-    points.push(new Vector3(metParams.etx * scale, metParams.ety * scale, 0));
+  public static getMissingEnergy(metParams: MissingEnergyParams): Object3D {
+    const displayScale = metParams.displayScale ?? 1;
+    const points = [
+      new Vector3(0, 0, 0),
+      new Vector3(
+        metParams.etx * displayScale,
+        metParams.ety * displayScale,
+        0,
+      ),
+    ];
 
     const geometry = new BufferGeometry().setFromPoints(points);
 

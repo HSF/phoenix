@@ -80,7 +80,10 @@ export class KinematicsPanelOverlayComponent implements OnInit, OnDestroy {
     // Refresh when event data changes (new event loaded).
     this.unsubscribes.push(
       this.eventDisplay.listenToDisplayedEventChange(() => {
-        this.refreshData();
+        // Opening the panel refreshes the data, so skip it while it is closed.
+        if (this.showKinematics) {
+          this.refreshData();
+        }
       }),
     );
 
@@ -164,6 +167,12 @@ export class KinematicsPanelOverlayComponent implements OnInit, OnDestroy {
       .getScene()
       .getObjectByName(SceneManager.EVENT_DATA_ID);
 
+    // Searching the scene for each row would be slow for large collections.
+    const visibility = new Map<string, boolean>();
+    eventDataGroup?.traverse((object) =>
+      visibility.set(object.uuid, object.visible),
+    );
+
     this.allRows = rawObjects.map((obj: any) => {
       const values: { [id: string]: number | string } = {};
       for (const col of this.config.columns) {
@@ -177,9 +186,7 @@ export class KinematicsPanelOverlayComponent implements OnInit, OnDestroy {
       return {
         uuid: obj.uuid,
         values,
-        isCut: obj.uuid
-          ? !eventDataGroup?.getObjectByProperty('uuid', obj.uuid)?.visible
-          : false,
+        isCut: obj.uuid ? !visibility.get(obj.uuid) : false,
       };
     });
 

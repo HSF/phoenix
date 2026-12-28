@@ -99,6 +99,8 @@ export interface CaloClusterParams {
   side?: number;
   /** Length (depth) of the cluster box. */
   length?: number;
+  /** Scale applied to the energy used for the rendered cluster length. */
+  displayScale?: number;
   /** Color for rendering. */
   color?: string;
   /** Polar angle. Derived from eta if absent. */
@@ -205,10 +207,12 @@ export interface VertexParams {
 
 /** Parameters for missing transverse energy. */
 export interface MissingEnergyParams {
-  /** X component of missing ET, in MeV. */
+  /** X component of missing ET in MeV. */
   etx: number;
-  /** Y component of missing ET, in MeV. */
+  /** Y component of missing ET in MeV. */
   ety: number;
+  /** Scale applied to the rendered line length. Defaults to 1. */
+  displayScale?: number;
   /**
    * Scalar sum ET, in MeV. This is the sum of the transverse energies, not the
    * MET magnitude, so it is much larger than `Math.hypot(etx, ety)`. Anything
@@ -216,12 +220,6 @@ export interface MissingEnergyParams {
    * from here.
    */
   sumEt?: number;
-  /**
-   * Millimetres per unit of `etx` and `ety` when the MET line is drawn.
-   * Defaults to 1, so a loader whose components are already in the length
-   * unit the line is drawn in is rendered unchanged.
-   */
-  scale?: number;
   /** Color for rendering. */
   color?: string | number;
   /** UUID assigned after object creation. Set internally. */

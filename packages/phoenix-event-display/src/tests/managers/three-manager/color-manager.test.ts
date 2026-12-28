@@ -18,6 +18,7 @@ import {
   getObjectColor,
 } from '../../../managers/three-manager/color-manager';
 import { SceneManager } from '../../../managers/three-manager/scene-manager';
+import { PhoenixObjects } from '../../../loaders/objects/phoenix-objects';
 
 describe('getObjectColor', () => {
   it('should read the color of a mesh', () => {
@@ -152,6 +153,76 @@ describe('ColorManager', () => {
     colorManager.collectionColor('Jets', '#0adb2d');
 
     expect(jetMaterial.uniforms.jetColor.value.getHexString()).toBe('0adb2d');
+  });
+
+  describe('calorimeter cells', () => {
+    let cells: InstancedMesh;
+    let collection: Group;
+    let colorManager: ColorManager;
+
+    /** Get the colors the cells are drawn with, as three.js computes them. */
+    const drawnColors = () =>
+      Array.from({ length: cells.count }, (_, i) => {
+        const color = new Color();
+        cells.getColorAt(i, color);
+        return color
+          .multiply((cells.material as MeshPhongMaterial).color)
+          .getHexString();
+      });
+
+    beforeEach(() => {
+      cells = PhoenixObjects.getCaloCellsInstanced([
+        { energy: 1, phi: 0, eta: 0, color: '#ff0000' },
+        { energy: 2, phi: 1, eta: 1, color: '#0000ff' },
+        { energy: 3, phi: 2, eta: 2 },
+      ]) as InstancedMesh;
+
+      const scene = new Scene();
+      const eventData = new Group();
+      eventData.name = SceneManager.EVENT_DATA_ID;
+      collection = new Group();
+      collection.name = 'LAr';
+      collection.add(cells);
+      eventData.add(collection);
+      scene.add(eventData);
+      colorManager = new ColorManager({
+        getScene: () => scene,
+      } as unknown as SceneManager);
+    });
+
+    it('should draw each cell with its own color', () => {
+      expect(drawnColors()).toEqual(['ff0000', '0000ff', 'ffd166']);
+    });
+
+    it('should draw the cells with the color chosen for the collection', () => {
+      colorManager.collectionColor('LAr', '#2194ce');
+
+      expect(drawnColors()).toEqual(['2194ce', '2194ce', '2194ce']);
+      expect(getObjectColor(collection)?.getHexString()).toBe('2194ce');
+    });
+
+    it('should compute the color of each cell from its parameters', () => {
+      colorManager.colorObjectsByComputedColor('LAr', ({ energy }) =>
+        energy === 2 ? undefined : energy === 1 ? '#00ff00' : '#2194ce',
+      );
+
+      // The second cell keeps its color.
+      expect(drawnColors()).toEqual(['00ff00', '0000ff', '2194ce']);
+    });
+
+    it('should give each cell a random color', () => {
+      const random = jest
+        .spyOn(Math, 'random')
+        .mockReturnValueOnce(0)
+        .mockReturnValueOnce(0.25)
+        .mockReturnValueOnce(0.5)
+        .mockReturnValueOnce(0.75);
+
+      colorManager.collectionColorRandom('LAr');
+      random.mockRestore();
+
+      expect(new Set(drawnColors()).size).toBe(3);
+    });
   });
 
   describe('colorObjectsByComputedColor', () => {

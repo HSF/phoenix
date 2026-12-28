@@ -22,6 +22,8 @@ export class MakePictureComponent implements OnInit, OnDestroy {
   disabled: boolean = false;
   ssMode: boolean = false;
   private ssTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  /** Whether the last fullscreen request didn't start fullscreen. */
+  private fullscreenFailed: boolean = false;
   private fullscreenHandler: (() => void) | null = null;
   constructor(private eventDisplay: EventDisplayService) {}
   ngOnInit() {
@@ -54,7 +56,7 @@ export class MakePictureComponent implements OnInit, OnDestroy {
         document.addEventListener('click', this.onDocumentClick);
         document.addEventListener('touchstart', this.onDocumentClick);
       }, 1);
-      document.documentElement.requestFullscreen?.();
+      this.enterFullscreen();
     } else {
       document.removeEventListener('click', this.onDocumentClick);
       document.removeEventListener('touchstart', this.onDocumentClick);
@@ -66,8 +68,24 @@ export class MakePictureComponent implements OnInit, OnDestroy {
       .makeScreenShot(this.width, this.height, this.fitting);
   }
 
+  /**
+   * Request fullscreen, and remember if it didn't start. The API is missing on
+   * iPhone Safari, and the request is refused in some iframes.
+   */
+  private enterFullscreen() {
+    this.fullscreenFailed = !document.documentElement.requestFullscreen;
+    document.documentElement.requestFullscreen?.()?.catch(() => {
+      this.fullscreenFailed = true;
+    });
+  }
+
   private onDocumentClick = () => {
-    document.exitFullscreen?.();
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.();
+    } else if (this.fullscreenFailed) {
+      // No fullscreenchange event will follow, so leave screenshot mode here.
+      this.toggleSSMode();
+    }
   };
 
   ngOnDestroy() {

@@ -870,8 +870,9 @@ export class SelectionManager {
 
     // Calculate mouse position in normalized device coordinates (-1 to +1)
     const rendererElement = this.effectsManager.composer.renderer.domElement;
-    mouse.x = (event.clientX / rendererElement.clientWidth) * 2 - 1;
-    mouse.y = -(event.clientY / rendererElement.clientHeight) * 2 + 1;
+    const rect = rendererElement.getBoundingClientRect();
+    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
 
     // Set up raycaster
     const controls = this.getControls();
@@ -957,8 +958,9 @@ export class SelectionManager {
     }
 
     // Calculate mouse position in normalized device coordinates (-1 to +1)
-    mouse.x = (event.clientX / rendererElement.clientWidth) * 2 - 1;
-    mouse.y = -(event.clientY / rendererElement.clientHeight) * 2 + 1;
+    const rect = rendererElement.getBoundingClientRect();
+    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
 
     // Set up raycaster
     const camera = controls?.object as Camera;

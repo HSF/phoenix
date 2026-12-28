@@ -40,7 +40,18 @@ interface OverlayMarker {
 export class EtaPhiPanelOverlayComponent
   implements OnInit, OnDestroy, AfterViewInit
 {
-  @Input() showPanel = false;
+  @Input() set showPanel(val: boolean) {
+    this._showPanel = val;
+    if (val) {
+      // The data is not kept up to date while the panel is closed.
+      this.rebuildData();
+    }
+  }
+  get showPanel(): boolean {
+    return this._showPanel;
+  }
+  private _showPanel = false;
+
   @ViewChild('etaPhiCanvas') canvasRef: ElementRef<HTMLCanvasElement>;
   @ViewChild('colorBarCanvas') colorBarRef: ElementRef<HTMLCanvasElement>;
 
@@ -187,6 +198,10 @@ export class EtaPhiPanelOverlayComponent
   // --- Data extraction ---
 
   private rebuildData() {
+    // This is slow for events with many objects, so skip it if nobody sees it.
+    if (!this.showPanel) {
+      return;
+    }
     this.buildGrid();
     this.buildMarkers();
     this.draw();

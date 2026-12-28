@@ -239,7 +239,10 @@ export class URLOptionsManager {
 
     const applyState = async () => {
       try {
-        const binary = atob(stateParam);
+        // URLSearchParams decodes literal '+' in query strings and Angular
+        // hash-routed fragments into spaces; restore '+' before Base64 decoding.
+        const normalizedState = stateParam.replace(/ /g, '+');
+        const binary = atob(normalizedState);
         const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
         // Decompress the deflate-compressed state
         const stream = new Blob([bytes])
