@@ -486,8 +486,9 @@ export class EventDisplay {
         id: 'exit',
         label: 'Exit',
         onClick: () => three.exitXR(),
-        // A handheld device has its own way out of AR
-        isVisible: () => three.isXRActive() && !three.isXRHandheld(),
+        // Also on a handheld screen: without the web page on top of the
+        // session, nothing else in the application ends it
+        isVisible: () => three.isXRActive(),
       },
       {
         // Only a few big buttons on the ground next to the detector
