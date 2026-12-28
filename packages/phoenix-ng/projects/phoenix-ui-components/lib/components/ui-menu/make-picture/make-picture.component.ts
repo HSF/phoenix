@@ -1,6 +1,5 @@
 import {
   Component,
-  Input,
   type OnDestroy,
   type OnInit,
   ViewEncapsulation,
@@ -19,7 +18,10 @@ export class MakePictureComponent implements OnInit, OnDestroy {
   fitting: string = 'Crop';
   width: number = 3840;
   height: number = 2160;
-  disabled: boolean = false;
+  /** Whether the width input is not a positive whole number. */
+  widthInvalid: boolean = false;
+  /** Whether the height input is not a positive whole number. */
+  heightInvalid: boolean = false;
   ssMode: boolean = false;
   private ssTimeoutId: ReturnType<typeof setTimeout> | null = null;
   /** Whether the last fullscreen request didn't start fullscreen. */
@@ -35,16 +37,34 @@ export class MakePictureComponent implements OnInit, OnDestroy {
     document.addEventListener('fullscreenchange', this.fullscreenHandler);
   }
 
-  setWidth(value) {
-    this.width = value;
-    this.disabled = false;
+  /** Whether the picture cannot be created with the current size. */
+  get disabled(): boolean {
+    return this.widthInvalid || this.heightInvalid;
   }
-  setHeight(value) {
-    this.height = value;
-    this.disabled = false;
+
+  setWidth(value: string | number) {
+    this.width = this.parseSize(value);
+    this.widthInvalid = !this.isValidDimension(this.width);
   }
+
+  setHeight(value: string | number) {
+    this.height = this.parseSize(value);
+    this.heightInvalid = !this.isValidDimension(this.height);
+  }
+
   buttonText() {
     return 'Create picture';
+  }
+
+  private parseSize(value: string | number): number {
+    if (typeof value === 'string' && value.trim() === '') {
+      return NaN;
+    }
+    return Number(value);
+  }
+
+  private isValidDimension(value: number): boolean {
+    return Number.isSafeInteger(value) && value > 0;
   }
   toggleSSMode() {
     this.ssMode = !this.ssMode;
@@ -73,6 +93,9 @@ export class MakePictureComponent implements OnInit, OnDestroy {
     }
   }
   makePicture() {
+    if (this.disabled) {
+      return;
+    }
     this.eventDisplay
       .getThreeManager()
       .makeScreenShot(this.width, this.height, this.fitting);
