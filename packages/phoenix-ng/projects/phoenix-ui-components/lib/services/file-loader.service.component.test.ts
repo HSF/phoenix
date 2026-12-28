@@ -51,6 +51,53 @@ describe.skip('FileLoaderService', () => {
   });
 });
 
+describe('FileLoaderService.loadEvent', () => {
+  const eventDisplay = {} as EventDisplayService;
+  let service: FileLoaderService;
+  let makeRequest: jest.SpyInstance;
+  let loadJSONEvent: jest.SpyInstance;
+  let loadJiveXMLEvent: jest.SpyInstance;
+
+  beforeEach(() => {
+    service = new FileLoaderService();
+    makeRequest = jest
+      .spyOn(service, 'makeRequest')
+      .mockImplementation(async (_url, _type, onData) => {
+        onData('event data');
+        return false;
+      });
+    loadJSONEvent = jest
+      .spyOn(service, 'loadJSONEvent')
+      .mockImplementation(() => {});
+    loadJiveXMLEvent = jest
+      .spyOn(service, 'loadJiveXMLEvent')
+      .mockImplementation(() => {});
+  });
+
+  it.each([
+    ['https://example.org/event.json?v=2', 'text', 'json'],
+    ['https://example.org/event.xml#run1', 'text', 'xml'],
+    ['events.json.zip#1', 'blob', 'json'],
+    ['https://example.org/event.xml.zip?token=a.b', 'blob', 'xml'],
+    ['event.json?name=other.xml#preview.zip', 'text', 'json'],
+  ])(
+    'should detect the type of %s from its path only',
+    async (url, responseType, type) => {
+      await service.loadEvent(url, eventDisplay);
+
+      // The full URL, query and fragment included, is still requested
+      expect(makeRequest).toHaveBeenCalledWith(
+        url,
+        responseType,
+        expect.any(Function),
+        {},
+      );
+      expect(loadJSONEvent).toHaveBeenCalledTimes(type === 'json' ? 1 : 0);
+      expect(loadJiveXMLEvent).toHaveBeenCalledTimes(type === 'xml' ? 1 : 0);
+    },
+  );
+});
+
 describe('FileLoaderService.unzip', () => {
   const service = new FileLoaderService();
   const eventJSON = '{"event":{}}';
