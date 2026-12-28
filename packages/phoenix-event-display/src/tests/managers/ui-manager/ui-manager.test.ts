@@ -13,9 +13,8 @@ describe('UIManager theme and auto-rotate state', () => {
   let controls: { autoRotate: boolean };
   let ui: UIManager;
 
-  /** Press a shortcut with the focus on the page body, as a user would. */
-  const pressShift = (code: string) =>
-    document.body.dispatchEvent(
+  const pressShift = (code: string, target: HTMLElement = document.body) =>
+    target.dispatchEvent(
       new KeyboardEvent('keydown', { code, shiftKey: true, bubbles: true }),
     );
 
@@ -38,6 +37,27 @@ describe('UIManager theme and auto-rotate state', () => {
     ui.cleanup();
     document.removeEventListener('keydown', three.keydownHandler);
   });
+
+  it.each(['input', 'textarea', 'select', 'contenteditable'])(
+    'ignores theme and auto-rotate shortcuts in %s',
+    (kind) => {
+      const target = document.createElement(
+        kind === 'contenteditable' ? 'div' : kind,
+      );
+      if (kind === 'contenteditable') {
+        // jsdom does not compute isContentEditable.
+        Object.defineProperty(target, 'isContentEditable', { value: true });
+      }
+      ui.setDarkTheme(false);
+      document.body.appendChild(target);
+      pressShift('KeyT', target);
+      pressShift('KeyR', target);
+      target.remove();
+
+      expect(ui.getDarkTheme()).toBe(false);
+      expect(controls.autoRotate).toBe(false);
+    },
+  );
 
   describe('dark theme', () => {
     it('should report the theme it was last set to', () => {

@@ -53,6 +53,81 @@ describe('EventDisplay', () => {
     });
   });
 
+  describe('keyboard shortcuts', () => {
+    let display: any;
+    let target: HTMLDivElement;
+
+    beforeEach(() => {
+      display = Object.create(EventDisplay.prototype);
+      display.ui = { enableKeyboardControls: jest.fn(), cleanup: jest.fn() };
+      display.graphicsLibrary = {
+        enableKeyboardControls: jest.fn(),
+        cleanup: jest.fn(),
+      };
+      display.eventBus = new Map();
+      display.eventBusWildcard = new Set();
+      display.nextEvent = jest.fn();
+      display.previousEvent = jest.fn();
+      display.enableKeyboardControls();
+      target = document.body.appendChild(document.createElement('div'));
+    });
+
+    afterEach(() => {
+      display.cleanup();
+      target.remove();
+    });
+
+    function pressShift(code: string) {
+      const event = new KeyboardEvent('keydown', {
+        code,
+        shiftKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      target.dispatchEvent(event);
+      return event;
+    }
+
+    it.each(['ArrowLeft', 'ArrowRight'])(
+      'preserves Shift+%s text selection in editable content',
+      (code) => {
+        // jsdom does not compute isContentEditable.
+        Object.defineProperty(target, 'isContentEditable', { value: true });
+
+        expect(pressShift(code).defaultPrevented).toBe(false);
+        expect(display.previousEvent).not.toHaveBeenCalled();
+        expect(display.nextEvent).not.toHaveBeenCalled();
+      },
+    );
+
+    it('leaves arrow keys to elements with a tabindex', () => {
+      target.tabIndex = 0;
+      expect(pressShift('ArrowRight').defaultPrevented).toBe(false);
+      expect(display.nextEvent).not.toHaveBeenCalled();
+    });
+
+    it('only toggles recording outside editable content', () => {
+      const toggleRecording = jest.fn();
+      display.getSessionManager = () => ({ toggleRecording });
+      expect(pressShift('KeyS').defaultPrevented).toBe(true);
+      expect(toggleRecording).toHaveBeenCalledTimes(1);
+
+      Object.defineProperty(target, 'isContentEditable', { value: true });
+      expect(pressShift('KeyS').defaultPrevented).toBe(false);
+      expect(toggleRecording).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps both shortcuts active outside editable content', () => {
+      expect(pressShift('ArrowLeft').defaultPrevented).toBe(true);
+      expect(display.previousEvent).toHaveBeenCalledTimes(1);
+      expect(display.nextEvent).not.toHaveBeenCalled();
+
+      expect(pressShift('ArrowRight').defaultPrevented).toBe(true);
+      expect(display.nextEvent).toHaveBeenCalledTimes(1);
+      expect(display.previousEvent).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('buildEventDataFromJSON', () => {
     it('should refresh a fixed overlay after the menu state and cuts are applied', () => {
       const calls: string[] = [];

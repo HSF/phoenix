@@ -10,6 +10,7 @@ import { Cut } from '../../lib/models/cut.model';
 import { SceneManager } from '../three-manager/scene-manager';
 import { StateManager } from '../../managers/state-manager';
 import { loadFile, saveFile } from '../../helpers/file';
+import { isEditableTarget } from '../../helpers/keyboard';
 import { DatGUIMenuUI } from './dat-gui-ui';
 import { PhoenixMenuUI } from './phoenix-menu/phoenix-menu-ui';
 import {
@@ -635,11 +636,7 @@ export class UIManager {
 
     // Store and add new keydown listener
     this.keydownHandler = (e: KeyboardEvent) => {
-      const isTyping = ['input', 'textarea'].includes(
-        (e.target as HTMLElement)?.tagName.toLowerCase(),
-      );
-
-      if (!isTyping && e.shiftKey) {
+      if (e.shiftKey && !isEditableTarget(e.target)) {
         switch (e.code) {
           case 'KeyT': // shift + "t"
             this.setDarkTheme(!this.getDarkTheme());
