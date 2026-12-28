@@ -26,6 +26,46 @@ describe('Zip Helper', () => {
     expect(events['Event2']).toBeDefined();
   });
 
+  it('preserves events when JSON files share a name', async () => {
+    const zip = new JSZip();
+    zip.file('first.json', JSON.stringify({ 'Event 1': { eventNumber: 101 } }));
+    zip.file(
+      'second.json',
+      JSON.stringify({ 'Event 1': { eventNumber: 202 } }),
+    );
+    const archive = await zip.generateAsync({ type: 'arraybuffer' });
+
+    const events = await loadEventsFromZip(archive);
+    expect(
+      Object.values(events)
+        .map((event) => event.eventNumber)
+        .sort(),
+    ).toEqual([101, 202]);
+  });
+
+  it('preserves XML and JSON events when names and generated names collide', async () => {
+    const zip = new JSZip();
+    zip.file(
+      'events.json',
+      JSON.stringify({
+        'event.xml': { eventNumber: 1 },
+        'event.xml (event.xml)': { eventNumber: 2 },
+      }),
+    );
+    zip.file('event.xml', '<Event eventNumber="3"/>');
+    const archive = await zip.generateAsync({ type: 'arraybuffer' });
+
+    const events = await loadEventsFromZip(archive, new JiveXMLLoader());
+    expect(Object.keys(events)).toEqual([
+      'event.xml',
+      'event.xml (event.xml)',
+      'event.xml (event.xml) 2',
+    ]);
+    expect(
+      Object.values(events).map((event) => String(event.eventNumber)),
+    ).toEqual(['1', '2', '3']);
+  });
+
   it('should parse XML events using JiveXMLLoader when provided', async () => {
     const zip = new JSZip();
     zip.file('JiveXML_1.xml', '<g></g>');
