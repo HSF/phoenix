@@ -1,5 +1,6 @@
 import JSZip from 'jszip';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { JiveXMLLoader } from 'phoenix-event-display';
 
 import { IOOptionsDialogComponent } from './io-options-dialog.component';
 import { MatDialogRef } from '@angular/material/dialog';
@@ -351,5 +352,234 @@ describe('IOOptionsDialogComponent invalid .phnx handling', () => {
 
     expect(parsePhoenixDisplay).toHaveBeenCalled();
     expect(notificationError).not.toHaveBeenCalled();
+  });
+});
+
+describe('IOOptionsDialogComponent bad file handling', () => {
+  let component: IOOptionsDialogComponent;
+  let fixture: ComponentFixture<IOOptionsDialogComponent>;
+
+  const infoLoggerAdd = jest.fn();
+  const notificationError = jest.fn();
+  const mockDialogRef = { close: jest.fn() };
+  const mockEventDisplayService = {
+    buildEventDataFromJSON: jest.fn(),
+    parseOBJGeometry: jest.fn(),
+    parseGLTFGeometry: jest.fn(),
+    loadRootGeometry: jest.fn(),
+    getInfoLogger: () => ({ add: infoLoggerAdd }),
+  };
+  let consoleErrorSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    TestBed.configureTestingModule({
+      imports: [BrowserAnimationsModule, PhoenixUIModule],
+      providers: [
+        { provide: EventDisplayService, useValue: mockEventDisplayService },
+        { provide: MatDialogRef, useValue: mockDialogRef },
+      ],
+      declarations: [IOOptionsDialogComponent],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(IOOptionsDialogComponent);
+    component = fixture.componentInstance;
+    (component as any).notificationService = { error: notificationError };
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    consoleErrorSpy.mockRestore();
+    fixture.destroy();
+  });
+
+  /**
+   * Run a handler and return the callback it passed to handleFileInput, so the
+   * parse path can be driven directly without a real FileReader.
+   */
+  function captureCallback(
+    run: (files: FileList) => void,
+    fileName: string,
+  ): (content: string, name?: string) => void {
+    let captured: (content: string, name?: string) => void;
+    jest
+      .spyOn(component, 'handleFileInput')
+      .mockImplementation((_file, _ext, callback) => {
+        captured = callback;
+      });
+    run.call(component, mockFileList([new File([''], fileName)]));
+    return captured;
+  }
+
+  describe('JiveXML', () => {
+    it('reports an error for a file without an <Event> element', () => {
+      const callback = captureCallback(
+        component.handleJiveXMLDataInput.bind(component),
+        'bad.xml',
+      );
+
+      expect(() => callback('<foo/>')).not.toThrow();
+      expect(notificationError).toHaveBeenCalledWith(
+        expect.stringContaining('JiveXML'),
+      );
+      expect(infoLoggerAdd).toHaveBeenCalledWith(
+        expect.stringContaining('JiveXML'),
+        'Error',
+      );
+      expect(
+        mockEventDisplayService.buildEventDataFromJSON,
+      ).not.toHaveBeenCalled();
+    });
+
+    it('reports an error when the loader returns no event data', () => {
+      const getEventData = jest
+        .spyOn(JiveXMLLoader.prototype, 'getEventData')
+        .mockReturnValue(undefined);
+      const callback = captureCallback(
+        component.handleJiveXMLDataInput.bind(component),
+        'bad.xml',
+      );
+
+      callback('<foo/>');
+
+      expect(notificationError).toHaveBeenCalledWith(
+        expect.stringContaining('JiveXML'),
+      );
+      expect(
+        mockEventDisplayService.buildEventDataFromJSON,
+      ).not.toHaveBeenCalled();
+      getEventData.mockRestore();
+    });
+
+    it('loads a valid file without reporting an error', () => {
+      const callback = captureCallback(
+        component.handleJiveXMLDataInput.bind(component),
+        'good.xml',
+      );
+
+      callback('<Event eventNumber="1" runNumber="2"/>');
+
+      expect(
+        mockEventDisplayService.buildEventDataFromJSON,
+      ).toHaveBeenCalledTimes(1);
+      expect(notificationError).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('OBJ', () => {
+    it('reports an error for a file without vertices', () => {
+      const callback = captureCallback(
+        component.handleOBJInput.bind(component),
+        'bad.obj',
+      );
+
+      callback('this is a plain text file, not OBJ', 'bad');
+
+      expect(notificationError).toHaveBeenCalledWith(
+        expect.stringContaining('OBJ'),
+      );
+      expect(infoLoggerAdd).toHaveBeenCalledWith(
+        expect.stringContaining('OBJ'),
+        'Error',
+      );
+      expect(mockEventDisplayService.parseOBJGeometry).not.toHaveBeenCalled();
+    });
+
+    it('loads a file with vertices without reporting an error', () => {
+      const callback = captureCallback(
+        component.handleOBJInput.bind(component),
+        'good.obj',
+      );
+      const obj = '# triangle\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n';
+
+      callback(obj, 'good');
+
+      expect(mockEventDisplayService.parseOBJGeometry).toHaveBeenCalledWith(
+        obj,
+        'good',
+      );
+      expect(notificationError).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('glTF', () => {
+    it('reports an error if the geometry cannot be parsed', async () => {
+      mockEventDisplayService.parseGLTFGeometry.mockRejectedValueOnce(
+        new SyntaxError('Unexpected token'),
+      );
+
+      await component.handleGLTFInput(
+        mockFileList([new File(['not glTF'], 'bad.glb')]),
+      );
+
+      expect(notificationError).toHaveBeenCalledWith(
+        expect.stringContaining('glTF'),
+      );
+    });
+
+    it('loads a valid file without reporting an error', async () => {
+      mockEventDisplayService.parseGLTFGeometry.mockResolvedValueOnce(
+        undefined,
+      );
+      const file = new File(['{}'], 'good.gltf');
+
+      await component.handleGLTFInput(mockFileList([file]));
+
+      expect(mockEventDisplayService.parseGLTFGeometry).toHaveBeenCalledWith(
+        file,
+      );
+      expect(notificationError).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('ROOT geometry', () => {
+    const originalCreateObjectURL = URL.createObjectURL;
+    const originalRevokeObjectURL = URL.revokeObjectURL;
+
+    beforeEach(() => {
+      URL.createObjectURL = jest.fn(() => 'blob:geometry');
+      URL.revokeObjectURL = jest.fn();
+      jest.spyOn(window, 'prompt').mockReturnValue('geometry');
+    });
+
+    afterEach(() => {
+      URL.createObjectURL = originalCreateObjectURL;
+      URL.revokeObjectURL = originalRevokeObjectURL;
+      jest.mocked(window.prompt).mockRestore();
+    });
+
+    it('reports an error and keeps the dialog open if loading fails', async () => {
+      mockEventDisplayService.loadRootGeometry.mockRejectedValueOnce(
+        new Error('Not a ROOT file'),
+      );
+
+      await component.handleROOTInput(
+        mockFileList([new File(['not ROOT'], 'bad.root')]),
+      );
+
+      expect(notificationError).toHaveBeenCalledWith(
+        expect.stringContaining('ROOT'),
+      );
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:geometry');
+      expect(mockDialogRef.close).not.toHaveBeenCalled();
+    });
+
+    it('closes the dialog without reporting an error if loading succeeds', async () => {
+      mockEventDisplayService.loadRootGeometry.mockResolvedValueOnce(undefined);
+
+      await component.handleROOTInput(
+        mockFileList([new File([''], 'good.root')]),
+      );
+
+      expect(mockEventDisplayService.loadRootGeometry).toHaveBeenCalledWith(
+        'blob:geometry',
+        'geometry',
+        'good',
+      );
+      expect(notificationError).not.toHaveBeenCalled();
+      expect(mockDialogRef.close).toHaveBeenCalledTimes(1);
+    });
   });
 });
