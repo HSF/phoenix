@@ -18,6 +18,7 @@ describe('CollectionsInfoComponent', () => {
       enableHighlighting: jest.fn(),
     },
     destroy: jest.fn(),
+    dispose: jest.fn(),
     position: jest.fn().mockReturnThis(),
     global: jest.fn().mockReturnThis(),
     bottom: jest.fn().mockReturnThis(),

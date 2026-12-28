@@ -7,7 +7,7 @@ import {
   type OnChanges,
   type SimpleChanges,
 } from '@angular/core';
-import { Overlay } from '@angular/cdk/overlay';
+import { Overlay, type OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { HistogramPanelOverlayComponent } from './histogram-panel-overlay/histogram-panel-overlay.component';
 import type { HistogramConfig } from 'phoenix-event-display';
@@ -21,14 +21,15 @@ import type { HistogramConfig } from 'phoenix-event-display';
 export class HistogramPanelComponent implements OnInit, OnDestroy, OnChanges {
   showHistogram = false;
   overlayWindow: ComponentRef<HistogramPanelOverlayComponent>;
+  private overlayRef?: OverlayRef;
   @Input() config?: HistogramConfig;
 
   constructor(private overlay: Overlay) {}
 
   ngOnInit() {
-    const overlayRef = this.overlay.create();
+    this.overlayRef = this.overlay.create();
     const overlayPortal = new ComponentPortal(HistogramPanelOverlayComponent);
-    this.overlayWindow = overlayRef.attach(overlayPortal);
+    this.overlayWindow = this.overlayRef.attach(overlayPortal);
     this.overlayWindow.instance.showHistogram = this.showHistogram;
     if (this.config) {
       this.overlayWindow.instance.config = this.config;
@@ -44,7 +45,8 @@ export class HistogramPanelComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   ngOnDestroy(): void {
-    this.overlayWindow.destroy();
+    this.overlayWindow?.destroy();
+    this.overlayRef?.dispose();
   }
 
   toggleOverlay() {
