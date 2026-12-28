@@ -734,4 +734,47 @@ describe('URLOptionsManager', () => {
       expect(itemLoaded).toHaveBeenCalledWith('url_config');
     });
   });
+
+  describe('HTTP response checks for JSON and zip event loading', () => {
+    it('throws on non-ok response in handleJSONEvent', async () => {
+      const parsePhoenixEvents = jest.fn();
+      const json = jest.fn();
+      window.fetch = jest.fn().mockResolvedValue({
+        ok: false,
+        status: 404,
+        statusText: 'Not Found',
+        json,
+      }) as any;
+      const manager: any = new URLOptionsManager(
+        { parsePhoenixEvents } as any,
+        { ...configuration },
+      );
+
+      await expect(
+        manager.handleJSONEvent('https://example.com/missing.json'),
+      ).rejects.toThrow('404');
+      expect(json).not.toHaveBeenCalled();
+      expect(parsePhoenixEvents).not.toHaveBeenCalled();
+    });
+
+    it('throws on non-ok response in handleZipFileEvents', async () => {
+      const parseZipEventData = jest.fn();
+      const arrayBuffer = jest.fn();
+      window.fetch = jest.fn().mockResolvedValue({
+        ok: false,
+        status: 500,
+        statusText: 'Internal Server Error',
+        arrayBuffer,
+      }) as any;
+      const manager: any = new URLOptionsManager({ parseZipEventData } as any, {
+        ...configuration,
+      });
+
+      await expect(
+        manager.handleZipFileEvents('https://example.com/missing.zip'),
+      ).rejects.toThrow('500');
+      expect(arrayBuffer).not.toHaveBeenCalled();
+      expect(parseZipEventData).not.toHaveBeenCalled();
+    });
+  });
 });

@@ -263,6 +263,11 @@ export class URLOptionsManager {
    */
   private async handleJSONEvent(fileURL: string) {
     const response = await fetch(fileURL, { signal: this.signal });
+    if (!response.ok) {
+      throw new Error(
+        `Bad response from server (${response.status} ${response.statusText})`,
+      );
+    }
     const fileData = await response.json();
     this.configuration.eventDataLoader = new PhoenixLoader();
     this.eventDisplay.parsePhoenixEvents(fileData);
@@ -275,6 +280,11 @@ export class URLOptionsManager {
    */
   private async handleZipFileEvents(fileURL: string) {
     const response = await fetch(fileURL, { signal: this.signal });
+    if (!response.ok) {
+      throw new Error(
+        `Bad response from server (${response.status} ${response.statusText})`,
+      );
+    }
     const fileBuffer = await response.arrayBuffer();
     await this.eventDisplay.parseZipEventData(fileBuffer);
   }
