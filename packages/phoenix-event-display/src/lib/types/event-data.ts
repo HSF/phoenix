@@ -210,6 +210,13 @@ export interface MissingEnergyParams {
   /** Y component of missing ET, in MeV. */
   ety: number;
   /**
+   * Scalar sum ET, in MeV. This is the sum of the transverse energies, not the
+   * MET magnitude, so it is much larger than `Math.hypot(etx, ety)`. Anything
+   * showing a MET value has to compute it from `etx` and `ety`, never read it
+   * from here.
+   */
+  sumEt?: number;
+  /**
    * Millimetres per unit of `etx` and `ety` when the MET line is drawn.
    * Defaults to 1, so a loader whose components are already in the length
    * unit the line is drawn in is rendered unchanged.
