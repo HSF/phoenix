@@ -50,7 +50,7 @@ export class EventBrowserOverlayComponent implements OnInit, OnDestroy {
   filters: ColumnFilter[] = [];
   /** MET filter minimum value. */
   metFilterMin: number | null = null;
-  /** Search query for event number/key. */
+  /** Search query for event number, run number, or key. */
   searchQuery: string = '';
 
   /** Filter input state for adding new filters. */
@@ -219,14 +219,16 @@ export class EventBrowserOverlayComponent implements OnInit, OnDestroy {
   applyFiltersAndSort() {
     let result = [...this.allSummaries];
 
-    // Apply search query (matches event number or event key)
+    // Apply search query (matches event key, event number, or run number)
     if (this.searchQuery) {
       const query = this.searchQuery.toLowerCase();
       result = result.filter(
         (s) =>
           s.eventKey.toLowerCase().includes(query) ||
           (s.eventNumber !== undefined &&
-            String(s.eventNumber).toLowerCase().includes(query)),
+            String(s.eventNumber).toLowerCase().includes(query)) ||
+          (s.runNumber !== undefined &&
+            this.getRunLabel(s).toLowerCase().includes(query)),
       );
     }
 
