@@ -33,6 +33,8 @@ export interface RecorderStartOptions {
   source?: SessionSource;
   /** Override the camera sample interval. Tests use a shorter value. */
   cameraSampleIntervalMs?: number;
+  /** Called after the recorder stopped itself because a cap was reached. */
+  onAutoStop?: () => void;
 }
 
 /**
@@ -63,6 +65,8 @@ export class SessionRecorder {
   private _autoStopReason: 'cap-events' | 'cap-duration' | null = null;
   /** Most recent camera sample, used to skip identical consecutive samples. */
   private lastSample: CameraSample | null = null;
+  /** Callback for when a cap stops the recording. */
+  private onAutoStop: (() => void) | undefined;
 
   /**
    * Create a recorder bound to a host adapter.
@@ -111,6 +115,7 @@ export class SessionRecorder {
     this.cameraSamples = [];
     this.lastSample = null;
     this.source = options.source ?? {};
+    this.onAutoStop = options.onAutoStop;
     this.createdAt = new Date().toISOString();
     this.startWallTime = Date.now();
 
@@ -126,7 +131,13 @@ export class SessionRecorder {
 
     const interval =
       options.cameraSampleIntervalMs ?? CAMERA_SAMPLE_INTERVAL_MS;
-    this.cameraIntervalId = setInterval(() => this.sampleCamera(), interval);
+    this.cameraIntervalId = setInterval(() => {
+      if (this.duration > MAX_RECORDING_DURATION_MS) {
+        this.autoStop('cap-duration');
+      } else {
+        this.sampleCamera();
+      }
+    }, interval);
     this.sampleCamera();
   }
 
@@ -181,13 +192,11 @@ export class SessionRecorder {
 
     const elapsed = Date.now() - this.startWallTime;
     if (elapsed > MAX_RECORDING_DURATION_MS) {
-      this._autoStopReason = 'cap-duration';
-      this.stop();
+      this.autoStop('cap-duration');
       return;
     }
     if (this.events.length >= MAX_EVENTS_PER_SESSION) {
-      this._autoStopReason = 'cap-events';
-      this.stop();
+      this.autoStop('cap-events');
       return;
     }
 
@@ -201,11 +210,24 @@ export class SessionRecorder {
   }
 
   /**
+   * Stop the recording because a cap was reached and notify the owner.
+   * @param reason The cap that was reached.
+   */
+  private autoStop(reason: 'cap-events' | 'cap-duration'): void {
+    this._autoStopReason = reason;
+    this.stop();
+    this.onAutoStop?.();
+  }
+
+  /**
    * Read the current camera state and buffer it unless it is identical to the
    * previous sample. Silently ignores failures (e.g. no active camera yet).
    */
   private sampleCamera(): void {
     if (!this._isRecording) return;
+    // A session longer than the cap is rejected when it is loaded
+    const elapsed = this.duration;
+    if (elapsed > MAX_RECORDING_DURATION_MS) return;
     let sample: {
       pos: [number, number, number];
       target: [number, number, number];
@@ -229,7 +251,7 @@ export class SessionRecorder {
       if (samePos && sameTarget) return;
     }
     const next: CameraSample = {
-      t: Date.now() - this.startWallTime,
+      t: elapsed,
       pos: sample.pos,
       target: sample.target,
     };
