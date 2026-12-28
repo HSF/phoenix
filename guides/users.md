@@ -110,14 +110,20 @@ This displays some more details about the various collections. And under the **S
 
 ### Keyboard controls
 
-Phoenix support various keyboard controls:
+Phoenix supports the following keyboard shortcuts:
 
-   * **Shift-T** : change theme
-   * **Shift-Number** : switch to that numbered preset view
-   * **Shift-R** : rotate view
-   * **+/-** : zoom
-   * **Shift-C** : enable clipping
-   * **Shift-V** : switch between orthographic and perspective
+| Shortcut | Action |
+| --- | --- |
+| `Shift + ←` / `Shift + →` | Previous / next event |
+| `Shift + S` | Toggle session recording |
+| `Shift + R` | Toggle auto-rotate |
+| `Shift + +` / `Shift + -` | Zoom in / out |
+| `Shift + V` | Switch perspective / orthographic view |
+| `Shift + C` | Toggle clipping |
+| `Shift + T` | Toggle dark / light theme |
+| `Shift + 1`–`9` | Switch to preset views (if the experiment defines them) |
+
+You can also view shortcuts inside the app via the **Shortcuts** button in the Phoenix menu.
 
 ### AR/VR mode
 
