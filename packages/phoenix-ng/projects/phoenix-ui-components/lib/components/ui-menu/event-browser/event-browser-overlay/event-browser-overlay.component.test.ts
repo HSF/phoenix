@@ -46,4 +46,61 @@ describe('EventBrowserOverlayComponent', () => {
     expect(browser.querySelectorAll('tbody tr')).toHaveLength(1);
     expect(input.value).toBe('');
   });
+
+  it('filters events by run number and event number', async () => {
+    await TestBed.configureTestingModule({
+      imports: [FormsModule],
+      declarations: [EventBrowserOverlayComponent],
+      providers: [
+        {
+          provide: EventDisplayService,
+          useValue: {
+            getCurrentEventKey: () => 'ev-1',
+            getEventSummaries: () => [
+              {
+                eventKey: 'ev-1',
+                eventNumber: 1001,
+                runNumber: 336567,
+                collectionCounts: {},
+                met: 1000,
+              },
+              {
+                eventKey: 'ev-2',
+                eventNumber: 2002,
+                runNumber: 412345,
+                collectionCounts: {},
+                met: 2000,
+              },
+            ],
+            listenToLoadedEventsChange: jest.fn(),
+            listenToDisplayedEventChange: jest.fn(),
+          },
+        },
+      ],
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(EventBrowserOverlayComponent);
+    const component = fixture.componentInstance;
+    component.showEventBrowser = true;
+    fixture.detectChanges();
+
+    component.updateSearch('336567');
+    expect(component.displayedSummaries.map((s) => s.eventKey)).toEqual([
+      'ev-1',
+    ]);
+
+    component.updateSearch('run 412345');
+    expect(component.displayedSummaries.map((s) => s.eventKey)).toEqual([
+      'ev-2',
+    ]);
+
+    component.updateSearch('1001');
+    expect(component.displayedSummaries.map((s) => s.eventKey)).toEqual([
+      'ev-1',
+    ]);
+
+    component.clearFilters();
+    expect(component.displayedSummaries).toHaveLength(2);
+  });
 });
