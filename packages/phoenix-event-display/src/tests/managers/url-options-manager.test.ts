@@ -399,6 +399,7 @@ describe('URLOptionsManager', () => {
           }),
       };
       window.fetch = jest.fn().mockResolvedValue({
+        ok: true,
         arrayBuffer: async () => new ArrayBuffer(8),
       }) as any;
       const manager: any = new URLOptionsManager(display, configuration);
