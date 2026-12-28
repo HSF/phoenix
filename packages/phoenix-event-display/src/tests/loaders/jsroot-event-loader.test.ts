@@ -3,6 +3,7 @@
  */
 import { Points } from 'three';
 import { JSRootEventLoader } from '../../loaders/jsroot-event-loader';
+import { openFile } from 'jsroot';
 import { PhoenixObjects } from '../../loaders/objects/phoenix-objects';
 
 describe('JSRootEventLoader', () => {
@@ -143,5 +144,53 @@ describe('JSRootEventLoader', () => {
   it('should not get TEveTrack', () => {
     expect((jsrootLoader as any).getTEveTrack(undefined)).toBeFalsy();
     expect((jsrootLoader as any).getTEveTrack({ fN: [] })).toBeFalsy();
+  });
+
+  it('should invoke callback immediately when objects array is empty', () => {
+    const onEventData = jest.fn();
+    jsrootLoader.getEventData([], onEventData);
+    expect(onEventData).toHaveBeenCalledWith({
+      Hits: undefined,
+      Tracks: undefined,
+      Jets: undefined,
+      CaloClusters: undefined,
+    });
+  });
+
+  it('should reset fileEventData across repeated getEventData calls', async () => {
+    const mockFile = {
+      readObject: jest.fn().mockResolvedValue({
+        _typename: 'TGeoTrack',
+        fNpoints: 8,
+        fPoints: [1, 2, 3, 0, 4, 5, 6, 0],
+      }),
+    };
+    (openFile as jest.Mock).mockResolvedValueOnce(mockFile);
+
+    const firstResult = await new Promise<any>((resolve) => {
+      jsrootLoader.getEventData(['tracks;1'], resolve);
+    });
+    expect(firstResult.Tracks['TGeoTracks']).toHaveLength(1);
+    expect(firstResult.Hits).toBeUndefined();
+
+    (openFile as jest.Mock).mockResolvedValueOnce(mockFile);
+    const secondResult = await new Promise<any>((resolve) => {
+      jsrootLoader.getEventData(['tracks;1'], resolve);
+    });
+    expect(secondResult.Tracks['TGeoTracks']).toHaveLength(1);
+  });
+
+  it('should invoke callback with undefined when openFile rejects', async () => {
+    const consoleSpy = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+    (openFile as jest.Mock).mockRejectedValueOnce(new Error('network error'));
+
+    const result = await new Promise<any>((resolve) => {
+      jsrootLoader.getEventData(['tracks;1'], resolve);
+    });
+    expect(result).toBeUndefined();
+    expect(consoleSpy).toHaveBeenCalled();
+    consoleSpy.mockRestore();
   });
 });
