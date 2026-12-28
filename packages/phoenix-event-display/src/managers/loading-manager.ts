@@ -44,6 +44,15 @@ export class LoadingManager {
    * @param id ID of the item loaded.
    */
   public itemLoaded(id: string = '') {
+    // Ignore an item that is not waiting to load, such as one that was
+    // started before the last reset and finished after it. Counting it
+    // would stop the loaded items from ever matching the items to load.
+    const timesAdded = this.toLoad.filter((item) => item === id).length;
+    const timesLoaded = this.loaded.filter((item) => item === id).length;
+    if (timesLoaded >= timesAdded) {
+      return;
+    }
+
     this.loaded.push(id);
     this.onProgress(id, 100);
 

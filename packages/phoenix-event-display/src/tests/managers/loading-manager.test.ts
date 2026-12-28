@@ -41,4 +41,60 @@ describe('LoadingManager', () => {
     loadingManager.addLoadableItem('item2');
     expect(callback).toHaveBeenCalled();
   });
+
+  describe('when an item from before a reset finishes late', () => {
+    beforeEach(() => {
+      // The previous view starts loading an item, then the view changes
+      loadingManager.addLoadableItem('old_item');
+      loadingManager.reset();
+    });
+
+    it('should still call the listeners once the new items have loaded', () => {
+      const callback = jest.fn();
+      loadingManager.addLoadableItem('new_item');
+      loadingManager.addLoadListener(callback);
+
+      loadingManager.itemLoaded('old_item');
+      loadingManager.itemLoaded('new_item');
+
+      expect(callback).toHaveBeenCalledTimes(1);
+    });
+
+    it('should still call the listeners if the late item has the same id as a new one', () => {
+      const callback = jest.fn();
+      loadingManager.addLoadableItem('old_item');
+      loadingManager.addLoadableItem('new_item');
+      loadingManager.addLoadListener(callback);
+
+      // The new item finishes first, then the late one with the same id
+      loadingManager.itemLoaded('old_item');
+      loadingManager.itemLoaded('old_item');
+      loadingManager.itemLoaded('new_item');
+
+      expect(callback).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not report progress for the late item', () => {
+      const progressCallback = jest.fn();
+      loadingManager.addLoadableItem('new_item');
+      loadingManager.addProgressListener(progressCallback);
+
+      loadingManager.itemLoaded('old_item');
+
+      expect(progressCallback).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should wait for an item added twice to load twice', () => {
+    const callback = jest.fn();
+    loadingManager.addLoadableItem('item');
+    loadingManager.addLoadableItem('item');
+    loadingManager.addLoadListener(callback);
+
+    loadingManager.itemLoaded('item');
+    expect(callback).not.toHaveBeenCalled();
+
+    loadingManager.itemLoaded('item');
+    expect(callback).toHaveBeenCalledTimes(1);
+  });
 });
