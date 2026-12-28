@@ -524,6 +524,8 @@ export class PhoenixLoader implements EventDataLoader {
         console.log('WARNING: failed to get a track back.');
       }
     }
+    // Cuts read the parameters from the object they show or hide
+    scene.userData = Object.assign({}, params);
     // uuid for selection of compound obj from the collections info panel
     params.uuid = scene.uuid;
     scene.name = name;

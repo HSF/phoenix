@@ -275,4 +275,67 @@ describe('PhoenixLoader', () => {
       expect(loadJetCutFields({ pt: 50000 })).toContain('pt');
     });
   });
+
+  describe('cuts on compound objects', () => {
+    const particles = [
+      { eta: 0.5, phi: 1.2, pt: 40000, energy: 45000 },
+      { eta: -0.5, phi: -1.2, pt: 5000, energy: 6000 },
+    ];
+
+    /** Loads one collection into a scene and returns the scene and its cuts. */
+    const loadCollection = (typeName: string) => {
+      const loader = new PhoenixLoader();
+      const infoLogger = new InfoLogger();
+      const threeManager = new ThreeManager(infoLogger);
+      const uiManager = new UIManager(threeManager);
+
+      const sceneManager = new SceneManager([]);
+      jest.spyOn(threeManager, 'getSceneManager').mockReturnValue(sceneManager);
+      jest
+        .spyOn(threeManager, 'addEventDataTypeGroup')
+        .mockImplementation((name) => {
+          const typeGroup = new Group();
+          typeGroup.name = name;
+          sceneManager.getEventData().add(typeGroup);
+          return typeGroup;
+        });
+      const addCollection = jest.spyOn(uiManager, 'addCollection');
+
+      loader.buildEventData(
+        { [typeName]: { particles: particles.map((p) => ({ ...p })) } } as any,
+        threeManager,
+        uiManager,
+        infoLogger,
+      );
+
+      const cuts = addCollection.mock.calls.find(
+        ([type]) => type === typeName,
+      )[2];
+      return { sceneManager, cuts };
+    };
+
+    it.each(['Muons', 'Electrons', 'Photons'])(
+      'should hide the %s which do not pass a cut',
+      (typeName) => {
+        const { sceneManager, cuts } = loadCollection(typeName);
+        const collection = sceneManager
+          .getEventData()
+          .getObjectByName('particles');
+
+        cuts.find((cut) => cut.field === 'phi').minValue = 0;
+        sceneManager.collectionFilter('particles', cuts);
+
+        expect(collection.children.map((object) => object.visible)).toEqual([
+          true,
+          false,
+        ]);
+      },
+    );
+
+    it('should offer an energy range which covers the collection', () => {
+      const { cuts } = loadCollection('Electrons');
+
+      expect(cuts.find((cut) => cut.field === 'energy').maxValue).toBe(45000);
+    });
+  });
 });
