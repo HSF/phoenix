@@ -50,6 +50,9 @@ import { XRUIDomPointer } from './xr/ui/xr-ui-dom-pointer';
 import { PrettySymbols } from '../../helpers/pretty-symbols';
 import type { GeometryUIParameters } from '../../lib/types/geometry-ui-parameters';
 
+/** Owner of the highlight of the object selected in XR. */
+const XR_HIGHLIGHT = 'xr';
+
 (function () {
   const _updateMatrixWorld = Object3D.prototype.updateMatrixWorld;
   Object3D.prototype.updateMatrixWorld = function () {
@@ -2176,6 +2179,7 @@ export class ThreeManager {
     // painting all of it would say nothing.
     this.effectsManager.setHighlightOverlay(
       (object as any).isInstancedMesh ? null : object,
+      XR_HIGHLIGHT,
     );
     return true;
   }
@@ -2185,7 +2189,8 @@ export class ThreeManager {
    * @param hideInfo Whether to also hide its properties.
    */
   private clearXRSelection(hideInfo: boolean = true) {
-    this.effectsManager?.setHighlightOverlay(null);
+    // Only the mark of XR: what is selected in the normal view stays marked
+    this.effectsManager?.setHighlightOverlay(null, XR_HIGHLIGHT);
     if (hideInfo) this.xrUIManager.hideInfo();
   }
 
