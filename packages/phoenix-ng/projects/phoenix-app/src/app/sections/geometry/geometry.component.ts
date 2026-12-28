@@ -53,7 +53,10 @@ export class GeometryComponent implements OnInit, OnDestroy {
   }
 
   copyCode() {
-    const code = document.getElementById('geometryCode').textContent.trim();
+    const code = document.getElementById('geometryCode')?.textContent?.trim();
+    if (!code) {
+      return;
+    }
     const inputElement = document.createElement('input');
     document.body.appendChild(inputElement);
     inputElement.value = code;
