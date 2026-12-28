@@ -1,9 +1,9 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, type OnDestroy } from '@angular/core';
 import { type AnimationPreset, SceneManager } from 'phoenix-event-display';
 import { EventDisplayService } from '../../../services/event-display.service';
 import { Mesh } from 'three';
 import RecordRTC from 'recordrtc';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, type MatDialogRef } from '@angular/material/dialog';
 import { DownloadAnimationDialogComponent } from './download-animation-dialog/download-animation-dialog.component';
 import { BehaviorSubject } from 'rxjs';
 
@@ -61,7 +61,7 @@ export const defaultAnimationPresets: {
   templateUrl: './animate-camera.component.html',
   styleUrls: ['./animate-camera.component.scss'],
 })
-export class AnimateCameraComponent {
+export class AnimateCameraComponent implements OnDestroy {
   private _animationPresets = defaultAnimationPresets;
   @Input()
   set animationPresets(value: typeof defaultAnimationPresets) {
@@ -73,11 +73,39 @@ export class AnimateCameraComponent {
   }
   animationPresetsKeys = Object.keys(this._animationPresets);
   isAnimating = false;
+  private progressIntervalId: ReturnType<typeof setInterval> | null = null;
+  private activeRecorder: RecordRTC | null = null;
+  private activeDialogRef: MatDialogRef<DownloadAnimationDialogComponent> | null =
+    null;
+  private isDestroyed = false;
 
   constructor(
     private eventDisplay: EventDisplayService,
     private dialog: MatDialog,
   ) {}
+
+  ngOnDestroy(): void {
+    this.isDestroyed = true;
+    this.cleanupRecording();
+  }
+
+  private cleanupRecording(): void {
+    if (this.progressIntervalId !== null) {
+      if (typeof clearInterval === 'function') {
+        clearInterval(this.progressIntervalId);
+      }
+      this.progressIntervalId = null;
+    }
+    const recorder = this.activeRecorder;
+    const dialogRef = this.activeDialogRef;
+    this.activeRecorder = null;
+    this.activeDialogRef = null;
+    if (recorder) {
+      recorder.stopRecording(() => dialogRef?.close());
+    } else {
+      dialogRef?.close();
+    }
+  }
 
   playPreset(preset: string) {
     this.animatePreset(preset);
@@ -88,6 +116,8 @@ export class AnimateCameraComponent {
   }
 
   downloadAnimation(preset?: string) {
+    this.cleanupRecording();
+
     let totalDuration = 3000;
     if (preset && this.animationPresets[preset]) {
       totalDuration = this.animationPresets[preset].positions.reduce(
@@ -95,6 +125,7 @@ export class AnimateCameraComponent {
         0,
       );
     }
+    const safeDuration = Math.max(totalDuration, 1);
 
     const progress$ = new BehaviorSubject<number>(0);
     const dialogRef = this.dialog.open(DownloadAnimationDialogComponent, {
@@ -102,13 +133,14 @@ export class AnimateCameraComponent {
       disableClose: true,
       panelClass: 'dialog-no-padding',
     });
+    this.activeDialogRef = dialogRef;
 
     const startTime = Date.now();
-    const interval = setInterval(() => {
+    this.progressIntervalId = setInterval(() => {
       const elapsed = Date.now() - startTime;
       const progress = Math.min(
         100,
-        Math.round((elapsed / totalDuration) * 100),
+        Math.round((elapsed / safeDuration) * 100),
       );
       progress$.next(progress);
     }, 100);
@@ -122,11 +154,20 @@ export class AnimateCameraComponent {
       type: 'video',
       mimeType: 'video/webm',
     });
+    this.activeRecorder = recorder;
 
     recorder.startRecording();
 
     const onEnd = () => {
-      clearInterval(interval);
+      if (this.isDestroyed) {
+        return;
+      }
+      if (this.progressIntervalId !== null) {
+        clearInterval(this.progressIntervalId);
+        this.progressIntervalId = null;
+      }
+      this.activeRecorder = null;
+      this.activeDialogRef = null;
       progress$.next(100);
       recorder.stopRecording(() => {
         const blob = recorder.getBlob();
@@ -143,8 +184,7 @@ export class AnimateCameraComponent {
       : this.animateCamera(onEnd);
 
     if (!started) {
-      clearInterval(interval);
-      recorder.stopRecording(() => dialogRef.close());
+      this.cleanupRecording();
     }
   }
 
