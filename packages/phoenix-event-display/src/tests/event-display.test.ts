@@ -7,6 +7,8 @@ import { openFile } from 'jsroot';
 import { Group, Object3D } from 'three';
 import { EventDisplay } from '../event-display';
 import { LoadingManager } from '../managers/loading-manager';
+import { SceneManager } from '../managers/three-manager/scene-manager';
+import { Cut } from '../lib/models/cut.model';
 
 describe('EventDisplay', () => {
   describe('cleanup', () => {
@@ -161,6 +163,90 @@ describe('EventDisplay', () => {
         expect(onLoad).toHaveBeenCalledTimes(1);
       },
     );
+  });
+
+  describe('getVisibleItems', () => {
+    const items = [
+      { uuid: 'shown', pT: 10 },
+      { uuid: 'hidden', pT: 20 },
+      { uuid: 'hidden by its data', pT: 30 },
+      { uuid: 'not in the scene', pT: 40 },
+      { uuid: 'no pT' },
+      { uuid: 'from dparams', dparams: [0, 0, 0, Math.PI / 2, 0.02] },
+    ];
+    let eventDisplay: any;
+    let collection: Group;
+    let cuts: Cut[];
+
+    beforeEach(() => {
+      collection = new Group();
+      collection.name = 'Tracks';
+      const addObject = (uuid: string, visible: boolean, userData = {}) => {
+        const object = new Object3D();
+        Object.assign(object, { uuid, visible, userData });
+        collection.add(object);
+      };
+      addObject('shown', true);
+      addObject('hidden', false);
+      addObject('other', false, { uuid: 'hidden by its data' });
+
+      const eventData = new Group();
+      eventData.name = SceneManager.EVENT_DATA_ID;
+      const scene = new Group();
+      scene.add(eventData.add(collection));
+
+      cuts = [];
+      eventDisplay = Object.create(EventDisplay.prototype);
+      eventDisplay.getThreeManager = () => ({
+        getSceneManager: () => ({ getScene: () => scene }),
+      });
+      eventDisplay.getUIManager = () => ({
+        getPhoenixMenuUI: () => ({
+          getCollectionCuts: () => ({ Tracks: cuts }),
+        }),
+      });
+      eventDisplay.getCollection = () => items;
+    });
+
+    const visibleIds = () =>
+      eventDisplay.getVisibleItems('Tracks').map((item: any) => item.uuid);
+
+    it('should leave out the items whose object is hidden', () => {
+      expect(visibleIds()).toEqual([
+        'shown',
+        'not in the scene',
+        'no pT',
+        'from dparams',
+      ]);
+    });
+
+    it('should leave out the items which do not pass the cuts', () => {
+      cuts.push(new Cut('pT', 30, 60));
+
+      expect(visibleIds()).toEqual([
+        'not in the scene',
+        'no pT',
+        'from dparams',
+      ]);
+    });
+
+    it('should have no items if the collection is hidden or missing', () => {
+      collection.visible = false;
+
+      expect(visibleIds()).toEqual([]);
+      expect(eventDisplay.getVisibleItems('Jets')).toEqual([]);
+    });
+
+    it('should agree with isItemVisible', () => {
+      const visible = eventDisplay.getVisibleItems('Tracks');
+
+      for (const item of items) {
+        expect(eventDisplay.isItemVisible('Tracks', item)).toBe(
+          visible.includes(item),
+        );
+      }
+      expect(eventDisplay.isItemVisible('Tracks', undefined)).toBe(false);
+    });
   });
 
   describe('parseZipEventData', () => {

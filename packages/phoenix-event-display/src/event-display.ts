@@ -1038,52 +1038,59 @@ export class EventDisplay {
    * @returns Whether the item is visible.
    */
   public isItemVisible(collectionName: string, item: any): boolean {
-    if (!item) return false;
-    if (!this.isCollectionVisible(collectionName)) {
-      return false;
-    }
-    // Check 3D object visibility if object with item.uuid exists in scene
-    const sceneManager = this.getThreeManager()?.getSceneManager();
-    if (sceneManager && item.uuid) {
-      const eventDataGroup = sceneManager
-        .getScene()
-        .getObjectByName(SceneManager.EVENT_DATA_ID);
-      const collectionObject = eventDataGroup?.getObjectByName(collectionName);
-      if (collectionObject) {
-        const obj =
-          collectionObject.getObjectByName(item.uuid) ||
-          collectionObject.children.find(
-            (child: any) =>
-              child.userData?.uuid === item.uuid || child.uuid === item.uuid,
-          );
-        if (obj && obj.visible === false) {
-          return false;
-        }
-      }
+    return this.getVisibleItems(collectionName, [item]).length > 0;
+  }
+
+  /**
+   * Get the event data items of a collection which are visible in the 3D scene
+   * (and pass cuts). To check many items, this is much faster than calling
+   * `isItemVisible` for each of them, as it goes through the scene only once.
+   * @param collectionName Name of the collection.
+   * @param items The event data items to check. Defaults to the whole collection.
+   * @returns The visible items.
+   */
+  public getVisibleItems(
+    collectionName: string,
+    items: any[] = this.getCollection(collectionName),
+  ): any[] {
+    if (!Array.isArray(items) || !this.isCollectionVisible(collectionName)) {
+      return [];
     }
 
-    // Check active cuts for this collection
-    const cutsMap = this.getUIManager()
-      ?.getPhoenixMenuUI()
-      ?.getCollectionCuts();
-    const cuts = cutsMap?.[collectionName];
-    if (cuts && cuts.length > 0) {
-      for (const cut of cuts) {
-        let val = item[cut.field];
-        if (val === undefined && cut.field === 'pT') {
-          if (item.dparams && item.dparams.length >= 5) {
+    // An item without an object in the scene counts as visible.
+    const hiddenIds = new Set<string>();
+    this.getThreeManager()
+      ?.getSceneManager()
+      ?.getScene()
+      .getObjectByName(SceneManager.EVENT_DATA_ID)
+      ?.getObjectByName(collectionName)
+      ?.children.filter((child) => !child.visible)
+      .forEach((child) => {
+        hiddenIds.add(child.uuid);
+        hiddenIds.add(child.userData?.uuid);
+      });
+
+    const cuts =
+      this.getUIManager()?.getPhoenixMenuUI()?.getCollectionCuts()?.[
+        collectionName
+      ] ?? [];
+
+    return items.filter(
+      (item) =>
+        item &&
+        !(item.uuid && hiddenIds.has(item.uuid)) &&
+        cuts.every((cut) => {
+          let val = item[cut.field];
+          if (
+            val === undefined &&
+            cut.field === 'pT' &&
+            item.dparams?.length >= 5
+          ) {
             val = Math.abs(1 / item.dparams[4]) * Math.sin(item.dparams[3]);
           }
-        }
-        if (val !== undefined && val !== null) {
-          if (!cut.cutPassed(val)) {
-            return false;
-          }
-        }
-      }
-    }
-
-    return true;
+          return val === undefined || val === null || cut.cutPassed(val);
+        }),
+    );
   }
 
   /**
