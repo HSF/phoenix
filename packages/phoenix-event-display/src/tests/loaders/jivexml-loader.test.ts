@@ -421,4 +421,42 @@ describe('JiveXMLLoader', () => {
       expect(loader.getEventData()).toBeUndefined();
     });
   });
+
+  describe('getFCALCaloCells', () => {
+    it('should convert cell energy to MeV, skip negative cells, and emit a 4-element plane [nx, ny, nz, d]', () => {
+      const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">
+        <FCAL count="2">
+          <x>1.0 2.0</x>
+          <y>2.0 3.0</y>
+          <z>470.0 470.0</z>
+          <dx>0.5 0.5</dx>
+          <dy>0.5 0.5</dy>
+          <dz>1.0 1.0</dz>
+          <energy>0.25 -0.1</energy>
+          <id>123 124</id>
+          <slot>1 1</slot>
+          <channel>2 3</channel>
+        </FCAL>
+      </Event>`;
+
+      const doc = new DOMParser().parseFromString(xml, 'text/xml');
+      const loader = new JiveXMLLoader();
+      const eventData: { PlanarCaloCells: any } = { PlanarCaloCells: {} };
+
+      loader.getFCALCaloCells(doc.documentElement, 'FCAL', eventData);
+
+      const fcal = eventData.PlanarCaloCells.FCAL;
+      expect(fcal.plane).toEqual([0, 0, 1, 4700]);
+      expect(fcal.cells).toHaveLength(1);
+      expect(fcal.cells[0].energy).toBe(250);
+
+      const obj = PhoenixObjects.getPlanarCaloCell({
+        ...fcal.cells[0],
+        plane: fcal.plane,
+      });
+      const box = obj.children[0];
+      expect(Number.isFinite(box.position.z)).toBe(true);
+      expect(box.position.z).toBeCloseTo(4700 + (250 * 0.22) / 2);
+    });
+  });
 });
