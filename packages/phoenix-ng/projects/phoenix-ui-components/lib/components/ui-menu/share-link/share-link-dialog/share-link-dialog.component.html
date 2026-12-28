@@ -76,7 +76,10 @@
     </div>
     <h5>QR Code</h5>
     <div class="qrcode d-flex justify-content-center">
-      <canvas #qrcodeCanvas></canvas>
+      <canvas #qrcodeCanvas [hidden]="!qrCodeAvailable"></canvas>
+      <p *ngIf="!qrCodeAvailable">
+        This link is too long for a QR code. Please copy the link instead.
+      </p>
     </div>
   </div>
   <div mat-dialog-actions>
