@@ -1,6 +1,5 @@
 import {
   Component,
-  Optional,
   type OnInit,
   ComponentRef,
   type OnDestroy,
@@ -25,7 +24,7 @@ export class CollectionsInfoComponent implements OnInit, OnDestroy {
 
   constructor(
     private overlay: Overlay,
-    @Optional() private eventDisplay?: EventDisplayService,
+    private eventDisplay: EventDisplayService,
   ) {}
 
   ngOnInit() {
@@ -41,7 +40,7 @@ export class CollectionsInfoComponent implements OnInit, OnDestroy {
     this.overlayWindow.instance.showObjectsInfo = this.showObjectsInfo;
 
     const updateCount = () => {
-      const grouped = this.eventDisplay?.getCollections?.();
+      const grouped = this.eventDisplay.getCollections();
       this.collectionCount = grouped
         ? Object.values(grouped).reduce(
             (sum: number, list: any) =>
@@ -52,7 +51,7 @@ export class CollectionsInfoComponent implements OnInit, OnDestroy {
     };
     updateCount();
     this.unsubscribeEventChange =
-      this.eventDisplay?.listenToDisplayedEventChange?.(() => updateCount());
+      this.eventDisplay.listenToDisplayedEventChange(() => updateCount());
   }
 
   ngOnDestroy(): void {

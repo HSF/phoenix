@@ -5,6 +5,7 @@ import { Overlay } from '@angular/cdk/overlay';
 import { CollectionsInfoComponent } from './collections-info.component';
 import { PhoenixUIModule } from '../../phoenix-ui.module';
 import { CollectionsInfoOverlayComponent } from './collections-info-overlay/collections-info-overlay.component';
+import { EventDisplayService } from '../../../services/event-display.service';
 
 describe('CollectionsInfoComponent', () => {
   let component: CollectionsInfoComponent;
@@ -25,13 +26,36 @@ describe('CollectionsInfoComponent', () => {
     right: jest.fn().mockReturnThis(),
   };
 
+  let eventChangeCallback: (() => void) | undefined;
+  const unsubscribeSpy = jest.fn();
+  const mockEventDisplay = {
+    getCollections: jest.fn().mockReturnValue({
+      Hits: ['hits1', 'hits2'],
+      Tracks: ['tracks1'],
+    }),
+    listenToDisplayedEventChange: jest.fn((cb: () => void) => {
+      eventChangeCallback = cb;
+      return unsubscribeSpy;
+    }),
+  };
+
   beforeEach(() => {
+    eventChangeCallback = undefined;
+    unsubscribeSpy.mockClear();
+    mockEventDisplay.getCollections.mockReturnValue({
+      Hits: ['hits1', 'hits2'],
+      Tracks: ['tracks1'],
+    });
     TestBed.configureTestingModule({
       imports: [PhoenixUIModule],
       providers: [
         {
           provide: Overlay,
           useValue: mockOverlay,
+        },
+        {
+          provide: EventDisplayService,
+          useValue: mockEventDisplay,
         },
       ],
     }).compileComponents();
@@ -74,5 +98,19 @@ describe('CollectionsInfoComponent', () => {
     expect(
       component.overlayWindow.instance.enableHighlighting,
     ).toHaveBeenCalled();
+  });
+
+  it('should compute and update collectionCount on displayed event changes', () => {
+    expect(component.collectionCount).toBe(3);
+
+    mockEventDisplay.getCollections.mockReturnValue({
+      Jets: ['jets1', 'jets2'],
+    });
+    eventChangeCallback?.();
+
+    expect(component.collectionCount).toBe(2);
+
+    component.ngOnDestroy();
+    expect(unsubscribeSpy).toHaveBeenCalled();
   });
 });
