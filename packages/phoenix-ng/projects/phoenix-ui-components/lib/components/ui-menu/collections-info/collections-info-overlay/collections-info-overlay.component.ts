@@ -81,6 +81,11 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
         updateCollections();
         this.refreshTable();
       }),
+      this.eventDisplay.listenToStateChange(() => {
+        if (this.showingCollection) {
+          this.updateCutRows();
+        }
+      }),
     );
 
     this.activeObject = this.eventDisplay.getActiveObjectId();
@@ -98,19 +103,16 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
   }
 
   changeCollection(selectedCollection: string) {
-    const eventDataGroup = this.getEventDataGroup();
     this.selectedCollection = selectedCollection;
 
     this.showingCollection = (
       this.eventDisplay.getCollection(selectedCollection) ?? []
     ).map((object: any, index: number) => {
-      const row = {
-        ...object,
-        isCut: this.isObjectCut(object, eventDataGroup),
-      };
+      const row = { ...object };
       this.collectionIndices.set(row, index);
       return row;
     });
+    this.updateCutRows();
 
     this.collectionColumns =
       this.showingCollection.length > 0
@@ -120,15 +122,24 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
         : [];
   }
 
+  /** Mark the rows whose objects are hidden by filtering, keeping their order. */
+  private updateCutRows() {
+    // Searching the scene for each row would be slow for large collections
+    const sceneObjects = new Map<string, any>();
+    this.getEventDataGroup()?.traverse((object: any) =>
+      sceneObjects.set(object.uuid, object),
+    );
+
+    for (const row of this.showingCollection) {
+      row.isCut = this.isObjectCut(row, sceneObjects.get(row.uuid));
+    }
+  }
+
   /**
    * Check whether an object is hidden by filtering.
    * For InstancedMesh CaloCells, checks the instance matrix for zero-scale.
    */
-  private isObjectCut(object: any, eventDataGroup: any): boolean {
-    const sceneObject = eventDataGroup?.getObjectByProperty(
-      'uuid',
-      object.uuid,
-    );
+  private isObjectCut(object: any, sceneObject: any): boolean {
     if (!sceneObject) return false;
 
     // InstancedMesh: check if instance matrix is zero-scale

@@ -14,6 +14,7 @@ describe('CollectionsInfoOverlayComponent', () => {
       callback();
       return jest.fn();
     }),
+    listenToStateChange: jest.fn(() => jest.fn()),
     getCollections: jest.fn().mockReturnValue({
       Hits: ['hitsCollection1', 'hitsCollection2'],
       Tracks: ['trackCollection1'],
@@ -147,6 +148,31 @@ describe('CollectionsInfoOverlayComponent', () => {
       expect(component.selectedCollection).toBe('');
       expect(component.showingCollection).toBeUndefined();
     });
+  });
+
+  it('should follow a cut applied while the table is shown', () => {
+    const eventData = new Object3D();
+    const objects = [new Object3D(), new Object3D()];
+    eventData.add(...objects);
+    mockEventDisplay.getObjectByName.mockReturnValue(eventData);
+    mockEventDisplay.getCollection.mockReturnValueOnce([
+      { uuid: objects[0].uuid, energy: 10 },
+      { uuid: objects[1].uuid, energy: 30 },
+    ]);
+    component.changeCollection('hitsCollection1');
+    component.sort('energy', 'desc');
+    component.toggleInvisible(true);
+    expect(component.visibleRowCount).toBe(2);
+
+    objects[0].visible = false;
+    mockEventDisplay.listenToStateChange.mock.lastCall?.[0]();
+
+    expect(component.visibleRowCount).toBe(1);
+    // The sorting is kept
+    expect(component.showingCollection).toEqual([
+      { uuid: objects[1].uuid, energy: 30, isCut: false },
+      { uuid: objects[0].uuid, energy: 10, isCut: true },
+    ]);
   });
 
   it('should handle empty collection without throwing when changing collection', () => {
