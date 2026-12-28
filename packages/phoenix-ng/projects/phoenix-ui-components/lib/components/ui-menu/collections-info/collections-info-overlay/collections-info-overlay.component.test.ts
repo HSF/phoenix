@@ -326,4 +326,26 @@ describe('CollectionsInfoOverlayComponent', () => {
     expect(component.visibleRowCount).toBe(2);
     expect(component.totalRowCount).toBe(3);
   });
+
+  describe('matchesSearch', () => {
+    it('should match formatted numbers and vectors instead of [object Object]', () => {
+      component.collectionColumns = ['energy', 'pos'];
+      const row = {
+        energy: 1.2,
+        pos: { x: 1, y: 2.5, z: 3 },
+      };
+
+      component.searchQuery = '';
+      expect(component.matchesSearch(row)).toBe(true);
+
+      component.searchQuery = '1.20';
+      expect(component.matchesSearch(row)).toBe(true);
+
+      component.searchQuery = '2.50';
+      expect(component.matchesSearch(row)).toBe(true);
+
+      component.searchQuery = 'object';
+      expect(component.matchesSearch(row)).toBe(false);
+    });
+  });
 });

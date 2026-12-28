@@ -147,7 +147,10 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
     }
     return (this.collectionColumns ?? []).some((column) => {
       const value = object[column];
-      return value != null && String(value).toLowerCase().includes(query);
+      return (
+        value != null &&
+        String(this.formatValue(value)).toLowerCase().includes(query)
+      );
     });
   }
 
