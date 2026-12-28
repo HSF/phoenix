@@ -44,4 +44,50 @@ describe('VRManager', () => {
 
     jest.useRealTimers();
   });
+
+  describe('setXRSession', () => {
+    let vrManager: any;
+    let requestSession: jest.Mock;
+
+    beforeEach(() => {
+      vrManager = new VRManager();
+      jest.spyOn(vrManager, 'setupVRControls').mockImplementation(() => {});
+      jest.spyOn(vrManager, 'onXRSessionStarted').mockImplementation(() => {});
+      requestSession = jest.fn();
+      Object.defineProperty(window.navigator, 'xr', {
+        value: { requestSession },
+        configurable: true,
+      });
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    // Let the requestSession promise and its .then/.catch run
+    const flushPromises = () => new Promise((resolve) => setTimeout(resolve));
+
+    it('should set up the VR controls once the session starts', async () => {
+      requestSession.mockResolvedValue({});
+      const onSessionStarted = jest.fn();
+
+      vrManager.setXRSession({}, onSessionStarted);
+      await flushPromises();
+
+      expect(vrManager.setupVRControls).toHaveBeenCalledTimes(1);
+      expect(onSessionStarted).toHaveBeenCalled();
+    });
+
+    it('should not set up the VR controls if the session fails to start', async () => {
+      requestSession.mockRejectedValue(new Error('VR session failed'));
+      const onSessionError = jest.fn();
+
+      vrManager.setXRSession({}, undefined, undefined, onSessionError);
+      await flushPromises();
+
+      expect(onSessionError).toHaveBeenCalled();
+      expect(vrManager.setupVRControls).not.toHaveBeenCalled();
+    });
+  });
 });
