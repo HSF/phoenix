@@ -47,6 +47,52 @@ describe('EventAutoloader', () => {
     expect(autoloader.isRunning).toBe(false);
   });
 
+  it.each([
+    {
+      url: 'https://example.com/event.json?v=2',
+      body: '{"event":1}',
+      expected: { event: 1 },
+    },
+    {
+      url: '/events/event.xml#section',
+      body: '<Event/>',
+      expected: { __jivexml__: '<Event/>' },
+    },
+    {
+      url: 'event.json?name=other.xml#preview.zip',
+      body: '{"event":2}',
+      expected: { event: 2 },
+    },
+  ])(
+    'uses the file path to detect the event type for $url',
+    async ({ url, body, expected }) => {
+      const onEvent = jest.fn();
+      const onError = jest.fn();
+      global.fetch = jest
+        .fn()
+        .mockResolvedValueOnce({ ok: true, json: async () => ({ url }) })
+        .mockResolvedValueOnce({ ok: true, text: async () => body });
+
+      const autoloader = new EventAutoloader({
+        source: {
+          type: 'rest-endpoint',
+          url: 'https://example.com/api/latest',
+        },
+        onEvent,
+        onError,
+      });
+
+      autoloader.start();
+      await jest.advanceTimersByTimeAsync(0);
+      autoloader.stop();
+
+      expect(global.fetch).toHaveBeenNthCalledWith(2, url);
+      expect(onError).not.toHaveBeenCalled();
+      expect(onEvent).toHaveBeenCalledTimes(1);
+      expect(onEvent).toHaveBeenCalledWith(expected);
+    },
+  );
+
   it('should parse apache-listing HTML and fetch unseen .json and .xml files', async () => {
     const onEvent = jest.fn();
     const listingHtml = `

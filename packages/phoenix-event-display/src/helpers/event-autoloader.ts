@@ -200,8 +200,10 @@ export class EventAutoloader {
     if (!res.ok)
       throw new Error(`Event file fetch failed (${fileUrl}): ${res.status}`);
 
-    const isZip = fileUrl.endsWith('.zip');
-    const rawExt = fileUrl
+    // Ignore the query and fragment only when detecting the file type.
+    const [filePath] = fileUrl.split(/[?#]/, 1);
+    const isZip = filePath.endsWith('.zip');
+    const rawExt = filePath
       .replace(/\.zip$/, '')
       .split('.')
       .pop();
