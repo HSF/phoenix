@@ -120,6 +120,8 @@ export class EventDisplay {
     this.ui.init(configuration);
     // Set up for the state manager
     this.getStateManager().setEventDisplay(this);
+    // Set up the user interface shown inside the scene in VR and AR
+    this.setupXRUI(configuration);
 
     // Animate loop
     const uiLoop = () => {
@@ -393,6 +395,124 @@ export class EventDisplay {
    */
   public endXR(xrSessionType: XRSessionType) {
     this.graphicsLibrary.endXRSession(xrSessionType);
+  }
+
+  /**
+   * Get the user interface shown inside the scene in VR and AR, for instance
+   * to add buttons to its toolbar.
+   * @returns The XR user interface.
+   */
+  public getXRUIManager() {
+    return this.graphicsLibrary.getXRUIManager();
+  }
+
+  /**
+   * Show the XR user interface in the normal view, to try it out without an
+   * XR device. It is fixed to the screen and used with the mouse or by touch.
+   * @param enabled Whether to show the XR user interface.
+   */
+  public setXRUIPreview(enabled: boolean) {
+    this.graphicsLibrary.setXRUIPreview(enabled);
+  }
+
+  /**
+   * Whether the XR user interface is shown in the normal view.
+   * @returns Whether the preview of the XR user interface is on.
+   */
+  public isXRUIPreview(): boolean {
+    return this.graphicsLibrary.isXRUIPreview();
+  }
+
+  /**
+   * Give the XR user interface the Phoenix menu and the buttons of its
+   * toolbar, which stand in for the bar at the bottom of the web page.
+   * @param configuration Configuration of the event display.
+   */
+  private setupXRUI(configuration: Configuration) {
+    const three = this.graphicsLibrary;
+    const xrUI = three.getXRUIManager();
+    const hasSeveralEvents = () =>
+      Object.keys(this.eventsData ?? {}).length > 1;
+    let animating = false;
+
+    xrUI.setMenuRoot(configuration.phoenixMenuRoot);
+    xrUI.onStateChange = () => this.triggerStateChange();
+    xrUI.setStatus(() => this.currentEventKey ?? '');
+    xrUI.setToolbarActions([
+      {
+        id: 'previous-event',
+        label: 'Previous\nevent',
+        onClick: () => this.previousEvent(),
+        isVisible: hasSeveralEvents,
+      },
+      {
+        id: 'next-event',
+        label: 'Next\nevent',
+        onClick: () => this.nextEvent(),
+        isVisible: hasSeveralEvents,
+      },
+      {
+        id: 'menu',
+        label: 'Menu',
+        onClick: () => xrUI.setMenuVisible(),
+        isActive: () => xrUI.isMenuVisible(),
+        isVisible: () => !!configuration.phoenixMenuRoot,
+      },
+      {
+        id: 'animate',
+        label: 'Animate\nevent',
+        onClick: () => {
+          // Without event data the animation would never report its end
+          if (animating || !three.getSceneManager().getEventData()) return;
+          animating = true;
+          this.animateEventWithCollision(10000, () => (animating = false));
+        },
+        isActive: () => animating,
+        showInKiosk: true,
+      },
+      {
+        id: 'scale',
+        label: () => `Size:\n${three.getXRScaleName() ?? ''}`,
+        onClick: () => three.nextXRScale(),
+        isVisible: () => three.getXRScaleName() !== undefined,
+      },
+      {
+        id: 'recenter',
+        label: 'Recenter\npanels',
+        onClick: () => three.recenterXRUI(),
+        isVisible: () => three.isXRActive() && xrUI.getLayout() === 'world',
+      },
+      {
+        id: 'exit',
+        label: 'Exit',
+        onClick: () => three.exitXR(),
+        // Also on a handheld screen: without the web page on top of the
+        // session, nothing else in the application ends it
+        isVisible: () => three.isXRActive(),
+      },
+      {
+        // Only a few big buttons on the ground next to the detector
+        id: 'kiosk',
+        label: 'Kiosk\nmode',
+        onClick: () => xrUI.setKiosk(true),
+      },
+      {
+        // A handheld screen can have the panels fixed to it or in the world
+        id: 'layout',
+        label: () => `${xrUI.getLayout() === 'hud' ? '2D' : '3D'}\nmenu`,
+        onClick: () => three.switchXRUILayout(),
+        isVisible: () => three.isXRHandheld(),
+      },
+      {
+        // Fixed to the view, the toolbar is in the way of what is behind it
+        id: 'collapse',
+        label: () =>
+          xrUI.isToolbarCollapsed() ? 'Show\ntoolbar' : 'Hide\ntoolbar',
+        onClick: () => xrUI.setToolbarCollapsed(),
+        isVisible: () => xrUI.getLayout() === 'hud',
+        showWhenCollapsed: true,
+      },
+    ]);
   }
 
   /**
