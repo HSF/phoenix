@@ -118,4 +118,28 @@ describe('TrackmlLoader', () => {
       },
     ]);
   });
+
+  it('should order track points along the path, not by hit_id', () => {
+    const particles = [
+      'particle_id,vx,vy,vz,px,py,pz,q,nhits',
+      '101,0,0,0,0,0,-1,1,3',
+    ].join('\n');
+    const truth = [
+      'hit_id,particle_id,tx,ty,tz,tpx,tpy,tpz,weight',
+      '10,101,0,0,-300,0,0,-1,1',
+      '25,101,0,0,-100,0,0,-1,1',
+      '30,101,0,0,-200,0,0,-1,1',
+    ].join('\n');
+
+    trackmlLoader.processParticles(particles);
+    trackmlLoader.processTruth(truth);
+    const eventData = trackmlLoader.getEventData('1000');
+
+    expect(eventData.Tracks.Particles[0].pos).toEqual([
+      [0, 0, 0],
+      [0, 0, -100],
+      [0, 0, -200],
+      [0, 0, -300],
+    ]);
+  });
 });
