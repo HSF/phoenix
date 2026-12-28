@@ -26,6 +26,7 @@ export class ShareLinkDialogComponent implements AfterViewInit, OnDestroy {
   urlOptions = Object.assign({}, phoenixURLOptions);
   @ViewChild('qrcodeCanvas') qrcodeCanvas: ElementRef<HTMLCanvasElement>;
   private unsubscribe: () => void;
+  private copyTimeouts = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
   private readonly page = new URL(window.location.href);
   private readonly route = this.page.hash.startsWith('#/')
     ? new URL(this.page.hash.slice(1), this.page)
@@ -65,6 +66,10 @@ export class ShareLinkDialogComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe?.();
+    for (const timeoutId of this.copyTimeouts.values()) {
+      clearTimeout(timeoutId);
+    }
+    this.copyTimeouts.clear();
   }
 
   onClose() {
@@ -151,11 +156,17 @@ export class ShareLinkDialogComponent implements AfterViewInit, OnDestroy {
     element.focus();
 
     // Set text on copying
+    const existingTimeout = this.copyTimeouts.get(element);
+    if (existingTimeout !== undefined) {
+      clearTimeout(existingTimeout);
+    }
     element.innerText = 'COPIED';
     this.notificationService.success('Link copied to clipboard');
-    setTimeout(() => {
+    const timeoutId = setTimeout(() => {
+      this.copyTimeouts.delete(element);
       element.innerText = 'COPY';
     }, 2000);
+    this.copyTimeouts.set(element, timeoutId);
   }
 
   async updateQRCode(link: string) {
