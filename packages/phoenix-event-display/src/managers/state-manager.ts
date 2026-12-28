@@ -264,7 +264,22 @@ export class StateManager {
           currentCut.applySavedState(cutJSON, !menuRestored);
           return currentCut;
         });
-        phoenixMenuUI.setCollectionCuts(collectionName, cuts);
+        // Only active cuts are saved, so a cut missing from the state was off.
+        // Keep it registered, or the next save would no longer include it.
+        for (const cut of collectionCuts) {
+          if (cuts.includes(cut)) {
+            continue;
+          }
+          cut.enableMinCut(false);
+          cut.enableMaxCut(false);
+          if (cut.configRangeSlider) {
+            cut.configRangeSlider.enableMin = false;
+            cut.configRangeSlider.enableMax = false;
+          }
+        }
+        phoenixMenuUI.setCollectionCuts(collectionName, [
+          ...new Set([...collectionCuts, ...cuts]),
+        ]);
       }
     }
 
