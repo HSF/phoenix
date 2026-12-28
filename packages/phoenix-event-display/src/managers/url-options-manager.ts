@@ -148,7 +148,14 @@ export class URLOptionsManager {
       if (this.urlOptions.get('config')) {
         this.eventDisplay.getLoadingManager().addLoadableItem('url_config');
         fetch(this.urlOptions.get('config') ?? '')
-          .then((res) => res.json())
+          .then((res) => {
+            if (!res.ok) {
+              throw new Error(
+                `Bad response from server (${res.status} ${res.statusText})`,
+              );
+            }
+            return res.json();
+          })
           .then((jsonState) => {
             console.log(
               'Applying configuration ',
@@ -157,6 +164,18 @@ export class URLOptionsManager {
             );
             const stateManager = new StateManager();
             stateManager.loadStateFromJSON(jsonState);
+          })
+          .catch((error) => {
+            this.eventDisplay
+              .getInfoLogger()
+              .add(
+                'Could not load the configuration file specified in URL.',
+                'Error',
+              );
+            console.error(
+              'Could not load the configuration file specified in URL.',
+              error,
+            );
           })
           .finally(() => {
             this.eventDisplay.getLoadingManager().itemLoaded('url_config');
