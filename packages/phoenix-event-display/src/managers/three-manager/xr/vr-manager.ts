@@ -31,6 +31,8 @@ export interface VRScalePreset {
 
 /** Length in metres of the ray drawn from a controller pointing at nothing. */
 const RAY_LENGTH = 5;
+/** Name of the model of a controller, to find it again. */
+const CONTROLLER_MODEL_NAME = 'controller-model';
 /** Angle in radians of one turn with the thumbstick. */
 const SNAP_TURN_ANGLE = Math.PI / 6;
 /** How far the thumbstick has to be pushed sideways to turn. */
@@ -222,17 +224,19 @@ export class VRManager extends XRManager {
    */
   private setupVRControls() {
     const controllerModelFactory = new XRControllerModelFactory();
-    this.controllerGrip1 = this.renderer.xr.getControllerGrip(0);
-    this.controllerGrip1.add(
-      controllerModelFactory.createControllerModel(this.controllerGrip1),
-    );
-    this.getCameraGroup().add(this.controllerGrip1);
-
-    this.controllerGrip2 = this.renderer.xr.getControllerGrip(1);
-    this.controllerGrip2.add(
-      controllerModelFactory.createControllerModel(this.controllerGrip2),
-    );
-    this.getCameraGroup().add(this.controllerGrip2);
+    // The renderer hands out the same grips in every session, so each gets
+    // its model only once.
+    const grips = [0, 1].map((index) => {
+      const grip = this.renderer.xr.getControllerGrip(index);
+      if (!grip.getObjectByName(CONTROLLER_MODEL_NAME)) {
+        const model = controllerModelFactory.createControllerModel(grip);
+        model.name = CONTROLLER_MODEL_NAME;
+        grip.add(model);
+      }
+      this.getCameraGroup().add(grip);
+      return grip;
+    });
+    [this.controllerGrip1, this.controllerGrip2] = grips;
 
     const geometry = new BufferGeometry().setFromPoints([
       new Vector3(0, 0, 0),

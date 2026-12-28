@@ -114,6 +114,17 @@ describe('VRManager', () => {
     expect((vrManager as any).flyingController).toBeNull();
   });
 
+  it('should give each controller its model only once over several sessions', () => {
+    // What starting a session does, each time
+    for (let i = 0; i < 3; i++) (vrManager as any).setupVRControls();
+
+    for (const index of [0, 1]) {
+      const grip = renderer.xr.getControllerGrip(index);
+      expect(grip.children).toHaveLength(1);
+      expect(grip.parent).toBe(rig());
+    }
+  });
+
   it('should walk with the left thumbstick, staying level', () => {
     const inputSource = renderer.connect(
       0,
