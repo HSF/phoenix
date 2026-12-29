@@ -6,7 +6,7 @@
 
 A highly modular and API driven experiment independent event display that uses [three.js](https://threejs.org) for processing and presenting detector geometry and event data.
 
-To use in your application, install the package.
+Install the package in your web app. No Angular dependencies are required.
 
 ```sh
 npm install phoenix-event-display
@@ -18,7 +18,7 @@ yarn add phoenix-event-display
 
 ### As a module
 
-To create a simple event display.
+Add `<div id="eventDisplay"></div>` to your HTML, then run this module after the element exists.
 
 ```js
 // Import required classes
@@ -29,7 +29,7 @@ const eventDisplay = new EventDisplay();
 
 // Define the configuration
 const configuration = {
-  elementId: '<wrapper_element_id>',
+  elementId: 'eventDisplay',
   eventDataLoader: new PhoenixLoader(), // or some other event data loader
   // ... other configuration options
 };

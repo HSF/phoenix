@@ -28,13 +28,13 @@ It was selected for Google Summer of Code support in 2019, 2020 and 2021.
 
 ### Use the library in a web app
 
-In an existing Angular app, install the library from the project root.
+Install the library in your web app. Angular is optional.
 
 ```sh
 npm install phoenix-event-display
 ```
 
-Add `<div id="eventDisplay"></div>` to your component template. Put the import at the top of the component file and run the remaining lines in `ngAfterViewInit()` to display a single jet.
+Add `<div id="eventDisplay"></div>` to your HTML. Run this module after the element exists to display a single jet.
 
 ```js
 import { EventDisplay, PhoenixLoader } from 'phoenix-event-display';
