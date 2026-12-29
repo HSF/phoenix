@@ -37,6 +37,10 @@ describe('ThreeManager grid shifting listeners', () => {
 
     three = new ThreeManager(new InfoLogger());
     three.filterRayIntersect = jest.fn();
+    // The mocked RendererManager has no renderer, but cleanup() stops its loop
+    three.rendererManager.getMainRenderer.mockReturnValue({
+      setAnimationLoop: jest.fn(),
+    });
   });
 
   afterEach(() => {
