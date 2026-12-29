@@ -86,8 +86,11 @@ export class FileLoaderService {
   ): Promise<boolean> {
     this.lastEventsURL = file;
     this.lastEventsOptions = options;
-    const isZip = file.split('.').pop() === 'zip';
-    const rawfile = isZip ? file.substring(0, file.length - 4) : file;
+    // Detect the file type from the path only, so a query string or fragment
+    // (e.g. "event.json?v=2") doesn't hide it, but still request the full URL.
+    const [filePath] = file.split(/[?#]/, 1);
+    const isZip = filePath.endsWith('.zip');
+    const rawfile = isZip ? filePath.slice(0, -'.zip'.length) : filePath;
     return this.makeRequest(
       file,
       isZip ? 'blob' : 'text',
