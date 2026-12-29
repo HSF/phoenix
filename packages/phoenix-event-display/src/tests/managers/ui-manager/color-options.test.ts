@@ -321,5 +321,36 @@ describe('ColorOptions', () => {
       expect(getConfig('Color')?.hidden).toBe(false);
       expect(getConfig('Random')?.hidden).toBe(true);
     });
+
+    it('should support logarithmic scaling when coloring by momentum', () => {
+      createTrackColorOptions();
+      selectColorBy('Momentum |p|');
+      (getConfig('|p| min') as any).onChange(1);
+      (getConfig('|p| max') as any).onChange(10000);
+      (colorManager.colorObjectsByComputedColor as jest.Mock).mockClear();
+
+      (getConfig('Log scale') as any).onChange(true);
+      const getColor = (colorManager.colorObjectsByComputedColor as jest.Mock)
+        .mock.calls[0][1];
+
+      const midColor: Color = getColor({ mom: 100 });
+      const expected = new Color('#0000ff').lerp(new Color('#ff0000'), 0.5);
+      expect(midColor.getHexString()).toBe(expected.getHexString());
+    });
+
+    it('should support colormap presets when coloring by momentum', () => {
+      createTrackColorOptions();
+      selectColorBy('Momentum |p|');
+      (getConfig('|p| min') as any).onChange(0);
+      (getConfig('|p| max') as any).onChange(100);
+      (colorManager.colorObjectsByComputedColor as jest.Mock).mockClear();
+
+      (getConfig('Colormap') as any).onChange('Viridis');
+      const getColor = (colorManager.colorObjectsByComputedColor as jest.Mock)
+        .mock.calls[0][1];
+
+      expect(getColor({ mom: 0 }).getHexString()).toBe('440154');
+      expect(getColor({ mom: 100 }).getHexString()).toBe('fde725');
+    });
   });
 });
