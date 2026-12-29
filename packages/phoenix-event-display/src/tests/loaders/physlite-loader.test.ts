@@ -3,7 +3,13 @@
  */
 import { openFile } from 'jsroot';
 import { treeProcess } from 'jsroot/tree';
+import { Group, Line } from 'three';
+import { InfoLogger } from '../../helpers/info-logger';
 import { PHYSLITELoader } from '../../loaders/physlite-loader';
+import { ThreeManager } from '../../managers/three-manager/index';
+import { UIManager } from '../../managers/ui-manager/index';
+
+jest.mock('../../managers/three-manager/index');
 
 /** Values of the branches of one entry, keyed by full branch name. */
 type Entry = { [branch: string]: any };
@@ -224,6 +230,60 @@ describe('PHYSLITELoader', () => {
       const [muon] = event.Muons['AnalysisMuons'] as any[];
       expect(muon.energy).toBeCloseTo(1000 * Math.cosh(2));
     });
+
+    const leptonTypes = ['Electrons', 'Muons'] as const;
+
+    it.each(leptonTypes)(
+      'should bend opposite-charge %s in opposite directions',
+      async (type) => {
+        const prefix = `Analysis${type}AuxDyn`;
+        const event = await loadEvent({
+          [`${prefix}.pt`]: [3000, 3000],
+          [`${prefix}.eta`]: [0, 0],
+          [`${prefix}.phi`]: [0, 0],
+          [`${prefix}.m`]: [0, 0],
+          [`${prefix}.charge`]: new Float32Array([-1, 1]),
+        });
+
+        const group = new Group();
+        const logger = new InfoLogger();
+        const threeManager = new ThreeManager(logger);
+        jest
+          .spyOn(threeManager, 'addEventDataTypeGroup')
+          .mockReturnValue(group);
+        loader.buildEventData(
+          event,
+          threeManager,
+          new UIManager(threeManager),
+          logger,
+        );
+
+        const lines = group.getObjectsByProperty('type', 'Line') as Line[];
+        expect(lines).toHaveLength(2);
+        const endY = lines.map(({ geometry }) => {
+          const positions = geometry.getAttribute('position');
+          return positions.getY(positions.count - 1);
+        });
+        expect(endY[0]).toBeGreaterThan(0);
+        expect(endY[1]).toBeCloseTo(-endY[0]);
+      },
+    );
+
+    it.each(leptonTypes)(
+      'should load %s with the negative fallback when charge is absent',
+      async (type) => {
+        const prefix = `Analysis${type}AuxDyn`;
+        const event = await loadEvent({
+          [`${prefix}.pt`]: [3000],
+          [`${prefix}.eta`]: [0],
+          [`${prefix}.phi`]: [0],
+          [`${prefix}.m`]: [0],
+        });
+
+        expect(readBranches()).not.toContain(`${prefix}.charge`);
+        expect(event[type][`Analysis${type}`]).toMatchObject([{ pdgId: -1 }]);
+      },
+    );
 
     it('should not assign a pdgId to photons', async () => {
       const event = await loadEvent({
