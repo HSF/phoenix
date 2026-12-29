@@ -4,6 +4,8 @@
 export class InfoLogger {
   /** List that contains all the info logs */
   private infoLoggerList: any[] = [];
+  /** Parallel list of formatted timestamps for each entry */
+  private timestamps: string[] = [];
   /** Max entries to be shown inside the information panel */
   private maxEntries: number = 10;
 
@@ -15,8 +17,10 @@ export class InfoLogger {
   add(data: string, label?: string) {
     if (this.infoLoggerList.length > this.maxEntries) {
       this.infoLoggerList.pop();
+      this.timestamps.pop();
     }
     this.infoLoggerList.unshift(label ? label + ': ' + data : data);
+    this.timestamps.unshift(new Date().toLocaleTimeString());
   }
 
   /**
@@ -25,5 +29,21 @@ export class InfoLogger {
    */
   getInfoLoggerList(): any[] {
     return this.infoLoggerList;
+  }
+
+  /**
+   * Get timestamps aligned by index with `getInfoLoggerList()`.
+   * @returns Array of formatted timestamp strings.
+   */
+  getTimestamps(): string[] {
+    return this.timestamps;
+  }
+
+  /**
+   * Clear all recorded log entries and timestamps in place.
+   */
+  clear(): void {
+    this.infoLoggerList.length = 0;
+    this.timestamps.length = 0;
   }
 }

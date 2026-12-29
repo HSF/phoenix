@@ -4,6 +4,14 @@
   [resizable]="false"
   [active]="showInfoPanel"
 >
+  <div class="info-panel-actions" *ngIf="actionsList.length > 0">
+    <button type="button" class="info-panel-btn" (click)="copyLogs()">
+      Copy logs
+    </button>
+    <button type="button" class="info-panel-btn" (click)="clearLogs()">
+      Clear
+    </button>
+  </div>
   <ul class="list-group list-group-flush">
     <li class="list-group-item">
       <!-- Show Phoenix Current Version (ON by Default) -->
@@ -12,7 +20,10 @@
     <li class="list-group-item" *ngIf="actionsList.length === 0">
       No actions.
     </li>
-    <li class="list-group-item" *ngFor="let action of actionsList">
+    <li class="list-group-item" *ngFor="let action of actionsList; index as i">
+      <span class="log-timestamp" *ngIf="timestamps[i]">
+        [{{ timestamps[i] }}]
+      </span>
       {{ action }}
     </li>
   </ul>

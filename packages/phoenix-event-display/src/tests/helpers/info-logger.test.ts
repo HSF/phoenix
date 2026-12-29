@@ -37,4 +37,18 @@ describe('InfoLogger', () => {
     expect(currentList[0]).toBe(lastEntry);
     expect(currentList.length).toBe(3);
   });
+
+  it('should record timestamps and clear entries in place', () => {
+    infoLogger.add('Event loaded', 'Info');
+    const list = infoLogger.getInfoLoggerList();
+    const timestamps = infoLogger.getTimestamps();
+
+    expect(list).toEqual(['Info: Event loaded']);
+    expect(timestamps.length).toBe(1);
+    expect(timestamps[0]).toBeTruthy();
+
+    infoLogger.clear();
+    expect(list).toEqual([]);
+    expect(timestamps).toEqual([]);
+  });
 });
