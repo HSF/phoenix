@@ -1,6 +1,7 @@
 import {
   fourMomentumFromTrack,
   fourMomentumFromCluster,
+  fourMomentumFromObject,
   invariantMass,
   atlasClassifyEvent,
 } from '../../helpers/invariant-mass';
@@ -54,6 +55,22 @@ describe('invariant-mass', () => {
       expect(
         fourMomentumFromCluster({ energy: 1000, eta: Infinity, phi: 0 }),
       ).toBeNull();
+    });
+  });
+
+  describe('fourMomentumFromObject', () => {
+    it.each([null, undefined])(
+      'should return null for %s user data',
+      (data) => {
+        expect(fourMomentumFromObject(data, 0)).toBeNull();
+      },
+    );
+
+    it('should compute momentum for a particle with lowercase pt', () => {
+      const momentum = fourMomentumFromObject({ pt: 100, eta: 0, phi: 0 }, 0);
+
+      expect(momentum?.px).toBeCloseTo(100);
+      expect(momentum?.E).toBeCloseTo(100);
     });
   });
 
