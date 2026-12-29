@@ -8,7 +8,7 @@
         <input
           type="number"
           placeholder="Origin X"
-          [value]="cartesianPos.x / 10 | number: '1.2-2'"
+          [value]="(cartesianPos.x / 10).toFixed(2)"
           class="form-control"
           name="xPos"
           id="xPos"
@@ -21,7 +21,7 @@
         <input
           type="number"
           placeholder="Origin Y"
-          [value]="cartesianPos.y / 10 | number: '1.2-2'"
+          [value]="(cartesianPos.y / 10).toFixed(2)"
           class="form-control"
           name="yPos"
           id="yPos"
@@ -34,7 +34,7 @@
         <input
           type="number"
           placeholder="Origin Z"
-          [value]="cartesianPos.z / 10 | number: '1.2-2'"
+          [value]="(cartesianPos.z / 10).toFixed(2)"
           class="form-control"
           name="zPos"
           id="zPos"

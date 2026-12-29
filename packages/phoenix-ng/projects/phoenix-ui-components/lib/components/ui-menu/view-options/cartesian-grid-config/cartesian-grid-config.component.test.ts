@@ -347,4 +347,17 @@ describe('CartesianGridConfigComponent', () => {
       component.gridConfig,
     );
   });
+
+  it('should format origin coordinates >= 1000 cm without thousands commas', () => {
+    component.cartesianPos = new Vector3(12000, -15000, 25000);
+    fixture.detectChanges();
+
+    const xInput = fixture.nativeElement.querySelector('#xPos');
+    const yInput = fixture.nativeElement.querySelector('#yPos');
+    const zInput = fixture.nativeElement.querySelector('#zPos');
+
+    expect(xInput.value).toBe('1200.00');
+    expect(yInput.value).toBe('-1500.00');
+    expect(zInput.value).toBe('2500.00');
+  });
 });
