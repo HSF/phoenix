@@ -158,4 +158,26 @@ describe('SessionPlayer', () => {
     player.seek(0);
     expect(calls).toEqual(['applyInitialState', 'emit:init']);
   });
+
+  it('seek(0) followed by play() resets nextEventIndex so t=0 events re-emit', () => {
+    const calls: string[] = [];
+    const host: PlayerHost = {
+      emit: (n) => calls.push(`emit:${n}`),
+      applyStateSnapshot: () => calls.push('applyInitialState'),
+      applyCamera: () => {},
+    };
+    const session: SessionV1 = {
+      ...makeSession(),
+      events: [{ t: 0, name: 'init', payload: {} }],
+    };
+    const player = new SessionPlayer(host, session);
+
+    player.seek(0);
+    calls.length = 0;
+
+    player.play();
+    expect((player as any).nextEventIndex).toBe(0);
+    expect(calls).toEqual(['applyInitialState']);
+    player.pause();
+  });
 });

@@ -120,6 +120,7 @@ export class SessionPlayer {
       this._isFinished = false;
     } else if (this._currentTime === 0) {
       this.applyInitialState();
+      this.nextEventIndex = 0;
     }
     this._isPlaying = true;
     this.startWall = Date.now();
