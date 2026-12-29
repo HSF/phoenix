@@ -218,6 +218,29 @@ describe('PhoenixObjects', () => {
     },
   );
 
+  it.each([
+    { energy: 0 },
+    { energy: 0, et: 10, pt: 20 },
+    { et: 0, pt: 20 },
+    { pt: 0 },
+    {},
+  ])('keeps a jet with no magnitude at its origin for %j', (magnitude) => {
+    const params = {
+      eta: 0,
+      phi: 0,
+      origin_X: 1,
+      origin_Y: 2,
+      origin_Z: 3,
+      ...magnitude,
+    };
+    const jet = PhoenixObjects.getJet(params) as Mesh;
+
+    expect(jet.position.toArray()).toEqual([1, 2, 3]);
+    expect(jet.geometry.getAttribute('position')?.count ?? 0).toBe(0);
+    expect(jet.userData).toMatchObject(magnitude);
+    expect(params).toHaveProperty('uuid', jet.uuid);
+  });
+
   it('should use pt to set the Jet length when energy and et are not given', () => {
     const jetObject = PhoenixObjects.getJet({
       eta: 1,

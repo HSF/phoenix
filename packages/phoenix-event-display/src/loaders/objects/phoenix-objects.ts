@@ -260,10 +260,11 @@ export class PhoenixObjects {
       ? jetParams.theta
       : CoordinateHelper.etaToTheta(eta);
     // Jet magnitude parameter can be 'energy', 'et' or 'pt' (first one given is used)
+    // An explicit zero takes precedence over lower-priority magnitudes.
     // A loader that reports energies in MeV can pass a displayScale to keep
     // the cone the size it had when the same energy was in a smaller unit.
     const length =
-      (jetParams.energy ? jetParams.energy : jetParams.et || jetParams.pt) *
+      (jetParams.energy ?? jetParams.et ?? jetParams.pt ?? 0) *
       0.2 *
       (jetParams.displayScale ?? 1);
 
@@ -298,7 +299,11 @@ export class PhoenixObjects {
     const quaternion = new Quaternion();
     quaternion.setFromUnitVectors(v1, v2);
 
-    const geometry = new CylinderGeometry(width, 10, length, 50, 50, false);
+    // CylinderGeometry divides by height when computing normals.
+    const geometry =
+      length === 0
+        ? new BufferGeometry()
+        : new CylinderGeometry(width, 10, length, 50, 50, false);
 
     // Fresnel shader: edges facing away from camera are more opaque,
     // interior facing camera is transparent. This conveys that jets are
