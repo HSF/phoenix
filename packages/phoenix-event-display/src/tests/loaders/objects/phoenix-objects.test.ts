@@ -1,4 +1,5 @@
 import {
+  Color,
   CylinderGeometry,
   Line,
   LineBasicMaterial,
@@ -482,6 +483,25 @@ describe('PhoenixObjects', () => {
     expect(obj).toBeInstanceOf(Object3D);
     expect(obj.name).toBe('PlanarCaloCell');
     expect(obj.type).toBe('Mesh');
+  });
+
+  it('uses the default color for invalid CaloCell colors regardless of the previous cell', () => {
+    const cell = { eta: 0, phi: 0, energy: 10 };
+    const mesh = PhoenixObjects.getCaloCellsInstanced([
+      { ...cell, color: 'red' },
+      { ...cell, color: 'not-a-color' },
+      { ...cell, color: 'blue' },
+      { ...cell, color: 'not-a-color' },
+      { ...cell },
+    ]) as InstancedMesh;
+
+    const color = new Color();
+    const fallback = EVENT_DATA_TYPE_COLORS.CaloClusters.getHex();
+    const expected = [0xff0000, fallback, 0x0000ff, fallback, fallback];
+    expected.forEach((value, index) => {
+      mesh.getColorAt(index, color);
+      expect(color.getHex()).toBe(value);
+    });
   });
 
   it('should create an InstancedMesh from CaloCells parameters', () => {
