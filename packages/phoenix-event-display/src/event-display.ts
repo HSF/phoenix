@@ -1040,7 +1040,7 @@ export class EventDisplay {
 
   /**
    * Zoom all the cameras by a specific zoom factor.
-   * The factor may either be greater (zoom in) or smaller (zoom out) than 1.
+   * The factor may either be smaller (zoom in) or greater (zoom out) than 1.
    * @param zoomFactor The factor to zoom by.
    * @param zoomTime The time it takes for a zoom animation to complete.
    */
