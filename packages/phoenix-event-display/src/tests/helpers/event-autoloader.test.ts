@@ -289,6 +289,202 @@ describe('EventAutoloader', () => {
     autoloader.stop();
   });
 
+  it('should ignore a stale overlapping REST response that resolves after a newer event', async () => {
+    const onEvent = jest.fn();
+    const responses: ((value: any) => void)[] = [];
+    global.fetch = jest.fn().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          responses.push(resolve);
+        }),
+    );
+
+    const autoloader = new EventAutoloader({
+      source: { type: 'rest-endpoint', url: 'https://example.com/api/latest' },
+      onEvent,
+    });
+
+    const firstPoll = (autoloader as any).poll();
+    const secondPoll = (autoloader as any).poll();
+
+    responses[1]({ ok: true, json: async () => ({ data: { id: 2 } }) });
+    await secondPoll;
+    responses[0]({ ok: true, json: async () => ({ data: { id: 1 } }) });
+    await firstPoll;
+
+    expect(onEvent).toHaveBeenCalledTimes(1);
+    expect(onEvent).toHaveBeenCalledWith({ id: 2 });
+  });
+
+  it('should not report an error from a stale overlapping poll after a newer event', async () => {
+    const onEvent = jest.fn();
+    const onError = jest.fn();
+    const responses: ((value: any) => void)[] = [];
+    global.fetch = jest.fn().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          responses.push(resolve);
+        }),
+    );
+
+    const autoloader = new EventAutoloader({
+      source: { type: 'rest-endpoint', url: 'https://example.com/api/latest' },
+      onEvent,
+      onError,
+    });
+
+    const firstPoll = (autoloader as any).poll();
+    const secondPoll = (autoloader as any).poll();
+
+    responses[1]({ ok: true, json: async () => ({ data: { id: 2 } }) });
+    await secondPoll;
+    responses[0]({ ok: false, status: 503 });
+    await firstPoll;
+
+    expect(onEvent).toHaveBeenCalledTimes(1);
+    expect(onEvent).toHaveBeenCalledWith({ id: 2 });
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('should not fetch a file for a stale overlapping REST url response', async () => {
+    const onEvent = jest.fn();
+    const responses: ((value: any) => void)[] = [];
+    global.fetch = jest.fn().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          responses.push(resolve);
+        }),
+    );
+
+    const autoloader = new EventAutoloader({
+      source: { type: 'rest-endpoint', url: 'https://example.com/api/latest' },
+      onEvent,
+    });
+
+    const firstPoll = (autoloader as any).poll();
+    const secondPoll = (autoloader as any).poll();
+
+    responses[1]({ ok: true, json: async () => ({ data: { id: 2 } }) });
+    await secondPoll;
+    responses[0]({
+      ok: true,
+      json: async () => ({ url: 'https://example.com/event1.json' }),
+    });
+    await firstPoll;
+
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(onEvent).toHaveBeenCalledTimes(1);
+    expect(onEvent).toHaveBeenCalledWith({ id: 2 });
+  });
+
+  it('should not schedule overlapping polls while a slow response is in flight', async () => {
+    const onEvent = jest.fn();
+    const responses: ((value: any) => void)[] = [];
+    global.fetch = jest.fn().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          responses.push(resolve);
+        }),
+    );
+
+    const autoloader = new EventAutoloader({
+      source: {
+        type: 'rest-endpoint',
+        url: 'https://example.com/api/latest',
+        intervalMs: 1000,
+      },
+      onEvent,
+    });
+
+    autoloader.start();
+    await jest.advanceTimersByTimeAsync(5000);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+
+    responses[0]({ ok: true, json: async () => ({ data: { id: 1 } }) });
+    await jest.advanceTimersByTimeAsync(0);
+    expect(onEvent).toHaveBeenCalledWith({ id: 1 });
+
+    await jest.advanceTimersByTimeAsync(999);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+
+    await jest.advanceTimersByTimeAsync(1);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    autoloader.stop();
+  });
+
+  it('should continue scheduling polls after a failed poll', async () => {
+    const onEvent = jest.fn();
+    const onError = jest.fn();
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 503 })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ data: { id: 2 } }),
+      });
+
+    const autoloader = new EventAutoloader({
+      source: {
+        type: 'rest-endpoint',
+        url: 'https://example.com/api/latest',
+        intervalMs: 1000,
+      },
+      onEvent,
+      onError,
+    });
+
+    autoloader.start();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError.mock.calls[0][0].message).toContain('503');
+
+    await jest.advanceTimersByTimeAsync(1000);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(onEvent).toHaveBeenCalledWith({ id: 2 });
+    autoloader.stop();
+  });
+
+  it('should not emit or reschedule from an in-flight poll after stop and restart', async () => {
+    const onEvent = jest.fn();
+    const responses: ((value: any) => void)[] = [];
+    global.fetch = jest.fn().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          responses.push(resolve);
+        }),
+    );
+
+    const autoloader = new EventAutoloader({
+      source: {
+        type: 'rest-endpoint',
+        url: 'https://example.com/api/latest',
+        intervalMs: 1000,
+      },
+      onEvent,
+    });
+
+    autoloader.start();
+    autoloader.stop();
+    autoloader.start();
+
+    responses[0]({ ok: true, json: async () => ({ data: { stale: true } }) });
+    await jest.advanceTimersByTimeAsync(5000);
+    expect(onEvent).not.toHaveBeenCalled();
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+
+    responses[1]({ ok: true, json: async () => ({ data: { fresh: true } }) });
+    await jest.advanceTimersByTimeAsync(0);
+    expect(onEvent).toHaveBeenCalledTimes(1);
+    expect(onEvent).toHaveBeenCalledWith({ fresh: true });
+
+    await jest.advanceTimersByTimeAsync(1000);
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+
+    autoloader.stop();
+    await jest.advanceTimersByTimeAsync(5000);
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+  });
+
   describe('zipped event files', () => {
     // JSZip schedules its work with timers
     beforeEach(() => {
