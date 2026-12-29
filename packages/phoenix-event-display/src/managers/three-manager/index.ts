@@ -509,7 +509,10 @@ export class ThreeManager {
     mousePosition.x = (event.clientX / window.innerWidth) * 2 - 1;
     mousePosition.y = -(event.clientY / window.innerHeight) * 2 + 1;
     raycaster.setFromCamera(mousePosition, camera);
-    const intersects = raycaster.intersectObjects(scene.children);
+    // Hidden groups are skipped with everything inside of them
+    const visibleObjects: Object3D[] = [];
+    scene.traverseVisible((object) => visibleObjects.push(object));
+    const intersects = raycaster.intersectObjects(visibleObjects, false);
 
     let mainIntersect = null;
     if (intersects.length > 0 && !this.stateManager.clippingEnabled.value) {
