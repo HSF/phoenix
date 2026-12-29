@@ -178,4 +178,28 @@ describe('EtaPhiPanelOverlayComponent', () => {
     mouseAt('click', 0, 0);
     expect(mockEventDisplay.lookAtObject).not.toHaveBeenCalled();
   });
+
+  it('should export the eta-phi canvas as a PNG download', () => {
+    const canvas = component.canvasRef.nativeElement;
+    const toDataURLSpy = jest
+      .spyOn(canvas, 'toDataURL')
+      .mockReturnValue('data:image/png;base64,abc');
+    const clickSpy = jest.fn();
+    const originalCreateElement = document.createElement.bind(document);
+    jest.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      const el = originalCreateElement(tag);
+      if (tag === 'a') {
+        el.click = clickSpy;
+      }
+      return el;
+    });
+
+    try {
+      component.exportPNG();
+      expect(toDataURLSpy).toHaveBeenCalledWith('image/png');
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.restoreAllMocks();
+    }
+  });
 });

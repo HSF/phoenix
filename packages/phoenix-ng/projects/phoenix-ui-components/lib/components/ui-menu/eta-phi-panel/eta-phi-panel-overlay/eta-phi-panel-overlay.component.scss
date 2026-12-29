@@ -21,6 +21,21 @@
   input[type='checkbox'] {
     cursor: pointer;
   }
+
+  .export-btn {
+    margin-left: auto;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: #ccc;
+    background: transparent;
+    border: 1px solid #555;
+    border-radius: 3px;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+  }
 }
 
 .canvas-wrapper {

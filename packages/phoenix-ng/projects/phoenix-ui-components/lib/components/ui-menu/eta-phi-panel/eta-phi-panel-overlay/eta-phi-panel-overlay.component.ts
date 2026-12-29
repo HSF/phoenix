@@ -128,6 +128,19 @@ export class EtaPhiPanelOverlayComponent
     this.draw();
   }
 
+  exportPNG() {
+    const canvas = this.canvasRef?.nativeElement;
+    if (!canvas) {
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/png');
+    link.download = 'eta-phi-energy-map.png';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
   private onMouseMove(event: MouseEvent) {
     if (!this.canvasRef) return;
     const canvas = this.canvasRef.nativeElement;
