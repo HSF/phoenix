@@ -36,6 +36,7 @@ import { CoordinateHelper } from '../../helpers/coordinate-helper';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { TracksMaterial, TracksMesh } from './tracks';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { MissingEnergyParams } from '../../lib/types/event-data';
 
 /**
  * Physics objects that make up an event in Phoenix.
@@ -79,7 +80,8 @@ export class PhoenixObjects {
       }
       if (track.d0 == null) {
         if (d_xy > 0) {
-          track.d0 = (p0[0] * dy - p0[1] * dx) / d_xy;
+          // Same sign as in dparams: the perigee is (-d0 sin(phi), d0 cos(phi))
+          track.d0 = (p0[1] * dx - p0[0] * dy) / d_xy;
         } else {
           track.d0 = Math.sqrt(p0[0] * p0[0] + p0[1] * p0[1]);
         }
@@ -258,9 +260,12 @@ export class PhoenixObjects {
       ? jetParams.theta
       : CoordinateHelper.etaToTheta(eta);
     // Jet magnitude parameter can be 'energy', 'et' or 'pt' (first one given is used)
+    // A loader that reports energies in MeV can pass a displayScale to keep
+    // the cone the size it had when the same energy was in a smaller unit.
     const length =
       (jetParams.energy ? jetParams.energy : jetParams.et || jetParams.pt) *
-      0.2;
+      0.2 *
+      (jetParams.displayScale ?? 1);
 
     // Add displacement of the origin of the jet
     // If x is given else jet is at origin
@@ -608,6 +613,7 @@ export class PhoenixObjects {
       z?: number;
       side?: number;
       length?: number;
+      displayScale?: number;
       color?: string;
       theta?: number;
       uuid?: string;
@@ -616,7 +622,23 @@ export class PhoenixObjects {
     defaultZ: number = 3600,
     energyScaling: number = 0.03,
   ): Object3D {
-    const clusterLength = clusterParams.energy * energyScaling;
+    const position = PhoenixObjects.getCaloPosition(
+      clusterParams,
+      defaultRadius,
+      defaultZ,
+    );
+
+    // Skip clusters with NaN positions before allocating the cube geometry/material
+    if (
+      !isFinite(position.x) ||
+      !isFinite(position.y) ||
+      !isFinite(position.z)
+    ) {
+      return new Group();
+    }
+
+    const clusterLength =
+      clusterParams.energy * energyScaling * (clusterParams.displayScale ?? 1);
     const clusterWidth = clusterParams.side ?? 40;
 
     // geometry
@@ -625,22 +647,8 @@ export class PhoenixObjects {
       clusterWidth,
       clusterLength,
     );
-    const position = PhoenixObjects.getCaloPosition(
-      clusterParams,
-      defaultRadius,
-      defaultZ,
-    );
 
     cube.position.copy(position);
-
-    // Skip clusters with NaN positions to avoid THREE.js warnings
-    if (
-      !isFinite(position.x) ||
-      !isFinite(position.y) ||
-      !isFinite(position.z)
-    ) {
-      return new Group();
-    }
 
     cube.lookAt(new Vector3(0, 0, 0));
     cube.userData = Object.assign({}, clusterParams);
@@ -685,9 +693,9 @@ export class PhoenixObjects {
       clusterParams.phi,
     );
 
-    if (clusterParams.z) {
+    if (clusterParams.z && position.z !== 0) {
       position.setLength(
-        (position.length() * clusterParams.z) / Math.abs(position.z),
+        (position.length() * Math.abs(clusterParams.z)) / Math.abs(position.z),
       );
     }
 
@@ -774,20 +782,13 @@ export class PhoenixObjects {
     const defaultSide = 30;
     const defaultLength = 30;
 
-    // geometry
-    const cube = PhoenixObjects.getCaloCube(
-      caloCellParams,
-      defaultSide,
-      defaultLength,
-    );
     const position = PhoenixObjects.getCaloPosition(
       caloCellParams,
       defaultRadius,
       defaultZ,
     );
-    cube.position.copy(position);
 
-    // Skip cells with NaN positions to avoid THREE.js warnings
+    // Skip cells with NaN positions before allocating the cube geometry/material
     if (
       !isFinite(position.x) ||
       !isFinite(position.y) ||
@@ -795,6 +796,14 @@ export class PhoenixObjects {
     ) {
       return new Group();
     }
+
+    // geometry
+    const cube = PhoenixObjects.getCaloCube(
+      caloCellParams,
+      defaultSide,
+      defaultLength,
+    );
+    cube.position.copy(position);
 
     if (!caloCellParams.radius && !caloCellParams.z) {
       cube.lookAt(new Vector3(0, 0, 0));
@@ -828,8 +837,10 @@ export class PhoenixObjects {
 
     const count = cellsParams.length;
     const unitBox = new BoxGeometry(1, 1, 1);
+    // The material color is multiplied with the color of each cell, so it has
+    // to stay white.
     const material = new MeshPhongMaterial({
-      color: cellsParams[0]?.color ?? EVENT_DATA_TYPE_COLORS.CaloClusters,
+      color: 0xffffff,
       transparent: true,
       opacity: 0.7,
     });
@@ -915,16 +926,20 @@ export class PhoenixObjects {
    * @returns Geometry.
    */
   public static getPlanarCaloCells(caloCells: any[]): Object3D {
+    if (!Array.isArray(caloCells) || caloCells.length === 0) {
+      return new Object3D();
+    }
+
     const geoms = [];
     for (const caloCell of caloCells) {
-      const position = caloCell.pos;
-      if (!position) {
+      const position = caloCell?.pos;
+      const plane = caloCell?.plane;
+      if (!position || !plane) {
         continue;
       }
 
       const length = caloCell.energy * 0.22;
       const size = caloCell.cellSize;
-      const plane = caloCell.plane;
 
       // geometry
       const geometry = new BoxGeometry(size, size, length);
@@ -938,14 +953,22 @@ export class PhoenixObjects {
       geoms.push(geometry);
     }
 
+    if (geoms.length === 0) {
+      return new Object3D();
+    }
+
     const material = new MeshPhongMaterial({
-      color: caloCells[0].color ?? EVENT_DATA_TYPE_COLORS.PlanarCaloCells,
+      color: caloCells[0]?.color ?? EVENT_DATA_TYPE_COLORS.PlanarCaloCells,
     });
 
     const mergedGeometry = BufferGeometryUtils.mergeGeometries(geoms);
     // Dispose intermediate geometries to free GPU memory
     for (const geom of geoms) {
       geom.dispose();
+    }
+    if (!mergedGeometry) {
+      material.dispose();
+      return new Object3D();
     }
 
     const outerBox = new Mesh(mergedGeometry, material);
@@ -1055,14 +1078,19 @@ export class PhoenixObjects {
 
   /**
    * Create and return a MET object from the given parameters.
-   * @param metParams Parameters for the Vertex.
+   * @param metParams Parameters for missing transverse energy.
    * @returns MET object.
    */
-  public static getMissingEnergy(metParams: any): Object3D {
-    // geometry
-    const points = [];
-    points.push(new Vector3(0, 0, 0));
-    points.push(new Vector3(metParams.etx, metParams.ety, 0));
+  public static getMissingEnergy(metParams: MissingEnergyParams): Object3D {
+    const displayScale = metParams.displayScale ?? 1;
+    const points = [
+      new Vector3(0, 0, 0),
+      new Vector3(
+        metParams.etx * displayScale,
+        metParams.ety * displayScale,
+        0,
+      ),
+    ];
 
     const geometry = new BufferGeometry().setFromPoints(points);
 
