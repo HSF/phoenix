@@ -26,6 +26,13 @@
             </option>
           </select>
         </div>
+        <input
+          *ngIf="showingCollection"
+          type="text"
+          class="geometry-search"
+          placeholder="Filter by name..."
+          [(ngModel)]="searchQuery"
+        />
       </div>
     </div>
 
@@ -38,12 +45,13 @@
         <thead>
           <tr>
             <th>No.</th>
+            <th>Name</th>
             <th>Selection</th>
           </tr>
         </thead>
         <tbody>
           <tr
-            *ngFor="let object of showingCollection; index as i"
+            *ngFor="let object of filteredCollection; index as i"
             [attr.id]="object.uuid"
             [ngClass]="{
               'active-object':
@@ -51,6 +59,7 @@
             }"
           >
             <td>#{{ i }}</td>
+            <td>{{ object.name || '-' }}</td>
             <td>
               <div
                 *ngIf="object.uuid"

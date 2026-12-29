@@ -119,4 +119,20 @@ describe('GeometryBrowserOverlayComponent', () => {
 
     expect(mockEventDisplay.disableHighlighting).toHaveBeenCalled();
   });
+
+  it('should filter detector parts by name case-insensitively', () => {
+    const barrel = new Object3D();
+    barrel.name = 'PixelBarrel';
+    const endcap = new Object3D();
+    endcap.name = 'SCTEndcap';
+    component.showingCollection = [barrel, endcap];
+
+    expect(component.filteredCollection).toEqual([barrel, endcap]);
+
+    component.searchQuery = 'pixel';
+    expect(component.filteredCollection).toEqual([barrel]);
+
+    component.searchQuery = '  ENDCAP  ';
+    expect(component.filteredCollection).toEqual([endcap]);
+  });
 });
