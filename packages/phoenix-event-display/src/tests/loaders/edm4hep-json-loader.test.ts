@@ -3,7 +3,14 @@
  */
 import { Edm4hepJsonLoader } from '../../loaders/edm4hep-json-loader';
 import { PhoenixObjects } from '../../loaders/objects/phoenix-objects';
-import { InstancedMesh } from 'three';
+import {
+  BoxGeometry,
+  CylinderGeometry,
+  InstancedMesh,
+  Line,
+  Mesh,
+} from 'three';
+import { summarizeEvent } from '../../helpers/event-summary';
 
 describe('Edm4hepJsonLoader', () => {
   let loader: Edm4hepJsonLoader;
@@ -18,6 +25,77 @@ describe('Edm4hepJsonLoader', () => {
 
   it('should create an instance', () => {
     expect(loader).toBeDefined();
+  });
+
+  it('converts cluster energy to MeV while preserving its rendered length', () => {
+    loader.setRawEventData({
+      event_1: {
+        Clusters: {
+          collID: 1,
+          collType: 'edm4hep::ClusterCollection',
+          collection: [{ energy: 10, position: { x: 1000, y: 0, z: 0 } }],
+        },
+      },
+    });
+    loader.processEventData();
+
+    const cluster = loader.getEventData().event_1.CaloClusters.Clusters[0];
+    expect(cluster.energy).toBe(10_000);
+    const mesh = PhoenixObjects.getCluster(cluster) as Mesh<BoxGeometry>;
+    expect(mesh.geometry.parameters.depth).toBeCloseTo(30);
+    expect(mesh.userData.energy).toBe(10_000);
+  });
+
+  it('reports missing transverse energy in MeV and preserves the line length', () => {
+    loader.setRawEventData({
+      event_1: {
+        MissingET: {
+          collID: 1,
+          collType: 'edm4hep::ReconstructedParticleCollection',
+          collection: [{ energy: 50, momentum: { x: -30, y: 40, z: 0 } }],
+        },
+      },
+    });
+    loader.processEventData();
+
+    const eventData = loader.getEventData()['event_1'];
+    const met = eventData.MissingEnergy.MissingET[0];
+    expect(met).toMatchObject({ etx: -30_000, ety: 40_000 });
+    expect(summarizeEvent('event_1', eventData).met).toBe(50_000);
+
+    const line = PhoenixObjects.getMissingEnergy(met) as Line;
+    const position = line.geometry.getAttribute('position');
+    expect([position.getX(1), position.getY(1)]).toEqual([-300, 400]);
+  });
+
+  it('reports jet energy and transverse energy in MeV while keeping the cone length', () => {
+    loader.setRawEventData({
+      event_1: {
+        Jet: {
+          collID: 1,
+          collType: 'edm4hep::ReconstructedParticleCollection',
+          collection: [
+            {
+              energy: 50,
+              momentum: { x: 30, y: 40, z: 0 },
+              referencePoint: { x: 0, y: 0, z: 0 },
+            },
+          ],
+        },
+      },
+    });
+    loader.processEventData();
+
+    const jet = loader.getEventData().event_1.Jets.Jet[0];
+    // edm4hep writes energies in GeV, the event display works in MeV.
+    expect(jet.energy).toBe(50_000);
+    // The momentum is transverse here, so the transverse energy is the energy.
+    expect(jet.et).toBeCloseTo(50_000);
+
+    // The cone keeps the length it was drawn with when the energy was in GeV.
+    const mesh = PhoenixObjects.getJet(jet) as Mesh;
+    const geometry = mesh.geometry as CylinderGeometry;
+    expect(geometry.parameters.height).toBeCloseTo(1_000);
   });
 
   it('should extract tracks from valid tracker hits', () => {
