@@ -39,13 +39,33 @@ export const loadEventsFromZip = async (
 ): Promise<{ [key: string]: any }> => {
   const filesWithData = await readZipFile(file);
   const allEventsObject: { [key: string]: any } = {};
+  const addEvent = (name: string, event: any, fileName: string) => {
+    let key = name;
+    if (Object.prototype.hasOwnProperty.call(allEventsObject, key)) {
+      const base = `${name} (${fileName})`;
+      key = base;
+      let suffix = 2;
+      while (Object.prototype.hasOwnProperty.call(allEventsObject, key)) {
+        key = `${base} ${suffix++}`;
+      }
+    }
+    Object.defineProperty(allEventsObject, key, {
+      value: event,
+      enumerable: true,
+      configurable: true,
+      writable: true,
+    });
+  };
 
   // Parse JSON event data
   Object.keys(filesWithData)
     .filter((fileName) => fileName.endsWith('.json'))
     .forEach((fileName) => {
       try {
-        Object.assign(allEventsObject, JSON.parse(filesWithData[fileName]));
+        const events = JSON.parse(filesWithData[fileName]);
+        for (const [name, event] of Object.entries(events)) {
+          addEvent(name, event, fileName);
+        }
       } catch (error) {
         console.error(`Could not parse ${fileName} - invalid JSON.`, error);
         infoLogger?.add(`Could not parse ${fileName}`, 'Error');
@@ -64,7 +84,7 @@ export const loadEventsFromZip = async (
           jiveXMLLoader.process(filesWithData[fileName]);
           const eventData = jiveXMLLoader.getEventData();
           if (eventData) {
-            Object.assign(allEventsObject, { [fileName]: eventData });
+            addEvent(fileName, eventData, fileName);
           }
         } catch (error) {
           console.error(
