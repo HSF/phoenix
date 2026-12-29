@@ -8,6 +8,7 @@ import { PhoenixMenuNode } from '../../../../managers/ui-manager/phoenix-menu/ph
 import { PhoenixMenuUI } from '../../../../managers/ui-manager/phoenix-menu/phoenix-menu-ui';
 import { Cut } from '../../../../lib/models/cut.model';
 import { SceneManager } from '../../../../managers/three-manager/scene-manager';
+import { StateManager } from '../../../../managers/state-manager';
 
 jest.mock('../../../../managers/three-manager');
 
@@ -243,6 +244,57 @@ describe('PhoenixMenuUI', () => {
     expect(mockCollectionFilter).toHaveBeenCalledWith('LArCells', cuts);
     expect(callOrder).toEqual(['groupVisibility', 'collectionFilter']);
     expect(onStateChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('should keep cuts registered but switched off when a loaded state does not contain them', () => {
+    const collectionFilter = jest.fn();
+    phoenixMenuUIPrivate.sceneManager = {
+      collectionFilter,
+      getObjectByName: jest
+        .fn()
+        .mockReturnValue({ getObjectByName: jest.fn() }),
+      objectVisibility: jest.fn(),
+      groupVisibility: jest.fn(),
+    };
+
+    phoenixMenuUI.addEventDataFolder();
+    phoenixMenuUI.addEventDataTypeFolder('test');
+    const etaCut = new Cut('eta', -4, 4, 0.1);
+    const phiCut = new Cut('phi', -3, 3, 0.1);
+    phoenixMenuUI.addCollection('test', 'Tracks_', [etaCut, phiCut]);
+
+    const stateManager = new StateManager();
+    stateManager.setEventDisplay({
+      getThreeManager: () => undefined,
+      getUIManager: () => ({ getPhoenixMenuUI: () => phoenixMenuUI }),
+    } as any);
+
+    const savedEtaCut = new Cut('eta', -4, 4, 0.1);
+    savedEtaCut.minValue = -1;
+    stateManager.loadStateFromJSON({
+      cuts: { Tracks_: [savedEtaCut.toJSON()] },
+    });
+
+    expect(phoenixMenuUI.getCollectionCuts()['Tracks_']).toEqual([
+      etaCut,
+      phiCut,
+    ]);
+    expect(etaCut.minValue).toBe(-1);
+    expect(phiCut.cutPassed(10)).toBe(true);
+    const phiSlider = phiCut.configRangeSlider;
+    expect([phiSlider.enableMin, phiSlider.enableMax]).toEqual([false, false]);
+    expect(stateManager.getStateAsJSON()['cuts']['Tracks_']).toHaveLength(1);
+
+    phiSlider.setEnableMin(true);
+    phiSlider.onChange({ value: -2, highValue: 2 });
+
+    expect(stateManager.getStateAsJSON()['cuts']['Tracks_'][1]).toMatchObject({
+      field: 'phi',
+      minValue: -2,
+      maxValue: 2,
+      minCutActive: true,
+      maxCutActive: false,
+    });
   });
 
   it('should clear cut registry when event data folder is rebuilt', () => {
