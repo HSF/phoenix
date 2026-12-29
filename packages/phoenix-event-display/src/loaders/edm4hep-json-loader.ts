@@ -77,10 +77,12 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
           ([collName, { collType, collection }]: [string, edm4hep.Item]) => {
             switch (collType) {
               case 'edm4hep::EventHeaderCollection':
-                newEvent['event number'] = Number(
-                  collection[0].eventNumber ?? 0,
-                );
-                newEvent['run number'] = Number(collection[0].runNumber ?? 0);
+                if (collection?.length > 0) {
+                  newEvent['event number'] = Number(
+                    collection[0].eventNumber ?? 0,
+                  );
+                  newEvent['run number'] = Number(collection[0].runNumber ?? 0);
+                }
                 break;
               case 'edm4hep::VertexCollection':
                 newEvent.Vertices[collName] = this.getVertices(collection);
@@ -173,13 +175,25 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
       Array.isArray(ref) ? ref[0] : ref;
 
     linkCollection.forEach((link: edm4hep.Association | edm4hep.Link) => {
-      const recIndex = 'rec' in link ? link.rec.index : first(link.from).index;
-      const simIndex = 'sim' in link ? link.sim.index : first(link.to).index;
-      const pdgid = Math.abs(mcParticleCollection[simIndex].PDG);
+      const recIndex =
+        'rec' in link ? link.rec?.index : first(link.from)?.index;
+      const simIndex = 'sim' in link ? link.sim?.index : first(link.to)?.index;
+      if (recIndex === undefined || simIndex === undefined) {
+        return;
+      }
 
-      reconstructedParticleCollection[recIndex].tracks.forEach(({ index }) => {
-        eFlowTrackCollection[index].pid =
-          Edm4hepJsonLoader.pidNames[pdgid] ?? edm4hep.ParticleType.Other;
+      const mcParticle = mcParticleCollection[simIndex];
+      const recParticle = reconstructedParticleCollection[recIndex];
+      if (!mcParticle || !recParticle?.tracks) {
+        return;
+      }
+
+      const pdgid = Math.abs(mcParticle.PDG);
+      recParticle.tracks.forEach(({ index }) => {
+        if (eFlowTrackCollection[index]) {
+          eFlowTrackCollection[index].pid =
+            Edm4hepJsonLoader.pidNames[pdgid] ?? edm4hep.ParticleType.Other;
+        }
       });
     });
   }
@@ -469,7 +483,8 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
       clusters.push({
         eta: rho === 0 ? 0 : Math.asinh(z / rho), // Check because '0 / 0 = NaN'
         phi: Math.atan2(y, x),
-        energy: rawCluster.energy * 100,
+        energy: rawCluster.energy * 1000,
+        displayScale: 0.1,
         radius: Math.sqrt(Math.pow(x, 2) + Math.pow(y, 2) + Math.pow(z, 2)),
         // z: (overrides z position)
         side: 4,
@@ -494,13 +509,17 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
       const p = Math.sqrt(px * px + py * py + pz * pz);
       const pt = Math.sqrt(Math.pow(px, 2) + Math.pow(py, 2));
       const eta = pt === 0 ? 0 : Math.asinh(pz / pt);
+      // edm4hep writes energies in GeV, the event display works in MeV.
+      const energyMeV = rawJet.energy * 1000;
 
       jets.push({
         eta,
         phi: Math.atan2(py, px),
         theta: 2 * Math.atan(Math.exp(-eta)),
-        energy: rawJet.energy * 100,
-        et: p === 0 ? 0 : (rawJet.energy * pt) / p,
+        energy: energyMeV,
+        et: p === 0 ? 0 : (energyMeV * pt) / p,
+        // Keeps the drawn cone the size it had when the energy was in GeV.
+        displayScale: 0.1,
         // coneR: (overrides cone radius for visualization width)
         origin_X: rawJet.referencePoint.x,
         origin_Y: rawJet.referencePoint.y,
@@ -518,15 +537,17 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
   ): MissingEnergyParams[] {
     const missingEnergies: MissingEnergyParams[] = [];
 
-    missingEnergyCollection.forEach((rawMissingEnergy: any) => {
+    missingEnergyCollection.forEach((rawMissingEnergy) => {
       const px: number = rawMissingEnergy.momentum.x;
       const py: number = rawMissingEnergy.momentum.y;
       const pz: number = rawMissingEnergy.momentum.z;
       const p = Math.sqrt(Math.pow(px, 2) + Math.pow(py, 2) + Math.pow(pz, 2));
+      const energyMeV = rawMissingEnergy.energy * 1000;
 
       missingEnergies.push({
-        etx: ((rawMissingEnergy.energy * px) / p) * 10,
-        ety: ((rawMissingEnergy.energy * py) / p) * 10,
+        etx: p === 0 ? 0 : (energyMeV * px) / p,
+        ety: p === 0 ? 0 : (energyMeV * py) / p,
+        displayScale: 0.01, // Preserve the size of the line in EDM4hep scenes.
         color: '#ff69b4',
       });
     });
