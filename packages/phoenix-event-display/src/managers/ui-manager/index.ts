@@ -11,6 +11,7 @@ import { SceneManager } from '../three-manager/scene-manager';
 import { StateManager } from '../../managers/state-manager';
 import { loadFile, saveFile } from '../../helpers/file';
 import { isEditableTarget } from '../../helpers/keyboard';
+import { findCollection } from '../../helpers/event-data-collection';
 import { DatGUIMenuUI } from './dat-gui-ui';
 import { PhoenixMenuUI } from './phoenix-menu/phoenix-menu-ui';
 import {
@@ -259,11 +260,13 @@ export class UIManager {
       return;
     }
 
-    const collection = this.three
-      .getSceneManager()
-      ?.getScene()
-      ?.getObjectByName(SceneManager.EVENT_DATA_ID)
-      ?.getObjectByName(collectionName);
+    const collection = findCollection(
+      this.three
+        .getSceneManager()
+        ?.getScene()
+        ?.getObjectByName(SceneManager.EVENT_DATA_ID),
+      collectionName,
+    );
     if (!collection) {
       return;
     }

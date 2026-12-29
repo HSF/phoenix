@@ -11,6 +11,7 @@ import {
 } from 'three';
 import { SceneManager } from './scene-manager';
 import { normalizeVertexLinks } from '../../helpers/vertex-utils';
+import { findCollection } from '../../helpers/event-data-collection';
 
 /**
  * Color manager for three.js functions related to coloring of objects.
@@ -23,6 +24,17 @@ export class ColorManager {
   constructor(private sceneManager: SceneManager) {}
 
   /**
+   * Find a group of objects by its name, with event data collections first.
+   * @param name Name of the group.
+   * @returns The group, or `undefined` if it is not in the scene.
+   */
+  private findObjectsGroup(name: string): Object3D | undefined {
+    const scene = this.sceneManager.getScene();
+    const eventData = scene.getObjectByName(SceneManager.EVENT_DATA_ID);
+    return findCollection(eventData, name) ?? scene.getObjectByName(name);
+  }
+
+  /**
    * Color objects by a property's value or range.
    * @param color Color to set for the object.
    * @param objectsGroup Name of the object(s) group to color.
@@ -33,7 +45,7 @@ export class ColorManager {
     objectsGroup: string,
     customCheck: (objectUserData: any) => boolean,
   ) {
-    const objects = this.sceneManager.getScene().getObjectByName(objectsGroup);
+    const objects = this.findObjectsGroup(objectsGroup);
     if (objects) {
       objects.traverse((object: any) => {
         if (object.material?.color && customCheck(object.userData)) {
@@ -55,7 +67,7 @@ export class ColorManager {
     objectsGroup: string,
     getColor: (objectUserData: any) => Color | string | undefined,
   ) {
-    const objects = this.sceneManager.getScene().getObjectByName(objectsGroup);
+    const objects = this.findObjectsGroup(objectsGroup);
     for (const object of objects?.children ?? []) {
       if (hasInstanceColors(object)) {
         // The parameters of each cell are kept in the order of the instances.
@@ -80,7 +92,7 @@ export class ColorManager {
     const eventData = this.sceneManager
       .getScene()
       .getObjectByName(SceneManager.EVENT_DATA_ID);
-    const collection = eventData?.getObjectByName(collectionName);
+    const collection = findCollection(eventData, collectionName);
 
     if (collection) {
       for (const child of Object.values(collection.children)) {
@@ -102,7 +114,7 @@ export class ColorManager {
     const scene = this.sceneManager.getScene();
     if (scene) {
       const eventData = scene.getObjectByName(SceneManager.EVENT_DATA_ID);
-      const collection = eventData?.getObjectByName(collectionName);
+      const collection = findCollection(eventData, collectionName);
 
       if (collection) {
         // One random color per object, so that the parts an object is drawn
@@ -141,7 +153,7 @@ export class ColorManager {
       }
     });
 
-    const trackCollection = scene.getObjectByName(collectionName);
+    const trackCollection = this.findObjectsGroup(collectionName);
     // Tracks can be dropped on load, so prefer matching by the original index
     // stored in userData over the position in the collection.
     const tracksByIndex = new Map<number, Object3D>();

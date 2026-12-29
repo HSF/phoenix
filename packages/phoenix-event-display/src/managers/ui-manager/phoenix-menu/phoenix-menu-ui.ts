@@ -13,6 +13,7 @@ import { Cut } from '../../../lib/models/cut.model';
 import { ColorByOptionKeys, ColorOptions } from '../color-options';
 import type { PhoenixUI } from '../phoenix-ui';
 import type { ConfigSelect } from './config-types';
+import { findCollection } from '../../../helpers/event-data-collection';
 
 /**
  * Information about a geometry that has been removed from the scene and menu.
@@ -485,9 +486,10 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
     const collectionNode = typeFolder.addChild(
       collectionName,
       (value: boolean) => {
-        const collectionObject = this.sceneManager
-          .getObjectByName(SceneManager.EVENT_DATA_ID)
-          ?.getObjectByName(collectionName);
+        const collectionObject = findCollection(
+          this.sceneManager.getObjectByName(SceneManager.EVENT_DATA_ID),
+          collectionName,
+        );
         if (collectionObject)
           this.sceneManager.objectVisibility(collectionObject, value);
         this.onStateChange?.();
@@ -616,8 +618,10 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
           SceneManager.EVENT_DATA_ID,
         );
         if (eventDataObject) {
-          const collectionObject =
-            eventDataObject.getObjectByName(collectionName);
+          const collectionObject = findCollection(
+            eventDataObject,
+            collectionName,
+          );
           if (collectionObject) {
             this.sceneManager.setGeometryOpacity(
               collectionObject as Mesh,
@@ -633,9 +637,10 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
       label: 'Wireframe',
       onChange: (value) =>
         this.sceneManager.wireframeObjects(
-          this.sceneManager
-            .getObjectByName(SceneManager.EVENT_DATA_ID)
-            ?.getObjectByName(collectionName) as Object3D,
+          findCollection(
+            this.sceneManager.getObjectByName(SceneManager.EVENT_DATA_ID),
+            collectionName,
+          ) as Object3D,
           value,
         ),
     });

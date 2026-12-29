@@ -27,6 +27,7 @@ import {
   type SessionManagerHost,
 } from './managers/session-manager';
 import { loadEventsFromZip } from './helpers/zip';
+import { findCollection } from './helpers/event-data-collection';
 import { JiveXMLLoader } from './loaders/jivexml-loader';
 import {
   CommandRegistry,
@@ -1141,7 +1142,7 @@ export class EventDisplay {
       .getScene()
       .getObjectByName(SceneManager.EVENT_DATA_ID);
     if (!eventDataGroup || !eventDataGroup.visible) return false;
-    const collectionObject = eventDataGroup.getObjectByName(collectionName);
+    const collectionObject = findCollection(eventDataGroup, collectionName);
     if (!collectionObject) return false;
 
     let curr: any = collectionObject;
@@ -1180,11 +1181,13 @@ export class EventDisplay {
 
     // An item without an object in the scene counts as visible.
     const hiddenIds = new Set<string>();
-    this.getThreeManager()
-      ?.getSceneManager()
-      ?.getScene()
-      .getObjectByName(SceneManager.EVENT_DATA_ID)
-      ?.getObjectByName(collectionName)
+    findCollection(
+      this.getThreeManager()
+        ?.getSceneManager()
+        ?.getScene()
+        .getObjectByName(SceneManager.EVENT_DATA_ID),
+      collectionName,
+    )
       ?.children.filter((child) => !child.visible)
       .forEach((child) => {
         hiddenIds.add(child.uuid);
