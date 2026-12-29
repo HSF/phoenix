@@ -44,7 +44,7 @@ export interface AutoloadOptions {
 export class EventAutoloader {
   /** Options the autoloader was created with. */
   private options: AutoloadOptions;
-  /** Handle of the scheduled next poll timer, or `null` when not polling. */
+  /** Timer for the next poll, or `null` when not polling. */
   private timerId: ReturnType<typeof setTimeout> | null = null;
   /** Open SSE connection, or `null` when not using an SSE source. */
   private eventSource: EventSource | null = null;
@@ -57,10 +57,6 @@ export class EventAutoloader {
    * autoloader is stopped (or restarted) can tell its results are stale.
    */
   private generation = 0;
-  /** Monotonic counter assigned to each poll when it starts. */
-  private pollId = 0;
-  /** Highest poll ID whose event has been emitted. */
-  private latestEmittedPollId = 0;
 
   /**
    * Create an event autoloader. Call {@link start} to begin watching.
@@ -80,8 +76,7 @@ export class EventAutoloader {
     if (source.type === 'sse') {
       this.startSSE(source.url);
     } else {
-      // Run once immediately; the next poll is scheduled after this one finishes
-      this.poll();
+      this.poll(source.intervalMs ?? 5000);
     }
   }
 
@@ -104,69 +99,47 @@ export class EventAutoloader {
     return this.running;
   }
 
-  /** Schedules the next poll after `intervalMs`, replacing any pending timer. */
-  private scheduleNextPoll(intervalMs: number) {
-    if (this.timerId !== null) {
-      clearTimeout(this.timerId);
-    }
-    this.timerId = setTimeout(() => {
-      this.timerId = null;
-      this.poll();
-    }, intervalMs);
-  }
-
   /** Polls the configured source once and reports any error through `onError`. */
-  private async poll() {
+  private async poll(intervalMs: number) {
     const { source } = this.options;
-    if (source.type === 'sse') return;
     const generation = this.generation;
-    const pollId = ++this.pollId;
     try {
       if (source.type === 'apache-listing') {
-        await this.pollApacheListing(source.url, generation, pollId);
+        await this.pollApacheListing(source.url, generation);
       } else if (source.type === 'rest-endpoint') {
-        await this.pollRestEndpoint(source.url, generation, pollId);
+        await this.pollRestEndpoint(source.url, generation);
       }
     } catch (err: any) {
-      this.reportError(err, generation, pollId);
+      this.reportError(err, generation);
     } finally {
-      if (
-        this.running &&
-        generation === this.generation &&
-        pollId === this.pollId
-      ) {
-        this.scheduleNextPoll(source.intervalMs ?? 5000);
+      // A stopped or restarted run must not schedule another poll.
+      if (this.running && this.isCurrent(generation)) {
+        this.timerId = setTimeout(() => this.poll(intervalMs), intervalMs);
       }
     }
   }
 
   /**
-   * Whether work started in the given generation and poll is still current,
-   * i.e. the autoloader has not been stopped and no newer poll has emitted.
+   * Whether work started in the given generation is still wanted, i.e. the
+   * autoloader has not been stopped since.
    */
-  private isCurrent(generation: number, pollId: number) {
-    return generation === this.generation && pollId >= this.latestEmittedPollId;
+  private isCurrent(generation: number) {
+    return generation === this.generation;
   }
 
-  /** Emits event data, unless the poll is no longer current. */
-  private emit(
-    data: any,
-    generation: number,
-    pollId: number,
-    fileUrl?: string,
-  ) {
-    if (!this.isCurrent(generation, pollId)) {
-      // Not loaded after all, so a later poll or start() can still load it.
+  /** Emits event data, unless the autoloader was stopped since the poll began. */
+  private emit(data: any, generation: number, fileUrl?: string) {
+    if (!this.isCurrent(generation)) {
+      // Not loaded after all, so a later start() can still load it.
       if (fileUrl) this.seenFiles.delete(fileUrl);
       return;
     }
-    this.latestEmittedPollId = Math.max(this.latestEmittedPollId, pollId);
     this.options.onEvent(data);
   }
 
-  /** Reports an error, unless the poll is no longer current. */
-  private reportError(err: any, generation: number, pollId: number) {
-    if (!this.isCurrent(generation, pollId)) return;
+  /** Reports an error, unless the autoloader was stopped since the poll began. */
+  private reportError(err: any, generation: number) {
+    if (!this.isCurrent(generation)) return;
     this.options.onError?.(err instanceof Error ? err : new Error(String(err)));
   }
 
@@ -175,11 +148,7 @@ export class EventAutoloader {
    * .json and .xml files, and loads any that haven't been seen yet.
    * Compatible with the JSROOT file listing format at root.cern.ch/js/files/.
    */
-  private async pollApacheListing(
-    url: string,
-    generation: number,
-    pollId: number,
-  ) {
+  private async pollApacheListing(url: string, generation: number) {
     const res = await fetch(url);
     if (!res.ok)
       throw new Error(`Directory listing fetch failed: ${res.status}`);
@@ -188,15 +157,15 @@ export class EventAutoloader {
     const newFiles = this.parseApacheListing(html, url);
 
     for (const fileUrl of newFiles) {
-      if (!this.isCurrent(generation, pollId)) return;
+      if (!this.isCurrent(generation)) return;
       if (this.seenFiles.has(fileUrl)) continue;
       this.seenFiles.add(fileUrl);
 
       try {
-        await this.fetchAndEmit(fileUrl, generation, pollId);
+        await this.fetchAndEmit(fileUrl, generation);
       } catch (err: any) {
         // Log it, but let the loop continue to the next file!
-        this.reportError(err, generation, pollId);
+        this.reportError(err, generation);
       }
     }
   }
@@ -235,37 +204,29 @@ export class EventAutoloader {
    * - `{ data: object }` — emits the data directly
    * - `{ events: object }` — emits the events object directly (Phoenix format)
    */
-  private async pollRestEndpoint(
-    url: string,
-    generation: number,
-    pollId: number,
-  ) {
+  private async pollRestEndpoint(url: string, generation: number) {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`REST endpoint fetch failed: ${res.status}`);
     const json = await res.json();
-    if (!this.isCurrent(generation, pollId)) return;
+    if (!this.isCurrent(generation)) return;
 
     if (json?.url) {
       const fileUrl: string = json.url;
       if (this.seenFiles.has(fileUrl)) return;
       this.seenFiles.add(fileUrl);
-      await this.fetchAndEmit(fileUrl, generation, pollId);
+      await this.fetchAndEmit(fileUrl, generation);
     } else if (json?.data) {
-      this.emit(json.data, generation, pollId);
+      this.emit(json.data, generation);
     } else if (json?.events) {
-      this.emit(json.events, generation, pollId);
+      this.emit(json.events, generation);
     } else {
       // Treat the whole response as event data
-      this.emit(json, generation, pollId);
+      this.emit(json, generation);
     }
   }
 
   /** Fetches a .json or .xml(.zip) file and emits its parsed content. */
-  private async fetchAndEmit(
-    fileUrl: string,
-    generation: number,
-    pollId: number,
-  ) {
+  private async fetchAndEmit(fileUrl: string, generation: number) {
     const res = await fetch(fileUrl);
     if (!res.ok)
       throw new Error(`Event file fetch failed (${fileUrl}): ${res.status}`);
@@ -287,10 +248,10 @@ export class EventAutoloader {
     }
 
     if (rawExt === 'json') {
-      this.emit(JSON.parse(text), generation, pollId, fileUrl);
+      this.emit(JSON.parse(text), generation, fileUrl);
     } else if (rawExt === 'xml') {
       // Emit raw XML string — caller's JiveXMLLoader handles parsing
-      this.emit({ __jivexml__: text }, generation, pollId, fileUrl);
+      this.emit({ __jivexml__: text }, generation, fileUrl);
     }
   }
 
