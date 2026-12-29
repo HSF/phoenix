@@ -103,7 +103,7 @@ describe('StateManager', () => {
     expect(uiManager.rotateOpeningAngleClipping).toHaveBeenCalledWith(0);
   });
 
-  it('should not enable clipping when both saved angles are null', () => {
+  it('should disable clipping when the state was saved with clipping off', () => {
     const uiManager = {
       setClipping: jest.fn(),
       rotateStartAngleClipping: jest.fn(),
@@ -112,16 +112,37 @@ describe('StateManager', () => {
     stateManager.eventDisplay = {
       getUIManager: () => uiManager,
     } as any;
-    jest.spyOn(stateManager, 'setClippingEnabled');
+    // Clipping is on before the state is loaded
+    stateManager.setClippingEnabled(true);
 
+    // saveStateAsJSON() writes null for both angles when clipping is off
     stateManager.loadStateFromJSON({
       eventDisplay: { startClippingAngle: null, openingClippingAngle: null },
     });
 
-    expect(stateManager.setClippingEnabled).not.toHaveBeenCalledWith(true);
-    expect(uiManager.setClipping).not.toHaveBeenCalled();
+    expect(stateManager.clippingEnabled.value).toBe(false);
+    expect(uiManager.setClipping).toHaveBeenCalledWith(false);
+    expect(uiManager.setClipping).not.toHaveBeenCalledWith(true);
     expect(uiManager.rotateStartAngleClipping).not.toHaveBeenCalled();
     expect(uiManager.rotateOpeningAngleClipping).not.toHaveBeenCalled();
+  });
+
+  it('should leave clipping as it is when the state has no clipping angles', () => {
+    const uiManager = {
+      setClipping: jest.fn(),
+      rotateStartAngleClipping: jest.fn(),
+      rotateOpeningAngleClipping: jest.fn(),
+    };
+    stateManager.eventDisplay = {
+      getUIManager: () => uiManager,
+    } as any;
+    stateManager.setClippingEnabled(true);
+
+    // e.g. a hand-written state that only sets the camera
+    stateManager.loadStateFromJSON({ eventDisplay: {} });
+
+    expect(stateManager.clippingEnabled.value).toBe(true);
+    expect(uiManager.setClipping).not.toHaveBeenCalled();
   });
 
   it('should restore a start clipping angle of 0 from JSON', () => {
