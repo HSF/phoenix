@@ -1,6 +1,5 @@
 import { PhoenixLoader } from './phoenix-loader';
-import { openFile, settings as jsrootSettings } from 'jsroot';
-import { TSelector, treeProcess } from 'jsroot/tree';
+import { settings as jsrootSettings } from 'jsroot/core';
 import { CoordinateHelper } from '../helpers/coordinate-helper';
 import { PhoenixEventData, PhoenixEventsData } from '../lib/types/event-data';
 
@@ -307,6 +306,10 @@ export class ATLASESDLoader extends PhoenixLoader {
     this.skips.clear();
     this.available.clear();
 
+    const [{ openFile }, { TSelector, treeProcess }] = await Promise.all([
+      import('jsroot/io'),
+      import('jsroot/tree'),
+    ]);
     let tree: any;
     try {
       const file = await openFile(fileSource as any);

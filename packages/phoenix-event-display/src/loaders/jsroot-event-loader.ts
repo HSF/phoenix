@@ -1,5 +1,4 @@
 import { PhoenixLoader } from './phoenix-loader';
-import { openFile } from 'jsroot';
 
 /**
  * PhoenixLoader for processing and loading an event from ".root".
@@ -53,7 +52,8 @@ export class JSRootEventLoader extends PhoenixLoader {
       return;
     }
 
-    openFile(this.rootFileURL)
+    import('jsroot/io')
+      .then(({ openFile }) => openFile(this.rootFileURL))
       .then((file: any) =>
         Promise.all(
           objects.map((objectName) =>

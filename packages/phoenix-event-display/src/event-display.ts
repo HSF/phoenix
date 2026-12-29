@@ -1,5 +1,4 @@
-import { parse, settings as jsrootSettings, openFile } from 'jsroot';
-import { build } from 'jsroot/geom';
+import { parse, settings as jsrootSettings } from 'jsroot/core';
 import { ActiveVariable } from './helpers/active-variable';
 import { InfoLogger } from './helpers/info-logger';
 import { isEditableTarget } from './helpers/keyboard';
@@ -979,7 +978,10 @@ export class EventDisplay {
     initiallyVisible: boolean = true,
   ) {
     await this.trackLoading(`root_json_geom_${name}`, name, async (signal) => {
-      const object = await this.fetchRootJSON(url, signal);
+      const [object, { build }] = await Promise.all([
+        this.fetchRootJSON(url, signal),
+        import('jsroot/geom'),
+      ]);
       if (signal.aborted) return;
       await this.loadJSONGeometry(
         build(object, { dflt_colors: true }).toJSON(),
@@ -1051,6 +1053,10 @@ export class EventDisplay {
       // See https://github.com/root-project/jsroot/blob/19ce116b68701ab45e0a092c673119bf97ede0c2/modules/core.mjs#L241.
       jsrootSettings.UseStamp = false;
 
+      const [{ openFile }, { build }] = await Promise.all([
+        import('jsroot/io'),
+        import('jsroot/geom'),
+      ]);
       const file = await openFile(url);
       const obj = await file.readObject(objectName);
       if (signal.aborted) return;
