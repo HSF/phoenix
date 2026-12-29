@@ -444,4 +444,45 @@ describe('ColorManager', () => {
       );
     });
   });
+
+  describe('EventData type-group name collision', () => {
+    it('resolves the inner collection when it shares its type-group name', () => {
+      const scene = new Scene();
+      const eventData = new Group();
+      eventData.name = SceneManager.EVENT_DATA_ID;
+      const typeGroup = new Group();
+      typeGroup.name = 'Tracks';
+
+      const tracksCollection = new Group();
+      tracksCollection.name = 'Tracks';
+      const trackMat = new LineBasicMaterial({ color: 0x111111 });
+      const track = new Line(new BufferGeometry(), trackMat);
+      track.userData = { mom: 100 };
+      tracksCollection.add(track);
+
+      const otherCollection = new Group();
+      otherCollection.name = 'MuonTracks';
+      const otherMat = new LineBasicMaterial({ color: 0x222222 });
+      const otherTrack = new Line(new BufferGeometry(), otherMat);
+      otherCollection.add(otherTrack);
+
+      typeGroup.add(tracksCollection, otherCollection);
+      eventData.add(typeGroup);
+      scene.add(eventData);
+
+      const colorManager = new ColorManager({
+        getScene: () => scene,
+      } as unknown as SceneManager);
+
+      colorManager.collectionColor('Tracks', 0xff0000);
+      expect(trackMat.color.getHexString()).toBe('ff0000');
+      expect(otherMat.color.getHexString()).toBe('222222');
+
+      colorManager.colorObjectsByComputedColor('Tracks', (data) =>
+        data.mom === 100 ? '#00ff00' : undefined,
+      );
+      expect(trackMat.color.getHexString()).toBe('00ff00');
+      expect(otherMat.color.getHexString()).toBe('222222');
+    });
+  });
 });

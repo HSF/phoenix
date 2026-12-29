@@ -23,6 +23,34 @@ export class ColorManager {
   constructor(private sceneManager: SceneManager) {}
 
   /**
+   * Look up a named event-data collection inside EventData's type groups first
+   * so collections sharing their parent type-group name (e.g.
+   * `EventData > Tracks > Tracks`) resolve to the collection group.
+   */
+  private getCollection(collectionName: string): Object3D | undefined {
+    const scene = this.sceneManager?.getScene();
+    if (!scene) {
+      return undefined;
+    }
+    const eventData = scene.getObjectByName(SceneManager.EVENT_DATA_ID);
+    if (eventData) {
+      for (const typeGroup of eventData.children) {
+        const collection = typeGroup.children.find(
+          (child) => child.name === collectionName,
+        );
+        if (collection) {
+          return collection;
+        }
+      }
+      const fallback = eventData.getObjectByName(collectionName);
+      if (fallback) {
+        return fallback;
+      }
+    }
+    return scene.getObjectByName(collectionName);
+  }
+
+  /**
    * Color objects by a property's value or range.
    * @param color Color to set for the object.
    * @param objectsGroup Name of the object(s) group to color.
@@ -55,7 +83,7 @@ export class ColorManager {
     objectsGroup: string,
     getColor: (objectUserData: any) => Color | string | undefined,
   ) {
-    const objects = this.sceneManager.getScene().getObjectByName(objectsGroup);
+    const objects = this.getCollection(objectsGroup);
     for (const object of objects?.children ?? []) {
       if (hasInstanceColors(object)) {
         // The parameters of each cell are kept in the order of the instances.
@@ -77,10 +105,7 @@ export class ColorManager {
    * @param color Hex value representing the color.
    */
   public collectionColor(collectionName: string, color: any) {
-    const eventData = this.sceneManager
-      .getScene()
-      .getObjectByName(SceneManager.EVENT_DATA_ID);
-    const collection = eventData?.getObjectByName(collectionName);
+    const collection = this.getCollection(collectionName);
 
     if (collection) {
       for (const child of Object.values(collection.children)) {
@@ -101,8 +126,7 @@ export class ColorManager {
     }
     const scene = this.sceneManager.getScene();
     if (scene) {
-      const eventData = scene.getObjectByName(SceneManager.EVENT_DATA_ID);
-      const collection = eventData?.getObjectByName(collectionName);
+      const collection = this.getCollection(collectionName);
 
       if (collection) {
         // One random color per object, so that the parts an object is drawn
@@ -141,7 +165,7 @@ export class ColorManager {
       }
     });
 
-    const trackCollection = scene.getObjectByName(collectionName);
+    const trackCollection = this.getCollection(collectionName);
     // Tracks can be dropped on load, so prefer matching by the original index
     // stored in userData over the position in the collection.
     const tracksByIndex = new Map<number, Object3D>();
