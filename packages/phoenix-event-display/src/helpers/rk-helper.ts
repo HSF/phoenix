@@ -6,6 +6,9 @@ import { CoordinateHelper } from './coordinate-helper';
  * Helper methods for RungeKutta functions.
  */
 export class RKHelper {
+  /** Longest path in mm to extend a track by, longer than any detector. */
+  private static readonly MAX_EXTENSION_PATH = 100000;
+
   /**
    * Function used by the extrapolator to check if the extrapolation should continue.
    * @param pos Location to be tested
@@ -163,14 +166,34 @@ export class RKHelper {
     // Nothing to extend if the last hit already reaches the radius
     if (!inbounds(lastPos)) return [];
 
+    // The path to the radius gets longer with the radius and for forward
+    // tracks. An arc inside the radius that has not turned back yet is at most
+    // half a circle of that radius long in the transverse plane.
+    const sinTheta = Math.hypot(startDir.x, startDir.y);
+    const maxPath = Math.min(
+      (Math.PI * radius) / sinTheta,
+      RKHelper.MAX_EXTENSION_PATH,
+    );
+
+    // A slow track can curl back before the radius, so end it where it does
+    let lastR = Math.hypot(lastPos.x, lastPos.y);
+    let movingOut = false;
+    const canReachRadius = (pos: Vector3) => {
+      const r = Math.hypot(pos.x, pos.y);
+      const turnedBack = movingOut && r < lastR;
+      movingOut = r > lastR;
+      lastR = r;
+      return !turnedBack && inbounds(pos);
+    };
+
     const traj = RungeKutta.propagate(
       lastPos,
       startDir,
       p,
       q,
       5,
-      1500,
-      inbounds,
+      maxPath,
+      canReachRadius,
     );
 
     const extrapolatedPos = traj.map((val) => [

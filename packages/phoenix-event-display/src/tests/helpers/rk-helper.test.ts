@@ -165,6 +165,53 @@ describe('RKHelper', () => {
     }
   });
 
+  // The menu lets the radius go up to 5000 mm
+  it.each([
+    [1500, 0],
+    [1500, 2],
+    [5000, 0],
+    [5000, 2],
+  ])('should extend a fast track to %d mm at eta %d', (radius, eta) => {
+    const theta = 2 * Math.atan(Math.exp(-eta));
+    const dparams = [0, 0, 0.3, theta, Math.sin(theta) / 50000];
+    const pos = RKHelper.extrapolateTrackPositions({ dparams });
+
+    const out = RKHelper.extrapolateFromLastPosition({ pos, dparams }, radius);
+    const end = out[out.length - 1];
+    expect(Math.hypot(end[0], end[1])).toBeCloseTo(radius);
+  });
+
+  it('should extend a track that first crosses the beam line', () => {
+    const track = {
+      dparams: [0, 0, 0, Math.PI / 2, 0],
+      pos: [
+        [-3000, 0, 0],
+        [-2500, 0, 0],
+      ],
+    };
+
+    const out = RKHelper.extrapolateFromLastPosition(track, 4000);
+    expect(out[out.length - 1][0]).toBeCloseTo(4000);
+  });
+
+  it('should end a track that curls back before the radius where it turns', () => {
+    // 500 MeV in 2 T: a circle with a radius of about 833 mm
+    const dparams = [0, 0, 0, Math.PI / 2, 1 / 500];
+    const track = { dparams, pos: [[0, 0, 0]] };
+
+    const out = RKHelper.extrapolateFromLastPosition(track, 5000);
+    const radii = out.map((pos) => Math.hypot(pos[0], pos[1]));
+    expect(Math.max(...radii)).toBeCloseTo(1666.65, 0);
+    expect(radii[radii.length - 1]).toBeGreaterThan(1600);
+  });
+
+  it('should not extend a track along the beam line forever', () => {
+    const track = { dparams: [0, 0, 0, 0, 0], pos: [[0, 0, 0]] };
+
+    const out = RKHelper.extrapolateFromLastPosition(track, 1500);
+    expect(out[out.length - 1][2]).toBeLessThanOrEqual(101000);
+  });
+
   it('should extend a straight track that has a single hit', () => {
     const track = {
       dparams: [0, 0, 0, Math.PI / 2, 0],
