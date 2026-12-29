@@ -3,7 +3,11 @@
  */
 import JSZip from 'jszip';
 import { build } from 'jsroot/geom';
-import { httpRequest, openFile } from 'jsroot';
+import { openFile } from 'jsroot';
+import { Blob as NodeBlob, Buffer } from 'node:buffer';
+import { DecompressionStream as NodeDecompressionStream } from 'node:stream/web';
+import { TextDecoder as NodeTextDecoder } from 'node:util';
+import { gzipSync } from 'node:zlib';
 import { Group, Object3D } from 'three';
 import { EventDisplay } from '../event-display';
 import { LoadingManager } from '../managers/loading-manager';
@@ -156,7 +160,32 @@ describe('EventDisplay', () => {
     let eventDisplay: any;
     let onLoad: jest.Mock;
 
+    /** What fetch gives for a server response or a blob URL with this body. */
+    const response = (body: string | Uint8Array, status = 200) => {
+      const bytes = new Uint8Array(Buffer.from(body));
+      return {
+        ok: status >= 200 && status < 300,
+        status,
+        statusText: status === 200 ? 'OK' : 'Not Found',
+        arrayBuffer: async () => bytes.buffer,
+      };
+    };
+
+    // jsdom has no fetch or TextDecoder.
+    const originalFetch = (globalThis as any).fetch;
+    const originalTextDecoder = (globalThis as any).TextDecoder;
+
+    beforeAll(() => {
+      (globalThis as any).TextDecoder = NodeTextDecoder;
+    });
+
+    afterAll(() => {
+      (globalThis as any).fetch = originalFetch;
+      (globalThis as any).TextDecoder = originalTextDecoder;
+    });
+
     beforeEach(() => {
+      (globalThis as any).fetch = jest.fn(async () => response('{}'));
       eventDisplay = Object.create(EventDisplay.prototype);
       eventDisplay.loadingManager = new LoadingManager();
       eventDisplay.loadingManager.reset();
@@ -264,7 +293,7 @@ describe('EventDisplay', () => {
           loadJSONGeometry: jest.fn(wait),
           parseGLTFGeometry: jest.fn(wait),
         };
-        (httpRequest as jest.Mock).mockImplementation(wait);
+        (globalThis as any).fetch = jest.fn(wait);
         (openFile as jest.Mock).mockResolvedValue({ readObject: wait });
         (build as jest.Mock).mockReturnValue({ toJSON: jest.fn() });
       });
@@ -287,7 +316,7 @@ describe('EventDisplay', () => {
         ['loadGLTFGeometry', ['a.gltf', 'A'], [geometry]],
         ['loadJSONGeometry', ['a.json', 'A'], geometry],
         ['parseGLTFGeometry', [{ name: 'a.gltf' }], [geometry]],
-        ['loadRootJSONGeometry', ['a.json.gz', 'A'], {}],
+        ['loadRootJSONGeometry', ['a.json.gz', 'A'], response('{}')],
         ['loadRootGeometry', ['a.root', 'geometry', 'A'], {}],
       ])('should drop the result of %s', async (method, args, result) => {
         const loading = leaveWhileLoading(method, args);
@@ -322,6 +351,111 @@ describe('EventDisplay', () => {
 
         expect(eventDisplay.ui.addGeometry).toHaveBeenCalledTimes(1);
       });
+    });
+
+    describe('loadRootJSONGeometry', () => {
+      const geometry = { _typename: 'TGeoVolume', fName: 'world' };
+      const json = JSON.stringify(geometry);
+
+      /** Reads a stream to the end. Stands in for Response, which jsdom lacks. */
+      class StreamResponse {
+        constructor(private stream: ReadableStream<Uint8Array>) {}
+
+        async arrayBuffer() {
+          const chunks: Uint8Array[] = [];
+          const reader = this.stream.getReader();
+          for (let r = await reader.read(); !r.done; r = await reader.read()) {
+            chunks.push(r.value);
+          }
+          return new Uint8Array(Buffer.concat(chunks)).buffer;
+        }
+      }
+
+      // jsdom has no Blob.stream, DecompressionStream or Response.
+      const replaced = {
+        Blob: NodeBlob,
+        DecompressionStream: NodeDecompressionStream,
+        Response: StreamResponse,
+      };
+      const originals: { [key: string]: any } = {};
+
+      beforeAll(() => {
+        for (const [key, value] of Object.entries(replaced)) {
+          originals[key] = (globalThis as any)[key];
+          (globalThis as any)[key] = value;
+        }
+      });
+
+      afterAll(() => {
+        Object.assign(globalThis, originals);
+      });
+
+      beforeEach(() => {
+        (build as jest.Mock).mockReturnValue({ toJSON: () => 'built' });
+        eventDisplay.loadJSONGeometry = jest.fn();
+      });
+
+      /** Load a geometry whose URL answers with this body and status. */
+      const load = (body: string | Uint8Array, status?: number) => {
+        (globalThis as any).fetch = jest.fn(async () => response(body, status));
+        return eventDisplay.loadRootJSONGeometry('cms.json.gz', 'CMS');
+      };
+
+      it('should load a gzipped file', async () => {
+        await load(gzipSync(json));
+
+        expect(build).toHaveBeenCalledWith(geometry, { dflt_colors: true });
+        expect(eventDisplay.loadJSONGeometry).toHaveBeenCalledWith(
+          'built',
+          'CMS',
+          undefined,
+          undefined,
+          undefined,
+          true,
+        );
+        expect(onLoad).toHaveBeenCalledTimes(1);
+      });
+
+      it('should load a file that is not compressed', async () => {
+        await load(json);
+
+        expect(build).toHaveBeenCalledWith(geometry, { dflt_colors: true });
+        expect(eventDisplay.loadJSONGeometry).toHaveBeenCalledTimes(1);
+        // The download is cancelled when the view is left.
+        const [url, options] = (globalThis as any).fetch.mock.calls[0];
+        expect(url).toBe('cms.json.gz');
+        expect(options.signal.aborted).toBe(false);
+        expect(onLoad).toHaveBeenCalledTimes(1);
+      });
+
+      it.each([
+        [
+          'a corrupt gzip file',
+          () => gzipSync(json).subarray(0, 20),
+          200,
+          'Could not decompress cms.json.gz: it is not a valid gzip file',
+        ],
+        [
+          'a response that is not JSON',
+          () => '<!doctype html>',
+          200,
+          undefined,
+        ],
+        ['a response that is not OK', () => 'Not Found', 404, undefined],
+      ])(
+        'should fail and finish loading for %s',
+        async (_label, body, status, message) => {
+          await expect(load(body(), status)).rejects.toThrow(message);
+
+          expect(eventDisplay.loadJSONGeometry).not.toHaveBeenCalled();
+          expect(eventDisplay.infoLogger.add).toHaveBeenCalledWith(
+            'Could not load CMS.',
+            'Error',
+          );
+          expect(onLoad).toHaveBeenCalledTimes(1);
+          expect(eventDisplay.loadingManager.isCurrentlyLoading()).toBe(false);
+        },
+      );
     });
   });
 

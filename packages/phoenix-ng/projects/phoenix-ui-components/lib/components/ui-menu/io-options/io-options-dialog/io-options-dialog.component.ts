@@ -306,6 +306,12 @@ export class IOOptionsDialogComponent implements OnInit {
     const objectUrl = URL.createObjectURL(files[0]);
     try {
       await this.eventDisplay.loadRootJSONGeometry(objectUrl, name);
+    } catch (error) {
+      this.notificationService.error(
+        'Could not load ROOT JSON geometry. Please ensure it is a valid .json.gz geometry file.',
+      );
+      console.error('Error loading ROOT JSON geometry:', error);
+      return;
     } finally {
       URL.revokeObjectURL(objectUrl);
     }
