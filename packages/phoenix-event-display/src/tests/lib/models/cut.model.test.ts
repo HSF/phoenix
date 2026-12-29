@@ -40,6 +40,7 @@ describe('Cut', () => {
   });
 
   it.each([
+    [false, false],
     [false, true],
     [true, false],
     [true, true],
