@@ -304,7 +304,8 @@ export class PhoenixObjects {
     // interior facing camera is transparent. This conveys that jets are
     // regions of energy deposition (particle showers), not solid objects,
     // while keeping overlapping jets visually distinguishable.
-    const jetColor = new Color(jetParams.color ?? EVENT_DATA_TYPE_COLORS.Jets);
+    const jetColor =
+      parseColor(jetParams.color) ?? EVENT_DATA_TYPE_COLORS.Jets.clone();
     const material = new ShaderMaterial({
       vertexShader: `
         varying vec3 vNormal;
