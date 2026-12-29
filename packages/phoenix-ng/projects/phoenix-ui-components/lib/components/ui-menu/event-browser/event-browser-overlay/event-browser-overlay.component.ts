@@ -306,6 +306,8 @@ export class EventBrowserOverlayComponent implements OnInit, OnDestroy {
       event.preventDefault();
       newIndex = Math.max(currentIndex - 1, 0);
     } else if (event.key === 'Enter' && currentIndex >= 0) {
+      // Let the focused button handle Enter through its native click.
+      if (event.target instanceof HTMLButtonElement) return;
       event.preventDefault();
       this.selectEvent(this.displayedSummaries[currentIndex]);
       return;

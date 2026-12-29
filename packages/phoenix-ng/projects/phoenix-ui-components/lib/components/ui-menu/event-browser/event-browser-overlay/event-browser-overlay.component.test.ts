@@ -47,7 +47,8 @@ describe('EventBrowserOverlayComponent', () => {
     expect(input.value).toBe('');
   });
 
-  it('filters events by run number and event number', async () => {
+  async function createBrowserWithTwoEvents() {
+    const loadEvent = jest.fn();
     await TestBed.configureTestingModule({
       imports: [FormsModule],
       declarations: [EventBrowserOverlayComponent],
@@ -55,6 +56,7 @@ describe('EventBrowserOverlayComponent', () => {
         {
           provide: EventDisplayService,
           useValue: {
+            loadEvent,
             getCurrentEventKey: () => 'ev-1',
             getEventSummaries: () => [
               {
@@ -85,6 +87,44 @@ describe('EventBrowserOverlayComponent', () => {
     component.showEventBrowser = true;
     fixture.detectChanges();
 
+    return {
+      component,
+      browser: fixture.nativeElement as HTMLElement,
+      loadEvent,
+    };
+  }
+
+  it('leaves Enter on a focused Load button to the browser', async () => {
+    const { browser, loadEvent } = await createBrowserWithTwoEvents();
+    const buttons = browser.querySelectorAll<HTMLButtonElement>('.btn-load');
+    buttons[0].click();
+    loadEvent.mockClear();
+
+    buttons[1].focus();
+    const enter = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      cancelable: true,
+    });
+    buttons[1].dispatchEvent(enter);
+
+    expect(enter.defaultPrevented).toBe(false);
+    expect(loadEvent).not.toHaveBeenCalled();
+  });
+
+  it('loads the selected event with Enter on the table', async () => {
+    const { browser, loadEvent } = await createBrowserWithTwoEvents();
+    const table = browser.querySelector<HTMLElement>('.boxBody');
+    table.focus();
+    for (const key of ['ArrowDown', 'ArrowDown', 'Enter']) {
+      table.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    }
+    expect(loadEvent).toHaveBeenCalledTimes(1);
+    expect(loadEvent).toHaveBeenCalledWith('ev-2');
+  });
+
+  it('filters events by run number and event number', async () => {
+    const { component } = await createBrowserWithTwoEvents();
     component.updateSearch('336567');
     expect(component.displayedSummaries.map((s) => s.eventKey)).toEqual([
       'ev-1',
