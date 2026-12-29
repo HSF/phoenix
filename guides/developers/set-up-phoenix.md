@@ -192,6 +192,15 @@ export class MainDisplayComponent implements OnInit {
 - [geometry examples](https://github.com/HSF/phoenix/tree/main/packages/phoenix-ng/projects/phoenix-app/src/assets/geometry)
 - [event examples](https://github.com/HSF/phoenix/tree/main/packages/phoenix-ng/projects/phoenix-app/src/assets/files)
 
+If your app has other pages, free the memory of the detector and the event when the component is destroyed
+(and add `OnDestroy` to the interfaces it implements):
+
+```ts
+  ngOnDestroy() {
+    this.eventDisplay.cleanup();
+  }
+```
+
 ### Set up the router
 
 Once the experiment component is created, you will need to set up a route so it can be served through a URL.

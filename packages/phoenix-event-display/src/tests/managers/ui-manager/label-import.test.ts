@@ -20,6 +20,8 @@ jest.mock('three', () => {
     ...actual,
     WebGLRenderer: jest.fn().mockImplementation(() => ({
       domElement: document.createElement('canvas'),
+      setAnimationLoop: jest.fn(),
+      renderLists: { dispose: jest.fn() },
     })),
   };
 });

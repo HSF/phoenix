@@ -11,6 +11,7 @@ import {
   Group,
   BufferGeometry,
 } from 'three';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 describe('ImportManager', () => {
@@ -25,6 +26,19 @@ describe('ImportManager', () => {
 
   afterEach(() => {
     importManager = undefined;
+  });
+
+  it('should stop the workers of the DRACO loader on cleanup', () => {
+    const dispose = jest.spyOn(DRACOLoader.prototype, 'dispose');
+    importManager['getGLTFLoader']();
+    expect(dispose).not.toHaveBeenCalled();
+
+    importManager.cleanup();
+    expect(dispose).toHaveBeenCalledTimes(1);
+
+    importManager.cleanup();
+    expect(dispose).toHaveBeenCalledTimes(1);
+    dispose.mockRestore();
   });
 
   describe('Geometry Memory Management', () => {
