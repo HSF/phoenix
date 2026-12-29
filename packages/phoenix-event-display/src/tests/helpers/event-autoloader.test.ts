@@ -47,6 +47,54 @@ describe('EventAutoloader', () => {
     expect(autoloader.isRunning).toBe(false);
   });
 
+  it('should resolve root-relative, dot-relative, relative, and absolute apache-listing links', async () => {
+    const onEvent = jest.fn();
+    const listingHtml = `
+      <html><body>
+        <a href="/other/root.json">root.json</a>
+        <a href="./dot.xml">dot.xml</a>
+        <a href="plain.json">plain.json</a>
+        <a href="https://cdn.example.com/abs.json">abs.json</a>
+      </body></html>
+    `;
+
+    global.fetch = jest.fn().mockImplementation(async (url: string) => {
+      if (url === 'https://example.com/events/') {
+        return { ok: true, text: async () => listingHtml };
+      }
+      if (url.endsWith('.xml')) {
+        return { ok: true, text: async () => '<Event/>' };
+      }
+      return { ok: true, text: async () => JSON.stringify({ url }) };
+    });
+
+    const autoloader = new EventAutoloader({
+      source: {
+        type: 'apache-listing',
+        url: 'https://example.com/events/',
+      },
+      onEvent,
+    });
+
+    autoloader.start();
+    await jest.advanceTimersByTimeAsync(0);
+    autoloader.stop();
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://example.com/other/root.json',
+    );
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://example.com/events/dot.xml',
+    );
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://example.com/events/plain.json',
+    );
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://cdn.example.com/abs.json',
+    );
+    expect(onEvent).toHaveBeenCalledTimes(4);
+  });
+
   it.each([
     {
       url: 'https://example.com/event.json?v=2',

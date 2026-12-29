@@ -174,6 +174,7 @@ export class EventAutoloader {
    */
   private parseApacheListing(html: string, baseUrl: string): string[] {
     const base = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/';
+    const resolveHref = (href: string) => new URL(href, base).href;
 
     if (typeof DOMParser !== 'undefined') {
       const parser = new DOMParser();
@@ -183,15 +184,14 @@ export class EventAutoloader {
       return anchors
         .map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? '')
         .filter((href) => /\.(json|xml)(\.zip)?$/.test(href))
-        .map((href) => (href.startsWith('http') ? href : base + href));
+        .map(resolveHref);
     }
 
     const matches: string[] = [];
     const regex = /href=["']([^"']+\.(?:json|xml)(?:\.zip)?)["']/gi;
     let match: RegExpExecArray | null;
     while ((match = regex.exec(html)) !== null) {
-      const href = match[1];
-      matches.push(href.startsWith('http') ? href : base + href);
+      matches.push(resolveHref(match[1]));
     }
     return matches;
   }
