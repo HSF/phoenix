@@ -501,6 +501,27 @@ export class SceneManager {
   }
 
   /**
+   * Look up a named collection inside EventData's type groups first so that
+   * collections sharing their parent type-group name (e.g.
+   * `EventData > Tracks > Tracks`) resolve to the collection group.
+   */
+  private getEventDataCollection(collectionName: string): Object3D | undefined {
+    const eventData = this.getEventData();
+    if (!eventData) {
+      return undefined;
+    }
+    for (const typeGroup of eventData.children) {
+      const collection = typeGroup.children.find(
+        (child) => child.name === collectionName,
+      );
+      if (collection) {
+        return collection;
+      }
+    }
+    return eventData.getObjectByName(collectionName);
+  }
+
+  /**
    * Optionally extend all tracks in a named collection out to a transverse radius.
    * Rebuilds the per-track geometries (tube + line) by appending RK extrapolated points.
    * NOTE: For large collections, consider throttling this method or computing on a worker thread.
@@ -513,9 +534,7 @@ export class SceneManager {
     radius: number,
     enable: boolean,
   ) {
-    const eventData = this.getEventData();
-    if (!eventData) return;
-    const collection = eventData.getObjectByName(collectionName) as Group;
+    const collection = this.getEventDataCollection(collectionName) as Group;
     if (!collection) return;
 
     for (const child of Object.values(collection.children)) {
@@ -586,7 +605,7 @@ export class SceneManager {
     if (!Number.isFinite(scale) || scale <= 0) {
       return;
     }
-    const collection = this.getEventData()?.getObjectByName(collectionName);
+    const collection = this.getEventDataCollection(collectionName);
     if (!collection) return;
 
     for (const trackGroup of collection.children) {

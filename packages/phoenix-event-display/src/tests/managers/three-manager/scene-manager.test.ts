@@ -741,4 +741,23 @@ describe('SceneManager', () => {
       expect(nonZeroEtaTrack.visible).toBe(false);
     });
   });
+
+  describe('setCollectionLineWidthScale', () => {
+    it('resolves the inner collection when it shares its type-group name', () => {
+      const typeGroup = new Group();
+      typeGroup.name = 'Tracks';
+      const collectionGroup = new Group();
+      collectionGroup.name = 'Tracks';
+      const trackGroup = new Group();
+      trackGroup.userData = {};
+      collectionGroup.add(trackGroup);
+      typeGroup.add(collectionGroup);
+      sceneManager.getEventData().add(typeGroup);
+
+      sceneManager.setCollectionLineWidthScale('Tracks', 2);
+
+      expect(trackGroup.userData.lineWidthScale).toBe(2);
+      expect(collectionGroup.userData.lineWidthScale).toBeUndefined();
+    });
+  });
 });
