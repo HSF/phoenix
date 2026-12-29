@@ -594,4 +594,40 @@ describe('PhoenixObjects', () => {
     expect(cell.children).toHaveLength(0);
     spy.mockRestore();
   });
+
+  it('should support RGB arrays, hex strings, and missing colors in getIrregularCaloCell', () => {
+    const vtx = [
+      0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1,
+    ];
+
+    const fromRgb = PhoenixObjects.getIrregularCaloCell({
+      type: 'test',
+      layer: 0,
+      vtx,
+      color: [255, 0, 0],
+      opacity: 0.5,
+      uuid: 'rgb',
+    }) as any;
+    expect(fromRgb.material.color.getHexString()).toBe('ff0000');
+
+    const fromHex = PhoenixObjects.getIrregularCaloCell({
+      type: 'test',
+      layer: 0,
+      vtx,
+      color: '#00ff00',
+      opacity: 0.5,
+      uuid: 'hex',
+    }) as any;
+    expect(fromHex.material.color.getHexString()).toBe('00ff00');
+
+    expect(() =>
+      PhoenixObjects.getIrregularCaloCell({
+        type: 'test',
+        layer: 0,
+        vtx,
+        opacity: 0.5,
+        uuid: 'missing',
+      }),
+    ).not.toThrow();
+  });
 });

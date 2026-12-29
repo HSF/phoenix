@@ -1121,7 +1121,7 @@ export class PhoenixObjects {
     type: any;
     layer: number;
     vtx: any;
-    color: string;
+    color?: string | number[];
     opacity: any;
     uuid: any;
   }): Object3D {
@@ -1132,15 +1132,12 @@ export class PhoenixObjects {
       );
     }
     const geometry = new ConvexGeometry(verticesOfCube);
-    const cell_color = new Color(
-      'rgb(' +
-        irrCells.color[0].toString() +
-        ',' +
-        irrCells.color[1].toString() +
-        ',' +
-        irrCells.color[2].toString() +
-        ')',
-    );
+    const cell_color = Array.isArray(irrCells.color)
+      ? new Color(
+          `rgb(${irrCells.color[0]},${irrCells.color[1]},${irrCells.color[2]})`,
+        )
+      : (parseColor(irrCells.color) ??
+        new Color(EVENT_DATA_TYPE_COLORS.CaloCells));
 
     // material
     const material = new MeshPhongMaterial({
