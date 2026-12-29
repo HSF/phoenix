@@ -44,8 +44,24 @@ export class EventSelectorComponent implements OnInit, OnDestroy {
     this.unsubscribes.forEach((unsubscribe) => unsubscribe?.());
   }
 
+  /** 1-based position of the displayed event in the loaded events, 0 if none. */
+  get eventPosition(): number {
+    const index = this.events?.indexOf(this.currentEvent ?? '') ?? -1;
+    return index >= 0 ? index + 1 : 0;
+  }
+
   changeEvent(selected: any) {
     const value = selected.target.value;
     this.eventDisplay.loadEvent(value);
+  }
+
+  /** Load the previous event, wrapping around to the last one. */
+  previousEvent() {
+    this.eventDisplay.previousEvent();
+  }
+
+  /** Load the next event, wrapping around to the first one. */
+  nextEvent() {
+    this.eventDisplay.nextEvent();
   }
 }

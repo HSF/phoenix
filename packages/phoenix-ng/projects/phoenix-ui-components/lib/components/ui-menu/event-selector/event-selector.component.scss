@@ -1,4 +1,8 @@
 .eventSelector {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+
   select {
     width: 9rem;
     padding: 5px 10px;
@@ -6,6 +10,19 @@
     border: 1px solid rgba(88, 88, 88, 0.08);
     box-shadow: var(--phoenix-icon-shadow);
     background-color: var(--phoenix-background-color-tertiary);
+    color: var(--phoenix-text-color-secondary);
+  }
+
+  .nav-button {
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    padding: 0;
+  }
+
+  .event-counter {
+    font-size: 11px;
+    white-space: nowrap;
     color: var(--phoenix-text-color-secondary);
   }
 }
