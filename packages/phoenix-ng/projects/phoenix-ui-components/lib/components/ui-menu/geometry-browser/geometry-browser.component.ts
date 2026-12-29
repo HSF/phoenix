@@ -5,7 +5,7 @@ import {
   type OnDestroy,
 } from '@angular/core';
 import { GeometryBrowserOverlayComponent } from './geometry-browser-overlay/geometry-browser-overlay.component';
-import { Overlay } from '@angular/cdk/overlay';
+import { Overlay, type OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 
 @Component({
@@ -17,6 +17,7 @@ import { ComponentPortal } from '@angular/cdk/portal';
 export class GeometryBrowserComponent implements OnInit, OnDestroy {
   browseDetectorParts: boolean = false;
   overlayWindow: ComponentRef<GeometryBrowserOverlayComponent>;
+  private overlayRef?: OverlayRef;
 
   constructor(private overlay: Overlay) {}
 
@@ -27,14 +28,15 @@ export class GeometryBrowserComponent implements OnInit, OnDestroy {
       .bottom('150px')
       .right('15px');
 
-    const overlayRef = this.overlay.create({ positionStrategy });
+    this.overlayRef = this.overlay.create({ positionStrategy });
     const overlayPortal = new ComponentPortal(GeometryBrowserOverlayComponent);
-    this.overlayWindow = overlayRef.attach(overlayPortal);
+    this.overlayWindow = this.overlayRef.attach(overlayPortal);
     this.overlayWindow.instance.browseDetectorParts = this.browseDetectorParts;
   }
 
   ngOnDestroy(): void {
-    this.overlayWindow.destroy();
+    this.overlayWindow?.destroy();
+    this.overlayRef?.dispose();
   }
 
   toggleOverlay() {

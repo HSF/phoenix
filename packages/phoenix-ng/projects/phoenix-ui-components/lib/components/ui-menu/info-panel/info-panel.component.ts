@@ -4,7 +4,7 @@ import {
   ComponentRef,
   type OnDestroy,
 } from '@angular/core';
-import { Overlay } from '@angular/cdk/overlay';
+import { Overlay, type OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { InfoPanelOverlayComponent } from './info-panel-overlay/info-panel-overlay.component';
 import { OverlayCascadeService } from '../../../services/overlay-cascade.service';
@@ -23,6 +23,7 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
   showInfoPanel = false;
   /** Information panel overlay window */
   overlayWindow: ComponentRef<InfoPanelOverlayComponent>;
+  private overlayRef?: OverlayRef;
 
   /**
    * Create the info panel toggle
@@ -38,9 +39,9 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
    */
   ngOnInit() {
     const positionStrategy = this.overlayCascade.getCascadePositionStrategy();
-    const overlayRef = this.overlay.create({ positionStrategy });
+    this.overlayRef = this.overlay.create({ positionStrategy });
     const overlayPortal = new ComponentPortal(InfoPanelOverlayComponent);
-    this.overlayWindow = overlayRef.attach(overlayPortal);
+    this.overlayWindow = this.overlayRef.attach(overlayPortal);
     this.overlayWindow.instance.showInfoPanel = this.showInfoPanel;
   }
 
@@ -48,7 +49,8 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
    * Destroy the info panel overlay
    */
   ngOnDestroy(): void {
-    this.overlayWindow.destroy();
+    this.overlayWindow?.destroy();
+    this.overlayRef?.dispose();
   }
 
   /**

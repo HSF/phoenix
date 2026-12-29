@@ -7,7 +7,7 @@ import {
   type OnChanges,
   type SimpleChanges,
 } from '@angular/core';
-import { Overlay } from '@angular/cdk/overlay';
+import { Overlay, type OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { KinematicsPanelOverlayComponent } from './kinematics-panel-overlay/kinematics-panel-overlay.component';
 import type { KinematicsConfig } from 'phoenix-event-display';
@@ -22,6 +22,7 @@ import { OverlayCascadeService } from '../../../services/overlay-cascade.service
 export class KinematicsPanelComponent implements OnInit, OnDestroy, OnChanges {
   showKinematics = false;
   overlayWindow: ComponentRef<KinematicsPanelOverlayComponent>;
+  private overlayRef?: OverlayRef;
   @Input() config?: KinematicsConfig;
 
   constructor(
@@ -31,9 +32,9 @@ export class KinematicsPanelComponent implements OnInit, OnDestroy, OnChanges {
 
   ngOnInit() {
     const positionStrategy = this.overlayCascade.getCascadePositionStrategy();
-    const overlayRef = this.overlay.create({ positionStrategy });
+    this.overlayRef = this.overlay.create({ positionStrategy });
     const overlayPortal = new ComponentPortal(KinematicsPanelOverlayComponent);
-    this.overlayWindow = overlayRef.attach(overlayPortal);
+    this.overlayWindow = this.overlayRef.attach(overlayPortal);
     this.overlayWindow.instance.showKinematics = this.showKinematics;
     if (this.config) {
       this.overlayWindow.instance.config = this.config;
@@ -49,7 +50,8 @@ export class KinematicsPanelComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   ngOnDestroy(): void {
-    this.overlayWindow.destroy();
+    this.overlayWindow?.destroy();
+    this.overlayRef?.dispose();
   }
 
   toggleOverlay() {
