@@ -170,8 +170,8 @@ describe('RKHelper', () => {
     [1500, 0],
     [1500, 2],
     [5000, 0],
-    [5000, 2],
-  ])('should extend a fast track to %d mm at eta %d', (radius, eta) => {
+    [5000, 1],
+  ])('should extend a high-pT track to %d mm at eta %d', (radius, eta) => {
     const theta = 2 * Math.atan(Math.exp(-eta));
     const dparams = [0, 0, 0.3, theta, Math.sin(theta) / 50000];
     const pos = RKHelper.extrapolateTrackPositions({ dparams });
@@ -205,11 +205,44 @@ describe('RKHelper', () => {
     expect(radii[radii.length - 1]).toBeGreaterThan(1600);
   });
 
-  it('should not extend a track along the beam line forever', () => {
+  // At eta 2.5 a track reaches a radius of 1500 mm only at |z| = 9 m
+  it.each([2.5, -2.5])(
+    'should end a forward track at eta %d on the z limit',
+    (eta) => {
+      const theta = 2 * Math.atan(Math.exp(-eta));
+      const dparams = [0, 0, 0.3, theta, Math.sin(theta) / 50000];
+      const pos = RKHelper.extrapolateTrackPositions({ dparams });
+
+      const out = RKHelper.extrapolateFromLastPosition({ pos, dparams }, 1500);
+      const end = out[out.length - 1];
+      expect(end[2]).toBeCloseTo(Math.sign(eta) * 7000);
+      expect(Math.hypot(end[0], end[1])).toBeLessThan(1500);
+    },
+  );
+
+  it('should end a track along the beam line on the z limit', () => {
     const track = { dparams: [0, 0, 0, 0, 0], pos: [[0, 0, 0]] };
 
     const out = RKHelper.extrapolateFromLastPosition(track, 1500);
-    expect(out[out.length - 1][2]).toBeLessThanOrEqual(101000);
+    expect(out[out.length - 1][2]).toBeCloseTo(7000);
+
+    // a track that already reaches the z limit is not extended
+    track.pos = [[0, 0, 8000]];
+    expect(RKHelper.extrapolateFromLastPosition(track, 1500)).toEqual([]);
+  });
+
+  it('should extend a track whose last hit is repeated', () => {
+    const track = {
+      dparams: [0, 0, 0, Math.PI / 2, 0],
+      pos: [
+        [0, 0, 0],
+        [500, 0, 0],
+        [500, 0, 0],
+      ],
+    };
+
+    const out = RKHelper.extrapolateFromLastPosition(track, 1500);
+    expect(out[out.length - 1][0]).toBeCloseTo(1500);
   });
 
   it('should extend a straight track that has a single hit', () => {
