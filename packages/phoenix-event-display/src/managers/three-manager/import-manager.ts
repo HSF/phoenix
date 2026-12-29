@@ -258,6 +258,17 @@ export class ImportManager {
         sceneString,
         '',
         (gltf) => {
+          // GLTFLoader changes names: it removes characters like spaces and
+          // numbers repeated names. The menu needs the names as they were saved.
+          const { associations, json } = gltf.parser;
+          gltf.scene.traverse((object) => {
+            const nodeIndex = associations.get(object)?.nodes;
+            const savedName = json.nodes?.[nodeIndex]?.name;
+            if (savedName) {
+              object.name = savedName;
+            }
+          });
+
           const eventData = gltf.scene.getObjectByName(this.EVENT_DATA_ID);
           const geometries = gltf.scene.getObjectByName(this.GEOMETRIES_ID);
           resolve({ eventData, geometries });

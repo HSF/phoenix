@@ -21,6 +21,7 @@ import {
   CatmullRomCurve3,
   TubeGeometry,
   MeshToonMaterial,
+  MeshStandardMaterial,
   Line,
   InstancedMesh,
   Matrix4,
@@ -214,6 +215,7 @@ export class SceneManager {
           if (
             child.material instanceof MeshPhongMaterial ||
             child.material instanceof MeshBasicMaterial ||
+            child.material instanceof MeshStandardMaterial ||
             child.material instanceof LineBasicMaterial
           ) {
             (child.material.color as Color).set(value);
