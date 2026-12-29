@@ -214,6 +214,31 @@ describe('PhoenixObjects', () => {
     expect(geometry.parameters.height).toBeCloseTo(2, 4);
   });
 
+  it('should draw a Jet at the size its displayScale asks for', () => {
+    const full = PhoenixObjects.getJet({
+      eta: 0,
+      phi: 0,
+      energy: 1000,
+    }) as Mesh;
+    const scaled = PhoenixObjects.getJet({
+      eta: 0,
+      phi: 0,
+      energy: 1000,
+      displayScale: 0.1,
+    }) as Mesh;
+
+    const fullGeometry = full.geometry as CylinderGeometry;
+    const scaledGeometry = scaled.geometry as CylinderGeometry;
+
+    expect(fullGeometry.parameters.height).toBeCloseTo(200, 4);
+    expect(scaledGeometry.parameters.height).toBeCloseTo(20, 4);
+    // The cone shrinks towards its origin instead of staying out at the old distance.
+    expect(scaled.position.length()).toBeCloseTo(
+      full.position.length() / 10,
+      4,
+    );
+  });
+
   it('should create Hits of Line type from the given parameters and get it as an object', () => {
     const hitsParamsLine = [
       {
