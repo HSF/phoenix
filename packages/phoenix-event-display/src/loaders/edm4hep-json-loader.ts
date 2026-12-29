@@ -509,13 +509,17 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
       const p = Math.sqrt(px * px + py * py + pz * pz);
       const pt = Math.sqrt(Math.pow(px, 2) + Math.pow(py, 2));
       const eta = pt === 0 ? 0 : Math.asinh(pz / pt);
+      // edm4hep writes energies in GeV, the event display works in MeV.
+      const energyMeV = rawJet.energy * 1000;
 
       jets.push({
         eta,
         phi: Math.atan2(py, px),
         theta: 2 * Math.atan(Math.exp(-eta)),
-        energy: rawJet.energy * 100,
-        et: p === 0 ? 0 : (rawJet.energy * pt) / p,
+        energy: energyMeV,
+        et: p === 0 ? 0 : (energyMeV * pt) / p,
+        // Keeps the drawn cone the size it had when the energy was in GeV.
+        displayScale: 0.1,
         // coneR: (overrides cone radius for visualization width)
         origin_X: rawJet.referencePoint.x,
         origin_Y: rawJet.referencePoint.y,
