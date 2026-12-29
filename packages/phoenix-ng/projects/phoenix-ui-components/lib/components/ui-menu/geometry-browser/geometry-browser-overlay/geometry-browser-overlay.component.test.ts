@@ -120,19 +120,29 @@ describe('GeometryBrowserOverlayComponent', () => {
     expect(mockEventDisplay.disableHighlighting).toHaveBeenCalled();
   });
 
-  it('should filter detector parts by name case-insensitively', () => {
+  it('should filter detector parts by name and preserve original indices', () => {
     const barrel = new Object3D();
     barrel.name = 'PixelBarrel';
     const endcap = new Object3D();
     endcap.name = 'SCTEndcap';
     component.showingCollection = [barrel, endcap];
 
-    expect(component.filteredCollection).toEqual([barrel, endcap]);
+    expect(component.filteredCollection).toEqual([
+      { object: barrel, index: 0 },
+      { object: endcap, index: 1 },
+    ]);
 
     component.searchQuery = 'pixel';
-    expect(component.filteredCollection).toEqual([barrel]);
+    expect(component.filteredCollection).toEqual([
+      { object: barrel, index: 0 },
+    ]);
 
     component.searchQuery = '  ENDCAP  ';
-    expect(component.filteredCollection).toEqual([endcap]);
+    expect(component.filteredCollection).toEqual([
+      { object: endcap, index: 1 },
+    ]);
+
+    component.changeCollection('TestCollection');
+    expect(component.searchQuery).toBe('');
   });
 });
