@@ -260,9 +260,12 @@ export class PhoenixObjects {
       ? jetParams.theta
       : CoordinateHelper.etaToTheta(eta);
     // Jet magnitude parameter can be 'energy', 'et' or 'pt' (first one given is used)
+    // A loader that reports energies in MeV can pass a displayScale to keep
+    // the cone the size it had when the same energy was in a smaller unit.
     const length =
       (jetParams.energy ? jetParams.energy : jetParams.et || jetParams.pt) *
-      0.2;
+      0.2 *
+      (jetParams.displayScale ?? 1);
 
     // Add displacement of the origin of the jet
     // If x is given else jet is at origin
