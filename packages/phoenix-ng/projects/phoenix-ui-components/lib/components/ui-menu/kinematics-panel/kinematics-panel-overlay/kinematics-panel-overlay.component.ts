@@ -8,6 +8,7 @@ import {
 import {
   ActiveVariable,
   SceneManager,
+  saveFile,
   type KinematicsConfig,
   type KinematicsColumn,
   ATLAS_KINEMATICS,
@@ -298,18 +299,7 @@ export class KinematicsPanelOverlayComponent implements OnInit, OnDestroy {
     const filename =
       this.selectedCollection.toLowerCase().replace(/\s+/g, '_') +
       '_kinematics.tsv';
-    const blob = new Blob([tsv], { type: 'text/tab-separated-values' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.style.display = 'none';
-    a.href = url;
-    a.download = filename;
-    a.click();
-    a.remove();
-    // The download is started asynchronously by the click above, so revoking
-    // synchronously here can cancel it. Release the URL on the next tick, once
-    // the browser has taken its own reference to the blob.
-    setTimeout(() => URL.revokeObjectURL(url));
+    saveFile(tsv, filename, 'text/tab-separated-values');
   }
 
   /** Format a value for display. */
