@@ -347,4 +347,34 @@ describe('CartesianGridConfigComponent', () => {
       component.gridConfig,
     );
   });
+
+  it('should reset origin and grid configuration to defaults', () => {
+    component.cartesianPos = new Vector3(100, 200, 300);
+    component.gridConfig = {
+      showXY: false,
+      showYZ: false,
+      showZX: true,
+      xDistance: 600,
+      yDistance: 300,
+      zDistance: 900,
+      sparsity: 4,
+    };
+
+    const shiftSpy = jest.spyOn(component, 'shiftCartesianGridByValues');
+    const applySpy = jest.spyOn(component, 'callSetShowCartesianGrid');
+
+    component.resetToDefault();
+
+    expect(component.gridConfig).toEqual({
+      showXY: true,
+      showYZ: true,
+      showZX: true,
+      xDistance: 0,
+      yDistance: 0,
+      zDistance: 0,
+      sparsity: 2,
+    });
+    expect(shiftSpy).toHaveBeenCalledWith(new Vector3(0, 0, 0));
+    expect(applySpy).toHaveBeenCalledTimes(1);
+  });
 });

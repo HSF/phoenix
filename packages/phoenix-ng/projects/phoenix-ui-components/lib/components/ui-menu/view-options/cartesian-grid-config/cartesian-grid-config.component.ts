@@ -5,6 +5,16 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { EventDisplayService } from '../../../../services/event-display.service';
 import { Subscription } from 'rxjs';
 
+const DEFAULT_CARTESIAN_GRID_CONFIG = {
+  showXY: true,
+  showYZ: true,
+  showZX: true,
+  xDistance: 0,
+  yDistance: 0,
+  zDistance: 0,
+  sparsity: 2,
+};
+
 @Component({
   standalone: false,
   selector: 'app-cartesian-grid-config',
@@ -49,6 +59,12 @@ export class CartesianGridConfigComponent implements OnInit {
 
   onSave(x, y, z) {
     this.shiftCartesianGridByValues(new Vector3(x * 10, y * 10, z * 10));
+  }
+
+  resetToDefault() {
+    this.gridConfig = { ...DEFAULT_CARTESIAN_GRID_CONFIG };
+    this.shiftCartesianGridByValues(new Vector3(0, 0, 0));
+    this.callSetShowCartesianGrid();
   }
 
   shiftCartesianGridByPointer() {
