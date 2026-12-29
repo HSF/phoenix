@@ -1113,7 +1113,7 @@ export class PhoenixObjects {
    * @param irrCells Properties of irregular calo cell.
    * @param irrCells.layer Calorimeter layer
    * @param irrCells.vtx Flattened list of 8 vertex coordinates (24 floats)
-   * @param irrCells.color [R,G,B] integer list
+   * @param irrCells.color [R,G,B] integer list or colour string
    * @param irrCells.opacity value from 0 to 1
    * @returns the cell
    */
@@ -1137,7 +1137,7 @@ export class PhoenixObjects {
           `rgb(${irrCells.color[0]},${irrCells.color[1]},${irrCells.color[2]})`,
         )
       : (parseColor(irrCells.color) ??
-        new Color(EVENT_DATA_TYPE_COLORS.CaloCells));
+        EVENT_DATA_TYPE_COLORS.CaloClusters.clone());
 
     // material
     const material = new MeshPhongMaterial({
