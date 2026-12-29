@@ -1100,6 +1100,7 @@ export class ThreeManager {
    * @param menuNodeName Name of the menu where to add the scene in the gui
    * @param scale Scale of the geometry.
    * @param initiallyVisible Whether the geometry is initially visible or not.
+   * @param signal Signal to cancel the download.
    * @returns Promise for loading the geometry.
    */
   public async loadGLTFGeometry(
@@ -1108,6 +1109,7 @@ export class ThreeManager {
     menuNodeName: string,
     scale: number,
     initiallyVisible: boolean,
+    signal?: AbortSignal,
   ): Promise<GeometryUIParameters[]> {
     const geometries = this.sceneManager.getGeometries();
 
@@ -1117,6 +1119,7 @@ export class ThreeManager {
       menuNodeName,
       scale,
       initiallyVisible,
+      signal,
     );
 
     for (const { object } of allGeometriesUIParameters) {

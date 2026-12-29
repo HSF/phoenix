@@ -3,7 +3,7 @@
  */
 import JSZip from 'jszip';
 import { build } from 'jsroot/geom';
-import { openFile } from 'jsroot';
+import { httpRequest, openFile } from 'jsroot';
 import { Group, Object3D } from 'three';
 import { EventDisplay } from '../event-display';
 import { LoadingManager } from '../managers/loading-manager';
@@ -238,6 +238,91 @@ describe('EventDisplay', () => {
         expect(onLoad).toHaveBeenCalledTimes(1);
       },
     );
+
+    describe('when the view is left before they are loaded', () => {
+      /** Settle what the left view was waiting for. */
+      let finish: {
+        resolve: (value?: any) => void;
+        reject: (e: Error) => void;
+      };
+      const wait = () =>
+        new Promise((resolve, reject) => (finish = { resolve, reject }));
+
+      beforeEach(() => {
+        Object.assign(eventDisplay, {
+          onEventsChange: [],
+          onDisplayedEventChange: [],
+          onStateChange: [],
+          eventBus: new Map(),
+          eventBusWildcard: new Set(),
+        });
+        eventDisplay.ui.cleanup = jest.fn();
+        eventDisplay.graphicsLibrary = {
+          cleanup: jest.fn(),
+          loadOBJGeometry: jest.fn(wait),
+          loadGLTFGeometry: jest.fn(wait),
+          loadJSONGeometry: jest.fn(wait),
+          parseGLTFGeometry: jest.fn(wait),
+        };
+        (httpRequest as jest.Mock).mockImplementation(wait);
+        (openFile as jest.Mock).mockResolvedValue({ readObject: wait });
+        (build as jest.Mock).mockReturnValue({ toJSON: jest.fn() });
+      });
+
+      /** Start loading, leave the view, and load an item with the same ID. */
+      const leaveWhileLoading = async (method: string, args: any[]) => {
+        const loading = eventDisplay[method](...args);
+        await new Promise((resolve) => setTimeout(resolve));
+        const [id] = eventDisplay.loadingManager.toLoad;
+
+        eventDisplay.cleanup();
+        eventDisplay.loadingManager.addLoadableItem(id);
+        eventDisplay.loadingManager.addLoadListener(onLoad);
+        return loading;
+      };
+
+      const geometry = { object: new Object3D() };
+      it.each([
+        ['loadOBJGeometry', ['a.obj', 'A', 0, 'Detector', false], geometry],
+        ['loadGLTFGeometry', ['a.gltf', 'A'], [geometry]],
+        ['loadJSONGeometry', ['a.json', 'A'], geometry],
+        ['parseGLTFGeometry', [{ name: 'a.gltf' }], [geometry]],
+        ['loadRootJSONGeometry', ['a.json.gz', 'A'], {}],
+        ['loadRootGeometry', ['a.root', 'geometry', 'A'], {}],
+      ])('should drop the result of %s', async (method, args, result) => {
+        const loading = leaveWhileLoading(method, args);
+        await new Promise((resolve) => setTimeout(resolve));
+        finish.resolve(result);
+        await loading;
+
+        expect(eventDisplay.ui.addGeometry).not.toHaveBeenCalled();
+        expect(eventDisplay.infoLogger.add).not.toHaveBeenCalled();
+        // The next view still waits for its own item.
+        expect(onLoad).not.toHaveBeenCalled();
+        expect(eventDisplay.loadingManager.isCurrentlyLoading()).toBe(true);
+      });
+
+      it('should cancel the download and not report it as an error', async () => {
+        const loading = leaveWhileLoading('loadGLTFGeometry', ['a.gltf', 'A']);
+        await new Promise((resolve) => setTimeout(resolve));
+        const { calls } = eventDisplay.graphicsLibrary.loadGLTFGeometry.mock;
+        expect(calls[0].at(-1).aborted).toBe(true);
+
+        finish.reject(new DOMException('Aborted', 'AbortError'));
+        await expect(loading).resolves.toBeUndefined();
+        expect(eventDisplay.infoLogger.add).not.toHaveBeenCalled();
+        expect(onLoad).not.toHaveBeenCalled();
+      });
+
+      it('should load the geometries of the next view', async () => {
+        eventDisplay.cleanup();
+        const loading = eventDisplay.loadGLTFGeometry('b.gltf', 'B');
+        finish.resolve([geometry]);
+        await loading;
+
+        expect(eventDisplay.ui.addGeometry).toHaveBeenCalledTimes(1);
+      });
+    });
   });
 
   describe('getVisibleItems', () => {
@@ -355,6 +440,19 @@ describe('EventDisplay', () => {
           }),
         }),
       );
+    });
+
+    it('should drop the events if the view is left meanwhile', async () => {
+      const zip = new JSZip();
+      zip.file('test.json', '{"Event1": {"Tracks": {}}}');
+      const blob = await zip.generateAsync({ type: 'arraybuffer' });
+
+      const loading = eventDisplay.parseZipEventData(blob);
+      eventDisplay.viewLoading.abort();
+      await loading;
+
+      expect(eventDisplay.parsePhoenixEvents).not.toHaveBeenCalled();
+      expect(mockInfoLogger.add).not.toHaveBeenCalled();
     });
 
     it('should rethrow error and log when reading zip fails', async () => {
