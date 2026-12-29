@@ -206,6 +206,33 @@ describe('JiveXMLLoader', () => {
       return loader.getEventData();
     };
 
+    it('keeps complete vertices when a coordinate array is too short', () => {
+      const loader = new JiveXMLLoader();
+      loader.process(`<Event eventNumber="1" runNumber="1">
+        <RVx count="2" storeGateKey="V">
+          <x>1 2</x><y>3 4</y><z>5</z>
+        </RVx>
+      </Event>`);
+
+      expect(loader.getEventData().Vertices.V).toEqual([
+        expect.objectContaining({ x: 10, y: 30, z: 50 }),
+      ]);
+    });
+
+    it('preserves track links after skipping a non-finite vertex', () => {
+      const loader = new JiveXMLLoader();
+      loader.process(`<Event eventNumber="1" runNumber="1">
+        <RVx count="2" storeGateKey="V">
+          <x>NaN 2</x><y>3 4</y><z>5 6</z>
+          <numTracks>1 1</numTracks><tracks>7 8</tracks>
+        </RVx>
+      </Event>`);
+
+      expect(loader.getEventData().Vertices.V).toEqual([
+        expect.objectContaining({ x: 20, y: 40, z: 60, linkedTracks: [8] }),
+      ]);
+    });
+
     it('should convert vertex positions from cm to mm', () => {
       const [vertex] = getEventData().Vertices.SomeVertices;
 
