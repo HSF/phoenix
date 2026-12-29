@@ -316,11 +316,11 @@ export class JiveXMLLoader extends PhoenixLoader {
         //   storeTrack = true;
         // }
 
-        // FIXME - should probably handle this better ... what if phi = 4PI for example?
-        if (track.phi > Math.PI) {
-          track.phi -= 2.0 * Math.PI;
-        } else if (track.phi < -Math.PI) {
-          track.phi += 2.0 * Math.PI;
+        if (Number.isFinite(track.phi)) {
+          track.phi =
+            ((((track.phi + Math.PI) % (2.0 * Math.PI)) + 2.0 * Math.PI) %
+              (2.0 * Math.PI)) -
+            Math.PI;
         }
 
         if (!CoordinateHelper.anglesAreSane(theta, track.phi)) {
