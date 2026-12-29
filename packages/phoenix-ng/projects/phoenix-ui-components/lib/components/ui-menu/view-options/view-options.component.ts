@@ -9,7 +9,6 @@ import { MatCheckboxChange } from '@angular/material/checkbox';
 import { EventDisplayService } from '../../../services/event-display.service';
 import { MatDialog } from '@angular/material/dialog';
 import { CartesianGridConfigComponent } from './cartesian-grid-config/cartesian-grid-config.component';
-import { Subscription } from 'rxjs';
 import { Vector3 } from 'three';
 import { MatMenuTrigger } from '@angular/material/menu';
 
@@ -26,7 +25,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
   views: PresetView[];
   show3DPoints: boolean;
   origin: Vector3 = new Vector3(0, 0, 0);
-  sub: Subscription;
+  private unsubscribeOrigin?: () => void;
 
   constructor(
     private eventDisplay: EventDisplayService,
@@ -35,9 +34,9 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.views = this.eventDisplay.getUIManager().getPresetViews();
-    this.sub = this.eventDisplay
+    this.unsubscribeOrigin = this.eventDisplay
       .getThreeManager()
-      .originChanged.subscribe((intersect) => {
+      .originChanged.onUpdate((intersect) => {
         this.origin = intersect;
       });
   }
@@ -94,6 +93,6 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     // The component can be destroyed before ngOnInit has created the
     // subscription, so guard rather than dereferencing it unconditionally.
-    this.sub?.unsubscribe();
+    this.unsubscribeOrigin?.();
   }
 }

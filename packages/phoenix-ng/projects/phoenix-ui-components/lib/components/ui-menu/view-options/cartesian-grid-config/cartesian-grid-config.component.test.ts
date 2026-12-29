@@ -1,12 +1,11 @@
-import { ComponentFixture, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CartesianGridConfigComponent } from './cartesian-grid-config.component';
 import { EventDisplayService, PhoenixUIModule } from 'phoenix-ui-components';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { Vector3 } from 'three';
-import { of } from 'rxjs/internal/observable/of';
-import { Subject } from 'rxjs';
+import { ActiveVariable } from 'phoenix-event-display';
 
 describe('CartesianGridConfigComponent', () => {
   let component: CartesianGridConfigComponent;
@@ -34,17 +33,10 @@ describe('CartesianGridConfigComponent', () => {
     setShowCartesianGrid: jest.fn().mockReturnThis(),
     shiftCartesianGridByPointer: jest.fn().mockReturnThis(),
     getThreeManager: jest.fn().mockReturnThis(),
-    originChanged: of(gridOrigin),
-    stopShifting: of(true),
+    originChanged: new ActiveVariable<Vector3>(),
+    stopShifting: new ActiveVariable<boolean>(),
     origin: new Vector3(0, 0, 0),
     originChangedEmit: jest.fn().mockReturnThis(),
-  };
-
-  // Several tests swap in Subjects so the subscriptions stay open; put the
-  // default completing observables back afterwards.
-  const restoreObservables = () => {
-    mockEventDisplay.originChanged = of(gridOrigin) as any;
-    mockEventDisplay.stopShifting = of(true) as any;
   };
 
   const mockData = {
@@ -52,13 +44,9 @@ describe('CartesianGridConfigComponent', () => {
     scale: 3000,
   };
 
-  afterEach(() => {
-    // Restore the default completing observables, even if a test failed part
-    // way through, so a swapped-in Subject cannot leak into the next test.
-    restoreObservables();
-  });
-
   beforeEach(async () => {
+    mockEventDisplay.originChanged = new ActiveVariable<Vector3>();
+    mockEventDisplay.stopShifting = new ActiveVariable<boolean>();
     await TestBed.configureTestingModule({
       imports: [PhoenixUIModule],
       declarations: [CartesianGridConfigComponent],
@@ -134,97 +122,33 @@ describe('CartesianGridConfigComponent', () => {
     );
   });
 
-  it('should shift cartesian grid by a mouse click', () => {
-    const translateSpy = jest.spyOn(component, 'translateGrid');
-
+  it('keeps moving the grid after the dialog closes until shifting stops', () => {
     component.shiftCartesianGridByPointer();
-
-    expect(
-      mockEventDisplay.getUIManager().shiftCartesianGridByPointer,
-    ).toHaveBeenCalled();
-    // `originChanged` is mocked with `of(gridOrigin)`, so the handler runs
-    // synchronously on subscribe.
-    expect(translateSpy).toHaveBeenCalledWith(gridOrigin);
-    // `stopShifting` is mocked with `of(true)`, so shifting stops immediately
-    // and both subscriptions are torn down.
-    expect(component.originChangedSub).toBeNull();
-    expect(component.stopShiftingSub).toBeNull();
-  });
-
-  it('should not throw when stopShifting emits synchronously', () => {
-    // `of(true)` emits during `subscribe`, so the handler runs before
-    // `stopShiftingSub` is assigned. Previously this threw a TypeError.
-    expect(() => component.shiftCartesianGridByPointer()).not.toThrow();
-    expect(component.originChangedSub).toBeNull();
-    expect(component.stopShiftingSub).toBeNull();
-  });
-
-  it('should keep moving the grid on clicks after the dialog is destroyed', () => {
-    // `shiftCartesianGridByPointer` closes the dialog straight away, so the
-    // component is destroyed before the user clicks in the scene. The shift
-    // must outlive it until a right click stops shifting.
-    const originChanged = new Subject<Vector3>();
-    const stopShifting = new Subject<boolean>();
-    mockEventDisplay.originChanged = originChanged as any;
-    mockEventDisplay.stopShifting = stopShifting as any;
-
-    component.shiftCartesianGridByPointer();
+    expect(mockEventDisplay.shiftCartesianGridByPointer).toHaveBeenCalled();
     expect(mockDialogRef.close).toHaveBeenCalled();
     fixture.destroy();
 
     const start = component.cartesianPos.clone();
-    const clicked = new Vector3(10, 20, 30);
     mockEventDisplay.translateCartesianGrid.mockClear();
-
-    originChanged.next(clicked);
-
-    expect(mockEventDisplay.translateCartesianGrid).toHaveBeenCalledTimes(1);
+    mockEventDisplay.originChanged.update(gridOrigin);
     expect(mockEventDisplay.translateCartesianGrid).toHaveBeenCalledWith(
-      clicked.clone().sub(start),
+      gridOrigin.clone().sub(start),
     );
 
-    // A right click still ends the shift and releases the subscriptions.
-    const originChangedSub = component.originChangedSub;
-    const stopShiftingSub = component.stopShiftingSub;
-    stopShifting.next(true);
-    expect(originChangedSub.closed).toBe(true);
-    expect(stopShiftingSub.closed).toBe(true);
+    mockEventDisplay.stopShifting.update(true);
+    mockEventDisplay.originChanged.update(new Vector3());
+    expect(mockEventDisplay.translateCartesianGrid).toHaveBeenCalledTimes(1);
   });
 
-  it('should not accumulate subscriptions across repeated shifts', () => {
-    const originChanged = new Subject<Vector3>();
-    const stopShifting = new Subject<boolean>();
-    mockEventDisplay.originChanged = originChanged as any;
-    mockEventDisplay.stopShifting = stopShifting as any;
-
+  it('handles each click once across repeated shifts', () => {
+    const translate = jest.spyOn(component, 'translateGrid');
     component.shiftCartesianGridByPointer();
-    const firstSub = component.originChangedSub;
-
     component.shiftCartesianGridByPointer();
-
-    // The first shift's subscription must be torn down, not left behind.
-    expect(firstSub.closed).toBe(true);
-    expect(component.originChangedSub.closed).toBe(false);
-
-    stopShifting.next(true);
-  });
-
-  it('should unsubscribe when stopShifting emits after subscribing', () => {
-    const originChanged = new Subject<Vector3>();
-    const stopShifting = new Subject<boolean>();
-    mockEventDisplay.originChanged = originChanged as any;
-    mockEventDisplay.stopShifting = stopShifting as any;
-
-    component.shiftCartesianGridByPointer();
-    const originChangedSub = component.originChangedSub;
-    const stopShiftingSub = component.stopShiftingSub;
-
-    stopShifting.next(true);
-
-    expect(originChangedSub.closed).toBe(true);
-    expect(stopShiftingSub.closed).toBe(true);
-    expect(component.originChangedSub).toBeNull();
-    expect(component.stopShiftingSub).toBeNull();
+    mockEventDisplay.stopShifting.update(false);
+    mockEventDisplay.originChanged.update(gridOrigin);
+    expect(translate).toHaveBeenCalledTimes(1);
+    expect(translate).toHaveBeenCalledWith(gridOrigin);
+    mockEventDisplay.stopShifting.update(true);
   });
 
   it('should shift cartesian grid by values', () => {

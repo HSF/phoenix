@@ -1,4 +1,3 @@
-import { EventEmitter } from '@angular/core';
 import { Group as TweenGroup, Tween } from '@tweenjs/tween.js';
 import type { Object3DEventMap, Intersection } from 'three';
 import {
@@ -159,12 +158,12 @@ export class ThreeManager {
   private mousemoveCallback: ((event: MouseEvent) => void) | null = null;
   /** Stored keydown handler for cleanup. */
   private keydownHandler: ((e: KeyboardEvent) => void) | null = null;
-  /** Emitting that a new 3D coordinate has been clicked upon */
-  originChanged = new EventEmitter<Vector3>();
+  /** Scene point selected as the new grid origin. */
+  readonly originChanged = new ActiveVariable<Vector3>();
   /** Whether the shifting of the grid is enabled */
   public shiftGrid: boolean = false;
-  /** Emitting that shifting the grid by pointer has to be stopped */
-  stopShifting = new EventEmitter<boolean>();
+  /** Notifies listeners when pointer shifting ends. */
+  readonly stopShifting = new ActiveVariable<boolean>();
 
   /**
    * Create the three manager for three.js operations.
@@ -489,11 +488,11 @@ export class ThreeManager {
   }
 
   /**
-   * Emit originChanged emitter
+   * Update the grid origin and notify listeners.
    */
   public originChangedEmit(origin: Vector3) {
     this.origin = origin;
-    this.originChanged.emit(origin);
+    this.originChanged.update(origin);
   }
 
   /**
@@ -836,7 +835,7 @@ export class ThreeManager {
     this.removeShiftGridListeners();
 
     this.stopShiftingCallback = () => {
-      this.stopShifting.emit(true);
+      this.stopShifting.update(true);
       this.shiftGrid = false;
       this.removeShiftGridListeners();
     };
@@ -2323,7 +2322,7 @@ export class ThreeManager {
       window.removeEventListener('mousemove', this.mousemoveCallback);
       this.mousemoveCallback = null;
     }
-    this.removeShiftGridListeners();
+    this.stopShiftingCallback?.();
     this.shiftCartesianGridCallback = null;
 
     // Clean up any dangling DOM elements from interactive features
