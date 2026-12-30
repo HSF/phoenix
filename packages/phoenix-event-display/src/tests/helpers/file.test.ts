@@ -103,7 +103,7 @@ describe('loadFile', () => {
     expect(onFileRead).not.toHaveBeenCalled();
   });
 
-  it('should read file and call onFileRead callback, then clean up', () => {
+  it.each(['{"event": 1}', ''])('reads %j and cleans up', (contents) => {
     const onFileRead = jest.fn();
     loadFile(onFileRead);
 
@@ -112,7 +112,7 @@ describe('loadFile', () => {
     ) as HTMLInputElement;
     expect(input).not.toBeNull();
 
-    const mockFile = new Blob(['{"event": 1}'], { type: 'application/json' });
+    const mockFile = new Blob([contents], { type: 'application/json' });
     Object.defineProperty(input, 'files', {
       value: [mockFile],
       writable: true,
@@ -123,7 +123,7 @@ describe('loadFile', () => {
     class MockFileReader {
       onload: any;
       onerror: any;
-      result = '{"event": 1}';
+      result = contents;
       readAsText = jest.fn(() => {
         mockReaderInstance = this;
       });
@@ -134,8 +134,9 @@ describe('loadFile', () => {
       input.dispatchEvent(new Event('input'));
       expect(mockReaderInstance.readAsText).toHaveBeenCalledWith(mockFile);
 
-      mockReaderInstance.onload({ target: { result: '{"event": 1}' } });
-      expect(onFileRead).toHaveBeenCalledWith('{"event": 1}');
+      mockReaderInstance.onload({ target: { result: contents } });
+      expect(onFileRead).toHaveBeenCalledTimes(1);
+      expect(onFileRead).toHaveBeenCalledWith(contents);
       expect(document.body.querySelector('input[type="file"]')).toBeNull();
     } finally {
       window.FileReader = originalFileReader;
