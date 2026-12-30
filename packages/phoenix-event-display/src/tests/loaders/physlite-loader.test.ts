@@ -6,6 +6,7 @@ import { treeProcess } from 'jsroot/tree';
 import { Group, Line } from 'three';
 import { InfoLogger } from '../../helpers/info-logger';
 import { PHYSLITELoader } from '../../loaders/physlite-loader';
+import { PhoenixObjects } from '../../loaders/objects/phoenix-objects';
 import { ThreeManager } from '../../managers/three-manager/index';
 import { UIManager } from '../../managers/ui-manager/index';
 
@@ -338,7 +339,29 @@ describe('PHYSLITELoader', () => {
         'MET_Core_AnalysisMETAuxDyn.mpy': mpy,
       });
 
-      expect(event.MissingEnergy['MET']).toEqual([{ etx: 10, ety: -20 }]);
+      expect(event.MissingEnergy['MET']).toEqual([
+        { etx: 10, ety: -20, displayScale: 0.001 },
+      ]);
+    });
+
+    it('should draw the MET line the length the magnitude has in GeV', async () => {
+      // 42.6 GeV of missing energy, which xAOD stores as 42596 MeV.
+      const event = await loadEvent({
+        'MET_Core_AnalysisMETAuxDyn.mpx': -25057.1,
+        'MET_Core_AnalysisMETAuxDyn.mpy': -34447,
+      });
+
+      const line = PhoenixObjects.getMissingEnergy(
+        event.MissingEnergy['MET'][0],
+      ) as Line;
+      const position = line.geometry.getAttribute('position');
+
+      // 42.6 mm, the same length the JiveXML loader draws for this MET, not
+      // the 42.6 m that passing MeV through unchanged gives.
+      expect(Math.hypot(position.getX(1), position.getY(1))).toBeCloseTo(
+        42.6,
+        1,
+      );
     });
 
     it('should convert vertices', async () => {
