@@ -12,7 +12,15 @@ on:
 
 permissions:
   contents: write
+  # npm trusted publishing (OIDC): lerna 9 exchanges this for a short-lived
+  # npm token, so no NPM_TOKEN secret is needed. Each package must list this
+  # workflow as a trusted publisher on npmjs.com.
   id-token: write
+
+# Never run two releases at once: each one pushes a commit and a tag to main.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -20,6 +28,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       version: ${{ steps.get_version.outputs.version }}
+      prerelease: ${{ steps.get_version.outputs.prerelease }}
 
     strategy:
       matrix:
@@ -28,12 +37,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # lerna needs the full history and tags to find the last release
+          # and build the changelog from conventional commits.
+          fetch-depth: 0
 
       - name: Setup Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-          registry-url: 'https://registry.npmjs.org'
 
       - name: Setup
         run: |
@@ -46,12 +58,19 @@ jobs:
       - name: Release
         run: yarn release:${{ inputs.release_type }} --yes
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Get released version
         id: get_version
-        run: echo "version=$(node -p "require('./lerna.json').version")" >> "$GITHUB_OUTPUT"
+        run: |
+          VERSION=$(node -p "require('./lerna.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          # A version such as 4.3.0-alpha.0 is a prerelease.
+          if [[ "$VERSION" == *-* ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
 
   push-to-docker:
     runs-on: ubuntu-latest
@@ -79,6 +98,7 @@ jobs:
           context: .
           file: ./Dockerfile
           push: true
+          # A prerelease gets only its version tag, so it never replaces latest.
           tags: |
-            ${{ secrets.DOCKER_HUB_USERNAME }}/phoenix:latest
             ${{ secrets.DOCKER_HUB_USERNAME }}/phoenix:${{ needs.release.outputs.version }}
+            ${{ needs.release.outputs.prerelease != 'true' && format('{0}/phoenix:latest', secrets.DOCKER_HUB_USERNAME) || '' }}

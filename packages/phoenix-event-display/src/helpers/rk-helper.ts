@@ -7,6 +7,13 @@ import { CoordinateHelper } from './coordinate-helper';
  */
 export class RKHelper {
   /**
+   * Largest |z| in mm to extend a track to, so forward tracks do not run far
+   * down the beam line. It is just past the end of the ATLAS calorimeters,
+   * which reach |z| = 6.75 m in the ATLAS geometry.
+   */
+  private static readonly MAX_EXTENSION_Z = 7000;
+
+  /**
    * Function used by the extrapolator to check if the extrapolation should continue.
    * @param pos Location to be tested
    * @returns A boolean: true, if the position is in-bounds, false otherwise.
@@ -127,12 +134,13 @@ export class RKHelper {
 
     const lastPos = new Vector3(lastPosArr[0], lastPosArr[1], lastPosArr[2]);
 
-    // Infer start direction using last two measured points if available
+    // Infer start direction using last two measured points if available. The
+    // last point can be repeated, so look for the last one that differs.
     let startDir: Vector3 | null = null;
-    if (track.pos && track.pos.length > 1) {
-      const prev = track.pos[track.pos.length - 2];
-      const prevV = new Vector3(prev[0], prev[1], prev[2]);
-      startDir = lastPos.clone().sub(prevV).normalize();
+    for (let i = track.pos.length - 2; i >= 0 && !startDir; i--) {
+      const prev = track.pos[i];
+      const step = lastPos.clone().sub(new Vector3(prev[0], prev[1], prev[2]));
+      if (step.length() > 1e-6) startDir = step.normalize();
     }
 
     const dparams = track.dparams;
@@ -157,11 +165,32 @@ export class RKHelper {
         phi,
       ).normalize();
 
+    const maxZ = RKHelper.MAX_EXTENSION_Z;
     const inbounds = (pos: Vector3) =>
-      Math.sqrt(pos.x * pos.x + pos.y * pos.y) < radius;
+      Math.hypot(pos.x, pos.y) < radius && Math.abs(pos.z) < maxZ;
 
-    // Nothing to extend if the last hit already reaches the radius
+    // Nothing to extend if the last hit already reaches the radius or max |z|
     if (!inbounds(lastPos)) return [];
+
+    // The path to the radius gets longer with the radius and for forward
+    // tracks. An arc inside the radius that has not turned back yet is at most
+    // half a circle of that radius long in the transverse plane.
+    const sinTheta = Math.hypot(startDir.x, startDir.y);
+    const maxPath = Math.min(
+      (Math.PI * radius) / sinTheta,
+      (2 * maxZ) / Math.abs(startDir.z),
+    );
+
+    // A low-pT track can curl back before the radius, so end it where it does
+    let lastR = Math.hypot(lastPos.x, lastPos.y);
+    let movingOut = false;
+    const canReachRadius = (pos: Vector3) => {
+      const r = Math.hypot(pos.x, pos.y);
+      const turnedBack = movingOut && r < lastR;
+      movingOut = r > lastR;
+      lastR = r;
+      return !turnedBack && inbounds(pos);
+    };
 
     const traj = RungeKutta.propagate(
       lastPos,
@@ -169,8 +198,8 @@ export class RKHelper {
       p,
       q,
       5,
-      1500,
-      inbounds,
+      maxPath,
+      canReachRadius,
     );
 
     const extrapolatedPos = traj.map((val) => [
@@ -179,19 +208,26 @@ export class RKHelper {
       val.pos.z,
     ]);
 
-    // The last step crosses the radius: end it on the radius instead
+    // The last step can cross the radius or max |z|: end it there instead
     const n = extrapolatedPos.length;
     const end = extrapolatedPos[n - 1];
-    if (end && Math.hypot(end[0], end[1]) > radius) {
+    if (end && !inbounds(new Vector3(end[0], end[1], end[2]))) {
       const start = n > 1 ? extrapolatedPos[n - 2] : lastPosArr;
-      // Solve |start + t * (end - start)| = radius in the transverse plane
-      const dx = end[0] - start[0];
-      const dy = end[1] - start[1];
-      const a = dx * dx + dy * dy;
-      const b = start[0] * dx + start[1] * dy;
-      const c = start[0] * start[0] + start[1] * start[1] - radius * radius;
-      const s = Math.sqrt(b * b - a * c);
-      const t = b >= 0 ? -c / (b + s) : (s - b) / a;
+      let t = 1;
+      if (Math.hypot(end[0], end[1]) > radius) {
+        // Solve |start + t * (end - start)| = radius in the transverse plane
+        const dx = end[0] - start[0];
+        const dy = end[1] - start[1];
+        const a = dx * dx + dy * dy;
+        const b = start[0] * dx + start[1] * dy;
+        const c = start[0] * start[0] + start[1] * start[1] - radius * radius;
+        const s = Math.sqrt(b * b - a * c);
+        t = b >= 0 ? -c / (b + s) : (s - b) / a;
+      }
+      if (Math.abs(end[2]) > maxZ) {
+        const zLimit = Math.sign(end[2]) * maxZ;
+        t = Math.min(t, (zLimit - start[2]) / (end[2] - start[2]));
+      }
       extrapolatedPos[n - 1] = end.map((e, i) => start[i] + t * (e - start[i]));
     }
 

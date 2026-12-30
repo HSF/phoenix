@@ -26,7 +26,7 @@ Changes take effect immediately — toggling or adjusting the radius rebuilds th
 
 ### RKHelper
 
-A new method `RKHelper.extrapolateFromLastPosition(track, radius)` extrapolates from the last measured hit outward until the track reaches the specified transverse radius (or propagation limits are hit).
+A new method `RKHelper.extrapolateFromLastPosition(track, radius)` extrapolates from the last measured hit outward until the track reaches the specified transverse radius. It ends earlier where a low-pT track curls back, or at |z| = 7000 mm, just past the ATLAS calorimeters.
 
 **Parameters:**
 - `track`: Track object with `pos` (measured hits) and `dparams` (track parameters)
