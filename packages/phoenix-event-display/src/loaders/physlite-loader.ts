@@ -387,11 +387,15 @@ export class PHYSLITELoader extends PhoenixLoader {
 
     if (mpx == null || mpy == null) return [];
 
-    // MET may be a single value or an array with one element
+    // MET may be a single value or an array with one element. The components
+    // are in MeV, like every other energy here, but the line is drawn in
+    // millimetres, so a scale is needed or a 40 GeV MET reaches 40 m across
+    // the scene. 0.001 draws a MET of X GeV as X mm, as JiveXML does.
     return [
       {
         etx: typeof mpx === 'number' ? mpx : (mpx[0] ?? 0),
         ety: typeof mpy === 'number' ? mpy : (mpy[0] ?? 0),
+        displayScale: 0.001,
       },
     ];
   }
