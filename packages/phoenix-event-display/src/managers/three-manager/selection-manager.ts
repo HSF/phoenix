@@ -61,8 +61,6 @@ export class SelectionManager {
   // Frame-based intersection processing with dynamic adjustment
   /** Latest mouse event to process */
   private latestMouseEvent: MouseEvent | null = null;
-  /** Currently outlined object for click detection */
-  private currentlyOutlinedObject: Mesh | null = null;
 
   // Multi-selection system
   /** Set of currently selected (sticky) objects */
@@ -484,7 +482,8 @@ export class SelectionManager {
     canvas.addEventListener('mousemove', this.onTouchMove, true);
     canvas.addEventListener('mousedown', this.onMouseDown, true);
     canvas.addEventListener('mouseup', this.onMouseUp, true);
-    canvas.addEventListener('touchstart', this.onTouchDown);
+    canvas.addEventListener('touchstart', this.onTouchStart);
+    canvas.addEventListener('touchend', this.onTouchEnd);
     this.preSelectionAntialias = this.effectsManager.antialiasing;
     this.effectsManager.setAntialiasing(false);
   }
@@ -500,7 +499,8 @@ export class SelectionManager {
     canvas.removeEventListener('mousemove', this.onTouchMove, true);
     canvas.removeEventListener('mousedown', this.onMouseDown, true);
     canvas.removeEventListener('mouseup', this.onMouseUp, true);
-    canvas.removeEventListener('touchstart', this.onTouchDown);
+    canvas.removeEventListener('touchstart', this.onTouchStart);
+    canvas.removeEventListener('touchend', this.onTouchEnd);
 
     // Clean up frame-based processing
     this.latestMouseEvent = null;
@@ -518,7 +518,6 @@ export class SelectionManager {
     this.effectsManager.setHoverOutline(null);
     this.selectedObjects.clear();
     this.hoveredObject = null;
-    this.currentlyOutlinedObject = null;
     this.effectsManager.setAntialiasing(this.preSelectionAntialias);
   }
 
@@ -543,7 +542,6 @@ export class SelectionManager {
         // Clear hover outline when drag starts to provide immediate visual feedback
         this.effectsManager.setHoverOutline(null);
         this.hoveredObject = null;
-        this.currentlyOutlinedObject = null;
       }
     }
   };
@@ -592,7 +590,6 @@ export class SelectionManager {
         this.setInstanceHighlight(targetObject as InstancedMesh, instanceId);
         this.effectsManager.setHoverOutline(null);
         this.updateInfoPanelForHover(targetObject);
-        this.currentlyOutlinedObject = null;
         return;
       }
 
@@ -601,9 +598,6 @@ export class SelectionManager {
 
       // Update info panel for hovered object (immediate feedback)
       this.updateInfoPanelForHover(targetObject);
-
-      // Also update the currently outlined object for backwards compatibility
-      this.currentlyOutlinedObject = targetObject;
     }
   }
 
@@ -685,17 +679,13 @@ export class SelectionManager {
    * - Click on object: toggle its selection (add if not selected, remove if selected)
    * - Click on empty space: clear all selections
    */
-  private handleClick = (event?: MouseEvent) => {
-    // Use pre-computed hover target, or do a fresh raycast if needed
-    let intersectedObject = this.currentlyOutlinedObject;
-    if (!intersectedObject && event) {
-      const result = this.intersectObject(event);
-      if (result && result instanceof Mesh) {
-        intersectedObject = result as Mesh;
-      }
-    }
+  private handleClick = (event: MouseEvent) => {
+    // The hovered object is only updated every few frames, and a finger does not
+    // hover at all, so find the object at the pointer now
+    const intersectedObject = this.intersectObject(event);
+    this.applyIntersectionResult(intersectedObject);
 
-    if (intersectedObject) {
+    if (intersectedObject instanceof Mesh) {
       // Toggle selection of the clicked object
       const wasSelected = this.selectedObjects.has(intersectedObject);
       const isNowSelected =
@@ -849,15 +839,35 @@ export class SelectionManager {
   }
 
   /**
-   * Function to call on touch when object selection is enabled.
+   * Function to call when a finger touches the canvas. One finger may be a tap,
+   * which selects like a click. Two or more fingers zoom or move the view.
    * @param event Event containing touch data.
    */
-  private onTouchDown = (event: TouchEvent) => {
+  private onTouchStart = (event: TouchEvent) => {
     event.preventDefault();
-    this.onTouchMove(event.targetTouches[0]);
-    // For touch, we treat it as an immediate click (no drag detection for now)
-    this.handleClick();
+    this.onMouseDown(this.touchToMouseEvent(event));
+    if (event.targetTouches.length > 1) {
+      this.selectionMouseDownPosition = null;
+    }
   };
+
+  /**
+   * Function to call when a finger leaves the canvas.
+   * @param event Event containing touch data.
+   */
+  private onTouchEnd = (event: TouchEvent) => {
+    this.onMouseUp(this.touchToMouseEvent(event));
+  };
+
+  /**
+   * Get a mouse event at the position of the finger which touched or left.
+   * @param event Event containing touch data.
+   * @returns Mouse event at the same position.
+   */
+  private touchToMouseEvent(event: TouchEvent): MouseEvent {
+    const { clientX, clientY } = event.changedTouches[0];
+    return new MouseEvent('mousemove', { clientX, clientY });
+  }
 
   /**
    * Perform intersection calculation with the scene objects.
@@ -1032,7 +1042,6 @@ export class SelectionManager {
       // Use the modern selection system instead of legacy outline
       this.effectsManager.selectObject(object);
       this.selectedObjects.add(object);
-      this.currentlyOutlinedObject = object;
       // Note: No info panel update - info panel is now hover-only
       this.logSelectionAction(object, true);
     } else if (
@@ -1051,7 +1060,6 @@ export class SelectionManager {
     this.clearInstanceHighlight();
     this.effectsManager.clearAllSelections();
     this.selectedObjects.clear();
-    this.currentlyOutlinedObject = null;
     this.effectsManager.setAntialiasing(this.preSelectionAntialias);
 
     // Note: No info panel clearing - info panel is now hover-controlled
@@ -1207,7 +1215,6 @@ export class SelectionManager {
 
     // Reset internal tracking to prevent stale references to disposed meshes
     this.hoveredObject = null;
-    this.currentlyOutlinedObject = null;
 
     if (hadSelections && this.infoLogger) {
       this.infoLogger.add('All selections cleared', 'Selection');
@@ -1297,7 +1304,6 @@ export class SelectionManager {
     this.selectedObjects.clear();
     this.clearInstanceHighlight();
     this.hoveredObject = null;
-    this.currentlyOutlinedObject = null;
 
     // Reset initialization state
     this.isInit = false;
