@@ -57,6 +57,38 @@ describe('JiveXMLLoader', () => {
       expect(forward.dparams[0]).toBeCloseTo(1.0);
       expect(forward.dparams[1]).toBeCloseTo(10.0);
     });
+
+    it('should normalize phi0 values outside [-3*PI, 3*PI] into [-PI, PI]', () => {
+      const phiValues = [
+        4 * Math.PI,
+        -4 * Math.PI,
+        3.5 * Math.PI,
+        -3.5 * Math.PI,
+      ];
+      const count = phiValues.length;
+      const ones = Array(count).fill('1.0').join(' ');
+      const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">
+        <Track count="${count}" storeGateKey="WrappedPhiTracks">
+          <chi2>${ones}</chi2>
+          <numDoF>${Array(count).fill('3').join(' ')}</numDoF>
+          <pt>${Array(count).fill('10.0').join(' ')}</pt>
+          <d0>${Array(count).fill('0.1').join(' ')}</d0>
+          <z0>${ones}</z0>
+          <phi0>${phiValues.join(' ')}</phi0>
+          <cotTheta>${ones}</cotTheta>
+        </Track>
+      </Event>`;
+
+      const loader = new JiveXMLLoader();
+      loader.process(xml);
+      const tracks = loader.getEventData().Tracks.WrappedPhiTracks;
+
+      expect(tracks).toHaveLength(4);
+      expect(tracks[0].phi).toBeCloseTo(0);
+      expect(tracks[1].phi).toBeCloseTo(0);
+      expect(tracks[2].phi).toBeCloseTo(-Math.PI / 2);
+      expect(tracks[3].phi).toBeCloseTo(Math.PI / 2);
+    });
   });
 
   describe('getMuons and getElectrons', () => {
@@ -149,7 +181,7 @@ describe('JiveXMLLoader', () => {
           <pt>10.0</pt>
           <d0>0.1</d0>
           <z0>1.0</z0>
-          <phi0>10.0</phi0>
+          <phi0>NaN</phi0>
           <cotTheta>1.0</cotTheta>
           <numPolyline>2</numPolyline>
           <polylineX>5.0 1.0</polylineX>
