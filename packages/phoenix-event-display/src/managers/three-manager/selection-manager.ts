@@ -12,6 +12,9 @@ import {
   Mesh,
   InstancedMesh,
   Color,
+  Material,
+  Plane,
+  type Intersection,
 } from 'three';
 import { Easing, Group as TweenGroup, Tween } from '@tweenjs/tween.js';
 import { InfoLogger } from '../../helpers/info-logger';
@@ -887,24 +890,9 @@ export class SelectionManager {
 
     raycaster.setFromCamera(mouse, camera);
 
-    // Get all intersectable objects from the scene
-    const intersectableObjects: Object3D[] = [];
-    this.scene.traverse((obj) => {
-      // Skip objects in ignore list
-      if (this.ignoreList.includes(obj.type)) return;
+    const hit = this.getFirstVisibleHit(raycaster);
+    if (!hit) return null;
 
-      // Only include objects with geometry that are visible
-      if ((obj as any).geometry && obj.visible) {
-        intersectableObjects.push(obj);
-      }
-    });
-
-    // Perform intersection test
-    const intersects = raycaster.intersectObjects(intersectableObjects, false);
-
-    if (intersects.length === 0) return null;
-
-    const hit = intersects[0];
     // For InstancedMesh CaloCells, store the hit instanceId for downstream use
     if (
       hit.object.userData?._isInstancedCaloCells &&
@@ -915,6 +903,51 @@ export class SelectionManager {
     }
 
     return hit.object;
+  }
+
+  /**
+   * Find the first thing on a ray which is drawn on the screen.
+   * @param raycaster Raycaster with the ray to follow.
+   * @returns The intersection, or `undefined` if the ray hits nothing visible.
+   */
+  private getFirstVisibleHit(raycaster: Raycaster): Intersection | undefined {
+    // An object is only drawn if everything it is inside of is visible too, so
+    // the content of hidden groups has to be skipped with them.
+    const visibleObjects: Object3D[] = [];
+    this.scene.traverseVisible((obj) => {
+      if ((obj as any).geometry && !this.ignoreList.includes(obj.type)) {
+        visibleObjects.push(obj);
+      }
+    });
+
+    return raycaster
+      .intersectObjects(visibleObjects, false)
+      .find((hit) => !this.isClipped(hit));
+  }
+
+  /**
+   * Check if the clipping planes cut away the point where a ray hits an object.
+   * @param hit Intersection of the ray with the object.
+   * @returns Whether the point is cut away.
+   */
+  private isClipped({ object, point, face }: Intersection): boolean {
+    if (!this.effectsManager.composer.renderer.localClippingEnabled) {
+      return false;
+    }
+
+    const materials: Material | Material[] = (object as Mesh).material;
+    const material = Array.isArray(materials)
+      ? materials[face?.materialIndex ?? 0]
+      : materials;
+    const planes = material?.clippingPlanes;
+    if (!planes?.length) {
+      return false;
+    }
+
+    const isBehind = (plane: Plane) => plane.distanceToPoint(point) < 0;
+    return material.clipIntersection
+      ? planes.every(isBehind)
+      : planes.some(isBehind);
   }
 
   /**
@@ -975,24 +1008,9 @@ export class SelectionManager {
 
     raycaster.setFromCamera(mouse, camera);
 
-    // Get all intersectable objects from the scene
-    const intersectableObjects: Object3D[] = [];
-    this.scene.traverse((obj) => {
-      // Skip objects in ignore list
-      if (this.ignoreList.includes(obj.type)) return;
+    const intersection = this.getFirstVisibleHit(raycaster);
 
-      // Only include objects with geometry that are visible
-      if ((obj as any).geometry && obj.visible) {
-        intersectableObjects.push(obj);
-      }
-    });
-
-    // Perform intersection test with detailed results
-    const intersects = raycaster.intersectObjects(intersectableObjects, false);
-
-    if (intersects.length > 0) {
-      const intersection = intersects[0];
-
+    if (intersection) {
       // Return detailed collision information
       return {
         object: intersection.object as Mesh,
