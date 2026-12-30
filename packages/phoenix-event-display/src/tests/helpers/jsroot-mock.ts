@@ -10,6 +10,10 @@
 // jsroot main module exports
 export const httpRequest = jest.fn();
 export const openFile = jest.fn();
+/** Like jsroot's parse, without resolving jsroot's object references. */
+export const parse = jest.fn((json: string) =>
+  json ? JSON.parse(json) : null,
+);
 export const settings = {};
 
 // jsroot/geom exports

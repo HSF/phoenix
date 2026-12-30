@@ -367,6 +367,7 @@ describe('IOOptionsDialogComponent bad file handling', () => {
     parseOBJGeometry: jest.fn(),
     parseGLTFGeometry: jest.fn(),
     loadRootGeometry: jest.fn(),
+    loadRootJSONGeometry: jest.fn(),
     getInfoLogger: () => ({ add: infoLoggerAdd }),
   };
   let consoleErrorSpy: jest.SpyInstance;
@@ -580,6 +581,22 @@ describe('IOOptionsDialogComponent bad file handling', () => {
       );
       expect(notificationError).not.toHaveBeenCalled();
       expect(mockDialogRef.close).toHaveBeenCalledTimes(1);
+    });
+
+    it('reports an error and keeps the dialog open if a .json.gz geometry fails', async () => {
+      mockEventDisplayService.loadRootJSONGeometry.mockRejectedValueOnce(
+        new TypeError('Decompression failed'),
+      );
+
+      await component.handleRootJSONInput(
+        mockFileList([new File(['not gzip'], 'bad.json.gz')]),
+      );
+
+      expect(notificationError).toHaveBeenCalledWith(
+        expect.stringContaining('ROOT JSON geometry'),
+      );
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:geometry');
+      expect(mockDialogRef.close).not.toHaveBeenCalled();
     });
   });
 });
