@@ -1169,13 +1169,23 @@ export class ThreeManager {
   /**
    * Parses and loads a scene in Phoenix (.phnx) format.
    * @param scene Geometry in Phoenix (.phnx) format.
-   * @returns Promise for loading the scene.
+   * @returns Promise for the geometries of the scene, once it has loaded.
    */
-  public async parsePhnxScene(scene: any): Promise<void> {
+  public async parsePhnxScene(scene: any): Promise<Object3D[]> {
     const { geometries, eventData } =
       await this.importManager.parsePhnxScene(scene);
-    if (geometries != null) this.sceneManager.getScene().add(geometries);
-    if (eventData != null) this.sceneManager.getScene().add(eventData);
+    const loadedGeometries = [...(geometries?.children ?? [])];
+
+    // The scene already has a group for the geometries and one for the event
+    // data, which the menu and clearEventData() use, so fill those.
+    for (const geometry of loadedGeometries) {
+      this.sceneManager.getGeometries().attach(geometry);
+    }
+    for (const typeGroup of [...(eventData?.children ?? [])]) {
+      this.sceneManager.getEventData().attach(typeGroup);
+    }
+
+    return loadedGeometries;
   }
 
   /**

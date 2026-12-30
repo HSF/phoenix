@@ -864,11 +864,10 @@ describe('EventDisplay', () => {
   });
 
   describe('parsePhoenixDisplay', () => {
-    it('should resolve geometry names to Object3D instances after parsing the scene', async () => {
+    it('should add the geometries of the parsed scene to the menu', async () => {
       const detectorGeom = new Object3D();
       detectorGeom.name = 'Detector > Barrel';
 
-      const geometriesGroup = new Group();
       const eventDisplay: any = Object.create(EventDisplay.prototype);
       eventDisplay.ui = {
         addEventDataFolder: jest.fn(),
@@ -879,11 +878,9 @@ describe('EventDisplay', () => {
       };
       eventDisplay.graphicsLibrary = {
         clearEventData: jest.fn(),
-        parsePhnxScene: jest.fn().mockImplementation(async () => {
-          geometriesGroup.add(detectorGeom);
-        }),
+        parsePhnxScene: jest.fn().mockResolvedValue([detectorGeom]),
         getSceneManager: jest.fn(() => ({
-          getGeometries: jest.fn(() => geometriesGroup),
+          getGeometries: jest.fn(() => new Group().add(detectorGeom)),
         })),
       };
       eventDisplay.loadingManager = {
@@ -894,7 +891,7 @@ describe('EventDisplay', () => {
       const phnxInput = JSON.stringify({
         sceneConfiguration: {
           eventData: { Tracks: ['TrackCollection'] },
-          geometries: ['Detector > Barrel', 'MissingGeometry'],
+          geometries: ['Detector > Barrel'],
         },
         scene: {},
       });

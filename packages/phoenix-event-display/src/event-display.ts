@@ -1,3 +1,4 @@
+import type { Object3D } from 'three';
 import { parse, settings as jsrootSettings, openFile } from 'jsroot';
 import { build } from 'jsroot/geom';
 import { ActiveVariable } from './helpers/active-variable';
@@ -863,9 +864,14 @@ export class EventDisplay {
       this.graphicsLibrary.clearEventData();
 
       this.loadingManager.addLoadableItem(`parse_phnx_${name}`);
-      await this.graphicsLibrary.parsePhnxScene(phoenixScene.scene);
+      const geometries = await this.graphicsLibrary.parsePhnxScene(
+        phoenixScene.scene,
+      );
       // Add to scene UI after parsePhnxScene populates scene objects
-      this.loadSceneConfiguration(phoenixScene.sceneConfiguration);
+      this.loadSceneConfiguration({
+        ...phoenixScene.sceneConfiguration,
+        geometries,
+      });
       this.loadingManager.itemLoaded(`parse_phnx_${name}`);
     }
   }
@@ -1091,7 +1097,7 @@ export class EventDisplay {
    */
   private loadSceneConfiguration(sceneConfiguration: {
     eventData: { [key: string]: any };
-    geometries: any[];
+    geometries: Object3D[];
   }) {
     for (const objectType of Object.keys(sceneConfiguration.eventData)) {
       this.ui.addEventDataTypeFolder(objectType);
@@ -1102,13 +1108,20 @@ export class EventDisplay {
       }
     }
 
-    const geometries = this.graphicsLibrary.getSceneManager().getGeometries();
-    for (const geom of sceneConfiguration.geometries) {
-      const geomObject =
-        typeof geom === 'string' ? geometries?.getObjectByName(geom) : geom;
-      if (geomObject) {
-        this.ui.addGeometry(geomObject);
+    const { geometries } = sceneConfiguration;
+    const otherGeometries = this.graphicsLibrary
+      .getSceneManager()
+      .getGeometries()
+      .children.filter((geometry) => !geometries.includes(geometry));
+    for (const geometry of geometries) {
+      // Otherwise a part of a detector which is already shown is drawn twice
+      const replaced = otherGeometries.find(
+        ({ name }) => name === geometry.name,
+      );
+      if (replaced) {
+        this.ui.getPhoenixMenuUI()?.removeGeometry(replaced);
       }
+      this.ui.addGeometry(geometry);
     }
   }
 
