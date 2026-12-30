@@ -59,7 +59,7 @@ export const loadEventsFromZip = async (
 
   // Parse JSON event data
   Object.keys(filesWithData)
-    .filter((fileName) => fileName.endsWith('.json'))
+    .filter((fileName) => fileName.toLowerCase().endsWith('.json'))
     .forEach((fileName) => {
       try {
         const events = JSON.parse(filesWithData[fileName]);
