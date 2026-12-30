@@ -12,8 +12,7 @@ import {
   ATLAS_MASS_HISTOGRAM,
 } from 'phoenix-event-display';
 import { EventDisplayService } from '../../../../services/event-display.service';
-import { createHistogram, gStyle } from 'jsroot';
-import { draw, redraw } from 'jsroot/draw';
+import { createHistogram, gStyle } from 'jsroot/core';
 
 /** localStorage key prefix for histogram persistence. */
 const STORAGE_PREFIX = 'phoenix-histogram-';
@@ -62,6 +61,8 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
   private sumValues = 0;
   private rawValues: number[] = [];
   private histogram: any;
+  /** jsroot's drawing functions, loaded when the histogram is first drawn. */
+  private jsrootDraw: any;
   private drawn = false;
   private unsubscribe: () => void;
   private redrawTimer: any = null;
@@ -135,7 +136,12 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
   }
 
   private async drawHistogram() {
-    if (this.histogramDiv?.nativeElement && this.histogram) {
+    const element = this.histogramDiv?.nativeElement;
+    if (element && this.histogram) {
+      this.jsrootDraw = await import('jsroot/draw');
+      // The panel can be closed while the drawing functions are loading
+      if (element !== this.histogramDiv?.nativeElement) return;
+
       // Set axis colors for dark theme directly on histogram object (not gStyle)
       this.histogram.fXaxis.fAxisColor = 0;
       this.histogram.fXaxis.fLabelColor = 0;
@@ -145,7 +151,7 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
       this.histogram.fYaxis.fTitleColor = 0;
 
       await this.withDarkGStyle(() =>
-        draw(this.histogramDiv.nativeElement, this.histogram, 'hist,no_stat'),
+        this.jsrootDraw.draw(element, this.histogram, 'hist,no_stat'),
       );
       this.applyDarkTheme();
       this.drawn = true;
@@ -280,7 +286,7 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
       this.redrawTimer = null;
       if (this.drawn && this.histogramDiv?.nativeElement) {
         await this.withDarkGStyle(() =>
-          redraw(
+          this.jsrootDraw.redraw(
             this.histogramDiv.nativeElement,
             this.histogram,
             'hist,no_stat',
@@ -318,7 +324,11 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
 
     if (this.drawn && this.histogramDiv?.nativeElement) {
       await this.withDarkGStyle(() =>
-        redraw(this.histogramDiv.nativeElement, this.histogram, 'hist,no_stat'),
+        this.jsrootDraw.redraw(
+          this.histogramDiv.nativeElement,
+          this.histogram,
+          'hist,no_stat',
+        ),
       );
       this.applyDarkTheme();
     }

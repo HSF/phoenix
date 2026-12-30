@@ -1,6 +1,5 @@
 import { PhoenixLoader } from './phoenix-loader';
-import { openFile, settings as jsrootSettings } from 'jsroot';
-import { TSelector, treeProcess } from 'jsroot/tree';
+import { settings as jsrootSettings } from 'jsroot/core';
 import { CoordinateHelper } from '../helpers/coordinate-helper';
 import { PhoenixEventData, PhoenixEventsData } from '../lib/types/event-data';
 
@@ -140,6 +139,10 @@ export class PHYSLITELoader extends PhoenixLoader {
   async getEventData(fileSource: File | string): Promise<PhoenixEventsData> {
     jsrootSettings.UseStamp = false;
 
+    const [{ openFile }, { TSelector, treeProcess }] = await Promise.all([
+      import('jsroot/io'),
+      import('jsroot/tree'),
+    ]);
     const file = await openFile(fileSource as any);
     const tree: any = await file.readObject('CollectionTree');
 

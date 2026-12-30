@@ -64,6 +64,8 @@ yarn build:bundle
 
 This will generate a file `phoenix.min.js` in the [./dist/bundle](./dist/bundle) directory which can be included in your HTML code.
 
+If you host it yourself, copy the whole directory. Opening a ROOT file, for example, loads more files from it.
+
 Without building, you can include the bundle directly from [CDN](https://cdn.jsdelivr.net/npm/phoenix-event-display/dist/bundle/phoenix.min.js).
 
 ```html

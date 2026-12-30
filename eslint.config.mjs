@@ -46,4 +46,16 @@ export default [
         "@typescript-eslint/no-empty-function": "off",
         "@typescript-eslint/no-this-alias": "off",
     },
+}, {
+    // jsroot is big, and an import at the top of a file puts it on every page.
+    files: ["packages/**/*.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+        "no-restricted-imports": ["error", {
+            patterns: [{
+                regex: "^jsroot(?!/core$)",
+                message: "jsroot is big, so load it with import() where you need it. Only 'jsroot/core' is small enough.",
+            }],
+        }],
+    },
 }];

@@ -123,6 +123,19 @@ describe('HistogramPanelOverlayComponent', () => {
     jest.useRealTimers();
   });
 
+  it('does not draw when it is closed while the drawing functions load', async () => {
+    component.ngOnInit();
+    (component as any).histogramDiv = {
+      nativeElement: document.createElement('div'),
+    };
+
+    const drawing = (component as any).drawHistogram();
+    (component as any).histogramDiv = undefined;
+    await drawing;
+
+    expect((component as any).drawn).toBe(false);
+  });
+
   it('unsubscribes from the event bus on destroy', () => {
     const unsubscribe = jest.fn();
     mockEventDisplay.on.mockReturnValueOnce(unsubscribe);
