@@ -15,7 +15,7 @@
     "release:graduate": "lerna publish --create-release github --conventional-graduate",
     "release:major": "lerna publish major --create-release github",
     "release:minor": "lerna publish minor --create-release github",
-    "release:pre": "lerna publish prerelease --conventional-prerelease",
+    "release:pre": "lerna publish prerelease --conventional-prerelease --pre-dist-tag next",
     "version": "yarn workspace phoenix-event-display docs && git add .",
     "deploy:web": "yarn workspace phoenix-ng deploy:web",
     "lint": "lerna run eslint && lerna run prettier:check",

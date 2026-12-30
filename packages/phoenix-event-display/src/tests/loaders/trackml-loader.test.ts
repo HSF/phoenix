@@ -119,6 +119,44 @@ describe('TrackmlLoader', () => {
     ]);
   });
 
+  it('preserves large particle IDs and matches their truth hits separately', () => {
+    // These IDs round to the same JavaScript number.
+    const first = '450359962737049600';
+    const second = '450359962737049601';
+    trackmlLoader.processParticles(
+      [
+        'particle_id,vx,vy,vz,px,py,pz,q,nhits',
+        `${first},0,0,0,1,0,0,1,1`,
+        `${second},0,0,0,0,1,0,-1,1`,
+      ].join('\n'),
+    );
+    trackmlLoader.processTruth(
+      [
+        'hit_id,particle_id,tx,ty,tz,tpx,tpy,tpz,weight',
+        `1,${second},0,10,0,0,1,0,0.5`,
+        `2,${first},10,0,0,1,0,0,0.5`,
+      ].join('\n'),
+    );
+
+    const tracks = trackmlLoader.getEventData('1000').Tracks.Particles;
+    expect(tracks).toMatchObject([
+      {
+        particle_id: first,
+        pos: [
+          [0, 0, 0],
+          [10, 0, 0],
+        ],
+      },
+      {
+        particle_id: second,
+        pos: [
+          [0, 0, 0],
+          [0, 10, 0],
+        ],
+      },
+    ]);
+  });
+
   it('should order track points along the path, not by hit_id', () => {
     const particles = [
       'particle_id,vx,vy,vz,px,py,pz,q,nhits',

@@ -148,7 +148,9 @@ export function getDefaultObjectTypeConfigs(): ObjectTypeConfig[] {
       },
     },
     // Compound types — getObject is set to null here; PhoenixLoader
-    // binds its own getCompoundTrack / getCompoundCluster at runtime
+    // binds its own getCompoundTrack / getCompoundCluster at runtime.
+    // Their transverse momentum can be given as 'pT' or 'pt'. Only the cut whose
+    // field is in the collection is shown.
     {
       typeName: 'Muons',
       getObject: null,
@@ -157,6 +159,7 @@ export function getDefaultObjectTypeConfigs(): ObjectTypeConfig[] {
         new Cut('eta', -4, 4, 0.1),
         new Cut('energy', 0, 10000),
         new Cut('pT', 0, 50000),
+        new Cut('pt', 0, 50000),
       ],
     },
     {
@@ -167,6 +170,7 @@ export function getDefaultObjectTypeConfigs(): ObjectTypeConfig[] {
         new Cut('eta', -4, 4, 0.1),
         new Cut('energy', 0, 10000),
         new Cut('pT', 0, 50000),
+        new Cut('pt', 0, 50000),
       ],
     },
     {
@@ -177,6 +181,7 @@ export function getDefaultObjectTypeConfigs(): ObjectTypeConfig[] {
         new Cut('eta', -4, 4, 0.1),
         new Cut('energy', 0, 10000),
         new Cut('pT', 0, 50000),
+        new Cut('pt', 0, 50000),
       ],
     },
     {

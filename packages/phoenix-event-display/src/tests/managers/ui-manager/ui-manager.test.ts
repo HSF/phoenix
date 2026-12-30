@@ -6,6 +6,8 @@ import { ThreeManager } from '../../../managers/three-manager';
 import { SceneManager } from '../../../managers/three-manager/scene-manager';
 import { UIManager } from '../../../managers/ui-manager';
 import { StateManager } from '../../../managers/state-manager';
+import { PhoenixMenuNode } from '../../../managers/ui-manager/phoenix-menu/phoenix-menu-node';
+import { PhoenixMenuUI } from '../../../managers/ui-manager/phoenix-menu/phoenix-menu-ui';
 import { getDefaultObjectTypeConfigs } from '../../../loaders/object-type-registry';
 
 describe('UIManager theme and auto-rotate state', () => {
@@ -123,6 +125,25 @@ describe('UIManager theme and auto-rotate state', () => {
 
       expect(ui.getAutoRotate()).toBe(false);
     });
+  });
+});
+
+describe('UIManager cleanup', () => {
+  it('should empty the menus, which hold on to the objects of the scene', () => {
+    const root = new PhoenixMenuNode('Phoenix Menu');
+    const three: any = {
+      getSceneManager: () => new SceneManager([]),
+      setGeometryClipping: jest.fn(),
+    };
+    const ui = new UIManager(three);
+    ui['uiMenus'] = [new PhoenixMenuUI(root, three)];
+    ui.addGeometry(new Mesh());
+    expect(root.children).toHaveLength(1);
+
+    ui.cleanup();
+
+    expect(root.children).toHaveLength(0);
+    expect(ui.getUIMenus()).toHaveLength(0);
   });
 });
 
