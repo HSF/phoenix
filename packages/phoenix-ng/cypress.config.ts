@@ -1,7 +1,13 @@
 import { defineConfig } from 'cypress';
+import { collectCoverage } from './projects/phoenix-app/cypress/support/coverage';
 
 export default defineConfig({
   e2e: {
+    setupNodeEvents(on, config) {
+      if (config.env['coverage']) {
+        collectCoverage(on);
+      }
+    },
     baseUrl: 'http://localhost:4200/',
     fixturesFolder: false,
     defaultCommandTimeout: 10000,
