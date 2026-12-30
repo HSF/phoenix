@@ -3,7 +3,7 @@
  */
 import { ControlsManager } from '../../../managers/three-manager/controls-manager';
 import { RendererManager } from '../../../managers/three-manager/renderer-manager';
-import { OrthographicCamera, PerspectiveCamera } from 'three';
+import { OrthographicCamera, PerspectiveCamera, Vector3 } from 'three';
 
 jest.mock('three', () => {
   const actualThree = jest.requireActual('three');
@@ -99,5 +99,48 @@ describe('ControlsManager', () => {
     expect(Number.isFinite(cam.aspect)).toBe(true);
     expect(cam.aspect).toBe(1);
     mgr.cleanup();
+  });
+
+  describe.each(['perspective', 'orthographic'])(
+    'zoomTo in the %s view',
+    (view) => {
+      /** How far from the middle of the screen a point is drawn. */
+      const distanceOnScreen = () => {
+        const camera = controlsManager.getMainCamera();
+        camera.updateMatrixWorld();
+        return new Vector3(100, 0, 0).project(camera).x;
+      };
+
+      beforeEach(() => {
+        if (view === 'orthographic') {
+          controlsManager.revertCameraType(controlsManager.getMainCamera());
+        }
+      });
+
+      it('should zoom in with a factor smaller than 1', () => {
+        const before = distanceOnScreen();
+        controlsManager.zoomTo(1 / 1.2, 100);
+
+        expect(distanceOnScreen()).toBeCloseTo(before * 1.2);
+      });
+
+      it('should zoom out with a factor greater than 1', () => {
+        const before = distanceOnScreen();
+        controlsManager.zoomTo(1.2, 100);
+
+        expect(distanceOnScreen()).toBeCloseTo(before / 1.2);
+      });
+    },
+  );
+
+  it('should keep the zoom when changing between the views', () => {
+    const camera = () => controlsManager.getMainCamera();
+    const distance = camera().position.length();
+    controlsManager.revertCameraType(camera());
+    controlsManager.zoomTo(1 / 1.2, 100);
+    controlsManager.revertCameraType(camera());
+
+    expect(camera()).toBeInstanceOf(PerspectiveCamera);
+    expect(camera().position.length()).toBeCloseTo(distance / 1.2);
   });
 });
