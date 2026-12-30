@@ -798,7 +798,7 @@ export function suggestCommand(
       proposal: true,
     };
   }
-  // Already understood: there is nothing to suggest.
+  // Already understood or explicitly negated: there is nothing to suggest.
   if (match) return null;
 
   const words = raw.split(/[^a-z0-9]+/).filter(Boolean);
@@ -1543,6 +1543,32 @@ interface Ambiguous {
   readings: Intent[];
 }
 
+/** An explicitly prohibited one-shot action, not an unmatched request. */
+interface NegatedAction {
+  negated: true;
+}
+
+/**
+ * Whether a negator precedes the action in the same clause. Unlike a toggle,
+ * negating a one-shot action does not request the opposite action.
+ * @param clauses The normalized request clauses.
+ * @param matchesAction Whether the text following a negator names the action.
+ * @returns True when the action is explicitly negated.
+ */
+function negatesAction(
+  clauses: readonly (readonly string[])[],
+  matchesAction: (text: string) => boolean,
+): boolean {
+  return clauses.some((words) => {
+    const clause = ` ${words.join(' ')} `;
+    return NEGATORS.some((negator) => {
+      const phrase = ` ${negator} `;
+      const at = clause.indexOf(phrase);
+      return at >= 0 && matchesAction(clause.slice(at + phrase.length));
+    });
+  });
+}
+
 /**
  * Map a request to a command using deterministic keyword matching, with no
  * model involved.
@@ -1555,7 +1581,7 @@ interface Ambiguous {
  * @param text The user's request.
  * @param live Per-experiment names (preset views, geometry parts) the matcher
  * cannot know in advance, so requests naming them can be handled without a model.
- * @returns The matched command and arguments, or null when nothing matched.
+ * @returns The matched command and arguments, or null when no action should run.
  */
 export function keywordFallback(text: string, live?: LiveNames): Intent | null {
   const match = matchRequest(text, live);
@@ -1563,16 +1589,32 @@ export function keywordFallback(text: string, live?: LiveNames): Intent | null {
 }
 
 /**
- * The matcher behind {@link keywordFallback} and {@link suggestCommand}. A
- * request whose direction is not clear returns its readings instead of one.
+ * Distinguish a prohibited one-shot action from a request that simply did not
+ * match. The caller must not send the former to the model for another guess.
  * @param text The user's request.
  * @param live Per-experiment names, as for {@link keywordFallback}.
- * @returns The intent, the readings to offer, or null when nothing matched.
+ * @returns True when a recognized one-shot action is explicitly negated.
+ */
+export function isNegatedOneShotRequest(
+  text: string,
+  live?: LiveNames,
+): boolean {
+  const match = matchRequest(text, live);
+  return !!match && 'negated' in match;
+}
+
+/**
+ * The matcher behind {@link keywordFallback} and {@link suggestCommand}. A
+ * request whose direction is not clear returns its readings instead of one;
+ * a prohibited one-shot action returns a distinct no-action marker.
+ * @param text The user's request.
+ * @param live Per-experiment names, as for {@link keywordFallback}.
+ * @returns The intent, readings to offer, a negated action, or null.
  */
 function matchRequest(
   text: string,
   live?: LiveNames,
-): Intent | Ambiguous | null {
+): Intent | Ambiguous | NegatedAction | null {
   // Bound the input and strip invisible characters before matching. A command
   // request is a short sentence; a huge paste would otherwise be tokenised and
   // scanned word by word, and hidden characters (zero-width, Unicode Tags)
@@ -1645,11 +1687,21 @@ function matchRequest(
           })),
         };
 
+  // A prohibited one-shot action must not run or be retried by the model.
+  const oneShot = (
+    intent: Intent,
+    matchesAction: (text: string) => boolean,
+  ): Intent | NegatedAction =>
+    negatesAction(clauses, matchesAction) ? { negated: true } : intent;
+
   const aboutEvents = hasWord('event', 'events');
-  if (hasWord('next') && (aboutEvents || !hasStem('view', 'perspective')))
-    return { command: 'next-event', args: {} };
-  if (aboutEvents && hasPhrase('go forward', 'forward one', 'after this'))
-    return { command: 'next-event', args: {} };
+  if (
+    (hasWord('next') && (aboutEvents || !hasStem('view', 'perspective'))) ||
+    (aboutEvents && hasPhrase('go forward', 'forward one', 'after this'))
+  )
+    return oneShot({ command: 'next-event', args: {} }, (tail) =>
+      /\b(next|go forward|forward one|after this)\b/.test(tail),
+    );
   if (
     hasWord('previous', 'prev') ||
     hasPhrase('last event', 'event before') ||
@@ -1657,7 +1709,12 @@ function matchRequest(
     // "go back to perspective" is a camera request.
     (aboutEvents && hasPhrase('go back'))
   )
-    return { command: 'previous-event', args: {} };
+    return oneShot(
+      { command: 'previous-event', args: {} },
+      (tail) =>
+        /\b(previous|prev|last event|event before|go back)\b/.test(tail) ||
+        tail.split(' ').some((word) => nearMiss(word, 'previous')),
+    );
 
   // Theme words are matched as whole words (plus the few real inflections),
   // never as prefixes: "lightning" and "darkness" start with the trigger but
@@ -1748,18 +1805,21 @@ function matchRequest(
       readPolarity(clauses, AXIS_CUES, (w) => /^ax[ei]s$/.test(w)) ?? true,
     );
 
+  const zoom = (direction: 'in' | 'out') =>
+    oneShot({ command: 'zoom', args: { direction } }, (tail) =>
+      /\b(zoom|zooming|closer|nearer|further away|move back|back off)\b/.test(
+        tail,
+      ),
+    );
   if (hasWord('zoom', 'zooming')) {
-    if (hasWord('in', 'closer', 'nearer'))
-      return { command: 'zoom', args: { direction: 'in' } };
-    if (hasWord('out', 'away', 'further'))
-      return { command: 'zoom', args: { direction: 'out' } };
+    if (hasWord('in', 'closer', 'nearer')) return zoom('in');
+    if (hasWord('out', 'away', 'further')) return zoom('out');
   }
   // Students say "get closer" and "move back" far more often than "zoom".
   // Only the unambiguous distance words, so this cannot swallow other requests.
-  if (hasWord('closer', 'nearer'))
-    return { command: 'zoom', args: { direction: 'in' } };
+  if (hasWord('closer', 'nearer')) return zoom('in');
   if (hasPhrase('further away', 'move back', 'back off', 'zoom back'))
-    return { command: 'zoom', args: { direction: 'out' } };
+    return zoom('out');
 
   if (hasStem('projection', 'orthographic', 'perspective')) {
     // A stated target is idempotent: asking for orthographic twice leaves you

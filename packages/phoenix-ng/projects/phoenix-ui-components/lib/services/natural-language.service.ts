@@ -9,6 +9,7 @@ import {
   buildIntentSchema,
   buildSystemPrompt,
   keywordFallback,
+  isNegatedOneShotRequest,
   sanitizeRequest,
   validateIntent,
   isConceptQuestion,
@@ -323,6 +324,15 @@ export class NaturalLanguageService {
       geometryParts: enums.geometryParts,
     };
     const quick = keywordFallback(text, live);
+    // A recognized prohibition is not a no-match: do not ask the model to
+    // interpret it again, and do not offer the prohibited command as a chip.
+    if (!quick && isNegatedOneShotRequest(text, live)) {
+      return {
+        ok: false,
+        usedFallback: true,
+        error: 'No action taken: the requested action was explicitly negated.',
+      };
+    }
     // A request whose direction is not clear ("start spinning then stop it"):
     // ask() offers its readings, so neither path picks one here.
     const ambiguous = !quick && !!suggestCommand(text, live)?.proposal;

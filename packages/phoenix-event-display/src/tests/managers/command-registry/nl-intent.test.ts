@@ -6,6 +6,8 @@ import {
   buildSystemPrompt,
   validateIntent,
   keywordFallback,
+  isNegatedOneShotRequest,
+  suggestCommand,
   parseIntentJson,
 } from '../../../managers/command-registry/nl-intent';
 
@@ -298,6 +300,67 @@ describe('nl-intent: keywordFallback (deterministic, no model)', () => {
   it('returns null (never guesses) for an unmappable request', () => {
     expect(keywordFallback('make me a sandwich')).toBeNull();
     expect(keywordFallback('')).toBeNull();
+  });
+
+  // #1488: a negated one-shot action must neither run nor be suggested.
+  describe('explicitly negated zoom and event navigation', () => {
+    for (const text of [
+      'do not zoom in',
+      "don't zoom out",
+      'never zoom in',
+      "don't get closer",
+      "don't move back",
+      'do not go to the next event',
+      'please don’t go to the previous event',
+      'do not go to the previuos event',
+      'never go forward one event',
+      'do not go back to the previous event',
+    ]) {
+      it(`declines "${text}" without suggesting the action`, () => {
+        expect(keywordFallback(text)).toBeNull();
+        expect(isNegatedOneShotRequest(text)).toBe(true);
+        expect(suggestCommand(text)).toBeNull();
+      });
+    }
+
+    it('does not treat a general no-match as an explicit prohibition', () => {
+      expect(isNegatedOneShotRequest('make me a sandwich')).toBe(false);
+    });
+
+    it('leaves positive navigation and zoom requests unchanged', () => {
+      expect(keywordFallback('next event')).toEqual({
+        command: 'next-event',
+        args: {},
+      });
+      expect(keywordFallback('previous event')).toEqual({
+        command: 'previous-event',
+        args: {},
+      });
+      expect(keywordFallback('zoom in')).toEqual({
+        command: 'zoom',
+        args: { direction: 'in' },
+      });
+      expect(keywordFallback('zoom out')).toEqual({
+        command: 'zoom',
+        args: { direction: 'out' },
+      });
+      expect(keywordFallback('no, zoom in')).toEqual({
+        command: 'zoom',
+        args: { direction: 'in' },
+      });
+      expect(keywordFallback('zoom in, not out')).toEqual({
+        command: 'zoom',
+        args: { direction: 'in' },
+      });
+    });
+
+    it('still interprets negated toggles as state changes', () => {
+      expect(keywordFallback("don't spin the detector")).toEqual({
+        command: 'toggle-auto-rotate',
+        args: { on: false },
+      });
+      expect(isNegatedOneShotRequest("don't spin the detector")).toBe(false);
+    });
   });
 
   // Regression: the word "rotate" collided between auto-rotate (spin the scene)
