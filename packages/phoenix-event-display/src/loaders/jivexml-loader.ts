@@ -941,7 +941,8 @@ export class JiveXMLLoader extends PhoenixLoader {
 
       const temp = [];
       let trackIndex = 0;
-      for (let i = 0; i < numOfObjects; i++) {
+      const count = Math.min(numOfObjects, x.length, y.length, z.length);
+      for (let i = 0; i < count; i++) {
         const maxIndex = trackIndex + (numTracks[i] || 0);
         const thisTrackIndices = [];
         for (; trackIndex < maxIndex; trackIndex++) {
@@ -951,10 +952,17 @@ export class JiveXMLLoader extends PhoenixLoader {
           }
           thisTrackIndices.push(trackIndices[trackIndex]);
         }
+        // Consume this vertex's track indices even if its position is invalid.
+        const position = { x: x[i] * 10, y: y[i] * 10, z: z[i] * 10 };
+        if (
+          !Number.isFinite(position.x) ||
+          !Number.isFinite(position.y) ||
+          !Number.isFinite(position.z)
+        ) {
+          continue;
+        }
         temp.push({
-          x: x[i] * 10.0,
-          y: y[i] * 10.0,
-          z: z[i] * 10.0,
+          ...position,
           chi2: chi2[i],
           primVxCand: primVxCand[i],
           vertexType: vertexType[i],
