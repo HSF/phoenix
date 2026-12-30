@@ -1,0 +1,1358 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>Phoenix API Docs</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">Phoenix API Docs</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content interface">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Interfaces</li>
+  <li class="breadcrumb-item"
+  >
+  RemovedGeometry</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" 
+                class="nav-link"
+                class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" 
+                class="nav-link"
+                
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+        <p class="comment">
+            <h3>File</h3>
+        </p>
+        <p class="comment">
+            <code>src/managers/ui-manager/phoenix-menu/phoenix-menu-ui.ts</code>
+        </p>
+
+
+            <p class="comment">
+                <h3>Description</h3>
+            </p>
+            <p class="comment">
+                <p>Information about a geometry that has been removed from the scene and menu.</p>
+
+            </p>
+
+
+        <section data-compodoc="block-index">
+            <h3 id="index">Index</h3>
+            <table class="table table-sm table-bordered index-table">
+                <tbody>
+                    <tr>
+                        <td class="col-md-4">
+                            <h6><b>Properties</b></h6>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                            <ul class="index-list">
+                                <li>
+                                        <a href="#id" 
+>
+                                            id
+                                        </a>
+                                </li>
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#menuSubfolder" 
+>
+                                            menuSubfolder
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#name" 
+>
+                                            name
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#object" 
+>
+                                            object
+                                        </a>
+                                </li>
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#parent3D" 
+>
+                                            parent3D
+                                        </a>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+
+
+            <section data-compodoc="block-properties">
+                <h3 id="inputs">Properties</h3>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="id"></a>
+                                        <span class="name "><b>id</b>
+                                            <a href="#id">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>id:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Unique ID of the removed geometry.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="menuSubfolder"></a>
+                                        <span class="name "><b>menuSubfolder</b>
+                                            <a href="#menuSubfolder">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>menuSubfolder:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Subfolder in the menu where the geometry was located.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="name"></a>
+                                        <span class="name "><b>name</b>
+                                            <a href="#name">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>name:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Display name of the removed geometry.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="object"></a>
+                                        <span class="name "><b>object</b>
+                                            <a href="#object">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>object:     <code>Object3D</code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>    <code>Object3D</code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Three.js 3D object of the geometry.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="parent3D"></a>
+                                        <span class="name "><b>parent3D</b>
+                                            <a href="#parent3D">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>parent3D:     <code>Object3D</code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>    <code>Object3D</code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Three.js parent object before removal.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+            </section>
+    </div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import {
+  BufferGeometry,
+  Color,
+  Group,
+  Mesh,
+  MeshPhongMaterial,
+  Object3D,
+} from &#x27;three&#x27;;
+import { SceneManager } from &#x27;../../three-manager/scene-manager&#x27;;
+import { ThreeManager } from &#x27;../../three-manager/index&#x27;;
+import { PhoenixMenuNode } from &#x27;./phoenix-menu-node&#x27;;
+import { Cut } from &#x27;../../../lib/models/cut.model&#x27;;
+import { ColorByOptionKeys, ColorOptions } from &#x27;../color-options&#x27;;
+import type { PhoenixUI } from &#x27;../phoenix-ui&#x27;;
+import type { ConfigSelect } from &#x27;./config-types&#x27;;
+import { findCollection } from &#x27;../../../helpers/event-data-collection&#x27;;
+
+/**
+ * Information about a geometry that has been removed from the scene and menu.
+ */
+interface RemovedGeometry {
+  /** Unique ID of the removed geometry. */
+  id: string;
+  /** Display name of the removed geometry. */
+  name: string;
+  /** Three.js 3D object of the geometry. */
+  object: Object3D;
+  /** Subfolder in the menu where the geometry was located. */
+  menuSubfolder?: string;
+  /** Three.js parent object before removal. */
+  parent3D?: Object3D;
+}
+
+/**
+ * A wrapper class for Phoenix menu to perform UI related operations.
+ */
+export class PhoenixMenuUI implements PhoenixUI&lt;PhoenixMenuNode&gt; {
+  /** Phoenix menu node containing geometries data */
+  private geomFolder: PhoenixMenuNode;
+  /** Phoenix menu node containing event related data. */
+  private eventFolder: PhoenixMenuNode;
+  /** State of the Phoenix menu node containing event related data. */
+  private eventFolderState: any;
+  /** Phoenix menu node containing labels. */
+  private labelsFolder: PhoenixMenuNode;
+  /** Manager for managing functions of the three.js scene. */
+  private sceneManager: SceneManager;
+  /** Track per-collection extend-to-radius state for Phoenix menu */
+  private collectionExtendState: {
+    [key: string]: { enabled: boolean; radius: number };
+  } &#x3D; {};
+
+  /** Registry of active cuts per collection name for re-application on event switch. */
+  private collectionCuts: { [collectionName: string]: Cut[] } &#x3D; {};
+
+  /** List of geometries that have been removed and can be restored. */
+  private removedGeometries: RemovedGeometry[] &#x3D; [];
+
+  /** Callback fired when UI state / visibility / cuts change. */
+  public onStateChange?: () &#x3D;&gt; void;
+
+  /**
+   * Create Phoenix menu UI with different controls related to detector geometry and event data.
+   * @param phoenixMenuRoot Root node of the Phoenix menu.
+   * @param three The three manager for managing three.js related operations.
+   */
+  constructor(
+    private phoenixMenuRoot: PhoenixMenuNode,
+    private three: ThreeManager,
+  ) {
+    this.sceneManager &#x3D; three.getSceneManager();
+  }
+
+  /**
+   * Clear the menu by removing all folders.
+   */
+  public clear() {
+    if (this.phoenixMenuRoot) {
+      this.phoenixMenuRoot.truncate();
+    }
+
+    this.geomFolder &#x3D; undefined;
+    this.eventFolderState &#x3D; undefined;
+    this.removedGeometries &#x3D; [];
+  }
+
+  /**
+   * Add geometry (detector geometry) folder to the menu.
+   */
+  public addGeometryFolder() {
+    // Phoenix menu
+    if (!this.geomFolder) {
+      this.geomFolder &#x3D; this.phoenixMenuRoot.addChild(
+        &#x27;Detector&#x27;,
+        (value) &#x3D;&gt; {
+          this.sceneManager.groupVisibility(SceneManager.GEOMETRIES_ID, value);
+        },
+        &#x27;perspective&#x27;,
+      );
+    }
+
+    this.geomFolder
+      .addConfig({
+        type: &#x27;checkbox&#x27;,
+        label: &#x27;Wireframe&#x27;,
+        isChecked: false,
+        onChange: (value) &#x3D;&gt; {
+          this.sceneManager.wireframeGeometries(value);
+        },
+      })
+      .addConfig({
+        type: &#x27;slider&#x27;,
+        label: &#x27;Opacity&#x27;,
+        min: 0,
+        max: 1,
+        step: 0.01,
+        allowCustomValue: true,
+        onChange: (value) &#x3D;&gt; {
+          this.sceneManager.setGeometryOpacity(
+            this.sceneManager.getObjectByName(
+              SceneManager.GEOMETRIES_ID,
+            ) as Mesh,
+            value,
+          );
+        },
+      })
+      .addConfig({
+        type: &#x27;slider&#x27;,
+        label: &#x27;Scale&#x27;,
+        min: 0,
+        max: 20,
+        step: 0.01,
+        allowCustomValue: true,
+        onChange: (scale) &#x3D;&gt; {
+          this.sceneManager.scaleObject(
+            this.sceneManager.getObjectByName(SceneManager.GEOMETRIES_ID),
+            scale,
+          );
+        },
+      });
+  }
+
+  /**
+   * Add geometry to the menu&#x27;s geometry folder and set up its configurable options.
+   * @param object Object to add to the UI menu.
+   * @param menuSubfolder Subfolder in the menu to add the geometry to. Example &#x60;Folder &gt; Subfolder&#x60;.
+   */
+  public addGeometry(object: Object3D, menuSubfolder?: string) {
+    const { name, material, visible } &#x3D; object as Mesh&lt;
+      BufferGeometry,
+      MeshPhongMaterial
+    &gt;;
+    const color &#x3D; material?.color;
+
+    let parentNode: PhoenixMenuNode &#x3D; this.geomFolder;
+    if (menuSubfolder) {
+      parentNode &#x3D; this.geomFolder.findInTreeOrCreate(menuSubfolder);
+    }
+
+    // find out where the actual object name starts, providing that the name
+    // is hierarchical and contents higher level menu names too
+    let nameStart &#x3D; name.lastIndexOf(&#x27; &gt; &#x27;);
+    if (nameStart &lt; 0) {
+      nameStart &#x3D; 0; // case where there is no hierarchy
+    } else {
+      nameStart +&#x3D; 3; // skip the last &#x27; &gt; &#x27;
+    }
+    const objFolder &#x3D; parentNode.addChild(
+      name.substring(nameStart),
+      (value: boolean) &#x3D;&gt; {
+        this.sceneManager.objectVisibility(object, value);
+      },
+    );
+
+    objFolder.toggleState &#x3D; visible;
+
+    objFolder
+      .addConfig({
+        type: &#x27;color&#x27;,
+        label: &#x27;Color&#x27;,
+        color: color ? &#x60;#${new Color(color).getHexString()}&#x60; : undefined,
+        onChange: (value) &#x3D;&gt; {
+          this.sceneManager.changeObjectColor(object, value);
+        },
+      })
+      .addConfig({
+        type: &#x27;slider&#x27;,
+        label: &#x27;Opacity&#x27;,
+        min: 0,
+        max: 1,
+        step: 0.05,
+        allowCustomValue: true,
+        onChange: (opacity) &#x3D;&gt; {
+          this.sceneManager.setGeometryOpacity(object as Mesh, opacity);
+        },
+      })
+      .addConfig({
+        type: &#x27;checkbox&#x27;,
+        label: &#x27;Slice&#x27;,
+        isChecked: object.userData?.clippingEnabled !&#x3D;&#x3D; false,
+        onChange: (value) &#x3D;&gt; {
+          this.three.setGeometryClipping(object, value);
+        },
+      })
+      .addConfig({
+        type: &#x27;button&#x27;,
+        label: &#x27;Remove&#x27;,
+        onClick: () &#x3D;&gt; {
+          this.removeGeometry(object, objFolder, menuSubfolder);
+        },
+      });
+  }
+
+  /**
+   * Remove a geometry from the scene and the menu, and track it for restoration.
+   * @param object Geometry object to be removed.
+   * @param objFolder Phoenix menu node of the geometry object.
+   * @param menuSubfolder Subfolder in the menu where the geometry was located.
+   */
+  public removeGeometry(
+    object: Object3D,
+    objFolder?: PhoenixMenuNode,
+    menuSubfolder?: string,
+  ) {
+    const parent3D &#x3D; object.parent;
+    if (objFolder) {
+      objFolder.remove();
+    } else {
+      const rawName &#x3D; object.name || &#x27;&#x27;;
+      const nameStart &#x3D; rawName.lastIndexOf(&#x27; &gt; &#x27;);
+      const nodeName &#x3D;
+        nameStart &lt; 0 ? rawName : rawName.substring(nameStart + 3);
+      const node &#x3D; this.geomFolder?.findInTree(nodeName);
+      node?.remove();
+    }
+
+    this.sceneManager?.removeGeometry(object);
+
+    const rawName &#x3D; object.name || &#x27;&#x27;;
+    let nameStart &#x3D; rawName.lastIndexOf(&#x27; &gt; &#x27;);
+    if (nameStart &lt; 0) {
+      nameStart &#x3D; 0;
+    } else {
+      nameStart +&#x3D; 3;
+    }
+    const baseName &#x3D; rawName.substring(nameStart) || rawName || &#x27;Geometry&#x27;;
+    const displayName &#x3D; menuSubfolder
+      ? &#x60;${baseName} (${menuSubfolder})&#x60;
+      : baseName;
+
+    let finalDisplayName &#x3D; displayName;
+    let counter &#x3D; 1;
+    while (this.removedGeometries.some((g) &#x3D;&gt; g.name &#x3D;&#x3D;&#x3D; finalDisplayName)) {
+      counter++;
+      finalDisplayName &#x3D; &#x60;${displayName} (${counter})&#x60;;
+    }
+
+    this.removedGeometries.push({
+      id: object.uuid,
+      name: finalDisplayName,
+      object,
+      menuSubfolder,
+      parent3D,
+    });
+
+    this.updateRemovedGeometriesConfig();
+    this.onStateChange?.();
+  }
+
+  /**
+   * Update the removed geometries section in the top level geometry configuration.
+   */
+  private updateRemovedGeometriesConfig() {
+    if (!this.geomFolder) {
+      return;
+    }
+
+    this.geomFolder.removeConfigsByGroup(&#x27;removed-geometries&#x27;);
+
+    if (this.removedGeometries.length &#x3D;&#x3D;&#x3D; 0) {
+      return;
+    }
+
+    if (this.removedGeometries.length &#x3D;&#x3D;&#x3D; 1) {
+      const item &#x3D; this.removedGeometries[0];
+      this.geomFolder.addConfig({
+        type: &#x27;label&#x27;,
+        label: &#x27;Removed Geometry&#x27;,
+        group: &#x27;removed-geometries&#x27;,
+      });
+      this.geomFolder.addConfig({
+        type: &#x27;button&#x27;,
+        label: &#x60;Restore ${item.name}&#x60;,
+        group: &#x27;removed-geometries&#x27;,
+        onClick: () &#x3D;&gt; {
+          this.restoreGeometry(item.id);
+        },
+      });
+    } else {
+      this.geomFolder.addConfig({
+        type: &#x27;label&#x27;,
+        label: &#x27;Removed Geometries&#x27;,
+        group: &#x27;removed-geometries&#x27;,
+      });
+
+      let selectedId &#x3D; this.removedGeometries[0].id;
+      const options &#x3D; this.removedGeometries.map((g) &#x3D;&gt; g.name);
+
+      const selectConfig: ConfigSelect &#x3D; {
+        type: &#x27;select&#x27;,
+        label: &#x27;Restore&#x27;,
+        group: &#x27;removed-geometries&#x27;,
+        options: options,
+        value: options[0],
+        onChange: (selectedOption) &#x3D;&gt; {
+          const found &#x3D; this.removedGeometries.find(
+            (g) &#x3D;&gt; g.name &#x3D;&#x3D;&#x3D; selectedOption,
+          );
+          if (found) {
+            selectedId &#x3D; found.id;
+            selectConfig.value &#x3D; selectedOption;
+          }
+        },
+      };
+      this.geomFolder.addConfig(selectConfig);
+
+      this.geomFolder.addConfig({
+        type: &#x27;button&#x27;,
+        label: &#x27;Restore Selected&#x27;,
+        group: &#x27;removed-geometries&#x27;,
+        onClick: () &#x3D;&gt; {
+          this.restoreGeometry(selectedId);
+        },
+      });
+
+      this.geomFolder.addConfig({
+        type: &#x27;button&#x27;,
+        label: &#x27;Restore All&#x27;,
+        group: &#x27;removed-geometries&#x27;,
+        onClick: () &#x3D;&gt; {
+          this.restoreAllGeometries();
+        },
+      });
+    }
+  }
+
+  /**
+   * Restore a previously removed geometry back to the scene and the menu.
+   * @param idOrName UUID or display name of the geometry to restore.
+   */
+  public restoreGeometry(idOrName: string) {
+    const index &#x3D; this.removedGeometries.findIndex(
+      (g) &#x3D;&gt; g.id &#x3D;&#x3D;&#x3D; idOrName || g.name &#x3D;&#x3D;&#x3D; idOrName,
+    );
+    if (index &#x3D;&#x3D;&#x3D; -1) {
+      return;
+    }
+
+    const [removed] &#x3D; this.removedGeometries.splice(index, 1);
+    const { object, menuSubfolder, parent3D } &#x3D; removed;
+
+    if (parent3D &amp;&amp; parent3D.parent) {
+      parent3D.add(object);
+    } else {
+      const geometries &#x3D; this.sceneManager?.getGeometries?.() as Group;
+      if (geometries?.add) {
+        geometries.add(object);
+      }
+    }
+    object.visible &#x3D; true;
+
+    this.addGeometry(object, menuSubfolder);
+    this.updateRemovedGeometriesConfig();
+    this.onStateChange?.();
+  }
+
+  /**
+   * Restore all previously removed geometries back to the scene and the menu.
+   */
+  public restoreAllGeometries() {
+    const toRestore &#x3D; [...this.removedGeometries];
+    this.removedGeometries &#x3D; [];
+
+    for (const removed of toRestore) {
+      const { object, menuSubfolder, parent3D } &#x3D; removed;
+      if (parent3D &amp;&amp; parent3D.parent) {
+        parent3D.add(object);
+      } else {
+        const geometries &#x3D; this.sceneManager?.getGeometries?.() as Group;
+        if (geometries?.add) {
+          geometries.add(object);
+        }
+      }
+      object.visible &#x3D; true;
+
+      this.addGeometry(object, menuSubfolder);
+    }
+
+    this.updateRemovedGeometriesConfig();
+    this.onStateChange?.();
+  }
+
+  /**
+   * Get the list of currently removed geometries.
+   * @returns Array of removed geometry descriptors.
+   */
+  public getRemovedGeometries(): {
+    id: string;
+    name: string;
+    object: Object3D;
+  }[] {
+    return this.removedGeometries.map(({ id, name, object }) &#x3D;&gt; ({
+      id,
+      name,
+      object,
+    }));
+  }
+
+  /**
+   * Add event data folder with functions for event data toggles like show/hide and depthTest.
+   */
+  public addEventDataFolder() {
+    // Phoenix menu
+    if (this.eventFolder) {
+      this.eventFolderState &#x3D; this.eventFolder.getNodeState();
+      this.eventFolder.remove();
+    }
+    this.collectionCuts &#x3D; {};
+
+    this.eventFolder &#x3D; this.phoenixMenuRoot.addChild(
+      &#x27;Event Data&#x27;,
+      (value: boolean) &#x3D;&gt; {
+        this.sceneManager.groupVisibility(SceneManager.EVENT_DATA_ID, value);
+      },
+      &#x27;event-folder&#x27;,
+    );
+    this.eventFolder.addConfig({
+      type: &#x27;checkbox&#x27;,
+      label: &#x27;Depth Test&#x27;,
+      isChecked: true,
+      onChange: (value) &#x3D;&gt; {
+        this.three.eventDataDepthTest(value);
+      },
+    });
+  }
+
+  /**
+   * Add folder for event data type like tracks or hits to the menu.
+   * @param typeName Name of the type of event data.
+   */
+  public addEventDataTypeFolder(typeName: string): void {
+    this.eventFolder.addChild(typeName, (value: boolean) &#x3D;&gt; {
+      this.sceneManager.objectVisibility(
+        this.sceneManager
+          .getObjectByName(SceneManager.EVENT_DATA_ID)
+          .getObjectByName(typeName) as Object3D,
+        value,
+      );
+      this.onStateChange?.();
+    });
+  }
+
+  /**
+   * Add collection folder and its configurable options to the event data type (tracks, hits etc.) folder.
+   * @param eventDataType Name of the event data type.
+   * @param collectionName Name of the collection to be added in the type of event data (tracks, hits etc.).
+   * @param cuts Cuts to the collection of event data that are to be made configurable to filter event data.
+   * @param collectionColor Default color of the collection.
+   * @param colorByOptions Options to color the collection by. If not provided, defaults based on the event data type are used.
+   */
+  public addCollection(
+    eventDataType: string,
+    collectionName: string,
+    cuts?: Cut[],
+    collectionColor?: Color,
+    colorByOptions?: ColorByOptionKeys[],
+  ) {
+    const typeFolder &#x3D; this.eventFolder.children.find(
+      (eventDataTypeNode) &#x3D;&gt; eventDataTypeNode.name &#x3D;&#x3D;&#x3D; eventDataType,
+    );
+
+    if (!typeFolder) {
+      return;
+    }
+
+    const collectionNode &#x3D; typeFolder.addChild(
+      collectionName,
+      (value: boolean) &#x3D;&gt; {
+        const collectionObject &#x3D; findCollection(
+          this.sceneManager.getObjectByName(SceneManager.EVENT_DATA_ID),
+          collectionName,
+        );
+        if (collectionObject)
+          this.sceneManager.objectVisibility(collectionObject, value);
+        this.onStateChange?.();
+      },
+    );
+
+    this.addDrawOptions(collectionNode, collectionName, typeFolder.name);
+
+    // Always register cuts for this collection if any were provided.
+    // This ensures the registry has the Cut instances so StateManager
+    // can serialize active cuts (minCutActive / maxCutActive) even if
+    // the initial cuts array was empty or the user only moves sliders later.
+    if (cuts !&#x3D;&#x3D; undefined) {
+      this.collectionCuts[collectionName] &#x3D; cuts;
+      if (cuts.length &gt; 0) {
+        this.addCutOptions(collectionNode, collectionName, cuts);
+      }
+    }
+
+    if (colorByOptions &#x3D;&#x3D;&#x3D; undefined) {
+      colorByOptions &#x3D; [];
+
+      // Extra config options specific to tracks
+      if (typeFolder.name &#x3D;&#x3D;&#x3D; &#x27;Tracks&#x27;) {
+        colorByOptions.push(
+          ColorByOptionKeys.CHARGE,
+          ColorByOptionKeys.MOM,
+          ColorByOptionKeys.VERTEX,
+        );
+      }
+    }
+
+    new ColorOptions(
+      this.three.getColorManager(),
+      collectionNode,
+      collectionColor ? collectionColor : new Color(),
+      colorByOptions,
+    );
+  }
+
+  /**
+   * Add Cut Options folder to the menu.
+   * @param collectionNode The parent node to attach folder to
+   * @param collectionName The name of the collection
+   */
+  private addCutOptions(
+    collectionNode: PhoenixMenuNode,
+    collectionName: string,
+    cuts: Cut[],
+  ) {
+    const cutsOptionsNode &#x3D; collectionNode.addChild(
+      &#x27;Cut Options&#x27;,
+      undefined,
+      &#x27;cut-options&#x27;,
+    );
+
+    cutsOptionsNode
+      .addConfig({
+        type: &#x27;label&#x27;,
+        label: &#x27;Cuts&#x27;,
+      })
+      .addConfig({
+        type: &#x27;button&#x27;,
+        label: &#x27;Reset cuts&#x27;,
+        onClick: () &#x3D;&gt; {
+          for (const cut of cuts) {
+            cut.reset();
+          }
+
+          this.sceneManager.groupVisibility(
+            collectionName,
+            true,
+            SceneManager.EVENT_DATA_ID,
+          );
+          this.sceneManager.collectionFilter(collectionName, cuts);
+          this.onStateChange?.();
+        },
+      });
+
+    // Add range sliders for cuts
+    for (const cut of cuts) {
+      cutsOptionsNode
+        .addConfig(
+          cut.getConfigRangeSlider(() &#x3D;&gt; {
+            this.sceneManager.collectionFilter(collectionName, cuts);
+            this.onStateChange?.();
+          }),
+        )
+        .addConfig({
+          type: &#x27;button&#x27;,
+          label: &#x60;Reset ${cut.field}&#x60;,
+          onClick: () &#x3D;&gt; {
+            cut.reset();
+            this.sceneManager.collectionFilter(collectionName, cuts);
+            this.onStateChange?.();
+          },
+        });
+    }
+  }
+
+  /**
+   * Add Draw Options folder to the menu.
+   * @param collectionNode The parent node to attach folder to
+   * @param collectionName The name of the collection
+   * @param eventDataType Name of the event data type of the collection.
+   */
+  private addDrawOptions(
+    collectionNode: PhoenixMenuNode,
+    collectionName: string,
+    eventDataType?: string,
+  ) {
+    const drawOptionsNode &#x3D; collectionNode.addChild(
+      &#x27;Draw Options&#x27;,
+      undefined,
+      &#x27;draw-options&#x27;,
+    );
+
+    drawOptionsNode.addConfig({
+      type: &#x27;slider&#x27;,
+      label: &#x27;Opacity&#x27;,
+      min: 0.1,
+      step: 0.1,
+      max: 1,
+      onChange: (value) &#x3D;&gt; {
+        const eventDataObject &#x3D; this.sceneManager.getObjectByName(
+          SceneManager.EVENT_DATA_ID,
+        );
+        if (eventDataObject) {
+          const collectionObject &#x3D; findCollection(
+            eventDataObject,
+            collectionName,
+          );
+          if (collectionObject) {
+            this.sceneManager.setGeometryOpacity(
+              collectionObject as Mesh,
+              value,
+            );
+          }
+        }
+      },
+    });
+
+    drawOptionsNode.addConfig({
+      type: &#x27;checkbox&#x27;,
+      label: &#x27;Wireframe&#x27;,
+      onChange: (value) &#x3D;&gt;
+        this.sceneManager.wireframeObjects(
+          findCollection(
+            this.sceneManager.getObjectByName(SceneManager.EVENT_DATA_ID),
+            collectionName,
+          ) as Object3D,
+          value,
+        ),
+    });
+
+    if (eventDataType &#x3D;&#x3D;&#x3D; &#x27;Tracks&#x27;) {
+      drawOptionsNode.addConfig({
+        type: &#x27;slider&#x27;,
+        label: &#x27;Line width scale&#x27;,
+        value: 1,
+        min: 0.1,
+        max: 10,
+        step: 0.1,
+        allowCustomValue: true,
+        onChange: (value: number) &#x3D;&gt;
+          this.three.setCollectionLineWidthScale(collectionName, Number(value)),
+      });
+    }
+
+    // Extension controls for tracks: add checkbox and radius slider
+    // Maintain state in this.collectionExtendState
+    if (!this.collectionExtendState[collectionName]) {
+      this.collectionExtendState[collectionName] &#x3D; {
+        enabled: false,
+        radius: 1500,
+      };
+    }
+    drawOptionsNode.addConfig({
+      type: &#x27;checkbox&#x27;,
+      label: &#x27;Extend to radius&#x27;,
+      isChecked: this.collectionExtendState[collectionName].enabled,
+      onChange: (value: boolean) &#x3D;&gt; {
+        this.collectionExtendState[collectionName].enabled &#x3D; value;
+        const radius &#x3D; this.collectionExtendState[collectionName].radius;
+        this.three.extendCollectionTracks(collectionName, radius, value);
+      },
+    });
+
+    drawOptionsNode.addConfig({
+      type: &#x27;slider&#x27;,
+      label: &#x27;Extend radius&#x27;,
+      min: 100,
+      max: 5000,
+      step: 10,
+      allowCustomValue: true,
+      onChange: (value: number) &#x3D;&gt; {
+        this.collectionExtendState[collectionName].radius &#x3D; value;
+        if (this.collectionExtendState[collectionName].enabled) {
+          this.three.extendCollectionTracks(collectionName, value, true);
+        }
+      },
+    });
+  }
+
+  /**
+   * Add labels folder to the menu.
+   * @param configFunctions Functions to attach to the labels folder configuration.
+   */
+  public addLabelsFolder(configFunctions: any) {
+    if (this.labelsFolder) {
+      return;
+    }
+
+    const {
+      onToggle,
+      onSizeChange,
+      onColorChange,
+      onSaveLabels,
+      onLoadLabels,
+    } &#x3D; configFunctions;
+
+    this.labelsFolder &#x3D; this.phoenixMenuRoot.addChild(
+      SceneManager.LABELS_ID,
+      onToggle,
+      &#x27;info&#x27;,
+    );
+
+    this.labelsFolder.addConfig({
+      type: &#x27;slider&#x27;,
+      label: &#x27;Size&#x27;,
+      min: 0,
+      max: 10,
+      step: 0.01,
+      allowCustomValue: true,
+      onChange: onSizeChange,
+    });
+
+    this.labelsFolder.addConfig({
+      type: &#x27;color&#x27;,
+      label: &#x27;Color&#x27;,
+      color: &#x27;#a8a8a8&#x27;,
+      onChange: onColorChange,
+    });
+
+    this.labelsFolder.addConfig({
+      type: &#x27;button&#x27;,
+      label: &#x27;Save Labels&#x27;,
+      onClick: onSaveLabels,
+    });
+
+    this.labelsFolder.addConfig({
+      type: &#x27;button&#x27;,
+      label: &#x27;Load Labels&#x27;,
+      onClick: onLoadLabels,
+    });
+  }
+
+  /**
+   * Add folder for configuration of label.
+   * @param labelId Unique ID of the label.
+   * @param onRemoveLabel Function called when label is removed.
+   */
+  public addLabel(labelId: string, onRemoveLabel?: () &#x3D;&gt; void) {
+    let labelNode &#x3D; this.labelsFolder.children.find(
+      (phoenixMenuNode) &#x3D;&gt; phoenixMenuNode.name &#x3D;&#x3D;&#x3D; labelId,
+    );
+
+    if (labelNode) {
+      return;
+    }
+
+    labelNode &#x3D; this.labelsFolder.addChild(labelId, (value) &#x3D;&gt; {
+      const labelObject &#x3D; this.sceneManager
+        .getObjectByName(SceneManager.LABELS_ID)
+        .getObjectByName(labelId);
+      if (labelObject) this.sceneManager.objectVisibility(labelObject, value);
+    });
+
+    labelNode.addConfig({
+      type: &#x27;color&#x27;,
+      label: &#x27;Color&#x27;,
+      color: &#x27;#a8a8a8&#x27;,
+      onChange: (value) &#x3D;&gt; {
+        this.sceneManager.changeObjectColor(
+          this.sceneManager.getObjectByName(labelId),
+          value,
+        );
+      },
+    });
+
+    labelNode.addConfig({
+      type: &#x27;button&#x27;,
+      label: &#x27;Remove&#x27;,
+      onClick: () &#x3D;&gt; {
+        onRemoveLabel?.();
+        this.removeLabel(labelId, labelNode);
+      },
+    });
+  }
+
+  /**
+   * Remove label from the menu and scene if it exists.
+   * @param labelId A unique label ID string.
+   * @param labelFolderReference Reference to the label folder.
+   */
+  public removeLabel(labelId: string, labelNode?: PhoenixMenuNode) {
+    if (!labelNode) {
+      labelNode &#x3D; this.labelsFolder?.children.find(
+        (singleLabelNode) &#x3D;&gt; singleLabelNode.name &#x3D;&#x3D;&#x3D; labelId,
+      );
+    }
+
+    labelNode?.remove();
+  }
+
+  /**
+   * Get the folder of the event data type.
+   * @param typeName Name of the event data type.
+   * @returns Folder of the event data type.
+   */
+  public getEventDataTypeFolder(typeName: string): PhoenixMenuNode | undefined {
+    return this.eventFolder.children.find(
+      (eventDataTypeNode) &#x3D;&gt; eventDataTypeNode.name &#x3D;&#x3D;&#x3D; typeName,
+    );
+  }
+
+  /**
+   * Load previous state of the event data folder in Phoenix menu if any.
+   */
+  public loadEventFolderState() {
+    if (this.eventFolderState) {
+      this.eventFolder.loadStateFromJSON(this.eventFolderState);
+    }
+  }
+  /**
+   * Re-applies all active cuts to their collections after an event switch.
+   * Called by UIManager after buildEventData() completes.
+   */
+  public reapplyCollectionCuts(): void {
+    for (const [collectionName, cuts] of Object.entries(this.collectionCuts)) {
+      this.sceneManager.collectionFilter(collectionName, cuts);
+    }
+    this.onStateChange?.();
+  }
+
+  /**
+   * Returns the active cut registry keyed by collection name.
+   * Used by StateManager for cut state serialization on Save State.
+   * @returns A reference to the collectionCuts registry.
+   */
+  public getCollectionCuts(): { [collectionName: string]: Cut[] } {
+    return this.collectionCuts;
+  }
+
+  /**
+   * Set cuts for a specific collection in the registry.
+   * Used by StateManager when restoring cut state from Load State.
+   * @param collectionName Name of the collection.
+   * @param cuts Array of Cut instances to register.
+   */
+  public setCollectionCuts(collectionName: string, cuts: Cut[]): void {
+    this.collectionCuts[collectionName] &#x3D; cuts;
+  }
+}
+</code></pre>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'interface';
+            var COMPODOC_CURRENT_PAGE_URL = 'RemovedGeometry.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

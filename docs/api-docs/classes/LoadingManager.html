@@ -608,8 +608,8 @@
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="84"
-                                    class="link-to-prism">src/managers/loading-manager.ts:84</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="93"
+                                    class="link-to-prism">src/managers/loading-manager.ts:93</a></div>
                         </td>
                     </tr>
 
@@ -684,8 +684,8 @@
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="93"
-                                    class="link-to-prism">src/managers/loading-manager.ts:93</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="102"
+                                    class="link-to-prism">src/managers/loading-manager.ts:102</a></div>
                         </td>
                     </tr>
 
@@ -761,8 +761,8 @@ are any items to load when the listener is added.</p>
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="105"
-                                    class="link-to-prism">src/managers/loading-manager.ts:105</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="114"
+                                    class="link-to-prism">src/managers/loading-manager.ts:114</a></div>
                         </td>
                     </tr>
 
@@ -837,8 +837,8 @@ are any items to load when the listener is added.</p>
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="113"
-                                    class="link-to-prism">src/managers/loading-manager.ts:113</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="122"
+                                    class="link-to-prism">src/managers/loading-manager.ts:122</a></div>
                         </td>
                     </tr>
 
@@ -962,8 +962,8 @@ are any items to load when the listener is added.</p>
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="64"
-                                    class="link-to-prism">src/managers/loading-manager.ts:64</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="73"
+                                    class="link-to-prism">src/managers/loading-manager.ts:73</a></div>
                         </td>
                     </tr>
 
@@ -1054,8 +1054,8 @@ are any items to load when the listener is added.</p>
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="120"
-                                    class="link-to-prism">src/managers/loading-manager.ts:120</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="129"
+                                    class="link-to-prism">src/managers/loading-manager.ts:129</a></div>
                         </td>
                     </tr>
 
@@ -1126,6 +1126,15 @@ are any items to load when the listener is added.</p>
    * @param id ID of the item loaded.
    */
   public itemLoaded(id: string &#x3D; &#x27;&#x27;) {
+    // Ignore an item that is not waiting to load, such as one that was
+    // started before the last reset and finished after it. Counting it
+    // would stop the loaded items from ever matching the items to load.
+    const timesAdded &#x3D; this.toLoad.filter((item) &#x3D;&gt; item &#x3D;&#x3D;&#x3D; id).length;
+    const timesLoaded &#x3D; this.loaded.filter((item) &#x3D;&gt; item &#x3D;&#x3D;&#x3D; id).length;
+    if (timesLoaded &gt;&#x3D; timesAdded) {
+      return;
+    }
+
     this.loaded.push(id);
     this.onProgress(id, 100);
 

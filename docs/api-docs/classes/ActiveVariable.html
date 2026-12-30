@@ -366,8 +366,8 @@
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="33"
-                                    class="link-to-prism">src/helpers/active-variable.ts:33</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="34"
+                                    class="link-to-prism">src/helpers/active-variable.ts:34</a></div>
                         </td>
                     </tr>
 
@@ -530,7 +530,8 @@ export class ActiveVariable&lt;T &#x3D; any&gt; {
    */
   public update(updatedValue: T) {
     this.value &#x3D; updatedValue;
-    this.callbacks.forEach((callback) &#x3D;&gt; callback(updatedValue));
+    // Unsubscribing during notification must not shift the remaining listeners.
+    this.callbacks.slice().forEach((callback) &#x3D;&gt; callback(updatedValue));
   }
 
   /**
@@ -539,10 +540,16 @@ export class ActiveVariable&lt;T &#x3D; any&gt; {
    * @returns Unsubscribe function to remove the callback.
    */
   public onUpdate(callback: CallbackFunction&lt;T&gt;): () &#x3D;&gt; void {
-    this.callbacks.push(callback);
+    // A listener can be cancelled while it is still in the current snapshot.
+    let active &#x3D; true;
+    const listener &#x3D; (value: T) &#x3D;&gt; {
+      if (active) callback(value);
+    };
+    this.callbacks.push(listener);
     return () &#x3D;&gt; {
-      const index &#x3D; this.callbacks.indexOf(callback);
+      const index &#x3D; this.callbacks.indexOf(listener);
       if (index &gt; -1) {
+        active &#x3D; false;
         this.callbacks.splice(index, 1);
       }
     };

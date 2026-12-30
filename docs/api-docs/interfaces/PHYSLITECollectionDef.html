@@ -564,10 +564,18 @@ export class PHYSLITELoader extends PhoenixLoader {
     }
 
     // Event info branches (metadata)
-    const eventNumberKey &#x3D; &#x27;evtinfo_eventNumber&#x27;;
-    const runNumberKey &#x3D; &#x27;evtinfo_runNumber&#x27;;
-    selector.addBranch(&#x27;EventInfoAuxDyn.eventNumber&#x27;, eventNumberKey);
-    selector.addBranch(&#x27;EventInfoAuxDyn.runNumber&#x27;, runNumberKey);
+    const eventNumberKey &#x3D; topLevelNames.has(&#x27;EventInfoAuxDyn.eventNumber&#x27;)
+      ? &#x27;evtinfo_eventNumber&#x27;
+      : undefined;
+    const runNumberKey &#x3D; topLevelNames.has(&#x27;EventInfoAuxDyn.runNumber&#x27;)
+      ? &#x27;evtinfo_runNumber&#x27;
+      : undefined;
+    if (eventNumberKey) {
+      selector.addBranch(&#x27;EventInfoAuxDyn.eventNumber&#x27;, eventNumberKey);
+    }
+    if (runNumberKey) {
+      selector.addBranch(&#x27;EventInfoAuxDyn.runNumber&#x27;, runNumberKey);
+    }
 
     // --- Process entries ---
     const eventsData: Record&lt;string, PhoenixEventData&gt; &#x3D; {};
@@ -581,8 +589,8 @@ export class PHYSLITELoader extends PhoenixLoader {
 
       const tgt &#x3D; selector.tgtobj;
 
-      const eventNumber &#x3D; eventNumberKey ? tgt[eventNumberKey] : eventIndex;
-      const runNumber &#x3D; runNumberKey ? tgt[runNumberKey] : 0;
+      const eventNumber &#x3D; tgt[eventNumberKey] ?? eventIndex;
+      const runNumber &#x3D; tgt[runNumberKey] ?? 0;
 
       // Pre-initialize all active collection types so Phoenix registers
       // them from the first event (even if empty for that event).

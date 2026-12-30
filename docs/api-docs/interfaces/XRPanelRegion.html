@@ -1,0 +1,843 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>Phoenix API Docs</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">Phoenix API Docs</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content interface">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Interfaces</li>
+  <li class="breadcrumb-item"
+  >
+  XRPanelRegion</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" 
+                class="nav-link"
+                class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" 
+                class="nav-link"
+                
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+        <p class="comment">
+            <h3>File</h3>
+        </p>
+        <p class="comment">
+            <code>src/managers/three-manager/xr/ui/xr-canvas-panel.ts</code>
+        </p>
+
+
+            <p class="comment">
+                <h3>Description</h3>
+            </p>
+            <p class="comment">
+                <p>An interactive rectangle of a panel.</p>
+
+            </p>
+
+            <p class="comment">
+                <h3>Extends</h3>
+            </p>
+            <p class="comment">
+                            <code><a href="../interfaces/XRPanelRect.html" target="_self" >XRPanelRect</a></code>
+            </p>
+
+        <section data-compodoc="block-index">
+            <h3 id="index">Index</h3>
+            <table class="table table-sm table-bordered index-table">
+                <tbody>
+                    <tr>
+                        <td class="col-md-4">
+                            <h6><b>Properties</b></h6>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                            <ul class="index-list">
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#onClick" 
+>
+                                            onClick
+                                        </a>
+                                </li>
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#onDrag" 
+>
+                                            onDrag
+                                        </a>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+
+
+            <section data-compodoc="block-properties">
+                <h3 id="inputs">Properties</h3>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="onClick"></a>
+                                        <span class="name "><b>onClick</b>
+                                            <a href="#onClick">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>onClick:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Called when the region is pressed and released without leaving it.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="onDrag"></a>
+                                        <span class="name "><b>onDrag</b>
+                                            <a href="#onDrag">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>onDrag:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Called while the region is pressed, with the position of the pointer as a
+fraction (0 to 1) of the width and height of the region. A region with a
+drag handler does not click and does not scroll the panel.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+            </section>
+    </div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import {
+  CanvasTexture,
+  Mesh,
+  MeshBasicMaterial,
+  PlaneGeometry,
+  SRGBColorSpace,
+} from &#x27;three&#x27;;
+
+/** A rectangle on the canvas of a panel, in pixels. */
+export interface XRPanelRect {
+  /** Left edge. */
+  x: number;
+  /** Top edge. */
+  y: number;
+  /** Width. */
+  w: number;
+  /** Height. */
+  h: number;
+}
+
+/** Phase of a drag on a region of a panel. */
+export type XRPanelDragPhase &#x3D; &#x27;start&#x27; | &#x27;move&#x27; | &#x27;end&#x27;;
+
+/** An interactive rectangle of a panel. */
+export interface XRPanelRegion extends XRPanelRect {
+  /** Called when the region is pressed and released without leaving it. */
+  onClick?: () &#x3D;&gt; void;
+  /**
+   * Called while the region is pressed, with the position of the pointer as a
+   * fraction (0 to 1) of the width and height of the region. A region with a
+   * drag handler does not click and does not scroll the panel.
+   */
+  onDrag?: (fx: number, fy: number, phase: XRPanelDragPhase) &#x3D;&gt; void;
+}
+
+/** Colors and fonts shared by the XR panels. */
+export const XR_PANEL_THEME &#x3D; {
+  background: &#x27;rgba(18, 22, 30, 0.94)&#x27;,
+  header: &#x27;rgba(40, 48, 64, 0.98)&#x27;,
+  row: &#x27;rgba(255, 255, 255, 0.05)&#x27;,
+  rowHover: &#x27;rgba(63, 155, 255, 0.30)&#x27;,
+  config: &#x27;rgba(0, 0, 0, 0.28)&#x27;,
+  border: &#x27;rgba(255, 255, 255, 0.22)&#x27;,
+  text: &#x27;#f2f5f9&#x27;,
+  textDim: &#x27;#a4adbb&#x27;,
+  accent: &#x27;#3f9bff&#x27;,
+  off: &#x27;#596273&#x27;,
+  font: &#x27;system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif&#x27;,
+};
+
+/** Distance in pixels a press has to move before it scrolls instead of clicks. */
+const SCROLL_THRESHOLD &#x3D; 14;
+
+/**
+ * A flat panel in the 3D scene which is drawn with the 2D canvas API and can
+ * be pointed at. It is the base of every piece of the XR user interface.
+ *
+ * The panel knows nothing about WebXR: it is given pointer positions in the
+ * UV coordinates of its mesh, so a VR controller ray, a tap in handheld AR
+ * and a mouse all drive it the same way.
+ *
+ * Drawing is immediate mode: &#x60;paint&#x60; draws everything and registers the
+ * interactive regions again on every repaint, and a repaint only happens
+ * after &#x60;invalidate&#x60;.
+ */
+export abstract class XRCanvasPanel {
+  /** Canvas pixels per metre of panel. */
+  public static readonly PIXELS_PER_METRE &#x3D; 1280;
+
+  /** The mesh to add to the scene. */
+  public readonly mesh: Mesh&lt;PlaneGeometry, MeshBasicMaterial&gt;;
+  /** Canvas the panel is drawn on. */
+  protected canvas: HTMLCanvasElement;
+  /** 2D context of the canvas. Null where the canvas API is unavailable. */
+  protected ctx: CanvasRenderingContext2D | null;
+  /** Texture showing the canvas on the mesh. */
+  protected texture: CanvasTexture;
+  /** Interactive regions registered by the last repaint. */
+  protected regions: XRPanelRegion[] &#x3D; [];
+  /** Position of the pointer on the canvas, if it is over the panel. */
+  protected pointer: { x: number; y: number } | null &#x3D; null;
+  /** How far the scrollable content is scrolled, in pixels. */
+  protected scrollOffset &#x3D; 0;
+  /** The largest scroll offset. Set by the subclass while painting. */
+  protected maxScroll &#x3D; 0;
+
+  /** The press in progress. */
+  private pressed: {
+    region?: XRPanelRegion;
+    startY: number;
+    lastY: number;
+    scrolling: boolean;
+  } | null &#x3D; null;
+  /** Whether the panel has to be repainted. */
+  private dirty &#x3D; true;
+  /** Extra scale applied to the mesh on top of its natural size. */
+  private displayScale &#x3D; 1;
+
+  /**
+   * Create the panel.
+   * @param widthPx Width of the canvas in pixels.
+   * @param heightPx Height of the canvas in pixels.
+   * @param canvas Canvas to draw on. Created if not given.
+   */
+  constructor(widthPx: number, heightPx: number, canvas?: HTMLCanvasElement) {
+    this.canvas &#x3D; canvas ?? document.createElement(&#x27;canvas&#x27;);
+    this.canvas.width &#x3D; widthPx;
+    this.canvas.height &#x3D; heightPx;
+    this.ctx &#x3D; this.canvas.getContext(&#x27;2d&#x27;);
+
+    this.texture &#x3D; new CanvasTexture(this.canvas);
+    this.texture.colorSpace &#x3D; SRGBColorSpace;
+    this.texture.anisotropy &#x3D; 4;
+
+    // Drawn on top of the scene: a menu buried inside the detector geometry
+    // could not be used, and the detector is all around at real scale.
+    const material &#x3D; new MeshBasicMaterial({
+      map: this.texture,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    this.mesh &#x3D; new Mesh(new PlaneGeometry(1, 1), material);
+    this.mesh.renderOrder &#x3D; 10000;
+    this.mesh.userData.xrPanel &#x3D; this;
+    this.applyMeshScale();
+  }
+
+  /** Width of the panel in metres, before the display scale. */
+  public get width(): number {
+    return this.canvas.width / XRCanvasPanel.PIXELS_PER_METRE;
+  }
+
+  /** Height of the panel in metres, before the display scale. */
+  public get height(): number {
+    return this.canvas.height / XRCanvasPanel.PIXELS_PER_METRE;
+  }
+
+  /** Whether the panel is shown. */
+  public get visible(): boolean {
+    return this.mesh.visible;
+  }
+
+  /** Show or hide the panel. */
+  public set visible(visible: boolean) {
+    if (this.mesh.visible &#x3D;&#x3D;&#x3D; visible) return;
+    this.mesh.visible &#x3D; visible;
+    if (visible) {
+      this.invalidate();
+    } else {
+      this.pointerLeave();
+    }
+  }
+
+  /**
+   * Scale the panel on top of its natural size, to fit it in a small view.
+   * @param scale Scale factor.
+   */
+  public setDisplayScale(scale: number) {
+    if (scale &#x3D;&#x3D;&#x3D; this.displayScale) return;
+    this.displayScale &#x3D; scale;
+    this.applyMeshScale();
+  }
+
+  /** Mark the panel as needing a repaint. */
+  public invalidate() {
+    this.dirty &#x3D; true;
+  }
+
+  /**
+   * Repaint the panel if it needs to be.
+   * @param _time Current time in milliseconds.
+   * @returns Whether the panel was repainted.
+   */
+  public update(_time?: number): boolean {
+    if (!this.dirty || !this.mesh.visible) return false;
+    this.dirty &#x3D; false;
+    this.regions &#x3D; [];
+    if (this.ctx) {
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+    this.paint();
+    this.texture.needsUpdate &#x3D; true;
+    return true;
+  }
+
+  /**
+   * Move the pointer over the panel.
+   * @param u Horizontal position, 0 at the left edge and 1 at the right.
+   * @param v Vertical position, 0 at the bottom edge and 1 at the top.
+   */
+  public pointerMove(u: number, v: number) {
+    const hoveredBefore &#x3D; this.regionAtPointer();
+    this.pointer &#x3D; this.toPixels(u, v);
+
+    if (this.pressed) {
+      const region &#x3D; this.pressed.region;
+      if (region?.onDrag) {
+        this.drag(region, &#x27;move&#x27;);
+      } else if (this.maxScroll &gt; 0) {
+        const y &#x3D; this.pointer.y;
+        if (
+          this.pressed.scrolling ||
+          Math.abs(y - this.pressed.startY) &gt; SCROLL_THRESHOLD
+        ) {
+          this.pressed.scrolling &#x3D; true;
+          this.scrollBy(this.pressed.lastY - y);
+          this.pressed.lastY &#x3D; y;
+        }
+      }
+      return;
+    }
+
+    if (this.regionAtPointer() !&#x3D;&#x3D; hoveredBefore) {
+      this.invalidate();
+    }
+  }
+
+  /**
+   * Press on the panel.
+   * @param u Horizontal position, 0 at the left edge and 1 at the right.
+   * @param v Vertical position, 0 at the bottom edge and 1 at the top.
+   */
+  public pointerDown(u: number, v: number) {
+    this.pointer &#x3D; this.toPixels(u, v);
+    const region &#x3D; this.regionAtPointer();
+    this.pressed &#x3D; {
+      region,
+      startY: this.pointer.y,
+      lastY: this.pointer.y,
+      scrolling: false,
+    };
+    if (region?.onDrag) {
+      this.drag(region, &#x27;start&#x27;);
+    }
+    this.invalidate();
+  }
+
+  /** Release the press on the panel. */
+  public pointerUp() {
+    const pressed &#x3D; this.pressed;
+    if (!pressed) return;
+    this.pressed &#x3D; null;
+
+    const region &#x3D; pressed.region;
+    if (region?.onDrag) {
+      this.drag(region, &#x27;end&#x27;);
+    } else if (
+      region?.onClick &amp;&amp;
+      !pressed.scrolling &amp;&amp;
+      this.pointer &amp;&amp;
+      this.contains(region, this.pointer.x, this.pointer.y)
+    ) {
+      region.onClick();
+    }
+    this.invalidate();
+  }
+
+  /** The pointer left the panel, which also cancels a press. */
+  public pointerLeave() {
+    const pressed &#x3D; this.pressed;
+    this.pressed &#x3D; null;
+    if (pressed?.region?.onDrag &amp;&amp; this.pointer) {
+      this.drag(pressed.region, &#x27;end&#x27;);
+    }
+    if (this.pointer) {
+      this.pointer &#x3D; null;
+      this.invalidate();
+    }
+  }
+
+  /**
+   * Scroll the content of the panel.
+   * @param pixels Distance to scroll by. Positive scrolls further down.
+   */
+  public scrollBy(pixels: number) {
+    const offset &#x3D; Math.min(
+      Math.max(this.scrollOffset + pixels, 0),
+      this.maxScroll,
+    );
+    if (offset !&#x3D;&#x3D; this.scrollOffset) {
+      this.scrollOffset &#x3D; offset;
+      this.invalidate();
+    }
+  }
+
+  /** Free the GPU resources of the panel. */
+  public dispose() {
+    this.mesh.removeFromParent();
+    this.texture.dispose();
+    this.mesh.geometry.dispose();
+    this.mesh.material.dispose();
+  }
+
+  /**
+   * Draw the panel and register its interactive regions.
+   */
+  protected abstract paint(): void;
+
+  /**
+   * Change the size of the canvas, and with it of the panel.
+   * @param widthPx Width in pixels.
+   * @param heightPx Height in pixels.
+   */
+  protected setCanvasSize(widthPx: number, heightPx: number) {
+    if (this.canvas.width &#x3D;&#x3D;&#x3D; widthPx &amp;&amp; this.canvas.height &#x3D;&#x3D;&#x3D; heightPx) {
+      return;
+    }
+    this.canvas.width &#x3D; widthPx;
+    this.canvas.height &#x3D; heightPx;
+    // A texture cannot change size once it is on the GPU.
+    this.texture.dispose();
+    this.applyMeshScale();
+    this.invalidate();
+  }
+
+  /**
+   * Register an interactive region.
+   * @param region The region. Later regions are on top of earlier ones.
+   * @param clip Rectangle to restrict the region to, like a scrolling area.
+   */
+  protected addRegion(region: XRPanelRegion, clip?: XRPanelRect) {
+    if (clip) {
+      const top &#x3D; Math.max(region.y, clip.y);
+      const bottom &#x3D; Math.min(region.y + region.h, clip.y + clip.h);
+      const left &#x3D; Math.max(region.x, clip.x);
+      const right &#x3D; Math.min(region.x + region.w, clip.x + clip.w);
+      if (bottom &lt;&#x3D; top || right &lt;&#x3D; left) return;
+      // The handlers keep working in the coordinates of the full region.
+      const full &#x3D; { x: region.x, y: region.y, w: region.w, h: region.h };
+      const onDrag &#x3D; region.onDrag;
+      region &#x3D; {
+        ...region,
+        x: left,
+        y: top,
+        w: right - left,
+        h: bottom - top,
+        onDrag: onDrag
+          ? (_fx, _fy, phase) &#x3D;&gt; {
+              const p &#x3D; this.pointer ?? { x: full.x, y: full.y };
+              onDrag(
+                clamp01((p.x - full.x) / full.w),
+                clamp01((p.y - full.y) / full.h),
+                phase,
+              );
+            }
+          : undefined,
+      };
+    }
+    this.regions.push(region);
+  }
+
+  /**
+   * Whether the pointer is over a rectangle, to draw it highlighted.
+   * @param rect The rectangle.
+   * @returns Whether the pointer is over it.
+   */
+  protected isHovered(rect: XRPanelRect): boolean {
+    return (
+      this.pointer !&#x3D;&#x3D; null &amp;&amp;
+      this.contains(rect, this.pointer.x, this.pointer.y)
+    );
+  }
+
+  /**
+   * Trace a rectangle with rounded corners as the current path.
+   * @param x Left edge.
+   * @param y Top edge.
+   * @param w Width.
+   * @param h Height.
+   * @param r Radius of the corners.
+   */
+  protected roundRect(x: number, y: number, w: number, h: number, r: number) {
+    const ctx &#x3D; this.ctx;
+    if (!ctx) return;
+    r &#x3D; Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  /**
+   * Shorten a text with an ellipsis until it fits a width, with the font
+   * currently set on the context.
+   * @param text Text to fit.
+   * @param maxWidth Width to fit it in.
+   * @returns The text, shortened if it had to be.
+   */
+  protected fitText(text: string, maxWidth: number): string {
+    const ctx &#x3D; this.ctx;
+    if (!ctx || ctx.measureText(text).width &lt;&#x3D; maxWidth) return text;
+    let end &#x3D; text.length;
+    while (
+      end &gt; 1 &amp;&amp;
+      ctx.measureText(text.slice(0, end) + &#x27;…&#x27;).width &gt; maxWidth
+    )
+      end--;
+    return text.slice(0, end) + &#x27;…&#x27;;
+  }
+
+  /**
+   * Set the font of the context.
+   * @param size Size in pixels.
+   * @param bold Whether the font is bold.
+   */
+  protected setFont(size: number, bold: boolean &#x3D; false) {
+    if (this.ctx) {
+      this.ctx.font &#x3D; &#x60;${bold ? &#x27;600 &#x27; : &#x27;&#x27;}${size}px ${XR_PANEL_THEME.font}&#x60;;
+    }
+  }
+
+  /** Call the drag handler of a region with the position of the pointer. */
+  private drag(region: XRPanelRegion, phase: XRPanelDragPhase) {
+    const p &#x3D; this.pointer;
+    if (!p) return;
+    region.onDrag?.(
+      clamp01((p.x - region.x) / region.w),
+      clamp01((p.y - region.y) / region.h),
+      phase,
+    );
+    this.invalidate();
+  }
+
+  /** The topmost region under the pointer. */
+  private regionAtPointer(): XRPanelRegion | undefined {
+    const p &#x3D; this.pointer;
+    if (!p) return undefined;
+    for (let i &#x3D; this.regions.length - 1; i &gt;&#x3D; 0; i--) {
+      if (this.contains(this.regions[i], p.x, p.y)) return this.regions[i];
+    }
+    return undefined;
+  }
+
+  /** Whether a point is inside a rectangle. */
+  private contains(rect: XRPanelRect, x: number, y: number): boolean {
+    return (
+      x &gt;&#x3D; rect.x &amp;&amp; x &lt;&#x3D; rect.x + rect.w &amp;&amp; y &gt;&#x3D; rect.y &amp;&amp; y &lt;&#x3D; rect.y + rect.h
+    );
+  }
+
+  /** Convert UV coordinates of the mesh to pixels of the canvas. */
+  private toPixels(u: number, v: number) {
+    return { x: u * this.canvas.width, y: (1 - v) * this.canvas.height };
+  }
+
+  /** Size the mesh to the canvas. */
+  private applyMeshScale() {
+    this.mesh.scale.set(
+      this.width * this.displayScale,
+      this.height * this.displayScale,
+      1,
+    );
+  }
+}
+
+/**
+ * Clamp a number to the range 0 to 1.
+ * @param value The number.
+ * @returns The clamped number.
+ */
+export function clamp01(value: number): number {
+  return Math.min(Math.max(value, 0), 1);
+}
+</code></pre>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'interface';
+            var COMPODOC_CURRENT_PAGE_URL = 'XRPanelRegion.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

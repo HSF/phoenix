@@ -683,15 +683,15 @@ write that happens after an await, which would consume the gesture).</p>
             <tr>
                 <td class="col-md-4">
                         <span class="modifier-icon icon ion-ios-reset"></span>
-                    <code>attachPlayer(player: <a href="../classess/SessionPlayer.html" target="_self">SessionPlayer</a>)</code>
+                    <code>attachPlayer(player: <a href="../classess/SessionPlayer.html" target="_self">SessionPlayer</a>, initialKind: "playing" | "paused")</code>
                 </td>
             </tr>
 
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="316"
-                                    class="link-to-prism">src/managers/session-manager/session-manager.ts:316</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="317"
+                                    class="link-to-prism">src/managers/session-manager/session-manager.ts:317</a></div>
                         </td>
                     </tr>
 
@@ -699,7 +699,7 @@ write that happens after an await, which would consume the gesture).</p>
             <tr>
                 <td class="col-md-4">
                         <div class="io-description"><p>Replace any active player with a new one and wire its tick/complete
-callbacks into the reactive state. Transitions state to &#39;playing&#39;.</p>
+callbacks into the reactive state.</p>
 </div>
 
                             <div class="io-description">
@@ -711,6 +711,7 @@ callbacks into the reactive state. Transitions state to &#39;playing&#39;.</p>
                                             <td>Name</td>
                                                 <td>Type</td>
                                             <td>Optional</td>
+                                                <td>Default value</td>
                                                 <td>Description</td>
                                         </tr>
                                     </thead>
@@ -725,9 +726,30 @@ callbacks into the reactive state. Transitions state to &#39;playing&#39;.</p>
                                                     No
                                             </td>
 
+                                            <td>
+                                            </td>
 
                                             <td>
                                                     <p>The player to attach.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>initialKind</td>
+                                            <td>
+                                                        <code>&quot;playing&quot; | &quot;paused&quot;</code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+                                            <td>
+                                                    <code>&#x27;playing&#x27;</code>
+                                            </td>
+
+                                            <td>
+                                                    <p>Initial state kind (&#39;playing&#39; by default).</p>
 
                                             </td>
                                         </tr>
@@ -1883,8 +1905,8 @@ publish the &#39;pending&#39; state for the UI. Stops any active playback first.
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="331"
-                                    class="link-to-prism">src/managers/session-manager/session-manager.ts:331</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="335"
+                                    class="link-to-prism">src/managers/session-manager/session-manager.ts:335</a></div>
                         </td>
                     </tr>
 
@@ -2190,7 +2212,7 @@ export class SessionManager {
     if (this.recorder?.isRecording) return;
     this.stopPlaybackIfAny();
     this.recorder &#x3D; new SessionRecorder(this.host);
-    this.recorder.start({ source });
+    this.recorder.start({ source, onAutoStop: () &#x3D;&gt; this.stopRecording() });
     this.state.update({ kind: &#x27;recording&#x27;, recorder: this.recorder });
   }
 
@@ -2324,7 +2346,7 @@ export class SessionManager {
   public loadFromJsonText(text: string): SessionV1 {
     try {
       const session &#x3D; decodeSessionFromJson(text);
-      this.attachPlayer(new SessionPlayer(this.host, session));
+      this.attachPlayer(new SessionPlayer(this.host, session), &#x27;paused&#x27;);
       return session;
     } catch (e) {
       this.state.update({ kind: &#x27;error&#x27;, message: errorMessage(e) });
@@ -2414,10 +2436,14 @@ export class SessionManager {
 
   /**
    * Replace any active player with a new one and wire its tick/complete
-   * callbacks into the reactive state. Transitions state to &#x27;playing&#x27;.
+   * callbacks into the reactive state.
    * @param player The player to attach.
+   * @param initialKind Initial state kind (&#x27;playing&#x27; by default).
    */
-  private attachPlayer(player: SessionPlayer): void {
+  private attachPlayer(
+    player: SessionPlayer,
+    initialKind: &#x27;playing&#x27; | &#x27;paused&#x27; &#x3D; &#x27;playing&#x27;,
+  ): void {
     this.stopPlaybackIfAny();
     this.player &#x3D; player;
     this.tickUnsub &#x3D; player.onTick((t) &#x3D;&gt; {
@@ -2428,7 +2454,7 @@ export class SessionManager {
     this.completeUnsub &#x3D; player.onComplete(() &#x3D;&gt; {
       this.state.update({ kind: &#x27;finished&#x27;, player });
     });
-    this.state.update({ kind: &#x27;playing&#x27;, player, currentTime: 0 });
+    this.state.update({ kind: initialKind, player, currentTime: 0 });
   }
 
   /** Stop and detach the active player and its callbacks, if any. */
