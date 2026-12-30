@@ -61,8 +61,8 @@ export const loadFile = (
     }
     const reader = new FileReader();
     reader.onload = (e) => {
-      if (e.target && e.target.result) {
-        onFileRead?.(e.target.result.toString());
+      if (typeof e.target?.result === 'string') {
+        onFileRead?.(e.target.result);
       }
       cleanup();
     };
