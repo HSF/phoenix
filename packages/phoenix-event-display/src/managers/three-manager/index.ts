@@ -50,6 +50,8 @@ import { XRUIDomPointer } from './xr/ui/xr-ui-dom-pointer';
 import { PrettySymbols } from '../../helpers/pretty-symbols';
 import type { GeometryUIParameters } from '../../lib/types/geometry-ui-parameters';
 
+/** Time the detector and the event take to turn around once in XR, in seconds. */
+const XR_ROTATION_PERIOD = 40;
 /** Owner of the highlight of the object selected in XR. */
 const XR_HIGHLIGHT = 'xr';
 
@@ -100,6 +102,10 @@ export class ThreeManager {
   private xrGroundBox = new Box3();
   /** Time the detector was last checked for changes. */
   private xrGroundChecked = 0;
+  /** Whether the detector and the event are turning in XR. */
+  private xrRotating = false;
+  /** Time the detector and the event were last turned in XR. */
+  private xrRotatedAt = 0;
   /** Time of the last frame rendered in XR. */
   private xrLastFrameTime: number = 0;
   /** Coloring manager for three.js functions related to coloring of objects. */
@@ -394,6 +400,7 @@ export class ThreeManager {
     const delta = Math.min((now - this.xrLastFrameTime) / 1000, 0.1);
     this.xrLastFrameTime = now;
     xrManager.update(delta, now);
+    this.updateXRRotation(now);
     this.updateXRGround(now);
     this.rendererManager
       .getMainRenderer()
@@ -1957,6 +1964,7 @@ export class ThreeManager {
     this.sceneManager.getScene().remove(xrManager.getCameraGroup());
     if (this.activeXRManager === xrManager) this.activeXRManager = undefined;
     this.clearXRSelection();
+    this.stopXRRotation();
     const mainRenderer = this.rendererManager.getMainRenderer();
     mainRenderer.xr.setAnimationLoop(null);
     mainRenderer.xr.enabled = false;
@@ -2056,6 +2064,72 @@ export class ThreeManager {
   }
 
   /**
+   * Show the detector and the event from all sides, turning slowly. In a
+   * session the camera is the head of the user and cannot be moved around
+   * them, as the automatic rotation of the normal view does. So there the
+   * detector and the event themselves turn, about the vertical axis, and
+   * stopping puts them back as they were. Outside of a session, in the preview
+   * of the XR user interface, it is the automatic rotation of the normal view.
+   * @param rotating Whether they turn. The opposite of now if not given.
+   */
+  public setXRRotating(rotating: boolean = !this.isXRRotating()) {
+    if (!this.isXRActive()) {
+      this.autoRotate(rotating);
+      return;
+    }
+    if (rotating === this.xrRotating) return;
+    this.xrRotating = rotating;
+    this.xrRotatedAt = performance.now();
+    if (!rotating) this.stopXRRotation();
+  }
+
+  /**
+   * Stop turning the detector and the event, and put them back as they were.
+   */
+  private stopXRRotation() {
+    this.xrRotating = false;
+    this.getXRRotatedGroups().forEach((group) => (group.rotation.y = 0));
+  }
+
+  /**
+   * Whether the detector and the event are turning in XR.
+   * @returns Whether they are turning.
+   */
+  public isXRRotating(): boolean {
+    return this.isXRActive()
+      ? this.xrRotating
+      : !!this.controlsManager.getMainControls()?.autoRotate;
+  }
+
+  /**
+   * The groups which turn in XR: the same ones which are scaled there.
+   * @returns The groups which exist.
+   */
+  private getXRRotatedGroups(): Object3D[] {
+    const scene = this.sceneManager.getScene();
+    return [
+      SceneManager.EVENT_DATA_ID,
+      SceneManager.GEOMETRIES_ID,
+      SceneManager.LABELS_ID,
+    ]
+      .map((name) => scene.getObjectByName(name))
+      .filter((group): group is Object3D => !!group);
+  }
+
+  /**
+   * Turn the detector and the event a little further.
+   * @param time Current time in milliseconds.
+   */
+  private updateXRRotation(time: number) {
+    if (!this.xrRotating) return;
+    // Capped, so a pause does not become a leap
+    const delta = Math.min(Math.max(time - this.xrRotatedAt, 0) / 1000, 0.1);
+    this.xrRotatedAt = time;
+    const angle = (delta / XR_ROTATION_PERIOD) * 2 * Math.PI;
+    this.getXRRotatedGroups().forEach((group) => (group.rotation.y += angle));
+  }
+
+  /**
    * Bring the panels of the XR user interface back in front of the user.
    */
   public recenterXRUI() {
@@ -2075,8 +2149,14 @@ export class ThreeManager {
       this.sceneManager.getEventData(),
     ]) {
       if (!group) continue;
+      // As it stands when it is not turning, so the buttons on the ground
+      // stay where they are while it turns
+      const turned = group.rotation.y;
+      group.rotation.y = 0;
       group.updateWorldMatrix(true, true);
       box.setFromObject(group);
+      group.rotation.y = turned;
+      group.updateWorldMatrix(true, true);
       if (!box.isEmpty()) break;
     }
     return box;
@@ -2125,6 +2205,7 @@ export class ThreeManager {
       (camera as PerspectiveCamera | OrthographicCamera).near * 10,
     );
     this.xrUIManager.update(time);
+    this.updateXRRotation(time);
     this.updateXRGround(time);
   }
 

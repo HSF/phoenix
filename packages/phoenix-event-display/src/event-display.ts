@@ -471,6 +471,14 @@ export class EventDisplay {
         showInKiosk: true,
       },
       {
+        // Turn the detector and the event around, to see all sides of them
+        id: 'rotate',
+        label: 'Rotate',
+        onClick: () => three.setXRRotating(),
+        isActive: () => three.isXRRotating(),
+        showInKiosk: true,
+      },
+      {
         id: 'scale',
         label: () => `Size:\n${three.getXRScaleName() ?? ''}`,
         onClick: () => three.nextXRScale(),

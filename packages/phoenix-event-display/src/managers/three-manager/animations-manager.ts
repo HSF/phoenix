@@ -466,10 +466,14 @@ export class AnimationsManager {
 
     const particles = [particle1, particle2];
 
-    // The event data is scaled down in XR, and the particles have to be too
+    // The event data is scaled down in XR and can be turned there, and the
+    // particles have to be too
     const holder = new Group();
     const eventData = this.scene.getObjectByName(SceneManager.EVENT_DATA_ID);
-    if (eventData) holder.scale.copy(eventData.scale);
+    if (eventData) {
+      holder.scale.copy(eventData.scale);
+      holder.quaternion.copy(eventData.quaternion);
+    }
     holder.add(...particles);
     this.scene.add(holder);
 
