@@ -42,6 +42,14 @@
         <span *ngIf="showingCollection" class="ms-2 row-count">
           Showing {{ visibleRowCount }} of {{ totalRowCount }}
         </span>
+        <button
+          *ngIf="showingCollection?.length > 0"
+          type="button"
+          class="btn btn-sm btn-outline-secondary ms-2"
+          (click)="exportCSV()"
+        >
+          Export CSV
+        </button>
       </div>
     </div>
 
