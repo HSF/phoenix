@@ -40,7 +40,6 @@ describe('AboutComponent', () => {
 
   it('should render links for users, developers, talks, and contact', () => {
     const html = fixture.nativeElement.innerHTML;
-    expect(html).toContain('https://www.youtube.com/watch?v=ETtkZ-mnzgQ');
     expect(html).toContain(
       'https://github.com/HSF/phoenix/blob/main/guides/users.md',
     );
@@ -50,7 +49,9 @@ describe('AboutComponent', () => {
     expect(html).toContain(
       'https://hepsoftwarefoundation.org/phoenix/api-docs/',
     );
-    expect(html).toContain('epjconf_chep2021_01007.pdf');
+    expect(html).toContain(
+      'https://github.com/HSF/phoenix#presentations-and-publications',
+    );
     expect(html).toContain(
       'https://github.com/HSF/phoenix/blob/main/CONTRIBUTING.md',
     );
