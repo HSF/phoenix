@@ -13,6 +13,7 @@ export class GeometryBrowserOverlayComponent implements OnInit, OnDestroy {
   @Input() browseDetectorParts: boolean;
   selectedCollection: string;
   showingCollection: any;
+  searchQuery = '';
   activeObject: ActiveVariable<string>;
   children: Object3D<Object3DEventMap>[];
   private unsubscribe: () => void;
@@ -39,12 +40,32 @@ export class GeometryBrowserOverlayComponent implements OnInit, OnDestroy {
 
   changeCollection(selectedCollection: string) {
     this.selectedCollection = selectedCollection;
+    this.searchQuery = '';
     for (const child of this.children) {
       if (child.name === this.selectedCollection) {
         this.showingCollection = child.children;
         break;
       }
     }
+  }
+
+  get filteredCollection(): {
+    object: Object3D<Object3DEventMap>;
+    index: number;
+  }[] {
+    if (!this.showingCollection) {
+      return [];
+    }
+    const entries = (
+      this.showingCollection as Object3D<Object3DEventMap>[]
+    ).map((object, index) => ({ object, index }));
+    const query = this.searchQuery.trim().toLowerCase();
+    if (!query) {
+      return entries;
+    }
+    return entries.filter(({ object }) =>
+      (object.name ?? '').toLowerCase().includes(query),
+    );
   }
 
   lookAtObject(uuid: string) {

@@ -26,6 +26,13 @@
             </option>
           </select>
         </div>
+        <input
+          *ngIf="showingCollection"
+          type="text"
+          class="geometry-search"
+          placeholder="Filter by name..."
+          [(ngModel)]="searchQuery"
+        />
       </div>
     </div>
 
@@ -38,28 +45,30 @@
         <thead>
           <tr>
             <th>No.</th>
+            <th>Name</th>
             <th>Selection</th>
           </tr>
         </thead>
         <tbody>
           <tr
-            *ngFor="let object of showingCollection; index as i"
-            [attr.id]="object.uuid"
+            *ngFor="let entry of filteredCollection"
+            [attr.id]="entry.object.uuid"
             [ngClass]="{
               'active-object':
-                activeObject && activeObject.value === object.uuid,
+                activeObject && activeObject.value === entry.object.uuid,
             }"
           >
-            <td>#{{ i }}</td>
+            <td>#{{ entry.index }}</td>
+            <td>{{ entry.object.name || '-' }}</td>
             <td>
               <div
-                *ngIf="object.uuid"
+                *ngIf="entry.object.uuid"
                 class="row justify-content-center icon-wrapper"
               >
                 <button
                   class="object-select btn-blank"
                   matTooltip="Move camera to object"
-                  (click)="lookAtObject(object.uuid)"
+                  (click)="lookAtObject(entry.object.uuid)"
                 >
                   <svg>
                     <use href="assets/icons/views.svg#views"></use>
@@ -68,7 +77,7 @@
                 <button
                   class="object-select btn-blank"
                   matTooltip="Highlight object"
-                  (click)="highlightObject(object.uuid)"
+                  (click)="highlightObject(entry.object.uuid)"
                 >
                   <svg>
                     <use href="assets/icons/cursor.svg#cursor"></use>
