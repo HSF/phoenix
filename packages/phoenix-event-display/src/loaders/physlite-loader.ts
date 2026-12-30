@@ -12,8 +12,10 @@ import { PhoenixEventData, PhoenixEventsData } from '../lib/types/event-data';
 interface PHYSLITECollectionDef {
   /** Branch prefix in the ROOT file (e.g. 'AnalysisElectronsAuxDyn'). */
   prefix: string;
-  /** Branch suffixes to read (e.g. ['pt', 'eta', 'phi', 'm']). */
+  /** Required branch suffixes (e.g. ['pt', 'eta', 'phi', 'm']). */
   fields: string[];
+  /** Additional branch suffixes to read when present. */
+  optionalFields?: string[];
   /** Phoenix object type this maps to. */
   phoenixType: string;
   /** Name for the Phoenix collection. */
@@ -28,12 +30,14 @@ const DEFAULT_COLLECTIONS: PHYSLITECollectionDef[] = [
   {
     prefix: 'AnalysisElectronsAuxDyn',
     fields: ['pt', 'eta', 'phi', 'm'],
+    optionalFields: ['charge'],
     phoenixType: 'Electrons',
     collectionName: 'AnalysisElectrons',
   },
   {
     prefix: 'AnalysisMuonsAuxDyn',
     fields: ['pt', 'eta', 'phi'],
+    optionalFields: ['charge'],
     phoenixType: 'Muons',
     collectionName: 'AnalysisMuons',
   },
@@ -168,31 +172,22 @@ export class PHYSLITELoader extends PhoenixLoader {
     const selector = new TSelector();
 
     for (const def of this.collectionDefs) {
-      // Check that at least the first required field branch exists
-      const firstBranch = `${def.prefix}.${def.fields[0]}`;
-      if (!topLevelNames.has(firstBranch)) {
+      if (
+        !def.fields.every((field) =>
+          topLevelNames.has(`${def.prefix}.${field}`),
+        )
+      ) {
         continue;
       }
 
       const keys: { [field: string]: string } = {};
-      let allFound = true;
-
-      for (const field of def.fields) {
+      for (const field of [...def.fields, ...(def.optionalFields ?? [])]) {
         const branchName = `${def.prefix}.${field}`;
-        if (!topLevelNames.has(branchName)) {
-          allFound = false;
-          break;
-        }
+        if (!topLevelNames.has(branchName)) continue;
+
         const key = `${def.prefix}__${field}`;
         keys[field] = key;
-      }
-
-      if (!allFound) continue;
-
-      // All branches verified — add them to the selector
-      for (const field of def.fields) {
-        const branchName = `${def.prefix}.${field}`;
-        selector.addBranch(branchName, keys[field]);
+        selector.addBranch(branchName, key);
       }
 
       activeDefs.push({ def, selectorKeys: keys });
@@ -268,7 +263,7 @@ export class PHYSLITELoader extends PhoenixLoader {
     switch (def.phoenixType) {
       case 'Electrons':
       case 'Muons':
-        return this.convertParticles(keys, tgt, -1);
+        return this.convertParticles(keys, tgt, true);
       case 'Photons':
       case 'Jets':
         return this.convertParticles(keys, tgt);
@@ -292,12 +287,13 @@ export class PHYSLITELoader extends PhoenixLoader {
   private convertParticles(
     keys: { [field: string]: string },
     tgt: any,
-    pdgId?: number,
+    charged = false,
   ): any[] {
     const ptArr = keys['pt'] ? this.toArray(tgt[keys['pt']]) : null;
     const etaArr = keys['eta'] ? this.toArray(tgt[keys['eta']]) : null;
     const phiArr = keys['phi'] ? this.toArray(tgt[keys['phi']]) : null;
     const mArr = keys['m'] ? this.toArray(tgt[keys['m']]) : null;
+    const chargeArr = keys['charge'] ? this.toArray(tgt[keys['charge']]) : null;
 
     if (!etaArr || !phiArr) return [];
 
@@ -321,10 +317,9 @@ export class PHYSLITELoader extends PhoenixLoader {
         energy,
       };
 
-      // For specific charged particles (like electrons/muons), a pdgId can be assigned
-      // Default to negative charge convention for track curvature.
-      if (pdgId !== undefined) {
-        obj.pdgId = pdgId;
+      // The compound track renderer uses the sign of pdgId as the charge.
+      if (charged) {
+        obj.pdgId = (chargeArr?.[i] ?? 0) > 0 ? 1 : -1;
       }
 
       particles[i] = obj;
