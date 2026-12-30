@@ -11,6 +11,7 @@ import { ThreeManager } from '../three-manager/index';
 import { SceneManager } from '../three-manager/scene-manager';
 import { Cut } from '../../lib/models/cut.model';
 import type { PhoenixUI } from './phoenix-ui';
+import { findCollection } from '../../helpers/event-data-collection';
 
 /**
  * A wrapper class for dat.GUI menu to perform UI related operations.
@@ -384,9 +385,10 @@ export class DatGUIMenuUI implements PhoenixUI<GUI> {
       .name('Show')
       .listen();
     showMenu.onChange((value) => {
-      const collectionObject = this.sceneManager
-        .getObjectByName(SceneManager.EVENT_DATA_ID)
-        ?.getObjectByName(collectionName);
+      const collectionObject = findCollection(
+        this.sceneManager.getObjectByName(SceneManager.EVENT_DATA_ID),
+        collectionName,
+      );
       if (collectionObject)
         this.sceneManager.objectVisibility(collectionObject, value);
       this.onStateChange?.();

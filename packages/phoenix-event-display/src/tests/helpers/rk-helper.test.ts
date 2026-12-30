@@ -165,6 +165,86 @@ describe('RKHelper', () => {
     }
   });
 
+  // The menu lets the radius go up to 5000 mm
+  it.each([
+    [1500, 0],
+    [1500, 2],
+    [5000, 0],
+    [5000, 1],
+  ])('should extend a high-pT track to %d mm at eta %d', (radius, eta) => {
+    const theta = 2 * Math.atan(Math.exp(-eta));
+    const dparams = [0, 0, 0.3, theta, Math.sin(theta) / 50000];
+    const pos = RKHelper.extrapolateTrackPositions({ dparams });
+
+    const out = RKHelper.extrapolateFromLastPosition({ pos, dparams }, radius);
+    const end = out[out.length - 1];
+    expect(Math.hypot(end[0], end[1])).toBeCloseTo(radius);
+  });
+
+  it('should extend a track that first crosses the beam line', () => {
+    const track = {
+      dparams: [0, 0, 0, Math.PI / 2, 0],
+      pos: [
+        [-3000, 0, 0],
+        [-2500, 0, 0],
+      ],
+    };
+
+    const out = RKHelper.extrapolateFromLastPosition(track, 4000);
+    expect(out[out.length - 1][0]).toBeCloseTo(4000);
+  });
+
+  it('should end a track that curls back before the radius where it turns', () => {
+    // 500 MeV in 2 T: a circle with a radius of about 833 mm
+    const dparams = [0, 0, 0, Math.PI / 2, 1 / 500];
+    const track = { dparams, pos: [[0, 0, 0]] };
+
+    const out = RKHelper.extrapolateFromLastPosition(track, 5000);
+    const radii = out.map((pos) => Math.hypot(pos[0], pos[1]));
+    expect(Math.max(...radii)).toBeCloseTo(1666.65, 0);
+    expect(radii[radii.length - 1]).toBeGreaterThan(1600);
+  });
+
+  // At eta 2.5 a track reaches a radius of 1500 mm only at |z| = 9 m
+  it.each([2.5, -2.5])(
+    'should end a forward track at eta %d on the z limit',
+    (eta) => {
+      const theta = 2 * Math.atan(Math.exp(-eta));
+      const dparams = [0, 0, 0.3, theta, Math.sin(theta) / 50000];
+      const pos = RKHelper.extrapolateTrackPositions({ dparams });
+
+      const out = RKHelper.extrapolateFromLastPosition({ pos, dparams }, 1500);
+      const end = out[out.length - 1];
+      expect(end[2]).toBeCloseTo(Math.sign(eta) * 7000);
+      expect(Math.hypot(end[0], end[1])).toBeLessThan(1500);
+    },
+  );
+
+  it('should end a track along the beam line on the z limit', () => {
+    const track = { dparams: [0, 0, 0, 0, 0], pos: [[0, 0, 0]] };
+
+    const out = RKHelper.extrapolateFromLastPosition(track, 1500);
+    expect(out[out.length - 1][2]).toBeCloseTo(7000);
+
+    // a track that already reaches the z limit is not extended
+    track.pos = [[0, 0, 8000]];
+    expect(RKHelper.extrapolateFromLastPosition(track, 1500)).toEqual([]);
+  });
+
+  it('should extend a track whose last hit is repeated', () => {
+    const track = {
+      dparams: [0, 0, 0, Math.PI / 2, 0],
+      pos: [
+        [0, 0, 0],
+        [500, 0, 0],
+        [500, 0, 0],
+      ],
+    };
+
+    const out = RKHelper.extrapolateFromLastPosition(track, 1500);
+    expect(out[out.length - 1][0]).toBeCloseTo(1500);
+  });
+
   it('should extend a straight track that has a single hit', () => {
     const track = {
       dparams: [0, 0, 0, Math.PI / 2, 0],

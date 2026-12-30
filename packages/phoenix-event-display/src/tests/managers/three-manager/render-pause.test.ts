@@ -18,6 +18,7 @@ describe('ThreeManager: render pause is reference counted', () => {
       getMainRenderer: () => ({
         setAnimationLoop: (fn: any) => loops.push(fn),
       }),
+      cleanup: () => undefined,
     };
     tm.animationLoop = () => undefined;
     tm.renderPauseCount = 0;
@@ -36,6 +37,14 @@ describe('ThreeManager: render pause is reference counted', () => {
     tm.resumeRendering(); // B finishes: now it is safe to resume
     expect(loops.length).toBe(2);
     expect(typeof loops[1]).toBe('function');
+  });
+
+  it('a late resume does not draw a view which was left', () => {
+    const { tm, loops } = makeManager();
+    tm.pauseRendering();
+    tm.cleanup();
+    tm.resumeRendering();
+    expect(loops.every((loop) => loop === null)).toBe(true);
   });
 
   it('an extra resume never leaves the counter negative', () => {

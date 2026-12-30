@@ -15,6 +15,7 @@ jest.mock('three', () => {
       setAnimationLoop: jest.fn(),
       render: jest.fn(),
       dispose: jest.fn(),
+      renderLists: { dispose: jest.fn() },
       domElement: document.createElement('canvas'),
       localClippingEnabled: false,
     })),
@@ -121,7 +122,9 @@ describe('RendererManager', () => {
       rendererManager.cleanup();
 
       // Main renderer is NOT disposed (reused by init()), but its DOM element is removed
+      // and it forgets the objects it has drawn
       expect(mainRenderer.dispose).not.toHaveBeenCalled();
+      expect(mainRenderer.renderLists.dispose).toHaveBeenCalled();
       expect(mainRemoveSpy).toHaveBeenCalled();
 
       // Secondary renderers ARE disposed and removed from DOM

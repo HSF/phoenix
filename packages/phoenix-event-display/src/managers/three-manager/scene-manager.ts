@@ -32,6 +32,7 @@ import { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 import { Cut } from '../../lib/models/cut.model';
 import { CoordinateHelper } from '../../helpers/coordinate-helper';
 import { RKHelper } from '../../helpers/rk-helper';
+import { findCollection } from '../../helpers/event-data-collection';
 import HelvetikerFont from './fonts/helvetiker_regular.typeface.json';
 
 /** Visibility of an object: its `visible` flag and its layers. */
@@ -425,7 +426,7 @@ export class SceneManager {
       return;
     }
 
-    const collection = eventData.getObjectByName(collectionName);
+    const collection = findCollection(eventData, collectionName);
     if (collection) {
       for (const child of Object.values(collection.children)) {
         // InstancedMesh: filter by scaling hidden instances to zero
@@ -469,7 +470,10 @@ export class SceneManager {
     if (!parent) {
       return;
     }
-    const collection = parent.getObjectByName(name);
+    const collection =
+      parentName === SceneManager.EVENT_DATA_ID
+        ? findCollection(parent, name)
+        : parent.getObjectByName(name);
     if (collection) {
       for (const child of Object.values(collection.children)) {
         child.visible = visible;
@@ -515,7 +519,7 @@ export class SceneManager {
   ) {
     const eventData = this.getEventData();
     if (!eventData) return;
-    const collection = eventData.getObjectByName(collectionName) as Group;
+    const collection = findCollection(eventData, collectionName) as Group;
     if (!collection) return;
 
     for (const child of Object.values(collection.children)) {
@@ -586,7 +590,7 @@ export class SceneManager {
     if (!Number.isFinite(scale) || scale <= 0) {
       return;
     }
-    const collection = this.getEventData()?.getObjectByName(collectionName);
+    const collection = findCollection(this.getEventData(), collectionName);
     if (!collection) return;
 
     for (const trackGroup of collection.children) {
@@ -667,6 +671,16 @@ export class SceneManager {
       this.scene.remove(eventData);
     }
     this.getEventData();
+  }
+
+  /**
+   * Dispose everything in the scene, including the geometries of the detector.
+   * The renderer is reused for the next view and would keep them otherwise.
+   */
+  public cleanup() {
+    this.clearEventData();
+    this.disposeObject3D(this.scene);
+    this.scene.clear();
   }
 
   /**

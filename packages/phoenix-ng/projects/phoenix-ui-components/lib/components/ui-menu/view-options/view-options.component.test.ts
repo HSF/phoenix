@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PresetView } from 'phoenix-event-display';
+import { ActiveVariable, PresetView } from 'phoenix-event-display';
 import { ViewOptionsComponent } from './view-options.component';
 import {
   EventDisplayService,
@@ -9,8 +9,6 @@ import {
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
 import { Vector3 } from 'three';
-import { of } from 'rxjs/internal/observable/of';
-import { Subscription } from 'rxjs';
 
 describe('ViewOptionsComponent', () => {
   let component: ViewOptionsComponent;
@@ -29,7 +27,7 @@ describe('ViewOptionsComponent', () => {
     showLabels: jest.fn().mockReturnThis(),
     show3DMousePoints: jest.fn().mockReturnThis(),
     show3DDistance: jest.fn().mockReturnThis(),
-    originChanged: of(origin),
+    originChanged: new ActiveVariable<Vector3>(),
   };
 
   const mockMatDialog = {
@@ -62,13 +60,10 @@ describe('ViewOptionsComponent', () => {
   });
 
   it('should initially get preset views and set up the subscription', () => {
-    component.ngOnInit();
-
     expect(mockEventDisplay.getUIManager().getPresetViews).toHaveBeenCalled();
 
-    mockEventDisplay.getThreeManager().originChanged.subscribe((intersect) => {
-      expect(component.origin).toBe(intersect);
-    });
+    mockEventDisplay.originChanged.update(origin);
+    expect(component.origin).toBe(origin);
   });
 
   it('should open cartesian grid config dialog box', () => {
@@ -190,12 +185,9 @@ describe('ViewOptionsComponent', () => {
     expect(() => uninitialized.ngOnDestroy()).not.toThrow();
   });
 
-  it('should unsubscribe the existing subscriptions', () => {
-    component.sub = new Subscription();
-    const spy = jest.spyOn(component.sub, 'unsubscribe');
-
-    component.ngOnDestroy();
-
-    expect(spy).toHaveBeenCalledTimes(1);
+  it('ignores origin changes after destruction', () => {
+    fixture.destroy();
+    mockEventDisplay.originChanged.update(origin);
+    expect(component.origin).toEqual(new Vector3());
   });
 });

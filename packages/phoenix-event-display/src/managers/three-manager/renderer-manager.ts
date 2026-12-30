@@ -291,6 +291,8 @@ export class RendererManager {
       if (renderer === this.mainRenderer) {
         // Remove from DOM but keep the renderer alive for reuse in init()
         renderer.domElement.remove();
+        // The lists of what was drawn last hold on to the objects
+        renderer.renderLists.dispose();
       } else {
         renderer.domElement.remove();
         renderer.dispose();
