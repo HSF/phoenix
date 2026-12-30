@@ -529,6 +529,19 @@ describe('URLOptionsManager', () => {
       },
     );
 
+    it.each(['events.zip?v=2&run=1', 'events.phnxzip#run'])(
+      'infers the archive type without changing the URL for %s',
+      (fileName) => {
+        const url = `https://example.com/${fileName}`;
+        const manager = setUpManager(`?file=${encodeURIComponent(url)}`);
+
+        manager.applyEventOptions('default.json', 'json');
+
+        expect(manager.handleZipFileEvents).toHaveBeenCalledWith(url);
+        expect(manager.handleJSONEvent).not.toHaveBeenCalled();
+      },
+    );
+
     it('should still use the default event for a non-zip file without a type', () => {
       const manager = setUpManager('?file=https://example.com/events.json');
 
