@@ -25,7 +25,13 @@ describe('parseColor', () => {
     ['#f00', 'ff0000'],
     ['  #0adb2d  ', '0adb2d'],
     ['red', 'ff0000'],
+    ['RED', 'ff0000'],
     ['rgb(255, 0, 0)', 'ff0000'],
+    ['RGB(255,0,0)', 'ff0000'],
+    ['rgb(100%, 0%, 0%)', 'ff0000'],
+    ['RGBA(255, 0, 0, 1)', 'ff0000'],
+    ['HSL(0, 100%, 50%)', 'ff0000'],
+    ['HSLA(0, 100%, 50%, 1)', 'ff0000'],
     [0xff0000, 'ff0000'],
     [0, '000000'],
   ])('should parse %p as #%s', (value, expected) => {
@@ -49,6 +55,14 @@ describe('parseColor', () => {
     ['#12345'],
     // Hexadecimal of a length which is not a valid color.
     ['12'],
+    ['rgb(bad)'],
+    ['hsl(bad)'],
+    ['rgb(255, 0)'],
+    ['rgb(255, 0%, 0%)'],
+    ['rgb(255, 0, 0) extra'],
+    ['constructor'],
+    ['toString'],
+    ['__proto__'],
     [NaN],
     [{}],
   ])(
