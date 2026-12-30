@@ -56,9 +56,9 @@ export class GeometryBrowserOverlayComponent implements OnInit, OnDestroy {
     if (!this.showingCollection) {
       return [];
     }
-    const entries = (this.showingCollection as Object3D<Object3DEventMap>[]).map(
-      (object, index) => ({ object, index }),
-    );
+    const entries = (
+      this.showingCollection as Object3D<Object3DEventMap>[]
+    ).map((object, index) => ({ object, index }));
     const query = this.searchQuery.trim().toLowerCase();
     if (!query) {
       return entries;
