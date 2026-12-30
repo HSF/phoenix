@@ -6,9 +6,11 @@ import {
   BoxGeometry,
   Camera,
   Mesh,
+  MeshBasicMaterial,
   Object3D,
   PerspectiveCamera,
   Scene,
+  SphereGeometry,
   Vector3,
 } from 'three';
 import {
@@ -199,6 +201,40 @@ describe('AnimationsManager', () => {
       };
       animationsManager.animatePreset(animationPreset, () => {});
       expect(animationsManager.getCameraTween).toHaveBeenCalled();
+    });
+
+    it('should dispose temporary SphereGeometry in animateEventWithClipping', () => {
+      const disposeSpy = jest.spyOn(SphereGeometry.prototype, 'dispose');
+      const tweenGroup = new TweenGroup();
+      const manager = new AnimationsManager(
+        scene,
+        camera,
+        {
+          getMainRenderer: () => ({ localClippingEnabled: false }),
+          setLocalClippingEnabled: jest.fn(),
+        } as unknown as RendererManager,
+        tweenGroup,
+      );
+
+      manager.animateEventWithClipping(500);
+      expect(disposeSpy).toHaveBeenCalled();
+      disposeSpy.mockRestore();
+    });
+
+    it('should dispose particle geometry and material after collideParticles completes', () => {
+      const geomDisposeSpy = jest.spyOn(SphereGeometry.prototype, 'dispose');
+      const matDisposeSpy = jest.spyOn(MeshBasicMaterial.prototype, 'dispose');
+      const onEnd = jest.fn();
+      const tweenGroup = (animationsManager as any).tweenGroup as TweenGroup;
+
+      animationsManager.collideParticles(100, 10, 5000, undefined, onEnd);
+      tweenGroup.update(performance.now() + 10000);
+
+      expect(onEnd).toHaveBeenCalled();
+      expect(geomDisposeSpy).toHaveBeenCalled();
+      expect(matDisposeSpy).toHaveBeenCalled();
+      geomDisposeSpy.mockRestore();
+      matDisposeSpy.mockRestore();
     });
   });
 

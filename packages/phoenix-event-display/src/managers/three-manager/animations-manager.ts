@@ -396,6 +396,7 @@ export class AnimationsManager {
       vertex.fromBufferAttribute(position as BufferAttribute, i);
       animationClipPlanes.push(new Plane(vertex.clone(), 0));
     }
+    sphere.dispose();
 
     // Save the previous clipping setting of the renderer
     const prevLocalClipping =
@@ -513,6 +514,8 @@ export class AnimationsManager {
 
     particleTweens[0].onComplete(() => {
       this.scene.remove(holder);
+      particleGeometry.dispose();
+      particleMaterial.dispose();
       onEnd?.();
     });
   }
