@@ -422,6 +422,78 @@ describe('JiveXMLLoader', () => {
     });
   });
 
+  describe('XML parse errors', () => {
+    const tracks = `<Track count="2" storeGateKey="SomeTracks">
+        <chi2>1.0 1.0</chi2>
+        <numDoF>3 3</numDoF>
+        <pt>10.0 20.0</pt>
+        <d0>0.1 0.1</d0>
+        <z0>1.0 1.0</z0>
+        <phi0>0.5 0.5</phi0>
+        <cotTheta>1.0 -1.0</cotTheta>
+      </Track>`;
+    const event = (content: string) =>
+      `<Event eventNumber="1" runNumber="2" lumiBlock="3" dateTime="2026-01-01">${content}</Event>`;
+    // The file is cut off in the middle of the jet collection
+    const truncated = event(tracks).replace(
+      '</Event>',
+      '<Jet count="1" storeGateKey="Jets"><et>',
+    );
+
+    const getEventData = (xml: string) => {
+      const loader = new JiveXMLLoader();
+      loader.process(xml);
+      return loader.getEventData();
+    };
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should return undefined for a truncated file', () => {
+      expect(getEventData(truncated)).toBeUndefined();
+    });
+
+    it('should return undefined when the parser keeps the part read before the error', () => {
+      // Chrome keeps the elements read before the error and adds a parsererror
+      // element from the XHTML namespace to the root element.
+      const partial = new DOMParser().parseFromString(
+        event(tracks),
+        'text/xml',
+      );
+      const parserError = partial.createElementNS(
+        'http://www.w3.org/1999/xhtml',
+        'parsererror',
+      );
+      parserError.textContent = 'Premature end of data in tag et';
+      partial.documentElement.prepend(parserError);
+      const parse = jest
+        .spyOn(DOMParser.prototype, 'parseFromString')
+        .mockReturnValue(partial);
+
+      expect(getEventData(truncated)).toBeUndefined();
+      expect(parse).toHaveBeenCalledWith(truncated, 'text/xml');
+    });
+
+    it('should still load a complete file', () => {
+      const eventData = getEventData(event(tracks));
+
+      expect(eventData.eventNumber).toBe('1');
+      expect(eventData.Tracks.SomeTracks).toHaveLength(2);
+    });
+
+    it('should load an event without tracks', () => {
+      const eventData = getEventData(
+        event(
+          tracks.replace('count="2"', 'count="0"').replace(/>[^<]+</g, '><'),
+        ),
+      );
+
+      expect(eventData.eventNumber).toBe('1');
+      expect(eventData.Tracks.SomeTracks).toEqual([]);
+    });
+  });
+
   describe('getFCALCaloCells', () => {
     it('should convert cell energy to MeV, skip negative cells, and emit a 4-element plane [nx, ny, nz, d]', () => {
       const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">

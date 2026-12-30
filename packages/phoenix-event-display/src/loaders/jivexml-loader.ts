@@ -41,6 +41,14 @@ export class JiveXMLLoader extends PhoenixLoader {
     const parser = new DOMParser();
     const xmlDoc = parser.parseFromString(this.data, 'text/xml');
 
+    // XML that is not well-formed, such as a truncated file, gets a parsererror
+    // element. Firefox replaces the whole document with it, but Chrome keeps
+    // what was read before the error, so a cut-off event would load with
+    // collections missing.
+    if (xmlDoc.getElementsByTagName('parsererror').length > 0) {
+      return undefined;
+    }
+
     // Handle multiple events later (if JiveXML even supports this?)
     const firstEvent = xmlDoc.getElementsByTagName('Event')[0];
     if (!firstEvent) {
