@@ -63,6 +63,13 @@ export const loadEventsFromZip = async (
     .forEach((fileName) => {
       try {
         const events = JSON.parse(filesWithData[fileName]);
+        if (!events || typeof events !== 'object' || Array.isArray(events)) {
+          infoLogger?.add(
+            `Skipped ${fileName}: expected an event map.`,
+            'Warning',
+          );
+          return;
+        }
         for (const [name, event] of Object.entries(events)) {
           addEvent(name, event, fileName);
         }
