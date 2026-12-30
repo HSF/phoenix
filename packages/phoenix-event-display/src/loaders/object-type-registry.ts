@@ -200,7 +200,7 @@ export function getDefaultObjectTypeConfigs(): ObjectTypeConfig[] {
       cuts: [],
       extendUI: (typeFolder, typeFolderPM, scaleChildObjects) => {
         const scaleMET = (value: number) => {
-          scaleChildObjects('MissingEnergy', value);
+          scaleChildObjects('MissingEnergy', value / 100);
         };
         if (typeFolder) {
           const sizeMenu = typeFolder
