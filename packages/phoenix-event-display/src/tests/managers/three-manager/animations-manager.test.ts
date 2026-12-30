@@ -201,4 +201,43 @@ describe('AnimationsManager', () => {
       expect(animationsManager.getCameraTween).toHaveBeenCalled();
     });
   });
+
+  it('should restore the event when animations overlap', () => {
+    const tweenGroup = new TweenGroup();
+    const manager = new AnimationsManager(
+      scene,
+      camera,
+      rendererManager,
+      tweenGroup,
+    );
+    const eventData = new Object3D();
+    eventData.name = SceneManager.EVENT_DATA_ID;
+    const jet = new Mesh(new BoxGeometry());
+    jet.name = 'Jet';
+    const cluster = new Mesh(new BoxGeometry());
+    cluster.position.set(2900, 0, 0);
+    eventData.add(jet, cluster);
+    scene.add(eventData);
+
+    const onStart = jest.fn();
+    const onEnd = jest.fn();
+    const start = performance.now();
+
+    // Start a second animation while the first one is still running.
+    manager.animateEvent(1000);
+    tweenGroup.update(start + 200);
+    manager.animateEvent(1000, onEnd, onStart);
+    expect(onStart).toHaveBeenCalledTimes(1);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+
+    // Run the animation and its chained tween to the end.
+    tweenGroup.update(start + 5000);
+    tweenGroup.update(start + 10000);
+    expect(jet.scale.x).toBeCloseTo(1);
+    expect(cluster.visible).toBe(true);
+
+    // A new animation can start once the first one has ended.
+    manager.animateEvent(1000);
+    expect(cluster.visible).toBe(false);
+  });
 });

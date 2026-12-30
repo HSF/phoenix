@@ -35,6 +35,9 @@ export interface AnimationPreset {
  * Manager for managing animation related operations using three.js and tween.js.
  */
 export class AnimationsManager {
+  /** Whether the event data is currently being animated by `animateEvent`. */
+  private isAnimatingEvent: boolean = false;
+
   /**
    * Constructor for the animation manager.
    * @param scene Three.js scene containing all the objects and event data.
@@ -153,10 +156,20 @@ export class AnimationsManager {
     onEnd?: () => void,
     onAnimationStart?: () => void,
   ) {
+    // The animation hides the event data and restores it at the end. Starting
+    // again before that would save the hidden state as the one to restore.
+    // The callbacks still run, as callers use them to undo their own changes.
+    if (this.isAnimatingEvent) {
+      onAnimationStart?.();
+      onEnd?.();
+      return;
+    }
+
     const eventData = this.scene.getObjectByName(SceneManager.EVENT_DATA_ID);
     if (!eventData) {
       return;
     }
+    this.isAnimatingEvent = true;
 
     // 🔥 Hide labels at the start of the animation, remembering whether they
     // were on so a toggled-off labels group is not switched back on at the end.
@@ -342,6 +355,7 @@ export class AnimationsManager {
       const labelsGroup = this.scene.getObjectByName(SceneManager.LABELS_ID);
       if (labelsGroup) labelsGroup.visible = labelsWereVisible;
 
+      this.isAnimatingEvent = false;
       onEnd?.();
     });
   }
