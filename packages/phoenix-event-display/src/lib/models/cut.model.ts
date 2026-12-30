@@ -267,8 +267,8 @@ export class Cut {
     this.ensureNumericValues();
 
     if (this.configRangeSlider != undefined) {
-      this.configRangeSlider.enableMin = true;
-      this.configRangeSlider.enableMax = true;
+      this.configRangeSlider.enableMin = this.minCutActive;
+      this.configRangeSlider.enableMax = this.maxCutActive;
       this.configRangeSlider.value = this.minValue;
       this.configRangeSlider.highValue = this.maxValue;
     }
