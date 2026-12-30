@@ -326,4 +326,22 @@ describe('CollectionsInfoOverlayComponent', () => {
     expect(component.visibleRowCount).toBe(2);
     expect(component.totalRowCount).toBe(3);
   });
+
+  it('should copy displayed object attributes to the clipboard', async () => {
+    const writeText = jest.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    const notifySpy = jest.spyOn(
+      (component as any).notificationService,
+      'success',
+    );
+
+    component.collectionColumns = ['energy', 'eta'];
+    await component.copyObject({ energy: 10, eta: 1.5, uuid: 'hidden' });
+
+    expect(writeText).toHaveBeenCalledWith('energy: 10, eta: 1.5');
+    expect(notifySpy).toHaveBeenCalledWith('Copied to clipboard');
+  });
 });
