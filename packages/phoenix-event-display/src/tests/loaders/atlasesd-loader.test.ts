@@ -1,7 +1,9 @@
 /**
  * @jest-environment jsdom
  */
+import { Line } from 'three';
 import { ATLASESDLoader } from '../../loaders/atlasesd-loader';
+import { PhoenixObjects } from '../../loaders/objects/phoenix-objects';
 import { openFile } from 'jsroot';
 import { treeProcess } from 'jsroot/tree';
 
@@ -584,7 +586,15 @@ describe('ATLASESDLoader converters', () => {
 
     it('selects the preferred term by name, not by index', () => {
       const met = loader.convertMET(store);
-      expect(met).toEqual([{ etx: 20, ety: -20, name: 'FinalTrk', sumet: 2 }]);
+      expect(met).toEqual([
+        {
+          etx: 20,
+          ety: -20,
+          name: 'FinalTrk',
+          sumet: 2,
+          displayScale: 0.001,
+        },
+      ]);
     });
 
     it('honours the configured term priority', () => {
@@ -595,6 +605,26 @@ describe('ATLASESDLoader converters', () => {
     it('falls back to the first term when none of the preferred ones exist', () => {
       const met = loader.convertMET({ ...store, name: ['RefEle', 'RefJet'] });
       expect(met[0].etx).toBe(10);
+    });
+
+    it('draws the line the length the magnitude has in GeV', () => {
+      // A 42.6 GeV MET, which is what xAOD stores as 42596 MeV.
+      const met = loader.convertMET({
+        mpx: [-25057.1],
+        mpy: [-34447],
+        sumet: [588594],
+        name: ['FinalTrk'],
+      })[0];
+
+      const line = PhoenixObjects.getMissingEnergy(met) as Line;
+      const position = line.geometry.getAttribute('position');
+
+      // Drawn as 42.6 mm, like every other loader draws a MET of that size,
+      // not as the 42.6 m that passing MeV through unchanged gives.
+      expect(Math.hypot(position.getX(1), position.getY(1))).toBeCloseTo(
+        42.6,
+        1,
+      );
     });
   });
 
