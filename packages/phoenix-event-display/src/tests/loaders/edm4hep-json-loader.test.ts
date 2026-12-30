@@ -27,6 +27,44 @@ describe('Edm4hepJsonLoader', () => {
     expect(loader).toBeDefined();
   });
 
+  it('should put a jet origin at the same scene position as a matching vertex', () => {
+    const points = [
+      { x: 100, y: -20, z: 30 },
+      { x: 0, y: 0, z: 0 },
+    ];
+    loader.setRawEventData({
+      event_1: {
+        Vertices: {
+          collID: 1,
+          collType: 'edm4hep::VertexCollection',
+          collection: points.map((position) => ({ position })),
+        },
+        Jet: {
+          collID: 2,
+          collType: 'edm4hep::ReconstructedParticleCollection',
+          collection: points.map((referencePoint) => ({
+            referencePoint,
+            energy: 1,
+            momentum: { x: 1, y: 0, z: 0 },
+          })),
+        },
+      },
+    });
+
+    loader.processEventData();
+
+    const event = loader.getEventData().event_1;
+    const vertexPositions = event.Vertices.Vertices.map(({ pos }) => pos);
+    const jetOrigins = event.Jets.Jet.map(
+      ({ origin_X, origin_Y, origin_Z }) => [origin_X, origin_Y, origin_Z],
+    );
+    expect(vertexPositions).toEqual([
+      [10, -2, 3],
+      [0, 0, 0],
+    ]);
+    expect(jetOrigins).toEqual(vertexPositions);
+  });
+
   it('converts cluster energy to MeV while preserving its rendered length', () => {
     loader.setRawEventData({
       event_1: {
