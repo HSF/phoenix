@@ -3,6 +3,96 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.2.4-alpha.0](https://github.com/HSF/phoenix/compare/v4.2.3...v4.2.4-alpha.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* **app:** show 0 to 200 GeV in the ATLAS masterclass histogram ([74c6c04](https://github.com/HSF/phoenix/commit/74c6c04378affdef541db34bface3c0ef0df561e))
+* **event-display:** free the memory of an experiment when it is left ([#1401](https://github.com/HSF/phoenix/issues/1401)) ([a73dfc7](https://github.com/HSF/phoenix/commit/a73dfc7b36bd6a5f17562b1027dfbdc2aaf16c3b))
+* **event-display:** keep the theme state so Shift+T toggles both ways ([#1115](https://github.com/HSF/phoenix/issues/1115)) ([fb84272](https://github.com/HSF/phoenix/commit/fb84272a45d3a0fe2e644fd3880562aec94266db))
+* **event-display:** read session replays from URL fragments ([debd202](https://github.com/HSF/phoenix/commit/debd2029dd7976151feb41b089f652cf430e47d8))
+* **event-display:** read session replays from URL fragments ([c1cef36](https://github.com/HSF/phoenix/commit/c1cef36a283fd6ffc899477825e7da052527960b))
+* **event-display:** refresh a fixed overlay with the new event as a snapshot ([#1077](https://github.com/HSF/phoenix/issues/1077)) ([613bb29](https://github.com/HSF/phoenix/commit/613bb29cc298a96d74ece99e46c690100fa61de1)), closes [#468](https://github.com/HSF/phoenix/issues/468) [#468](https://github.com/HSF/phoenix/issues/468)
+* **event-display:** relocate misplaced EventAutoloader files and fix syntax error ([#1064](https://github.com/HSF/phoenix/issues/1064)) ([4cf4a57](https://github.com/HSF/phoenix/commit/4cf4a57d2cefde7d1f0b2981a0ecebc7db0fc0db))
+* **masterclass:** emit result-recorded mass in GeV ([#1042](https://github.com/HSF/phoenix/issues/1042)) ([#1043](https://github.com/HSF/phoenix/issues/1043)) ([c770587](https://github.com/HSF/phoenix/commit/c77058731e2a98458111dc20bf9484aee2d25b9c))
+* **phoenix-app:** guard isDestroyed in CMSComponent readIgArchive callback ([#1329](https://github.com/HSF/phoenix/issues/1329)) ([#1343](https://github.com/HSF/phoenix/issues/1343)) ([d61a5c9](https://github.com/HSF/phoenix/commit/d61a5c98da35ed7dbd930fbe361b5de389345f13))
+* **phoenix-app:** guard missing VP geometry objects in VPToggleComponent ([#1327](https://github.com/HSF/phoenix/issues/1327)) ([#1345](https://github.com/HSF/phoenix/issues/1345)) ([7409dfa](https://github.com/HSF/phoenix/commit/7409dfa5e77746466821fd6e0be8bbdefc3ffb1b))
+* **phoenix-app:** guard null element in GeometryComponent.copyCode ([#1330](https://github.com/HSF/phoenix/issues/1330)) ([#1342](https://github.com/HSF/phoenix/issues/1342)) ([3b3ff3d](https://github.com/HSF/phoenix/commit/3b3ff3d4ca26c246edb07928a899293e3d40e09a))
+* **phoenix-app:** unsubscribe TrackML HTTP calls and guard isDestroyed ([#1328](https://github.com/HSF/phoenix/issues/1328)) ([#1344](https://github.com/HSF/phoenix/issues/1344)) ([1fc2af2](https://github.com/HSF/phoenix/commit/1fc2af26d2e0f681fb6aa158f91d191c5b5838e5))
+* **ui-components:** accept zero detector opacity ([#1145](https://github.com/HSF/phoenix/issues/1145)) ([8b92021](https://github.com/HSF/phoenix/commit/8b92021fdb28bac9dfa0cc6cbf549a4b7580c276)), closes [#1141](https://github.com/HSF/phoenix/issues/1141)
+* **ui-components:** avoid thousands comma in CartesianGrid inputs ([#1416](https://github.com/HSF/phoenix/issues/1416)) ([#1432](https://github.com/HSF/phoenix/issues/1432)) ([628d6ec](https://github.com/HSF/phoenix/commit/628d6ecac1664058f666b92c14976b426c2b2288))
+* **ui-components:** cancel pending screenshot timer in MakePictureComponent ([#1216](https://github.com/HSF/phoenix/issues/1216)) ([8df1af1](https://github.com/HSF/phoenix/commit/8df1af19972b25480c57cdb3ab2ffe2f696a22d1))
+* **ui-components:** cancel SSMode's deferred listener timer on destroy ([#1035](https://github.com/HSF/phoenix/issues/1035)) ([8657e7c](https://github.com/HSF/phoenix/commit/8657e7c0197e88ca235d4eb6b26ee996941b06bc)), closes [#1034](https://github.com/HSF/phoenix/issues/1034)
+* **ui-components:** clean up recording timer and dialog on destroy ([#1353](https://github.com/HSF/phoenix/issues/1353)) ([526910f](https://github.com/HSF/phoenix/commit/526910f5252a85ab1eca327df97dc54342b8018b))
+* **ui-components:** clear pending zoom timer before scheduling next ([#1218](https://github.com/HSF/phoenix/issues/1218)) ([58ce20e](https://github.com/HSF/phoenix/commit/58ce20e6f3dbb840be7ab73153f7a6bb845c14c4))
+* **ui-components:** clear the MET input when resetting event browser filters ([#1109](https://github.com/HSF/phoenix/issues/1109)) ([1f9bc79](https://github.com/HSF/phoenix/commit/1f9bc799d6ed8eeb906d5907351d1b406738ef61))
+* **ui-components:** correct histogram stats, persistence and redraw lifecycle ([b1e7ebc](https://github.com/HSF/phoenix/commit/b1e7ebc6a1d3731a5de38d1f8ee5cfd77ef5ec2e)), closes [#843](https://github.com/HSF/phoenix/issues/843)
+* **ui-components:** defer object URL revoke in panel downloads ([#1031](https://github.com/HSF/phoenix/issues/1031)) ([beafa89](https://github.com/HSF/phoenix/commit/beafa89376dccf948ad9f4c7a4080473e0ffd653)), closes [#1030](https://github.com/HSF/phoenix/issues/1030)
+* **ui-components:** dispose CDK OverlayRef on component destroy ([#1214](https://github.com/HSF/phoenix/issues/1214)) ([9785151](https://github.com/HSF/phoenix/commit/978515190182426d74af77d134b59b61e2261f65))
+* **ui-components:** dispose the CDK OverlayRef in the remaining ui-menu panels ([#1396](https://github.com/HSF/phoenix/issues/1396)) ([a5784b9](https://github.com/HSF/phoenix/commit/a5784b9e18bddb00f88c74ba68d5884c6ab407b4)), closes [#1383](https://github.com/HSF/phoenix/issues/1383)
+* **ui-components:** draw the out-of-range note on the plot and fit the panel on short screens ([f8fe33c](https://github.com/HSF/phoenix/commit/f8fe33cab7a2802f9a90c02fff4410983388232e))
+* **ui-components:** guard empty collection in CollectionsInfoOverlayComponent ([#1163](https://github.com/HSF/phoenix/issues/1163)) ([#1165](https://github.com/HSF/phoenix/issues/1165)) ([76c2c03](https://github.com/HSF/phoenix/commit/76c2c0367349e1b5a0daf4ea5b4aaec68b69863f))
+* **ui-components:** guard ssMode and use fullscreenchange listener in SSModeComponent ([#1164](https://github.com/HSF/phoenix/issues/1164)) ([#1166](https://github.com/HSF/phoenix/issues/1166)) ([634bdd1](https://github.com/HSF/phoenix/commit/634bdd18d91a9bfdc411769b49227bc5d2f540f1))
+* **ui-components:** hide the outdated QR code when the share link is too long ([#1202](https://github.com/HSF/phoenix/issues/1202)) ([8c0e75c](https://github.com/HSF/phoenix/commit/8c0e75cd6adede911a11fb3d0874580dc8b6b86b))
+* **ui-components:** hide the shortcuts button in screenshot mode ([#1057](https://github.com/HSF/phoenix/issues/1057)) ([1df0b45](https://github.com/HSF/phoenix/commit/1df0b459976f554bd8e025086039e41dc427e6ec))
+* **ui-components:** ignore hidden overlays when hovering the eta-phi map ([#1370](https://github.com/HSF/phoenix/issues/1370)) ([c5559f1](https://github.com/HSF/phoenix/commit/c5559f1a3ba782955db9f4055fc2fd055be234d0))
+* **ui-components:** ignore query strings and fragments in loadEvent file type detection ([#1395](https://github.com/HSF/phoenix/issues/1395)) ([2274f23](https://github.com/HSF/phoenix/commit/2274f23b44bc2641284a99aa0a5f1c3b50d14cac)), closes [events.zip#1](https://github.com/events.zip/issues/1) [zip#1](https://github.com/zip/issues/1) [#1384](https://github.com/HSF/phoenix/issues/1384)
+* **ui-components:** invert overlay view toggle icon and tooltip ([#1191](https://github.com/HSF/phoenix/issues/1191)) ([#1199](https://github.com/HSF/phoenix/issues/1199)) ([2a1fcc2](https://github.com/HSF/phoenix/commit/2a1fcc2c5f2a2bcbe5daea72d0eaf483ff1a1676))
+* **ui-components:** keep shifting the grid by pointer after the dialog closes ([#1114](https://github.com/HSF/phoenix/issues/1114)) ([edb0a12](https://github.com/HSF/phoenix/commit/edb0a128d2f01c5fae64b04d627c82fa83c82e77)), closes [#1113](https://github.com/HSF/phoenix/issues/1113)
+* **ui-components:** keep the event selector on the displayed event ([#1124](https://github.com/HSF/phoenix/issues/1124)) ([7775733](https://github.com/HSF/phoenix/commit/7775733fa0fa9a82651259454eea0cef8daa67ae))
+* **ui-components:** label the right object after sorting collections info ([#1119](https://github.com/HSF/phoenix/issues/1119)) ([7ac007a](https://github.com/HSF/phoenix/commit/7ac007a5285c5fa7d237aa6441f5060c54d7a95c))
+* **ui-components:** leave screenshot mode when fullscreen is unavailable ([#1201](https://github.com/HSF/phoenix/issues/1201)) ([7ca7205](https://github.com/HSF/phoenix/commit/7ca72056a8a47436dcc39d41aca7d9688e9161c4))
+* **ui-components:** make the masterclass panel readable on the light theme ([83de7b2](https://github.com/HSF/phoenix/commit/83de7b29897469c99f29d13e286beff4fb68107e))
+* **ui-components:** read zipped events stored in a folder ([#1286](https://github.com/HSF/phoenix/issues/1286)) ([536dd91](https://github.com/HSF/phoenix/commit/536dd91e8007d0e6c3482a5a3a65e3c85815302c))
+* **ui-components:** recompute animationPresetsKeys when @Input animationPresets changes ([#1194](https://github.com/HSF/phoenix/issues/1194)) ([#1196](https://github.com/HSF/phoenix/issues/1196)) ([9d940ea](https://github.com/HSF/phoenix/commit/9d940ea2e3505aa86b6fe1842412ac0aac3fff95))
+* **ui-components:** refresh the collections info table when the event changes ([#1307](https://github.com/HSF/phoenix/issues/1307)) ([70e2617](https://github.com/HSF/phoenix/commit/70e2617e8aece69f883bec5e1bf8b7057f285662))
+* **ui-components:** remove leading space from px unit in OverlayViewWindowComponent ([#1192](https://github.com/HSF/phoenix/issues/1192)) ([#1198](https://github.com/HSF/phoenix/issues/1198)) ([c75921d](https://github.com/HSF/phoenix/commit/c75921d74d7c7386d87ec1c57483db3a115d8f13))
+* **ui-components:** report invalid .phnx files instead of failing silently ([#1033](https://github.com/HSF/phoenix/issues/1033)) ([e1bd57d](https://github.com/HSF/phoenix/commit/e1bd57dffe23c04f68a9471cbfcce57456fe7eea)), closes [#1032](https://github.com/HSF/phoenix/issues/1032)
+* **ui-components:** resize overlays from their top left corner ([#1049](https://github.com/HSF/phoenix/issues/1049)) ([2329146](https://github.com/HSF/phoenix/commit/2329146181f72c62285ddf1d3f6450a184adc98b))
+* **ui-components:** respect Enter on focused Event Browser buttons ([#1394](https://github.com/HSF/phoenix/issues/1394)) ([a0cf399](https://github.com/HSF/phoenix/commit/a0cf3994e4fb8ae112661fd91328be6290791831)), closes [HSF/phoenix#1392](https://github.com/HSF/phoenix/issues/1392)
+* **ui-components:** select the closest object in the eta-phi map ([#1297](https://github.com/HSF/phoenix/issues/1297)) ([4f5aada](https://github.com/HSF/phoenix/commit/4f5aada0ecf203e7767b4409d0fe15a675ef29b0))
+* **ui-components:** show an error when an imported file cannot be loaded ([#1321](https://github.com/HSF/phoenix/issues/1321)) ([42fb6a8](https://github.com/HSF/phoenix/commit/42fb6a8691180144936c0a966005ab321aefbdbd))
+* **ui-components:** show an error when the AR session fails to start ([40dd7e3](https://github.com/HSF/phoenix/commit/40dd7e31588fac1c38e64b084765a3f4a013284a)), closes [#418](https://github.com/HSF/phoenix/issues/418)
+* **ui-components:** show an error when the VR session fails to start ([#1121](https://github.com/HSF/phoenix/issues/1121)) ([371241b](https://github.com/HSF/phoenix/commit/371241b7415d77799db33feedd38946172824f01)), closes [#1110](https://github.com/HSF/phoenix/issues/1110) [#418](https://github.com/HSF/phoenix/issues/418)
+* **ui-components:** show how many results fall outside the histogram range ([b9966cc](https://github.com/HSF/phoenix/commit/b9966cc3f1bd56ab3d9cf791b996138e87806a0f))
+* **ui-components:** stop loading spinner after EventDataExplorerDialog fetch ([#1193](https://github.com/HSF/phoenix/issues/1193)) ([#1197](https://github.com/HSF/phoenix/issues/1197)) ([2d1bf11](https://github.com/HSF/phoenix/commit/2d1bf11e8b23594bac2fa3b2faa13e547d3919fa))
+* **ui-components:** update the collections info table when a cut is applied ([#1391](https://github.com/HSF/phoenix/issues/1391)) ([75eb3df](https://github.com/HSF/phoenix/commit/75eb3df09ab78afd7a9594933cfb7ea1d00575b1))
+* **ui-components:** validate screenshot size inputs in make-picture ([#1317](https://github.com/HSF/phoenix/issues/1317)) ([0ef3ef5](https://github.com/HSF/phoenix/commit/0ef3ef5d6c33fe96b0c4de8596ed3ecfcdd0e618))
+
+
+* refactor(event-display)!: remove dependency on @angular/core (#1435) ([71b73b7](https://github.com/HSF/phoenix/commit/71b73b7404eb53a9a31a424dd5c548e564bfeffc)), closes [#1435](https://github.com/HSF/phoenix/issues/1435) [#1386](https://github.com/HSF/phoenix/issues/1386)
+
+
+### Features
+
+* add a command API for Phoenix with a palette, an Ask box, and an agent bridge ([#942](https://github.com/HSF/phoenix/issues/942)) ([#1039](https://github.com/HSF/phoenix/issues/1039)) ([4ff17a0](https://github.com/HSF/phoenix/commit/4ff17a0cb0f7804bcd57fae2105ebb9758303be4)), closes [#826](https://github.com/HSF/phoenix/issues/826)
+* add a user interface for VR and AR ([#1346](https://github.com/HSF/phoenix/issues/1346)) ([76211fd](https://github.com/HSF/phoenix/commit/76211fd75be920ef2f5636401ed5ad30473d851a))
+* **app:** hide the menu scrollbar if not needed ([#1027](https://github.com/HSF/phoenix/issues/1027)) ([bab4ede](https://github.com/HSF/phoenix/commit/bab4ede3184deb6cce314664d4ade55dd79e9a4f))
+* **event-display:** allow restoring removed geometries from detector configuration ([#1058](https://github.com/HSF/phoenix/issues/1058)) ([b489cc3](https://github.com/HSF/phoenix/commit/b489cc3db8028d1e59998cbb58c8dd646d8291b2))
+* **event-display:** load zipped version of event data in a generic way ([#441](https://github.com/HSF/phoenix/issues/441)) ([#1040](https://github.com/HSF/phoenix/issues/1040)) ([8e8761a](https://github.com/HSF/phoenix/commit/8e8761a53cb3fc38d709ad6cd46b99cb29182898))
+* **phoenix-app:** add About landing page with user and developer links ([#1175](https://github.com/HSF/phoenix/issues/1175)) ([#1178](https://github.com/HSF/phoenix/issues/1178)) ([b620497](https://github.com/HSF/phoenix/commit/b620497d858604a016c5f751f1e96bb4b033524b))
+* **ui-components:** add row count indicator in Collections Info ([#1365](https://github.com/HSF/phoenix/issues/1365)) ([#1376](https://github.com/HSF/phoenix/issues/1376)) ([d119402](https://github.com/HSF/phoenix/commit/d119402df673cd3b96b6ce81bdf44037817df1bc))
+* **ui-components:** match runNumber in Event Browser search ([#1367](https://github.com/HSF/phoenix/issues/1367)) ([#1374](https://github.com/HSF/phoenix/issues/1374)) ([10f05a2](https://github.com/HSF/phoenix/commit/10f05a25e2c33a858cdc2c5b66237a85a4f7fdee))
+* **ui-components:** notify when Share/Embed link copy succeeds ([#1368](https://github.com/HSF/phoenix/issues/1368)) ([#1371](https://github.com/HSF/phoenix/issues/1371)) ([8dacbef](https://github.com/HSF/phoenix/commit/8dacbef85b72ef3cde0d504a69689d166390cd0f))
+* **ui-components:** select electrons and photons in the masterclass panel ([26c02c1](https://github.com/HSF/phoenix/commit/26c02c147911bd1bd7ad661320fd8e34a5b5c309))
+
+
+### Performance Improvements
+
+* **event-display:** checked the visibility of a collection in one pass ([#1318](https://github.com/HSF/phoenix/issues/1318)) ([45dd198](https://github.com/HSF/phoenix/commit/45dd19875aae50ffe7e3c4986f1366461512f7b3))
+* **ui-components:** skipped the data of closed panels ([#1209](https://github.com/HSF/phoenix/issues/1209)) ([76e9354](https://github.com/HSF/phoenix/commit/76e9354f40d7b37b29572ad670b8ce0c05b5dae8))
+
+
+### BREAKING CHANGES
+
+* ThreeManager.originChanged and stopShifting are now ActiveVariable
+instead of Angular EventEmitter. Use onUpdate()/update() instead of subscribe()/emit().
+
+
+
+
+
 ## [4.2.3](https://github.com/HSF/phoenix/compare/v4.2.2...v4.2.3) (2026-09-12)
 
 

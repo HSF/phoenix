@@ -1,0 +1,771 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>Phoenix API Docs</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">Phoenix API Docs</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content interface">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Interfaces</li>
+  <li class="breadcrumb-item"
+  >
+  AgentBridgeHost</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" 
+                class="nav-link"
+                class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" 
+                class="nav-link"
+                
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+        <p class="comment">
+            <h3>File</h3>
+        </p>
+        <p class="comment">
+            <code>src/managers/command-registry/agent-bridge/agent-bridge.ts</code>
+        </p>
+
+
+            <p class="comment">
+                <h3>Description</h3>
+            </p>
+            <p class="comment">
+                <p>The slice of the event display the bridge needs: the command registry, the
+event bus, and (optionally, via <a href="../interfaces/EnumSourceHost.html">EnumSourceHost</a>) the live values that
+tools/list advertises as allowed arguments. Kept minimal so the bridge is
+decoupled from the full EventDisplay and trivially testable.</p>
+
+            </p>
+
+            <p class="comment">
+                <h3>Extends</h3>
+            </p>
+            <p class="comment">
+                            <code><a href="../interfaces/EnumSourceHost.html" target="_self" >EnumSourceHost</a></code>
+            </p>
+
+        <section data-compodoc="block-index">
+            <h3 id="index">Index</h3>
+            <table class="table table-sm table-bordered index-table">
+                <tbody>
+                    <tr>
+                        <td class="col-md-4">
+                            <h6><b>Methods</b></h6>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                            <ul class="index-list">
+                                <li>
+                                    <a href="#getCommandRegistry" 
+>
+                                        getCommandRegistry
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#on" 
+>
+                                        on
+                                    </a>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+            <section data-compodoc="block-methods">
+    
+    <h3 id="methods">
+        Methods
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="getCommandRegistry"></a>
+                    <span class="name">
+                        <span ><b>getCommandRegistry</b></span>
+                        <a href="#getCommandRegistry"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>getCommandRegistry()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="41"
+                                    class="link-to-prism">src/managers/command-registry/agent-bridge/agent-bridge.ts:41</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>The command registry to expose.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="../classes/CommandRegistry.html" target="_self" >CommandRegistry</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>The registry.</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="on"></a>
+                    <span class="name">
+                        <span ><b>on</b></span>
+                        <a href="#on"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>on(eventName: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>, callback: (data: <a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank">any</a>) => void)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="48"
+                                    class="link-to-prism">src/managers/command-registry/agent-bridge/agent-bridge.ts:48</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Subscribe to a bus event.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>eventName</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The event name.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>callback</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Called with the event data.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>An unsubscribe function.</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+    </div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import type { CommandRegistry } from &#x27;../command-registry&#x27;;
+import { COMMAND_EXECUTED_EVENT } from &#x27;../command-registry&#x27;;
+import type { Command } from &#x27;../command.model&#x27;;
+import {
+  resolveEnumSources,
+  type EnumSourceHost,
+  type ResolvedEnumSources,
+} from &#x27;../enum-sources&#x27;;
+import { buildIntentSchema } from &#x27;../nl-intent&#x27;;
+import type { AgentPeer, AgentTransport } from &#x27;./agent-transport&#x27;;
+import type { OriginRule } from &#x27;./origin-policy&#x27;;
+import {
+  PostMessageTransport,
+  type WindowLike,
+} from &#x27;./post-message-transport&#x27;;
+import {
+  JsonRpcErrorCode,
+  isJsonRpcRequest,
+  isNotification,
+  isValidRequestId,
+  makeError,
+  makeNotification,
+  makeResponse,
+  type JsonRpcId,
+} from &#x27;./json-rpc&#x27;;
+
+/** Protocol version this bridge advertises in &#x60;initialize&#x60;. */
+export const PHOENIX_AGENT_PROTOCOL_VERSION &#x3D; &#x27;0.1&#x27;;
+
+/**
+ * The slice of the event display the bridge needs: the command registry, the
+ * event bus, and (optionally, via {@link EnumSourceHost}) the live values that
+ * tools/list advertises as allowed arguments. Kept minimal so the bridge is
+ * decoupled from the full EventDisplay and trivially testable.
+ */
+export interface AgentBridgeHost extends EnumSourceHost {
+  /**
+   * The command registry to expose.
+   * @returns The registry.
+   */
+  getCommandRegistry(): CommandRegistry;
+  /**
+   * Subscribe to a bus event.
+   * @param eventName The event name.
+   * @param callback Called with the event data.
+   * @returns An unsubscribe function.
+   */
+  on(eventName: string, callback: (data: any) &#x3D;&gt; void): () &#x3D;&gt; void;
+}
+
+/** Options for {@link createAgentBridge}. */
+export interface AgentBridgeOptions {
+  /**
+   * The transport to communicate over. When omitted, a
+   * {@link PostMessageTransport} is created from &#x60;origins&#x60; (and &#x60;window&#x60;).
+   */
+  transport?: AgentTransport;
+  /**
+   * Origin allowlist for the default postMessage transport (ignored if a
+   * transport is given). Missing or empty admits nobody.
+   */
+  origins?: OriginRule[];
+  /** Window for the default postMessage transport (defaults to the global window). */
+  window?: WindowLike;
+  /**
+   * Whether the agent may run view-changing (mutating) commands. Default true;
+   * false restricts it to read-only queries (&#x60;mutates: false&#x60;).
+   */
+  allowMutations?: boolean;
+}
+
+/** A running bridge. */
+export interface AgentBridgeHandle {
+  /** Stop forwarding events, forget every client, and close the transport. */
+  dispose(): void;
+  /**
+   * Re-attach the &#x60;phoenix/event&#x60; subscription to the event bus.
+   *
+   * &#x60;EventDisplay.init()&#x60; clears every bus subscriber when a view is
+   * re-initialised (each route change in the Phoenix app), which silently stops
+   * the event stream of a bridge that outlives the view. A host that
+   * re-initialises the display calls this afterwards; a client sending
+   * &#x60;initialize&#x60; again does the same. Idempotent (never stacks listeners) and
+   * inert after dispose().
+   */
+  resubscribe(): void;
+}
+
+/**
+ * A command&#x27;s input schema as plain JSON Schema for MCP clients: &#x60;enumSource&#x60;
+ * resolved into a concrete &#x60;enum&#x60; from the live display (or dropped when that
+ * source is empty), so every emitted keyword is standard.
+ *
+ * The conversion is the natural-language layer&#x27;s own (&#x60;toArgsSchema&#x60;, reached
+ * through the exported &#x60;buildIntentSchema&#x60; for a single tool), so tools/list
+ * and the model&#x27;s grammar cannot disagree about which values are allowed.
+ * @param command The registered command.
+ * @param enums Live values for every enum source.
+ * @returns A JSON Schema object for the command&#x27;s arguments.
+ */
+function toToolInputSchema(
+  command: Command,
+  enums: ResolvedEnumSources,
+): object {
+  const schema &#x3D; JSON.parse(buildIntentSchema([command], enums));
+  return schema.oneOf[0].properties.args;
+}
+
+/**
+ * Expose a Phoenix command registry to external clients over a transport,
+ * using JSON-RPC 2.0 with MCP-style method names (&#x60;initialize&#x60;, &#x60;tools/list&#x60;,
+ * &#x60;tools/call&#x60;).
+ *
+ * Addressing: every response goes only to the client that made the request.
+ * Every command that runs (from here, the palette, or the natural-language
+ * layer) is streamed as a &#x60;phoenix/event&#x60; notification, and only to clients
+ * that completed &#x60;initialize&#x60;. Notifications (requests without an id) are
+ * never answered and never run anything.
+ *
+ * Physics-safe by construction: calls go through the same &#x60;registry.execute&#x60;
+ * path as the rest of Phoenix, so only registered, schema-validated commands
+ * can ever run.
+ *
+ * @param host The event display (command registry + event bus).
+ * @param options Transport and policy.
+ * @returns A handle to dispose the bridge or re-attach its event stream.
+ */
+export function createAgentBridge(
+  host: AgentBridgeHost,
+  options: AgentBridgeOptions,
+): AgentBridgeHandle {
+  const registry &#x3D; host.getCommandRegistry();
+  const transport &#x3D;
+    options?.transport ??
+    new PostMessageTransport({
+      origins: options?.origins ?? [],
+      window: options?.window,
+    });
+  const allowMutations &#x3D; options?.allowMutations !&#x3D;&#x3D; false;
+  // Clients that completed initialize: the only ones sent phoenix/event.
+  const subscribers &#x3D; new Set&lt;AgentPeer&gt;();
+  let disposed &#x3D; false;
+  let unsubscribe: () &#x3D;&gt; void &#x3D; () &#x3D;&gt; undefined;
+
+  const forwardEvent &#x3D; (data: unknown): void &#x3D;&gt; {
+    if (subscribers.size &#x3D;&#x3D;&#x3D; 0) return;
+    const notification &#x3D; makeNotification(&#x27;phoenix/event&#x27;, data);
+    for (const peer of [...subscribers]) {
+      if (peer.isClosed()) {
+        subscribers.delete(peer);
+        continue;
+      }
+      try {
+        peer.send(notification);
+      } catch {
+        // This runs inside registry.execute: a client that cannot receive this
+        // payload must neither fail the command nor starve the other clients.
+      }
+    }
+  };
+
+  const resubscribe &#x3D; (): void &#x3D;&gt; {
+    if (disposed) return;
+    unsubscribe();
+    unsubscribe &#x3D; host.on(COMMAND_EXECUTED_EVENT, forwardEvent);
+  };
+  resubscribe();
+
+  transport.onMessage((message, peer) &#x3D;&gt; handleMessage(message, peer));
+
+  /** Send a response to one client; report an undeliverable result instead of hanging. */
+  function reply(peer: AgentPeer, id: JsonRpcId | null, message: object): void {
+    if (disposed) return;
+    try {
+      peer.send(message);
+    } catch {
+      // For example a DataCloneError: a result structured clone cannot copy.
+      try {
+        peer.send(
+          makeError(
+            id,
+            JsonRpcErrorCode.InternalError,
+            &#x27;The result could not be delivered to this client.&#x27;,
+          ),
+        );
+      } catch {
+        // The client is unreachable.
+      }
+    }
+  }
+
+  /** Route one inbound message from one client. */
+  function handleMessage(message: unknown, peer: AgentPeer): void {
+    if (disposed || !peer || !isJsonRpcRequest(message)) return;
+    // JSON-RPC 2.0 section 4.1: never reply to a notification. MCP defines
+    // every method served here as a request, so nothing runs either.
+    if (isNotification(message)) return;
+    const { id, method, params } &#x3D; message;
+    if (!isValidRequestId(id)) {
+      reply(
+        peer,
+        null,
+        makeError(
+          null,
+          JsonRpcErrorCode.InvalidRequest,
+          &#x27;Request id must be a string or a finite number.&#x27;,
+        ),
+      );
+      return;
+    }
+    switch (method) {
+      case &#x27;initialize&#x27;:
+        subscribers.add(peer);
+        resubscribe();
+        reply(
+          peer,
+          id,
+          makeResponse(id, {
+            protocolVersion: PHOENIX_AGENT_PROTOCOL_VERSION,
+            serverInfo: {
+              name: &#x27;phoenix&#x27;,
+              version: PHOENIX_AGENT_PROTOCOL_VERSION,
+            },
+            capabilities: { tools: {} },
+            toolCount: registry.list().length,
+          }),
+        );
+        return;
+      case &#x27;tools/list&#x27;:
+        reply(peer, id, makeResponse(id, { tools: listTools() }));
+        return;
+      case &#x27;tools/call&#x27;:
+        handleToolCall(peer, id, params).catch((e) &#x3D;&gt;
+          reply(
+            peer,
+            id,
+            makeError(
+              id,
+              JsonRpcErrorCode.InternalError,
+              String(e?.message ?? e),
+            ),
+          ),
+        );
+        return;
+      default:
+        reply(
+          peer,
+          id,
+          makeError(
+            id,
+            JsonRpcErrorCode.MethodNotFound,
+            &#x60;Unknown method: ${method}&#x60;,
+          ),
+        );
+    }
+  }
+
+  /** The registered commands as MCP tools with live enums, each tagged with &#x60;mutates&#x60;. */
+  function listTools() {
+    const enums &#x3D; resolveEnumSources(host);
+    return registry.list().map((command) &#x3D;&gt; ({
+      name: command.name,
+      description: command.description,
+      inputSchema: toToolInputSchema(command, enums),
+      mutates: command.mutates,
+    }));
+  }
+
+  /** Validate, apply policy, execute, and reply to the caller for a &#x60;tools/call&#x60;. */
+  async function handleToolCall(
+    peer: AgentPeer,
+    id: JsonRpcId,
+    params: unknown,
+  ): Promise&lt;void&gt; {
+    const name &#x3D; (params as { name?: unknown })?.name;
+    if (typeof name !&#x3D;&#x3D; &#x27;string&#x27;) {
+      reply(
+        peer,
+        id,
+        makeError(
+          id,
+          JsonRpcErrorCode.InvalidParams,
+          &#x27;tools/call requires a tool name&#x27;,
+        ),
+      );
+      return;
+    }
+    const command &#x3D; registry.get(name);
+    if (!command) {
+      reply(
+        peer,
+        id,
+        makeError(id, JsonRpcErrorCode.InvalidParams, &#x60;Unknown tool: ${name}&#x60;),
+      );
+      return;
+    }
+    if (!allowMutations &amp;&amp; command.mutates) {
+      reply(
+        peer,
+        id,
+        makeResponse(id, {
+          isError: true,
+          content: [
+            { type: &#x27;text&#x27;, text: &#x27;View changes are disabled for this agent.&#x27; },
+          ],
+        }),
+      );
+      return;
+    }
+    const args &#x3D;
+      (params as { arguments?: Record&lt;string, any&gt; }).arguments ?? {};
+    const result &#x3D; await registry.execute(name, args);
+    if (result.ok) {
+      reply(
+        peer,
+        id,
+        makeResponse(id, {
+          isError: false,
+          content: [{ type: &#x27;text&#x27;, text: &#x60;${name} ok&#x60; }],
+          structuredContent: result.result,
+        }),
+      );
+    } else {
+      // This workspace compiles without strictNullChecks, so the ok:false
+      // branch does not narrow the CommandResult union; read the error off the
+      // explicitly-typed failure variant.
+      const failure &#x3D; result as { ok: false; error: string };
+      reply(
+        peer,
+        id,
+        makeResponse(id, {
+          isError: true,
+          content: [{ type: &#x27;text&#x27;, text: failure.error }],
+        }),
+      );
+    }
+  }
+
+  return {
+    dispose(): void {
+      disposed &#x3D; true;
+      unsubscribe();
+      unsubscribe &#x3D; () &#x3D;&gt; undefined;
+      subscribers.clear();
+      transport.close();
+    },
+    resubscribe,
+  };
+}
+</code></pre>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'interface';
+            var COMPODOC_CURRENT_PAGE_URL = 'AgentBridgeHost.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

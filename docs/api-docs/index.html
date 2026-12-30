@@ -102,12 +102,12 @@
 <a href="https://www.npmjs.com/package/phoenix-event-display"><img src="https://img.shields.io/npm/dt/phoenix-event-display.svg" alt="Downloads" class="img-responsive"></a>
 <a href="https://hepsoftwarefoundation.org/phoenix/api-docs/coverage.html"><img src="https://raw.github.com/HSF/phoenix/main/docs/api-docs/images/coverage-badge-documentation.svg" alt="Documentation Coverage" class="img-responsive"></a></p>
 <p>A highly modular and API driven experiment independent event display that uses <a href="https://threejs.org">three.js</a> for processing and presenting detector geometry and event data.</p>
-<p>To use in your application, install the package.</p>
+<p>Install the package in your web app. No Angular dependencies are required.</p>
 <b>Example :</b><div><pre class="line-numbers"><code class="language-sh">npm install phoenix-event-display
 # or
 yarn add phoenix-event-display</code></pre></div><h2>Usage</h2>
 <h3>As a module</h3>
-<p>To create a simple event display.</p>
+<p>Add <code>&lt;div id=&quot;eventDisplay&quot;&gt;&lt;/div&gt;</code> to your HTML, then run this module after the element exists.</p>
 <b>Example :</b><div><pre class="line-numbers"><code class="language-js">// Import required classes
 import { EventDisplay, PhoenixLoader } from &#39;phoenix-event-display&#39;;
 
@@ -116,7 +116,7 @@ const eventDisplay = new EventDisplay();
 
 // Define the configuration
 const configuration = {
-  elementId: &#39;&lt;wrapper_element_id&gt;&#39;,
+  elementId: &#39;eventDisplay&#39;,
   eventDataLoader: new PhoenixLoader(), // or some other event data loader
   // ... other configuration options
 };

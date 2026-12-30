@@ -304,7 +304,8 @@ export class PhoenixObjects {
     // interior facing camera is transparent. This conveys that jets are
     // regions of energy deposition (particle showers), not solid objects,
     // while keeping overlapping jets visually distinguishable.
-    const jetColor = new Color(jetParams.color ?? EVENT_DATA_TYPE_COLORS.Jets);
+    const jetColor =
+      parseColor(jetParams.color) ?? EVENT_DATA_TYPE_COLORS.Jets.clone();
     const material = new ShaderMaterial({
       vertexShader: `
         varying vec3 vNormal;
@@ -889,8 +890,11 @@ export class PhoenixObjects {
       tempMatrix.compose(position, tempObj.quaternion, tempScale);
       mesh.setMatrixAt(i, tempMatrix);
 
-      // Per-instance color
-      tempColor.set(cell.color ?? EVENT_DATA_TYPE_COLORS.CaloClusters);
+      // Three.js leaves the color unchanged for unrecognized color names.
+      tempColor.copy(EVENT_DATA_TYPE_COLORS.CaloClusters);
+      if (cell.color != null) {
+        tempColor.set(cell.color);
+      }
       mesh.setColorAt(i, tempColor);
 
       // Write back identifiers for filtering and collection lookups

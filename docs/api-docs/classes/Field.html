@@ -210,8 +210,8 @@
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="192"
-                                    class="link-to-prism">src/helpers/runge-kutta.ts:192</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="190"
+                                    class="link-to-prism">src/helpers/runge-kutta.ts:190</a></div>
                         </td>
                     </tr>
 
@@ -404,8 +404,8 @@ export class RungeKutta {
     inbounds: (pos: Vector3) &#x3D;&gt; boolean &#x3D; () &#x3D;&gt; true,
   ): { pos: Vector3; dir: Vector3 }[] {
     const rkState: State &#x3D; new State();
-    rkState.pos &#x3D; startPos;
-    rkState.dir &#x3D; startDir;
+    rkState.pos &#x3D; startPos.clone();
+    rkState.dir &#x3D; startDir.clone();
     rkState.p &#x3D; p;
     rkState.q &#x3D; q;
     rkState.maxStepSize &#x3D; mss;
@@ -414,15 +414,13 @@ export class RungeKutta {
 
     while (rkState.pathLength &lt; plength) {
       rkState.pathLength +&#x3D; RungeKutta.step(rkState);
-      // Cloning state to avoid using the reference
-      const copiedState &#x3D; JSON.parse(JSON.stringify(rkState));
-      result.push({
-        pos: copiedState.pos,
-        dir: copiedState.dir,
-      });
+      // Cloning vectors to avoid using references while preserving Vector3 instances
+      const pos &#x3D; rkState.pos.clone();
+      const dir &#x3D; rkState.dir.clone();
+      result.push({ pos, dir });
       // Check if the position is inbounds
-      if (!inbounds(copiedState.pos)) {
-        // Truncating at position copiedState.pos
+      if (!inbounds(pos)) {
+        // Truncating at position pos
         break;
       }
     }

@@ -1,5 +1,5 @@
 import type { Object3D } from 'three';
-import { httpRequest, settings as jsrootSettings, openFile } from 'jsroot';
+import { parse, settings as jsrootSettings, openFile } from 'jsroot';
 import { build } from 'jsroot/geom';
 import { ActiveVariable } from './helpers/active-variable';
 import { InfoLogger } from './helpers/info-logger';
@@ -985,7 +985,7 @@ export class EventDisplay {
     initiallyVisible: boolean = true,
   ) {
     await this.trackLoading(`root_json_geom_${name}`, name, async (signal) => {
-      const object = await httpRequest(url, 'object');
+      const object = await this.fetchRootJSON(url, signal);
       if (signal.aborted) return;
       await this.loadJSONGeometry(
         build(object, { dflt_colors: true }).toJSON(),
@@ -996,6 +996,42 @@ export class EventDisplay {
         initiallyVisible,
       );
     });
+  }
+
+  /**
+   * Fetch a JSRoot JSON file, gzipped or not, and parse it.
+   * A browser only decompresses a gzipped file by itself when the server sends
+   * it with "Content-Encoding: gzip". A file opened from disk through a blob URL
+   * or a server that sends the raw .json.gz is decompressed here instead.
+   * @param url URL of the JSON file.
+   * @param signal Signal which cancels the download when the view is left.
+   * @returns The parsed JSRoot object.
+   */
+  private async fetchRootJSON(url: string, signal: AbortSignal): Promise<any> {
+    const response = await fetch(url, { signal });
+    if (!response.ok) {
+      throw new Error(
+        `Could not fetch ${url} (${response.status} ${response.statusText})`,
+      );
+    }
+
+    let data: ArrayBuffer = await response.arrayBuffer();
+    const bytes = new Uint8Array(data);
+    // Every gzip file starts with the bytes 1f 8b
+    if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+      const stream = new Blob([data])
+        .stream()
+        .pipeThrough(new DecompressionStream('gzip'));
+      try {
+        data = await new Response(stream).arrayBuffer();
+      } catch {
+        throw new Error(
+          `Could not decompress ${url}: it is not a valid gzip file`,
+        );
+      }
+    }
+
+    return parse(new TextDecoder().decode(data));
   }
 
   /**
@@ -1046,7 +1082,7 @@ export class EventDisplay {
 
   /**
    * Zoom all the cameras by a specific zoom factor.
-   * The factor may either be greater (zoom in) or smaller (zoom out) than 1.
+   * The factor may either be smaller (zoom in) or greater (zoom out) than 1.
    * @param zoomFactor The factor to zoom by.
    * @param zoomTime The time it takes for a zoom animation to complete.
    */

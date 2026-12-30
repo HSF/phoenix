@@ -1,4 +1,5 @@
 import {
+  Color,
   CylinderGeometry,
   Line,
   LineBasicMaterial,
@@ -7,6 +8,7 @@ import {
   Object3D,
   Points,
   PointsMaterial,
+  ShaderMaterial,
   InstancedMesh,
   Matrix4,
   Vector3,
@@ -201,6 +203,20 @@ describe('PhoenixObjects', () => {
 
     expect(jetParams).toMatchObject(jetObject.userData);
   });
+
+  it.each(['ff0000', '#ff0000', '0xff0000'])(
+    'renders the hexadecimal jet color %s as red',
+    (color) => {
+      const jet = PhoenixObjects.getJet({
+        eta: 0,
+        phi: 0,
+        energy: 5000,
+        color,
+      }) as Mesh;
+      const material = jet.material as ShaderMaterial;
+      expect(material.uniforms.jetColor.value.getHexString()).toBe('ff0000');
+    },
+  );
 
   it('should use pt to set the Jet length when energy and et are not given', () => {
     const jetObject = PhoenixObjects.getJet({
@@ -482,6 +498,25 @@ describe('PhoenixObjects', () => {
     expect(obj).toBeInstanceOf(Object3D);
     expect(obj.name).toBe('PlanarCaloCell');
     expect(obj.type).toBe('Mesh');
+  });
+
+  it('uses the default color for invalid CaloCell colors regardless of the previous cell', () => {
+    const cell = { eta: 0, phi: 0, energy: 10 };
+    const mesh = PhoenixObjects.getCaloCellsInstanced([
+      { ...cell, color: 'red' },
+      { ...cell, color: 'not-a-color' },
+      { ...cell, color: 'blue' },
+      { ...cell, color: 'not-a-color' },
+      { ...cell },
+    ]) as InstancedMesh;
+
+    const color = new Color();
+    const fallback = EVENT_DATA_TYPE_COLORS.CaloClusters.getHex();
+    const expected = [0xff0000, fallback, 0x0000ff, fallback, fallback];
+    expected.forEach((value, index) => {
+      mesh.getColorAt(index, color);
+      expect(color.getHex()).toBe(value);
+    });
   });
 
   it('should create an InstancedMesh from CaloCells parameters', () => {

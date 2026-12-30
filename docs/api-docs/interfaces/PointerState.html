@@ -1,0 +1,1190 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>Phoenix API Docs</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">Phoenix API Docs</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content interface">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Interfaces</li>
+  <li class="breadcrumb-item"
+  >
+  PointerState</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" 
+                class="nav-link"
+                class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" 
+                class="nav-link"
+                
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+        <p class="comment">
+            <h3>File</h3>
+        </p>
+        <p class="comment">
+            <code>src/managers/three-manager/xr/ui/xr-ui-manager.ts</code>
+        </p>
+
+
+            <p class="comment">
+                <h3>Description</h3>
+            </p>
+            <p class="comment">
+                <p>What is known about one pointer.</p>
+
+            </p>
+
+
+        <section data-compodoc="block-index">
+            <h3 id="index">Index</h3>
+            <table class="table table-sm table-bordered index-table">
+                <tbody>
+                    <tr>
+                        <td class="col-md-4">
+                            <h6><b>Properties</b></h6>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                            <ul class="index-list">
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#captured" 
+>
+                                            captured
+                                        </a>
+                                </li>
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#cursor" 
+>
+                                            cursor
+                                        </a>
+                                </li>
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#hovered" 
+>
+                                            hovered
+                                        </a>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+
+
+            <section data-compodoc="block-properties">
+                <h3 id="inputs">Properties</h3>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="captured"></a>
+                                        <span class="name "><b>captured</b>
+                                            <a href="#captured">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>captured:         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Panel the pointer is pressing. It keeps the pointer until released.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="cursor"></a>
+                                        <span class="name "><b>cursor</b>
+                                            <a href="#cursor">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>cursor:     <code>Mesh</code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>    <code>Mesh</code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Dot showing where the ray of the pointer hits a panel.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="hovered"></a>
+                                        <span class="name "><b>hovered</b>
+                                            <a href="#hovered">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>hovered:         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Panel the pointer is over and which follows its movement.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+            </section>
+    </div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import {
+  Box3,
+  CircleGeometry,
+  Group,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  Object3D,
+  Quaternion,
+  Ray,
+  Vector3,
+} from &#x27;three&#x27;;
+import type { PhoenixMenuNode } from &#x27;../../../ui-manager/phoenix-menu/phoenix-menu-node&#x27;;
+import { XRCanvasPanel, clamp01 } from &#x27;./xr-canvas-panel&#x27;;
+import { XRInfoPanel } from &#x27;./xr-info-panel&#x27;;
+import { XRMenuPanel } from &#x27;./xr-menu-panel&#x27;;
+import { XRToolbarPanel, type XRToolbarAction } from &#x27;./xr-toolbar-panel&#x27;;
+
+/**
+ * How the XR user interface is laid out.
+ * - &#x60;world&#x60;: panels standing in the world around the user, for headsets.
+ * - &#x60;hud&#x60;: panels fixed to the view, for a handheld screen.
+ */
+export type XRUILayout &#x3D; &#x27;world&#x27; | &#x27;hud&#x27;;
+
+/** Where a pointer ray hits the XR user interface. */
+export interface XRUIHit {
+  /** Panel which is hit. */
+  panel: XRCanvasPanel;
+  /** Horizontal position on the panel, 0 at the left edge and 1 at the right. */
+  u: number;
+  /** Vertical position on the panel, 0 at the bottom edge and 1 at the top. */
+  v: number;
+  /** Distance from the origin of the ray, in world units. */
+  distance: number;
+  /** Point which is hit, in world coordinates. */
+  point: Vector3;
+}
+
+/** What is known about one pointer. */
+interface PointerState {
+  /** Panel the pointer is over and which follows its movement. */
+  hovered?: XRCanvasPanel;
+  /** Panel the pointer is pressing. It keeps the pointer until released. */
+  captured?: XRCanvasPanel;
+  /** Dot showing where the ray of the pointer hits a panel. */
+  cursor?: Mesh;
+}
+
+/** Height of the view in the units of the &#x60;hud&#x60; layout. */
+const HUD_HEIGHT &#x3D; 1.3;
+/** Margin between the panels and the edge of the view in the &#x60;hud&#x60; layout. */
+const HUD_MARGIN &#x3D; 0.03;
+/** Fewest buttons in a full row of the toolbar in the &#x60;hud&#x60; layout. */
+const HUD_MIN_COLUMNS &#x3D; 4;
+
+/** Width of the buttons on the ground, as a fraction of that of the detector. */
+const GROUND_WIDTH &#x3D; 0.8;
+/** Gap between the detector and the buttons on the ground, as a fraction of their width. */
+const GROUND_GAP &#x3D; 0.15;
+
+/**
+ * The user interface shown inside the 3D scene in VR and AR, where the web
+ * page with its Phoenix menu and bottom bar cannot be seen: a toolbar, the
+ * Phoenix menu and a panel for the selected object.
+ *
+ * In kiosk mode all of that is replaced by a few big buttons lying on the
+ * ground next to the detector, for when it has to be very simple.
+ *
+ * It is independent of WebXR. Whoever uses it tells it where the head or the
+ * camera is and feeds it pointer rays, which can come from VR controllers,
+ * from taps on a handheld AR screen or from a mouse.
+ */
+export class XRUIManager {
+  /** Group holding the panels. Its name keeps it apart from the event display&#x27;s own objects. */
+  public readonly anchor &#x3D; new Group();
+  /** Called when something was changed through the menu. */
+  public onStateChange?: () &#x3D;&gt; void;
+  /** Called when the info panel is closed. */
+  public onInfoClosed?: () &#x3D;&gt; void;
+  /** Group holding the buttons on the ground, which stay with the detector. */
+  public readonly groundAnchor &#x3D; new Group();
+  /**
+   * Called when the buttons on the ground come into use and have to be put
+   * next to the detector with &#x60;placeGround&#x60;.
+   */
+  public onGroundNeedsPlacing?: () &#x3D;&gt; void;
+
+  /** The toolbar. */
+  private toolbar?: XRToolbarPanel;
+  /** The Phoenix menu. */
+  private menu?: XRMenuPanel;
+  /** The panel for the selected object. */
+  private info?: XRInfoPanel;
+  /** The buttons on the ground of kiosk mode. */
+  private ground?: XRToolbarPanel;
+  /** Whether only the buttons on the ground are shown. */
+  private kiosk &#x3D; false;
+  /** Root node of the Phoenix menu. */
+  private menuRoot?: PhoenixMenuNode;
+  /** Buttons of the toolbar. */
+  private actions: XRToolbarAction[] &#x3D; [];
+  /** Function returning the status text of the toolbar. */
+  private status?: () &#x3D;&gt; string;
+  /** Current layout. */
+  private layout: XRUILayout &#x3D; &#x27;world&#x27;;
+  /** Whether the menu is shown. */
+  private menuVisible &#x3D; true;
+  /** Whether the info panel is shown. */
+  private infoVisible &#x3D; false;
+  /** Whether the toolbar is collapsed and the other panels are hidden. */
+  private toolbarCollapsed &#x3D; false;
+  /** Whether the view is too narrow for the menu next to the info panel. */
+  private narrow &#x3D; false;
+  /** Pointers by their ID. */
+  private pointers &#x3D; new Map&lt;number | string, PointerState&gt;();
+
+  // Scratch objects, to not allocate on every frame
+
+  /** Scratch matrix for an inverse. */
+  private readonly inverse &#x3D; new Matrix4();
+  /** Scratch matrix. */
+  private readonly matrix &#x3D; new Matrix4();
+  /** Scratch ray in the coordinates of a panel. */
+  private readonly localRay &#x3D; new Ray();
+  /** Scratch position. */
+  private readonly position &#x3D; new Vector3();
+  /** Scratch rotation. */
+  private readonly quaternion &#x3D; new Quaternion();
+  /** Scratch scale. */
+  private readonly scale &#x3D; new Vector3();
+
+  /**
+   * Create the XR user interface. Its panels are only created when it is
+   * first attached, so it costs nothing where XR is never used.
+   * @param createCanvas Function creating the canvas of a panel, for
+   * environments without a canvas of their own.
+   */
+  constructor(private createCanvas?: () &#x3D;&gt; HTMLCanvasElement) {
+    this.anchor.name &#x3D; &#x27;XR_UI&#x27;;
+    this.groundAnchor.name &#x3D; &#x27;XR_UI_GROUND&#x27;;
+  }
+
+  /**
+   * Set the Phoenix menu to show.
+   * @param root Root node of the Phoenix menu.
+   */
+  public setMenuRoot(root?: PhoenixMenuNode) {
+    this.menuRoot &#x3D; root;
+    this.menu?.setRoot(root);
+  }
+
+  /**
+   * Set the buttons of the toolbar.
+   * @param actions Actions, in the order of their buttons.
+   */
+  public setToolbarActions(actions: XRToolbarAction[]) {
+    this.actions &#x3D; [...actions];
+    this.toolbar?.setActions(this.actions);
+    this.ground?.setActions(this.groundActions());
+  }
+
+  /**
+   * Get the buttons of the toolbar.
+   * @returns The actions, in the order of their buttons.
+   */
+  public getToolbarActions(): XRToolbarAction[] {
+    return [...this.actions];
+  }
+
+  /**
+   * Add a button to the toolbar, replacing one with the same ID.
+   * @param action Action of the button.
+   * @param index Position of the button. At the end if not given.
+   */
+  public addToolbarAction(action: XRToolbarAction, index?: number) {
+    const actions &#x3D; this.actions.filter((other) &#x3D;&gt; other.id !&#x3D;&#x3D; action.id);
+    actions.splice(index ?? actions.length, 0, action);
+    this.setToolbarActions(actions);
+  }
+
+  /**
+   * Remove a button from the toolbar.
+   * @param id ID of the action of the button.
+   */
+  public removeToolbarAction(id: string) {
+    this.setToolbarActions(this.actions.filter((action) &#x3D;&gt; action.id !&#x3D;&#x3D; id));
+  }
+
+  /**
+   * Set the status text of the toolbar, like the name of the event.
+   * @param status Function returning the text.
+   */
+  public setStatus(status?: () &#x3D;&gt; string) {
+    this.status &#x3D; status;
+    this.toolbar?.setStatus(status);
+  }
+
+  /**
+   * Show the user interface.
+   * @param parent Object to add the user interface to. For the &#x60;world&#x60;
+   * layout this is what moves with the user, for the &#x60;hud&#x60; layout the scene.
+   * @param layout How to lay out the panels.
+   */
+  public attach(parent: Object3D, layout: XRUILayout) {
+    this.ensurePanels();
+    this.clearPointers();
+    this.layout &#x3D; layout;
+    this.anchor.position.set(0, 0, 0);
+    this.anchor.quaternion.identity();
+    this.anchor.scale.setScalar(1);
+    parent.add(this.anchor);
+    // The buttons on the ground do not move with the user or the view
+    let root &#x3D; parent;
+    while (root.parent) root &#x3D; root.parent;
+    root.add(this.groundAnchor);
+
+    // On a handheld screen the menu would cover most of the view
+    this.menuVisible &#x3D; layout &#x3D;&#x3D;&#x3D; &#x27;world&#x27; &amp;&amp; !!this.menuRoot;
+    this.infoVisible &#x3D; false;
+    this.toolbarCollapsed &#x3D; false;
+    this.toolbar?.setCollapsed(false);
+    this.applyVisibility();
+    if (layout &#x3D;&#x3D;&#x3D; &#x27;world&#x27;) this.applyWorldLayout();
+    this.panels().forEach((panel) &#x3D;&gt; panel.invalidate());
+    if (this.kiosk) this.onGroundNeedsPlacing?.();
+  }
+
+  /** Hide the user interface. */
+  public detach() {
+    this.clearPointers();
+    this.anchor.removeFromParent();
+    this.groundAnchor.removeFromParent();
+  }
+
+  /**
+   * Whether the user interface is shown.
+   * @returns Whether it is attached to a parent.
+   */
+  public isAttached(): boolean {
+    return this.anchor.parent !&#x3D;&#x3D; null;
+  }
+
+  /**
+   * Get the current layout.
+   * @returns The layout.
+   */
+  public getLayout(): XRUILayout {
+    return this.layout;
+  }
+
+  /**
+   * Show or hide the menu.
+   * @param visible Whether to show it. Toggles if not given.
+   */
+  public setMenuVisible(visible: boolean &#x3D; !this.menuVisible) {
+    this.menuVisible &#x3D; visible &amp;&amp; !!this.menuRoot;
+    // Where both do not fit, the one asked for replaces the other
+    if (this.menuVisible &amp;&amp; this.narrow) this.infoVisible &#x3D; false;
+    this.applyVisibility();
+  }
+
+  /**
+   * Whether the menu is shown.
+   * @returns Whether the menu is shown.
+   */
+  public isMenuVisible(): boolean {
+    return this.menuVisible;
+  }
+
+  /**
+   * Collapse the toolbar to the buttons which stay when collapsed and hide
+   * the other panels, to clear the view, or bring them all back.
+   * @param collapsed Whether to collapse. Toggles if not given.
+   */
+  public setToolbarCollapsed(collapsed: boolean &#x3D; !this.toolbarCollapsed) {
+    this.toolbarCollapsed &#x3D; collapsed;
+    this.toolbar?.setCollapsed(collapsed);
+    this.applyVisibility();
+  }
+
+  /**
+   * Whether the toolbar is collapsed.
+   * @returns Whether the toolbar is collapsed.
+   */
+  public isToolbarCollapsed(): boolean {
+    return this.toolbarCollapsed;
+  }
+
+  /**
+   * Turn kiosk mode on or off. In kiosk mode the toolbar, the menu and the
+   * info panel are replaced by buttons lying on the ground next to the
+   * detector: those of the toolbar actions with &#x60;showInKiosk&#x60;, and one to
+   * leave kiosk mode. It stays on from one session to the next.
+   * @param kiosk Whether to turn kiosk mode on. Toggles if not given.
+   */
+  public setKiosk(kiosk: boolean &#x3D; !this.kiosk) {
+    if (kiosk &#x3D;&#x3D;&#x3D; this.kiosk) return;
+    this.kiosk &#x3D; kiosk;
+    this.clearPointers();
+    this.applyVisibility();
+    this.panels().forEach((panel) &#x3D;&gt; panel.invalidate());
+    if (kiosk &amp;&amp; this.isAttached()) this.onGroundNeedsPlacing?.();
+  }
+
+  /**
+   * Whether kiosk mode is on.
+   * @returns Whether kiosk mode is on.
+   */
+  public isKiosk(): boolean {
+    return this.kiosk;
+  }
+
+  /**
+   * Lay the buttons of kiosk mode on the ground next to the detector, on the
+   * side of the viewer and readable from there.
+   * @param box Box around the detector, in world coordinates.
+   * @param viewer Where the viewer is, in world coordinates.
+   * @param floor Height of the floor in world coordinates, if it is known.
+   * The buttons lie at the bottom of the detector, but not below the floor.
+   */
+  public placeGround(box: Box3, viewer: Vector3, floor?: number) {
+    const ground &#x3D; this.ground;
+    if (!ground || box.isEmpty()) return;
+    const centre &#x3D; box.getCenter(new Vector3());
+    const half &#x3D; box.getSize(new Vector3()).multiplyScalar(0.5);
+
+    // Horizontal direction from the detector to the viewer
+    const towards &#x3D; new Vector3(viewer.x - centre.x, 0, viewer.z - centre.z);
+    if (towards.lengthSq() &lt; 1e-12) towards.set(0, 0, 1);
+    towards.normalize();
+
+    const width &#x3D; GROUND_WIDTH * Math.max(half.x, half.z);
+    const scale &#x3D; width / ground.width;
+    const depth &#x3D; ground.height * scale;
+    // How far it is from the centre of the box to its side, towards the viewer
+    const reach &#x3D; Math.min(
+      half.x / Math.max(Math.abs(towards.x), 1e-9),
+      half.z / Math.max(Math.abs(towards.z), 1e-9),
+    );
+
+    this.groundAnchor.position
+      .copy(centre)
+      .addScaledVector(towards, reach + GROUND_GAP * width + depth / 2)
+      .setY(Math.max(box.min.y, floor ?? -Infinity));
+    // Lying face up, with the top of the text away from the viewer
+    const up &#x3D; new Vector3(0, 1, 0);
+    const top &#x3D; towards.clone().negate();
+    this.groundAnchor.quaternion.setFromRotationMatrix(
+      this.matrix.makeBasis(new Vector3().crossVectors(top, up), top, up),
+    );
+    this.groundAnchor.scale.setScalar(1);
+    ground.setDisplayScale(scale);
+    ground.mesh.position.set(0, 0, 0);
+    ground.mesh.rotation.set(0, 0, 0);
+  }
+
+  /**
+   * Show information about an object in the info panel.
+   * @param title Title, usually the name of the object.
+   * @param entries Lines of information as pairs of name and value.
+   */
+  public showInfo(title: string, entries: [string, string][]) {
+    this.info?.setContent(title, entries);
+    this.infoVisible &#x3D; true;
+    if (this.narrow) this.menuVisible &#x3D; false;
+    this.applyVisibility();
+  }
+
+  /** Hide the info panel. */
+  public hideInfo() {
+    this.infoVisible &#x3D; false;
+    this.applyVisibility();
+  }
+
+  /**
+   * Repaint the panels which changed. To be called on every frame.
+   * @param time Current time in milliseconds.
+   */
+  public update(time: number &#x3D; 0) {
+    if (!this.isAttached()) return;
+    this.panels().forEach((panel) &#x3D;&gt; panel.update(time));
+  }
+
+  /**
+   * Stand the panels in front of the user. For the &#x60;world&#x60; layout, to be
+   * called when the session starts and whenever the user asks to bring the
+   * panels back.
+   * @param headMatrixWorld World matrix of the head of the user.
+   */
+  public placeInFrontOf(headMatrixWorld: Matrix4) {
+    const parent &#x3D; this.anchor.parent;
+    if (!parent || this.layout !&#x3D;&#x3D; &#x27;world&#x27;) return;
+    parent.updateWorldMatrix(true, false);
+    this.matrix
+      .copy(parent.matrixWorld)
+      .invert()
+      .multiply(headMatrixWorld)
+      .decompose(this.position, this.quaternion, this.scale);
+
+    // Only the direction the user faces matters, not where they look up or down
+    const forward &#x3D; new Vector3(0, 0, -1).applyQuaternion(this.quaternion);
+    forward.y &#x3D; 0;
+    const yaw &#x3D;
+      forward.lengthSq() &gt; 1e-6 ? Math.atan2(-forward.x, -forward.z) : 0;
+    this.anchor.position.copy(this.position);
+    this.anchor.rotation.set(0, yaw, 0);
+    this.anchor.scale.setScalar(1);
+  }
+
+  /**
+   * Fix the panels to the view. For the &#x60;hud&#x60; layout, to be called on every
+   * frame.
+   * @param cameraMatrixWorld World matrix of the camera.
+   * @param projectionMatrix Projection matrix of the camera.
+   * @param distance Distance from the camera to put the panels at, which has
+   * to be between its near and far planes.
+   */
+  public updateHud(
+    cameraMatrixWorld: Matrix4,
+    projectionMatrix: Matrix4,
+    distance: number,
+  ) {
+    const parent &#x3D; this.anchor.parent;
+    const { toolbar, menu, info } &#x3D; this;
+    if (!parent || !toolbar || !menu || !info || this.layout !&#x3D;&#x3D; &#x27;hud&#x27;) return;
+
+    // Half the size of the view at the distance of the panels
+    const e &#x3D; projectionMatrix.elements;
+    const isOrthographic &#x3D; e[15] &#x3D;&#x3D;&#x3D; 1;
+    const halfHeight &#x3D; (isOrthographic ? 1 : distance) / e[5];
+    const halfWidth &#x3D; (isOrthographic ? 1 : distance) / e[0];
+    if (!(halfHeight &gt; 0) || !(halfWidth &gt; 0)) return;
+
+    // The panels are laid out in a view HUD_HEIGHT high, scaled to the real one
+    const scale &#x3D; (2 * halfHeight) / HUD_HEIGHT;
+    const hw &#x3D; halfWidth / scale;
+    const hh &#x3D; HUD_HEIGHT / 2;
+    const availableWidth &#x3D; 2 * hw - 2 * HUD_MARGIN;
+
+    // A row has at least HUD_MIN_COLUMNS buttons, shrunk to fit where the
+    // view is too narrow for them, as that of a phone held upright is
+    toolbar.setMaxColumns(
+      Math.max(HUD_MIN_COLUMNS, availableWidth / XRToolbarPanel.BUTTON_PITCH),
+    );
+    const toolbarScale &#x3D; Math.min(1, availableWidth / toolbar.width);
+    toolbar.setDisplayScale(toolbarScale);
+    const toolbarHeight &#x3D; toolbar.height * toolbarScale;
+    toolbar.mesh.position.set(0, -hh + HUD_MARGIN + toolbarHeight / 2, 0);
+    toolbar.mesh.rotation.set(0, 0, 0);
+
+    const availableHeight &#x3D; HUD_HEIGHT - 3 * HUD_MARGIN - toolbarHeight;
+    const narrow &#x3D; availableWidth &lt; menu.width + info.width + HUD_MARGIN;
+    if (narrow !&#x3D;&#x3D; this.narrow) {
+      this.narrow &#x3D; narrow;
+      if (narrow &amp;&amp; this.menuVisible &amp;&amp; this.infoVisible) {
+        this.menuVisible &#x3D; false;
+        this.applyVisibility();
+      }
+    }
+
+    const fit &#x3D; (panel: XRCanvasPanel, side: number) &#x3D;&gt; {
+      const panelScale &#x3D; Math.min(
+        1,
+        availableWidth / panel.width,
+        availableHeight / panel.height,
+      );
+      panel.setDisplayScale(panelScale);
+      panel.mesh.position.set(
+        side * (hw - HUD_MARGIN - (panel.width * panelScale) / 2),
+        hh - HUD_MARGIN - (panel.height * panelScale) / 2,
+        0,
+      );
+      panel.mesh.rotation.set(0, 0, 0);
+    };
+    fit(menu, -1);
+    fit(info, 1);
+
+    // Put the anchor in front of the camera
+    parent.updateWorldMatrix(true, false);
+    this.matrix
+      .copy(parent.matrixWorld)
+      .invert()
+      .multiply(cameraMatrixWorld)
+      .multiply(this.inverse.makeTranslation(0, 0, -distance))
+      .decompose(this.position, this.quaternion, this.scale);
+    this.anchor.position.copy(this.position);
+    this.anchor.quaternion.copy(this.quaternion);
+    this.anchor.scale.copy(this.scale).multiplyScalar(scale);
+  }
+
+  /**
+   * Move a pointer.
+   * @param id ID of the pointer, like the index of a controller.
+   * @param ray Ray of the pointer in world coordinates.
+   * @returns Where the ray hits the user interface, or null if it does not.
+   */
+  public pointerMove(id: number | string, ray: Ray): XRUIHit | null {
+    if (!this.isAttached()) return null;
+    const state &#x3D; this.pointerState(id);
+    this.anchor.updateWorldMatrix(true, true);
+    this.groundAnchor.updateWorldMatrix(true, true);
+
+    // A pressed panel keeps the pointer, also when it moves off the panel
+    if (state.captured) {
+      const hit &#x3D; this.intersect(ray, state.captured, true);
+      if (hit) {
+        state.captured.pointerMove(clamp01(hit.u), clamp01(hit.v));
+        this.showCursor(state, hit);
+      }
+      return hit;
+    }
+
+    let hit: XRUIHit | null &#x3D; null;
+    for (const panel of this.panels()) {
+      if (!panel.visible) continue;
+      const panelHit &#x3D; this.intersect(ray, panel);
+      if (panelHit &amp;&amp; (!hit || panelHit.distance &lt; hit.distance)) {
+        hit &#x3D; panelHit;
+      }
+    }
+
+    if (state.hovered &amp;&amp; state.hovered !&#x3D;&#x3D; hit?.panel) {
+      state.hovered.pointerLeave();
+      state.hovered &#x3D; undefined;
+    }
+    // A panel follows one pointer at a time: the first to arrive, until
+    // another one presses it.
+    if (hit &amp;&amp; !this.isUsedByOther(hit.panel, state)) {
+      state.hovered &#x3D; hit.panel;
+      hit.panel.pointerMove(hit.u, hit.v);
+    }
+    this.showCursor(state, hit);
+    return hit;
+  }
+
+  /**
+   * Press with a pointer.
+   * @param id ID of the pointer.
+   * @param ray Ray of the pointer in world coordinates.
+   * @returns Whether the press was on the user interface.
+   */
+  public pointerDown(id: number | string, ray: Ray): boolean {
+    const state &#x3D; this.pointerState(id);
+    if (state.captured) return true;
+    const hit &#x3D; this.pointerMove(id, ray);
+    if (!hit) return false;
+
+    for (const other of this.pointers.values()) {
+      if (other &#x3D;&#x3D;&#x3D; state) continue;
+      // A panel pressed by another pointer swallows the press
+      if (other.captured &#x3D;&#x3D;&#x3D; hit.panel) return true;
+      if (other.hovered &#x3D;&#x3D;&#x3D; hit.panel) other.hovered &#x3D; undefined;
+    }
+    state.hovered &#x3D; hit.panel;
+    state.captured &#x3D; hit.panel;
+    hit.panel.pointerDown(hit.u, hit.v);
+    return true;
+  }
+
+  /**
+   * Release the press of a pointer.
+   * @param id ID of the pointer.
+   * @returns Whether the press was on the user interface.
+   */
+  public pointerUp(id: number | string): boolean {
+    const state &#x3D; this.pointers.get(id);
+    if (!state?.captured) return false;
+    const panel &#x3D; state.captured;
+    state.captured &#x3D; undefined;
+    panel.pointerUp();
+    return true;
+  }
+
+  /**
+   * Scroll the panel a pointer is over.
+   * @param id ID of the pointer.
+   * @param pixels Distance to scroll by. Positive scrolls further down.
+   * @returns Whether the pointer is over a panel.
+   */
+  public pointerScroll(id: number | string, pixels: number): boolean {
+    const state &#x3D; this.pointers.get(id);
+    const panel &#x3D; state?.captured ?? state?.hovered;
+    if (!panel) return false;
+    panel.scrollBy(pixels);
+    return true;
+  }
+
+  /**
+   * Forget a pointer, like a controller which was switched off.
+   * @param id ID of the pointer.
+   */
+  public removePointer(id: number | string) {
+    const state &#x3D; this.pointers.get(id);
+    if (!state) return;
+    (state.captured ?? state.hovered)?.pointerLeave();
+    if (state.cursor) {
+      state.cursor.removeFromParent();
+      state.cursor.geometry.dispose();
+      (state.cursor.material as MeshBasicMaterial).dispose();
+    }
+    this.pointers.delete(id);
+  }
+
+  /** Free the GPU resources of the user interface. */
+  public dispose() {
+    this.detach();
+    this.panels().forEach((panel) &#x3D;&gt; panel.dispose());
+    this.toolbar &#x3D; this.menu &#x3D; this.info &#x3D; this.ground &#x3D; undefined;
+  }
+
+  /** The panels which exist. */
+  private panels(): XRCanvasPanel[] {
+    return [this.toolbar, this.menu, this.info, this.ground].filter(
+      (panel): panel is XRToolbarPanel | XRMenuPanel | XRInfoPanel &#x3D;&gt; !!panel,
+    );
+  }
+
+  /** The buttons on the ground: those chosen for kiosk mode and the way out. */
+  private groundActions(): XRToolbarAction[] {
+    return [
+      ...this.actions.filter((action) &#x3D;&gt; action.showInKiosk),
+      {
+        id: &#x27;leave-kiosk&#x27;,
+        label: &#x27;Full\nmenu&#x27;,
+        onClick: () &#x3D;&gt; this.setKiosk(false),
+      },
+    ];
+  }
+
+  /** Create the panels if they do not exist yet. */
+  private ensurePanels() {
+    if (this.toolbar) return;
+    this.toolbar &#x3D; new XRToolbarPanel(this.createCanvas?.());
+    this.menu &#x3D; new XRMenuPanel(this.createCanvas?.());
+    this.info &#x3D; new XRInfoPanel(this.createCanvas?.());
+    this.ground &#x3D; new XRToolbarPanel(this.createCanvas?.());
+    this.ground.setActions(this.groundActions());
+    this.groundAnchor.add(this.ground.mesh);
+
+    this.toolbar.setActions(this.actions);
+    this.toolbar.setStatus(this.status);
+    this.menu.setRoot(this.menuRoot);
+    this.menu.onChange &#x3D; () &#x3D;&gt; this.onStateChange?.();
+    this.info.onClose &#x3D; () &#x3D;&gt; {
+      this.hideInfo();
+      this.onInfoClosed?.();
+    };
+    [this.toolbar, this.menu, this.info].forEach((panel) &#x3D;&gt;
+      this.anchor.add(panel.mesh),
+    );
+  }
+
+  /** Show and hide the panels as the state says. */
+  private applyVisibility() {
+    const expanded &#x3D; !this.toolbarCollapsed &amp;&amp; !this.kiosk;
+    if (this.toolbar) this.toolbar.visible &#x3D; !this.kiosk;
+    if (this.menu) this.menu.visible &#x3D; expanded &amp;&amp; this.menuVisible;
+    if (this.info) this.info.visible &#x3D; expanded &amp;&amp; this.infoVisible;
+    if (this.ground) this.ground.visible &#x3D; this.kiosk;
+  }
+
+  /**
+   * Arrange the panels around the anchor, which is at the head of the user
+   * facing where they face: the toolbar below the line of sight, the menu to
+   * the left and the info panel to the right, all turned towards the user.
+   */
+  private applyWorldLayout() {
+    const { toolbar, menu, info } &#x3D; this;
+    if (!toolbar || !menu || !info) return;
+    toolbar.setMaxColumns(8);
+    [toolbar, menu, info].forEach((panel) &#x3D;&gt; panel.setDisplayScale(1));
+    toolbar.mesh.position.set(0, -0.42, -0.8);
+    toolbar.mesh.rotation.set(-0.48, 0, 0);
+    menu.mesh.position.set(-0.62, -0.05, -0.8);
+    menu.mesh.rotation.set(0, 0.66, 0);
+    info.mesh.position.set(0.62, 0.05, -0.8);
+    info.mesh.rotation.set(0, -0.66, 0);
+  }
+
+  /** Get what is known about a pointer, starting to track it if it is new. */
+  private pointerState(id: number | string): PointerState {
+    let state &#x3D; this.pointers.get(id);
+    if (!state) {
+      state &#x3D; {};
+      this.pointers.set(id, state);
+    }
+    return state;
+  }
+
+  /** Forget all pointers. */
+  private clearPointers() {
+    [...this.pointers.keys()].forEach((id) &#x3D;&gt; this.removePointer(id));
+  }
+
+  /** Whether a panel is hovered or pressed by a pointer other than the given one. */
+  private isUsedByOther(panel: XRCanvasPanel, state: PointerState): boolean {
+    for (const other of this.pointers.values()) {
+      if (
+        other !&#x3D;&#x3D; state &amp;&amp;
+        (other.captured &#x3D;&#x3D;&#x3D; panel || other.hovered &#x3D;&#x3D;&#x3D; panel)
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Intersect a ray with a panel.
+   * @param ray Ray in world coordinates.
+   * @param panel Panel to intersect with.
+   * @param unbounded Whether to also return a hit outside the panel, on its plane.
+   * @returns The hit, or null if the ray misses the panel.
+   */
+  private intersect(
+    ray: Ray,
+    panel: XRCanvasPanel,
+    unbounded: boolean &#x3D; false,
+  ): XRUIHit | null {
+    const mesh &#x3D; panel.mesh;
+    // In the coordinates of the mesh the panel is the unit square at z &#x3D; 0
+    this.inverse.copy(mesh.matrixWorld).invert();
+    this.localRay.copy(ray).applyMatrix4(this.inverse);
+    const { origin, direction } &#x3D; this.localRay;
+    // Only from the front
+    if (origin.z &lt;&#x3D; 0 || direction.z &gt;&#x3D; -1e-9) return null;
+
+    const t &#x3D; -origin.z / direction.z;
+    const x &#x3D; origin.x + direction.x * t;
+    const y &#x3D; origin.y + direction.y * t;
+    if (!unbounded &amp;&amp; (Math.abs(x) &gt; 0.5 || Math.abs(y) &gt; 0.5)) return null;
+
+    const point &#x3D; new Vector3(x, y, 0).applyMatrix4(mesh.matrixWorld);
+    return {
+      panel,
+      u: x + 0.5,
+      v: y + 0.5,
+      distance: point.distanceTo(ray.origin),
+      point,
+    };
+  }
+
+  /** Show the cursor of a pointer where its ray hits, or hide it. */
+  private showCursor(state: PointerState, hit: XRUIHit | null) {
+    // A screen which is tapped or a mouse has no use for a cursor
+    if (!hit || this.layout !&#x3D;&#x3D; &#x27;world&#x27;) {
+      if (state.cursor) state.cursor.visible &#x3D; false;
+      return;
+    }
+    if (!state.cursor) {
+      state.cursor &#x3D; new Mesh(
+        new CircleGeometry(0.007, 20),
+        new MeshBasicMaterial({
+          color: 0xffffff,
+          depthTest: false,
+          depthWrite: false,
+          toneMapped: false,
+        }),
+      );
+      state.cursor.renderOrder &#x3D; 10001;
+    }
+    if (state.cursor.parent !&#x3D;&#x3D; this.anchor) this.anchor.add(state.cursor);
+    state.cursor.visible &#x3D; true;
+    state.cursor.position.copy(this.anchor.worldToLocal(hit.point.clone()));
+    // Turned like the panel, which need not be in the same group
+    state.cursor.quaternion
+      .copy(this.anchor.getWorldQuaternion(this.quaternion))
+      .invert()
+      .multiply(hit.panel.mesh.getWorldQuaternion(this.quaternion));
+  }
+}
+</code></pre>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'interface';
+            var COMPODOC_CURRENT_PAGE_URL = 'PointerState.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

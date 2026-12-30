@@ -41,6 +41,14 @@ export class JiveXMLLoader extends PhoenixLoader {
     const parser = new DOMParser();
     const xmlDoc = parser.parseFromString(this.data, 'text/xml');
 
+    // XML that is not well-formed, such as a truncated file, gets a parsererror
+    // element. Firefox replaces the whole document with it, but Chrome keeps
+    // what was read before the error, so a cut-off event would load with
+    // collections missing.
+    if (xmlDoc.getElementsByTagName('parsererror').length > 0) {
+      return undefined;
+    }
+
     // Handle multiple events later (if JiveXML even supports this?)
     const firstEvent = xmlDoc.getElementsByTagName('Event')[0];
     if (!firstEvent) {
@@ -316,11 +324,11 @@ export class JiveXMLLoader extends PhoenixLoader {
         //   storeTrack = true;
         // }
 
-        // FIXME - should probably handle this better ... what if phi = 4PI for example?
-        if (track.phi > Math.PI) {
-          track.phi -= 2.0 * Math.PI;
-        } else if (track.phi < -Math.PI) {
-          track.phi += 2.0 * Math.PI;
+        if (Number.isFinite(track.phi)) {
+          track.phi =
+            ((((track.phi + Math.PI) % (2.0 * Math.PI)) + 2.0 * Math.PI) %
+              (2.0 * Math.PI)) -
+            Math.PI;
         }
 
         if (!CoordinateHelper.anglesAreSane(theta, track.phi)) {
@@ -522,16 +530,31 @@ export class JiveXMLLoader extends PhoenixLoader {
     // Commenting out some variables we don't yet use.
     // const width = this.getNumberArrayFromHTML(sctClustersHTML, 'width');
     const x0 = this.getNumberArrayFromHTML(sctClustersHTML, 'x0');
-    // const x1 = this.getNumberArrayFromHTML(sctClustersHTML, 'x1');
+    const x1 = this.getNumberArrayFromHTML(sctClustersHTML, 'x1');
     const y0 = this.getNumberArrayFromHTML(sctClustersHTML, 'y0');
-    // const y1 = this.getNumberArrayFromHTML(sctClustersHTML, 'y1');
+    const y1 = this.getNumberArrayFromHTML(sctClustersHTML, 'y1');
     const z0 = this.getNumberArrayFromHTML(sctClustersHTML, 'z0');
-    // const z1 = this.getNumberArrayFromHTML(sctClustersHTML, 'z1');
+    const z1 = this.getNumberArrayFromHTML(sctClustersHTML, 'z1');
     eventData.Hits.SCT = [];
 
+    // A strip only measures one direction, so the particle may have crossed it
+    // anywhere between its two ends. Files without the second end get a point.
+    const hasBothEnds = [x1, y1, z1].every(
+      (coordinates) => coordinates.length === numOfSCTClusters,
+    );
+
     for (let i = 0; i < numOfSCTClusters; i++) {
-      const sct = { pos: [] as number[], id: 0, phiModule: 0, side: 0 };
+      const sct = {
+        pos: [] as number[],
+        type: hasBothEnds ? 'Line' : 'Point',
+        id: 0,
+        phiModule: 0,
+        side: 0,
+      };
       sct.pos = [x0[i] * 10.0, y0[i] * 10.0, z0[i] * 10.0];
+      if (hasBothEnds) {
+        sct.pos.push(x1[i] * 10.0, y1[i] * 10.0, z1[i] * 10.0);
+      }
       sct.id = id[i];
       sct.phiModule = phiModule[i];
       sct.side = side[i];
@@ -926,7 +949,8 @@ export class JiveXMLLoader extends PhoenixLoader {
 
       const temp = [];
       let trackIndex = 0;
-      for (let i = 0; i < numOfObjects; i++) {
+      const count = Math.min(numOfObjects, x.length, y.length, z.length);
+      for (let i = 0; i < count; i++) {
         const maxIndex = trackIndex + (numTracks[i] || 0);
         const thisTrackIndices = [];
         for (; trackIndex < maxIndex; trackIndex++) {
@@ -936,10 +960,17 @@ export class JiveXMLLoader extends PhoenixLoader {
           }
           thisTrackIndices.push(trackIndices[trackIndex]);
         }
+        // Consume this vertex's track indices even if its position is invalid.
+        const position = { x: x[i] * 10, y: y[i] * 10, z: z[i] * 10 };
+        if (
+          !Number.isFinite(position.x) ||
+          !Number.isFinite(position.y) ||
+          !Number.isFinite(position.z)
+        ) {
+          continue;
+        }
         temp.push({
-          x: x[i] * 10.0,
-          y: y[i] * 10.0,
-          z: z[i] * 10.0,
+          ...position,
           chi2: chi2[i],
           primVxCand: primVxCand[i],
           vertexType: vertexType[i],

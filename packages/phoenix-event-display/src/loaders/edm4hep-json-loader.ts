@@ -521,9 +521,9 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
         // Keeps the drawn cone the size it had when the energy was in GeV.
         displayScale: 0.1,
         // coneR: (overrides cone radius for visualization width)
-        origin_X: rawJet.referencePoint.x,
-        origin_Y: rawJet.referencePoint.y,
-        origin_Z: rawJet.referencePoint.z,
+        origin_X: rawJet.referencePoint.x * 0.1,
+        origin_Y: rawJet.referencePoint.y * 0.1,
+        origin_Z: rawJet.referencePoint.z * 0.1,
         // color: (overrides color for rendering)
       });
     });

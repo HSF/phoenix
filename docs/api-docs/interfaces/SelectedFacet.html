@@ -1,0 +1,3478 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>Phoenix API Docs</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">Phoenix API Docs</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content interface">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Interfaces</li>
+  <li class="breadcrumb-item"
+  >
+  SelectedFacet</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" 
+                class="nav-link"
+                class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" 
+                class="nav-link"
+                
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+        <p class="comment">
+            <h3>File</h3>
+        </p>
+        <p class="comment">
+            <code>src/managers/command-registry/knowledge-base.ts</code>
+        </p>
+
+
+            <p class="comment">
+                <h3>Description</h3>
+            </p>
+            <p class="comment">
+                <p>A chosen facet of an entry, and whether it was the one asked for.</p>
+
+            </p>
+
+
+        <section data-compodoc="block-index">
+            <h3 id="index">Index</h3>
+            <table class="table table-sm table-bordered index-table">
+                <tbody>
+                    <tr>
+                        <td class="col-md-4">
+                            <h6><b>Properties</b></h6>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                            <ul class="index-list">
+                                <li>
+                                        <a href="#requested" 
+>
+                                            requested
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#text" 
+>
+                                            text
+                                        </a>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+
+
+            <section data-compodoc="block-properties">
+                <h3 id="inputs">Properties</h3>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="requested"></a>
+                                        <span class="name "><b>requested</b>
+                                            <a href="#requested">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>requested:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>True when the entry actually had the requested facet.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="text"></a>
+                                        <span class="name "><b>text</b>
+                                            <a href="#text">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>text:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>The text to show.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+            </section>
+    </div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">export interface KnowledgeEntry {
+  /** Unique slug. */
+  id: string;
+  /** Human-readable title shown above the answer. */
+  title: string;
+  /** Query terms that should retrieve this entry (curated, distinctive). */
+  aliases: string[];
+  /** The vetted answer to &quot;what is this?&quot; (plain text, kept short). */
+  body: string;
+  /**
+   * Vetted steps answering &quot;how do I use this?&quot;. Every step must describe the
+   * REAL Phoenix UI; where Phoenix cannot do something, say so rather than
+   * inventing a control.
+   */
+  howto?: string;
+  /** Why this matters / what it is for (&quot;why do we use eta?&quot;). */
+  why?: string;
+  /** Where to find it in the interface (&quot;where is the kinematics panel?&quot;). */
+  where?: string;
+  /** Ids of related entries a student might ask next. */
+  related?: string[];
+  /**
+   * An optional action this concept maps to, so the answer can offer to DO the
+   * thing. MUST reference a registered command (validated in tests).
+   */
+  action?: { command: string; args?: Record&lt;string, any&gt;; label: string };
+  /** Grouping tag. */
+  tags?: (&#x27;phoenix&#x27; | &#x27;physics&#x27; | &#x27;data&#x27; | &#x27;detector&#x27; | &#x27;hsf&#x27;)[];
+}
+
+/** Words ignored when scoring a query against entries. */
+const STOP &#x3D; new Set([
+  &#x27;a&#x27;,
+  &#x27;an&#x27;,
+  &#x27;the&#x27;,
+  &#x27;is&#x27;,
+  &#x27;are&#x27;,
+  &#x27;was&#x27;,
+  &#x27;were&#x27;,
+  &#x27;do&#x27;,
+  &#x27;does&#x27;,
+  &#x27;did&#x27;,
+  &#x27;what&#x27;,
+  &#x27;whats&#x27;,
+  &#x27;which&#x27;,
+  &#x27;who&#x27;,
+  &#x27;why&#x27;,
+  &#x27;how&#x27;,
+  &#x27;when&#x27;,
+  &#x27;where&#x27;,
+  &#x27;to&#x27;,
+  &#x27;of&#x27;,
+  &#x27;in&#x27;,
+  &#x27;on&#x27;,
+  &#x27;for&#x27;,
+  &#x27;and&#x27;,
+  &#x27;or&#x27;,
+  &#x27;me&#x27;,
+  &#x27;my&#x27;,
+  &#x27;this&#x27;,
+  &#x27;that&#x27;,
+  &#x27;these&#x27;,
+  &#x27;those&#x27;,
+  &#x27;it&#x27;,
+  &#x27;its&#x27;,
+  &#x27;about&#x27;,
+  &#x27;tell&#x27;,
+  &#x27;explain&#x27;,
+  &#x27;define&#x27;,
+  &#x27;meaning&#x27;,
+  &#x27;mean&#x27;,
+  &#x27;i&#x27;,
+  &#x27;you&#x27;,
+  &#x27;can&#x27;,
+  &#x27;please&#x27;,
+  &#x27;show&#x27;,
+  &#x27;thing&#x27;,
+  &#x27;stuff&#x27;,
+  &#x27;use&#x27;,
+  &#x27;using&#x27;,
+  &#x27;work&#x27;,
+  &#x27;works&#x27;,
+  &#x27;get&#x27;,
+  &#x27;understand&#x27;,
+  &#x27;know&#x27;,
+  &#x27;point&#x27;,
+  &#x27;purpose&#x27;,
+  // Conversational filler: these carry no topic meaning, and counting them as
+  // content words wrongly dilutes how much of a question a match explains.
+  &#x27;am&#x27;,
+  &#x27;at&#x27;,
+  &#x27;be&#x27;,
+  &#x27;been&#x27;,
+  &#x27;looking&#x27;,
+  &#x27;look&#x27;,
+  &#x27;want&#x27;,
+  &#x27;need&#x27;,
+  &#x27;would&#x27;,
+  &#x27;could&#x27;,
+  &#x27;should&#x27;,
+  &#x27;will&#x27;,
+  &#x27;just&#x27;,
+  &#x27;now&#x27;,
+  &#x27;here&#x27;,
+  &#x27;there&#x27;,
+  &#x27;some&#x27;,
+  &#x27;any&#x27;,
+  &#x27;all&#x27;,
+  &#x27;with&#x27;,
+  &#x27;from&#x27;,
+  &#x27;into&#x27;,
+  &#x27;have&#x27;,
+  &#x27;has&#x27;,
+  &#x27;had&#x27;,
+  &#x27;make&#x27;,
+  &#x27;made&#x27;,
+  &#x27;go&#x27;,
+  &#x27;going&#x27;,
+  &#x27;again&#x27;,
+  &#x27;also&#x27;,
+  &#x27;very&#x27;,
+  &#x27;really&#x27;,
+  &#x27;actually&#x27;,
+  &#x27;thanks&#x27;,
+  &#x27;thank&#x27;,
+  &#x27;hey&#x27;,
+  &#x27;ok&#x27;,
+  // Negated-comprehension filler: &quot;i dont understand X&quot; is about X alone.
+  &#x27;dont&#x27;,
+  &#x27;doesnt&#x27;,
+  &#x27;cant&#x27;,
+  &#x27;not&#x27;,
+  &#x27;no&#x27;,
+  &#x27;never&#x27;,
+  &#x27;quite&#x27;,
+  &#x27;sure&#x27;,
+  &#x27;okay&#x27;,
+  &#x27;lets&#x27;,
+  &#x27;let&#x27;,
+  &#x27;us&#x27;,
+  &#x27;we&#x27;,
+  &#x27;they&#x27;,
+  &#x27;them&#x27;,
+  &#x27;so&#x27;,
+  &#x27;if&#x27;,
+  &#x27;then&#x27;,
+  &#x27;than&#x27;,
+  &#x27;as&#x27;,
+  &#x27;by&#x27;,
+  &#x27;up&#x27;,
+  &#x27;down&#x27;,
+  &#x27;out&#x27;,
+  &#x27;over&#x27;,
+  &#x27;more&#x27;,
+  &#x27;most&#x27;,
+  &#x27;much&#x27;,
+  &#x27;many&#x27;,
+]);
+
+/**
+ * Longest request we will process. A real question is a sentence; anything
+ * beyond this is a paste or an attack, and fuzzy-matching it word-by-word
+ * against every alias would block the main thread for minutes (measured: a
+ * 400k-character input took ~116 s before this cap). Truncating keeps the tab
+ * responsive and still matches on the meaningful beginning of the text.
+ */
+const MAX_QUERY_CHARS &#x3D; 400;
+
+/**
+ * Lowercase, treat -/_/ as spaces so &quot;eta-phi&quot; &#x3D;&#x3D; &quot;eta phi&quot;, strip invisible
+ * characters (zero-width joiners and the Unicode Tags block can hide text that
+ * a reader cannot see), and bound the length.
+ */
+function normalize(text: string): string {
+  return (text ?? &#x27;&#x27;)
+    .slice(0, MAX_QUERY_CHARS)
+    .toLowerCase()
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, &#x27;&#x27;)
+    .replace(/[\u{E0000}-\u{E007F}]/gu, &#x27;&#x27;)
+    .replace(/[-_/]+/g, &#x27; &#x27;)
+    .replace(/\s+/g, &#x27; &#x27;)
+    .trim();
+}
+
+/**
+ * Cache of tokenised strings. Aliases and titles are static, so re-tokenising
+ * them on every lookup (once per alias, twice counting the coverage gate) was
+ * the dominant cost of a search. Queries are bounded and repeat often too.
+ */
+const tokenCache &#x3D; new Map&lt;string, string[]&gt;();
+
+/** Single letters that name a particle or a quark flavour. */
+const PARTICLE_LETTERS &#x3D; new Set([&#x27;z&#x27;, &#x27;w&#x27;, &#x27;b&#x27;, &#x27;t&#x27;, &#x27;c&#x27;, &#x27;k&#x27;]);
+
+/**
+ * Nouns that name the KIND of thing rather than WHICH thing. They appear in
+ * questions about every topic (&quot;a dimuon event&quot;, &quot;a Higgs event&quot;) so they
+ * cannot tell two topics apart, and counting them when measuring how much of a
+ * question an entry explains would wrongly penalise a correct match.
+ */
+const GENERIC_CONTAINER &#x3D; new Set([&#x27;event&#x27;, &#x27;events&#x27;]);
+
+/**
+ * Content tokens of a phrase: meaningful words, with stopwords and single
+ * characters dropped. A few single letters are kept because in this domain
+ * they are names rather than noise (&quot;z boson&quot; must not collapse to &quot;boson&quot;,
+ * and &quot;b quark&quot; must not collapse to &quot;quark&quot;).
+ */
+export function contentTokens(text: string): string[] {
+  // Every alias and every real question is short, so it is its own key and the
+  // hot path does no extra normalising. Only an oversized paste is reduced to
+  // its bounded form first: keying on the raw string stored each distinct huge
+  // paste in full (300 pastes of 200 KB grew the heap from 33 MB to 88 MB).
+  const key &#x3D; text &amp;&amp; text.length &gt; MAX_QUERY_CHARS ? normalize(text) : text;
+  const hit &#x3D; tokenCache.get(key);
+  if (hit) return hit;
+  const tokens &#x3D; (normalize(key).match(/[a-z0-9]+/g) ?? []).filter(
+    // Single letters are normally noise, but in particle physics they ARE
+    // names: the Z and W bosons, and the b/t/c quark flavours (&quot;b quark&quot;,
+    // &quot;b jet&quot;, &quot;k meson&quot;). Keeping them lets those aliases stay two-token
+    // and distinctive instead of collapsing onto the generic word.
+    (w) &#x3D;&gt; !STOP.has(w) &amp;&amp; (w.length &gt; 1 || PARTICLE_LETTERS.has(w)),
+  );
+  // Bound the cache so a stream of distinct queries cannot grow it without
+  // limit; the static aliases are what matter and they are inserted first.
+  if (tokenCache.size &lt; 5000) tokenCache.set(key, tokens);
+  return tokens;
+}
+
+/**
+ * Bounded Optimal String Alignment (restricted Damerau-Levenshtein) distance:
+ * counts insertions, deletions, substitutions AND adjacent transpositions,
+ * each as one edit. Transpositions (&quot;altas&quot; -&gt; &quot;atlas&quot;, &quot;teh&quot; -&gt; &quot;the&quot;) are
+ * among the most common human typos, so treating them as a single edit is what
+ * makes short-word typo tolerance work. Returns &#x60;max + 1&#x60; as soon as the
+ * distance is known to exceed &#x60;max&#x60;, for cheap early rejection.
+ * @param a The first word.
+ * @param b The second word.
+ * @param max The largest distance worth computing exactly.
+ * @returns The edit distance, or &#x60;max + 1&#x60; once it is known to exceed &#x60;max&#x60;.
+ */
+function editDistance(a: string, b: string, max: number): number {
+  const al &#x3D; a.length;
+  const bl &#x3D; b.length;
+  if (Math.abs(al - bl) &gt; max) return max + 1;
+  if (edRow0.length &lt; bl + 1) {
+    edRow0 &#x3D; new Array(bl + 1);
+    edRow1 &#x3D; new Array(bl + 1);
+    edRow2 &#x3D; new Array(bl + 1);
+  }
+  let prevPrev: number[] &#x3D; edRow0;
+  let prev: number[] &#x3D; edRow1;
+  let curr: number[] &#x3D; edRow2;
+  for (let j &#x3D; 0; j &lt;&#x3D; bl; j++) {
+    prevPrev[j] &#x3D; 0;
+    prev[j] &#x3D; j;
+  }
+  for (let i &#x3D; 1; i &lt;&#x3D; al; i++) {
+    curr[0] &#x3D; i;
+    let rowMin &#x3D; curr[0];
+    for (let j &#x3D; 1; j &lt;&#x3D; bl; j++) {
+      const cost &#x3D; a.charCodeAt(i - 1) &#x3D;&#x3D;&#x3D; b.charCodeAt(j - 1) ? 0 : 1;
+      let v &#x3D; Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+      if (
+        i &gt; 1 &amp;&amp;
+        j &gt; 1 &amp;&amp;
+        a.charCodeAt(i - 1) &#x3D;&#x3D;&#x3D; b.charCodeAt(j - 2) &amp;&amp;
+        a.charCodeAt(i - 2) &#x3D;&#x3D;&#x3D; b.charCodeAt(j - 1)
+      ) {
+        v &#x3D; Math.min(v, prevPrev[j - 2] + 1); // adjacent transposition
+      }
+      curr[j] &#x3D; v;
+      if (v &lt; rowMin) rowMin &#x3D; v;
+    }
+    if (rowMin &gt; max) return max + 1;
+    const tmp &#x3D; prevPrev;
+    prevPrev &#x3D; prev;
+    prev &#x3D; curr;
+    curr &#x3D; tmp;
+  }
+  return prev[bl];
+}
+
+/** Cache of trigram sets: the same alias words are compared constantly. */
+const trigramCache &#x3D; new Map&lt;string, Set&lt;string&gt;&gt;();
+
+/** Character trigrams of a word (padded), for scramble-tolerant similarity. */
+function trigrams(w: string): Set&lt;string&gt; {
+  const hit &#x3D; trigramCache.get(w);
+  if (hit) return hit;
+  const s &#x3D; &#x60;  ${w} &#x60;;
+  const out &#x3D; new Set&lt;string&gt;();
+  for (let i &#x3D; 0; i &lt; s.length - 2; i++) out.add(s.slice(i, i + 3));
+  if (trigramCache.size &lt; 5000) trigramCache.set(w, out);
+  return out;
+}
+
+/**
+ * Dice similarity (0..1) of two words&#x27; trigram sets, but only computed when it
+ * could possibly reach &#x60;bar&#x60;; otherwise 0.
+ *
+ * This is the fallback path, so it runs for nearly every NON-matching pair,
+ * which is the overwhelming majority of comparisons in a question. Two exact
+ * short-circuits make that cheap without changing any answer: the overlap can
+ * never exceed the smaller set, so a pair whose sets differ enough in size
+ * cannot reach the bar at all; and once too many of the smaller set&#x27;s trigrams
+ * have been missed, the rest cannot make the bar up either.
+ */
+function trigramSimilarity(a: string, b: string, bar: number): number {
+  if (a &#x3D;&#x3D;&#x3D; b) return 1;
+  const ta &#x3D; trigrams(a);
+  const tb &#x3D; trigrams(b);
+  const total &#x3D; ta.size + tb.size;
+  const needed &#x3D; (bar * total) / 2;
+  // Best case every trigram of the smaller set is shared.
+  if (Math.min(ta.size, tb.size) &lt; needed) return 0;
+  const [small, large] &#x3D; ta.size &lt;&#x3D; tb.size ? [ta, tb] : [tb, ta];
+  let inter &#x3D; 0;
+  let remaining &#x3D; small.size;
+  for (const g of small) {
+    if (large.has(g)) inter++;
+    remaining--;
+    if (inter + remaining &lt; needed) return 0;
+  }
+  return (2 * inter) / total;
+}
+
+/**
+ * Scratch rows for {@link editDistance}, reused across calls. A single question
+ * runs it thousands of times (every query word against every distinct alias
+ * word), and allocating three rows per call made garbage collection, not the
+ * algorithm, the dominant cost of answering. JavaScript here is single-threaded
+ * and that function does not recurse, so one set of buffers is safe.
+ */
+let edRow0: number[] &#x3D; [];
+/** Second scratch row for {@link editDistance}; see edRow0. */
+let edRow1: number[] &#x3D; [];
+/** Third scratch row for {@link editDistance}; see edRow0. */
+let edRow2: number[] &#x3D; [];
+
+/** Memoised {@link fuzzyTokenScore} results, keyed by the token pair. */
+const fuzzyScoreCache &#x3D; new Map&lt;string, number&gt;();
+
+/**
+ * Typo-tolerant match strength (0..1) between a query token and an alias token.
+ * Exact is 1; near-misses score by how close they are. Thresholds are
+ * length-aware so short words need near-exact matches (avoiding &quot;eta&quot;~&quot;ate&quot;)
+ * while longer words tolerate a couple of typos (&quot;calorimter&quot;~&quot;calorimeter&quot;).
+ * @param qtok A token from the user&#x27;s query.
+ * @param atok A token from a curated alias.
+ * @returns Match strength, 0 when they are not close enough.
+ */
+function fuzzyTokenScore(qtok: string, atok: string): number {
+  if (qtok &#x3D;&#x3D;&#x3D; atok) return 1;
+  // The same token pair is compared many times within a single question: alias
+  // words repeat across entries (&quot;track&quot; appears in a dozen of them), and the
+  // index scan compares every query word against every distinct alias word.
+  // The comparison is a pure function of the two strings, so caching it is
+  // exact, and it is the difference between rescoring a growing knowledge base
+  // on every question and doing the real work once.
+  const key &#x3D; &#x60;${qtok}\u0000${atok}&#x60;;
+  const memo &#x3D; fuzzyScoreCache.get(key);
+  if (memo !&#x3D;&#x3D; undefined) return memo;
+  const result &#x3D; computeFuzzyTokenScore(qtok, atok);
+  // Alias tokens are a fixed set and query tokens are bounded per question, so
+  // this converges; the cap only guards against a long adversarial session.
+  if (fuzzyScoreCache.size &lt; 20000) fuzzyScoreCache.set(key, result);
+  return result;
+}
+
+/**
+ * Uncached body of {@link fuzzyTokenScore}.
+ * @param qtok A token from the user&#x27;s query.
+ * @param atok A token from a curated alias.
+ * @returns Match strength, 0 when they are not close enough.
+ */
+function computeFuzzyTokenScore(qtok: string, atok: string): number {
+  const minLen &#x3D; Math.min(qtok.length, atok.length);
+  // A genuine prefix is a strong, safe signal (&quot;cel&quot; ~ &quot;cell&quot;, &quot;calo&quot; ~
+  // &quot;calorimeter&quot;), but only when the words are close in length: otherwise a
+  // short prefix of a long word creates false matches (&quot;photo&quot; would otherwise
+  // match &quot;photosynthesis&quot; via &quot;photograph&quot;).
+  if (minLen &gt;&#x3D; 3 &amp;&amp; (qtok.startsWith(atok) || atok.startsWith(qtok))) {
+    const maxLen &#x3D; Math.max(qtok.length, atok.length);
+    if (maxLen - minLen &lt;&#x3D; 4) return 0.85;
+  }
+  // Edit-distance fuzzing of very short words is unsafe (&quot;eta&quot;~&quot;beta&quot;,
+  // &quot;jet&quot;~&quot;get&quot;), so require BOTH tokens be &gt;&#x3D; 4 chars for a non-prefix
+  // near-match. This also stops a stray letter from matching a long alias.
+  if (minLen &lt; 4) return 0;
+  const len &#x3D; Math.max(qtok.length, atok.length);
+  const maxEdits &#x3D; len &lt;&#x3D; 5 ? 1 : len &lt;&#x3D; 9 ? 2 : 3;
+  const d &#x3D; editDistance(qtok, atok, maxEdits);
+  if (d &lt;&#x3D; maxEdits) return 1 - (d - 0.5) / (len + 1);
+  // Trigram fallback catches transpositions/scrambles edit distance misses.
+  const sim &#x3D; trigramSimilarity(qtok, atok, 0.55);
+  return sim &gt;&#x3D; 0.55 ? sim * 0.8 : 0;
+}
+
+/** Best fuzzy score of &#x60;atok&#x60; against any of the query tokens. */
+function bestTokenScore(atok: string, qTokens: string[]): number {
+  let best &#x3D; 0;
+  for (const q of qTokens) {
+    const s &#x3D; fuzzyTokenScore(q, atok);
+    if (s &gt; best) best &#x3D; s;
+    if (best &#x3D;&#x3D;&#x3D; 1) break;
+  }
+  return best;
+}
+
+/**
+ * Whether a request is a concept/help QUESTION (route to the knowledge base)
+ * rather than an action to perform. Covers definitional (&quot;what is X&quot;, &quot;what&#x27;s
+ * X&quot;, &quot;define X&quot;), how-to (&quot;how do I use X&quot;, &quot;how does X work&quot;), and explain
+ * (&quot;explain X&quot;, &quot;tell me about X&quot;, &quot;I don&#x27;t get X&quot;) phrasings, plus a trailing
+ * &quot;?&quot; or a bare topic. It returns false ONLY when the request clearly points at
+ * the LIVE event data (&quot;this event&quot;, &quot;the current collision&quot;), which is an
+ * action (describe-event) rather than a glossary lookup. Typo-tolerant on the
+ * question words so &quot;waht is&quot; / &quot;wat is&quot; still route to the tutor.
+ * @param text The user&#x27;s request.
+ * @returns True when the tutor should answer from the knowledge base.
+ */
+export function isConceptQuestion(text: string): boolean {
+  const raw &#x3D; (text ?? &#x27;&#x27;).toLowerCase();
+  const t &#x3D; normalize(text);
+  if (!t) return false;
+  // Only a reference to the live DATA is an action, not a glossary lookup.
+  // &quot;this event/collision/data&quot; -&gt; command; &quot;this eta-phi panel&quot; -&gt; question.
+  if (
+    /\b(this|these|current|the current)\s+(event|events|collision|collisions|data)\b/.test(
+      raw,
+    )
+  ) {
+    return false;
+  }
+  return hasDefinitionalPhrasing(text) || /\?\s*$/.test(raw);
+}
+
+/**
+ * Whether a request is WORDED as a question, ignoring punctuation.
+ *
+ * A trailing question mark is weak evidence: &quot;next event?&quot; is an instruction
+ * asked politely, not a request for a definition. Interrogative wording is
+ * strong evidence. Separating the two lets a caller that owns both the tutor
+ * and the command matcher decide which should win, without this module (which
+ * is deliberately UI- and command-agnostic) needing to know commands exist.
+ * @param text The user&#x27;s request.
+ * @returns True when the phrasing itself asks for an explanation.
+ */
+export function hasDefinitionalPhrasing(text: string): boolean {
+  const raw &#x3D; (text ?? &#x27;&#x27;).toLowerCase();
+  const t &#x3D; normalize(text);
+  if (!t) return false;
+  if (
+    /\b(this|these|current|the current)\s+(event|events|collision|collisions|data)\b/.test(
+      raw,
+    )
+  ) {
+    return false;
+  }
+  const definitional &#x3D;
+    /\b(what|whats|whatis|wat|waht|wht)\b.*\b(is|are|s|means?|does)\b/.test(
+      t,
+    ) ||
+    /\b(what|whats)\b/.test(t) ||
+    /\b(define|definition|meaning|explain|explanation|describe)\b/.test(t) ||
+    /\b(tell|teach|show)\b.*\babout\b/.test(t) ||
+    /\bhow\b.*\b(work|works|use|used|do i|does|to|can i)\b/.test(t) ||
+    /\b(dont|don t|do not|cant|can t)\b.*\b(understand|get|know)\b/.test(t) ||
+    /\b(difference|compare|versus|vs)\b/.test(t) ||
+    /\b(purpose|point|use)\s+of\b/.test(t) ||
+    // &quot;why ...&quot; always asks for an explanation, never an action.
+    /\bwhy\b/.test(t) ||
+    // &quot;where is/are ...&quot; asks where to find something in the interface.
+    /\bwhere\b/.test(t);
+  return definitional;
+}
+
+/** The kind of question a student asked about a topic. */
+export type QuestionIntent &#x3D;
+  | &#x27;definition&#x27;
+  | &#x27;howto&#x27;
+  | &#x27;why&#x27;
+  | &#x27;where&#x27;
+  | &#x27;compare&#x27;
+  | &#x27;meta&#x27;;
+
+/**
+ * Classify WHAT KIND of question was asked, so the tutor can answer the right
+ * facet of a topic. &quot;what is the kinematics panel&quot; and &quot;how do I use the
+ * kinematics panel&quot; are the same topic but different questions.
+ * @param text The user&#x27;s request.
+ * @returns The question intent (defaults to a definition).
+ */
+export function detectQuestionIntent(text: string): QuestionIntent {
+  const t &#x3D; normalize(text);
+  if (!t) return &#x27;definition&#x27;;
+  // Meta: asking about the assistant itself rather than a physics/UI topic.
+  if (
+    /\b(what can (i|you)|what do you (do|know)|who are you|help me|^help$|what are you)\b/.test(
+      t,
+    ) ||
+    t &#x3D;&#x3D;&#x3D; &#x27;help&#x27;
+  ) {
+    return &#x27;meta&#x27;;
+  }
+  if (/\b(difference|differences|compare|versus|vs)\b/.test(t))
+    return &#x27;compare&#x27;;
+  if (/\bwhere\b/.test(t)) return &#x27;where&#x27;;
+  // &quot;why&quot; and &quot;what is the point/use of X&quot; ask for purpose.
+  if (/\bwhy\b/.test(t) || /\b(point|purpose|use)\s+of\b/.test(t)) return &#x27;why&#x27;;
+  // How-to: &quot;how do/can I ...&quot;, &quot;how to ...&quot;, &quot;how does X work&quot;.
+  if (/\bhow\b/.test(t)) return &#x27;howto&#x27;;
+  return &#x27;definition&#x27;;
+}
+
+/** A chosen facet of an entry, and whether it was the one asked for. */
+export interface SelectedFacet {
+  /** The text to show. */
+  text: string;
+  /** True when the entry actually had the requested facet. */
+  requested: boolean;
+}
+
+/**
+ * Pick the text answering the asked-for facet, falling back to the definition
+ * when that facet was never written (flagged, so the caller can be honest
+ * rather than pretend the definition was a set of steps).
+ * @param entry The matched knowledge entry.
+ * @param intent The kind of question asked.
+ * @returns The chosen text and whether it was the requested facet.
+ */
+export function selectFacet(
+  entry: KnowledgeEntry,
+  intent: QuestionIntent,
+): SelectedFacet {
+  const facet &#x3D;
+    intent &#x3D;&#x3D;&#x3D; &#x27;howto&#x27;
+      ? entry.howto
+      : intent &#x3D;&#x3D;&#x3D; &#x27;why&#x27;
+        ? entry.why
+        : intent &#x3D;&#x3D;&#x3D; &#x27;where&#x27;
+          ? entry.where
+          : undefined;
+  if (facet) return { text: facet, requested: true };
+  return { text: entry.body, requested: intent &#x3D;&#x3D;&#x3D; &#x27;definition&#x27; };
+}
+
+/**
+ * Minimum score for a query to count as a real match. Below this the tutor says
+ * it does not know, which is always better than a confidently wrong answer.
+ */
+const MATCH_THRESHOLD &#x3D; 2.4;
+
+/**
+ * Similarity a ONE-WORD question must reach for the tutor to answer. Measured:
+ * at this bar the false-answer rate over a 260-query out-of-scope corpus is
+ * zero; relaxing it to 0.78 raises recall by ~1 point but starts answering
+ * questions the knowledge base has no answer for, which is the wrong trade.
+ */
+const STRICT_SINGLE_WORD &#x3D; 0.82;
+
+/**
+ * The lower bar used only to OFFER a topic (&quot;did you mean ...?&quot;). A suggestion
+ * is confirmed by the student, so it can be more generous without ever
+ * producing a wrong answer.
+ */
+const RELAXED_SINGLE_WORD &#x3D; 0.7;
+
+/**
+ * Retrieve the best-matching knowledge entry for a query, or null when nothing
+ * matches well enough (an honest &quot;I don&#x27;t know&quot; beats a wrong answer). Matching
+ * is typo- and phrasing-tolerant: each curated alias is scored by fuzzy token
+ * matching (bounded edit distance + trigram similarity), so &quot;calorimter&quot;,
+ * &quot;eta phee&quot;, &quot;phnix&quot; and re-orderings still resolve. A multi-word alias whose
+ * words are all present scores highest; a distinctive single-word alias next.
+ * @param text The user&#x27;s request.
+ * @param kb The knowledge base (defaults to the built-in one).
+ * @returns The best entry, or null.
+ */
+/**
+ * Alias-token index for a knowledge base: every distinct token appearing in any
+ * alias, mapped to the entries that use it.
+ *
+ * Scoring every entry against every query is O(entries x aliases x words), and
+ * the base grows as Phoenix does, so that cost is paid on every keystroke-free
+ * question forever. Both scoring branches require at least one alias token to
+ * reach the 0.7 fuzzy bar, so any entry without such a token cannot score above
+ * zero and need never be examined. The index turns the scan into &quot;which few
+ * entries share a near-matching token&quot;, which is what keeps answering a
+ * question inside a single frame as topics are added.
+ */
+interface AliasIndex {
+  /** Every distinct content token that appears in any alias. */
+  tokens: string[];
+  /** For each token (same position), the indices of entries that use it. */
+  owners: number[][];
+  /**
+   * Memo of &quot;which entries could this query word reach&quot;. Comparing one word
+   * against every distinct alias word is the single most expensive thing a
+   * question does (measured: ~4,500 fuzzy comparisons for a six-word question,
+   * dwarfing the ~70 alias scans the actual scoring performs). The alias
+   * vocabulary is fixed, so the answer for a given word never changes, and
+   * students reuse words heavily across questions.
+   */
+  reach: Map&lt;string, number[]&gt;;
+}
+
+/** Indexes are keyed by the base itself, so curated and merged bases differ. */
+const aliasIndexCache &#x3D; new WeakMap&lt;KnowledgeEntry[], AliasIndex&gt;();
+
+/**
+ * Build (or reuse) the alias-token index for a knowledge base.
+ * @param kb The knowledge base to index.
+ * @returns The index, cached per base so it is built once.
+ */
+function aliasIndex(kb: KnowledgeEntry[]): AliasIndex {
+  const cached &#x3D; aliasIndexCache.get(kb);
+  if (cached) return cached;
+  const byToken &#x3D; new Map&lt;string, number[]&gt;();
+  kb.forEach((entry, i) &#x3D;&gt; {
+    for (const alias of entry.aliases) {
+      for (const token of contentTokens(alias)) {
+        const owners &#x3D; byToken.get(token);
+        if (owners) {
+          if (owners[owners.length - 1] !&#x3D;&#x3D; i) owners.push(i);
+        } else {
+          byToken.set(token, [i]);
+        }
+      }
+    }
+  });
+  const index: AliasIndex &#x3D; {
+    tokens: [...byToken.keys()],
+    owners: [...byToken.values()],
+    reach: new Map(),
+  };
+  aliasIndexCache.set(kb, index);
+  return index;
+}
+
+/** Entries that share a near-matching alias token with the query. */
+function candidateEntries(
+  kb: KnowledgeEntry[],
+  qContent: string[],
+): KnowledgeEntry[] {
+  const { tokens, owners, reach } &#x3D; aliasIndex(kb);
+  const hits &#x3D; new Set&lt;number&gt;();
+  for (const qt of qContent) {
+    let reachable &#x3D; reach.get(qt);
+    if (reachable &#x3D;&#x3D;&#x3D; undefined) {
+      const found &#x3D; new Set&lt;number&gt;();
+      for (let t &#x3D; 0; t &lt; tokens.length; t++) {
+        if (fuzzyTokenScore(qt, tokens[t]) &gt;&#x3D; 0.7) {
+          for (const owner of owners[t]) found.add(owner);
+        }
+      }
+      reachable &#x3D; [...found];
+      // Bounded so a long adversarial session cannot grow it without limit.
+      if (reach.size &lt; 5000) reach.set(qt, reachable);
+    }
+    for (const owner of reachable) hits.add(owner);
+  }
+  const out: KnowledgeEntry[] &#x3D; [];
+  for (const i of hits) out.push(kb[i]);
+  return out;
+}
+
+/**
+ * Find the single knowledge entry that best answers a question, or nothing.
+ *
+ * Retrieval is deterministic and typo tolerant, and deliberately answers
+ * NOTHING when no entry explains enough of what was asked: for a tutor aimed
+ * at students, silence is always better than a confident wrong answer.
+ * @param text The student&#x27;s question.
+ * @param kb The knowledge base to search (curated plus derived entries).
+ * @param singleWordBar Similarity a one-word question must reach, since
+ * coverage cannot discriminate when the question is a single word.
+ * @param matchThreshold Score a match must reach to be answered at all.
+ * @returns The best entry, or null when nothing is a believable match.
+ */
+export function findKnowledge(
+  text: string,
+  kb: KnowledgeEntry[] &#x3D; KNOWLEDGE_BASE,
+  singleWordBar: number &#x3D; STRICT_SINGLE_WORD,
+  matchThreshold: number &#x3D; MATCH_THRESHOLD,
+): KnowledgeEntry | null {
+  const q &#x3D; normalize(text);
+  if (!q) return null;
+  // A genuine question is a sentence. Comparing 60+ words from a paste against
+  // every alias multiplies work without improving the match.
+  const qContent &#x3D; contentTokens(text).slice(0, 12);
+  if (!qContent.length) return null;
+
+  // When the student asks HOW to do something, prefer an entry that actually
+  // has procedural steps over a pure definition of the same topic, so
+  // &quot;how do I measure the invariant mass&quot; reaches the recipe, not the concept.
+  const intent &#x3D; detectQuestionIntent(text);
+
+  let best: KnowledgeEntry | null &#x3D; null;
+  let bestScore &#x3D; 0;
+  for (const entry of candidateEntries(kb, qContent)) {
+    // Score by the entry&#x27;s BEST single-word alias and BEST phrase alias, not
+    // the sum over all aliases: otherwise an entry that lists many synonyms
+    // (event / events / collision) would out-score a more specific match
+    // (dimuon) purely by having more aliases.
+    let bestSingle &#x3D; 0;
+    let bestPhrase &#x3D; 0;
+    for (const alias of entry.aliases) {
+      // Match only the CONTENT words of an alias against the content words of
+      // the query, so generic words (&quot;what&quot;, &quot;is&quot;, &quot;the&quot;, &quot;a&quot;) in either the
+      // alias or the query can never create a false match.
+      const words &#x3D; contentTokens(alias);
+      if (words.length &#x3D;&#x3D;&#x3D; 0) continue;
+      if (words.length &#x3D;&#x3D;&#x3D; 1) {
+        const a &#x3D; words[0];
+        const s &#x3D; bestTokenScore(a, qContent);
+        if (s &gt;&#x3D; 0.7) {
+          const weight &#x3D; a.length &gt;&#x3D; 6 ? 4 : 3;
+          // An EXACT alias match must beat a fuzzy/prefix match on a different
+          // entry (&quot;calo&quot; &#x3D;&#x3D; calorimeter&#x27;s alias should win over &quot;calo&quot; ~
+          // &quot;calocell&quot;), so give exact hits a decisive bonus.
+          //
+          // A FUZZY single-word match, though, is weak evidence: &quot;relativity&quot;
+          // is close enough to &quot;geneva&quot; and &quot;neutron&quot; to &quot;neutrino&quot; that one
+          // near-miss must never be enough to answer on its own. Fuzzy hits are
+          // damped below the answer threshold, so they can only contribute
+          // alongside other corroborating matches. This is what keeps the tutor
+          // from confidently answering questions it has no entry for.
+          const contribution &#x3D; s &#x3D;&#x3D;&#x3D; 1 ? weight + 1.5 : weight * s;
+          bestSingle &#x3D; Math.max(bestSingle, contribution);
+        }
+      } else {
+        // Multi-word phrase: reward when its words are (fuzzily) present. Full
+        // presence of a distinctive phrase is the strongest signal.
+        let matched &#x3D; 0;
+        let sum &#x3D; 0;
+        for (const w of words) {
+          const s &#x3D; bestTokenScore(w, qContent);
+          if (s &gt;&#x3D; 0.7) matched++;
+          sum +&#x3D; s;
+        }
+        // A phrase can never be &quot;present&quot; in a query that has fewer content
+        // words than the phrase: otherwise a single token (&quot;lhc&quot;) appears to
+        // satisfy a two-word alias (&quot;lhc status&quot;) and every alias mentioning a
+        // topic outranks the entry that IS the topic.
+        const coverable &#x3D; qContent.length &gt;&#x3D; words.length;
+        if (coverable &amp;&amp; matched &#x3D;&#x3D;&#x3D; words.length) {
+          bestPhrase &#x3D; Math.max(bestPhrase, 5 + words.length + sum);
+        } else if (coverable &amp;&amp; matched &gt;&#x3D; 2) {
+          bestPhrase &#x3D; Math.max(bestPhrase, 2 + sum);
+        }
+      }
+    }
+    let score &#x3D; bestSingle + bestPhrase;
+
+    // COVERAGE GATE. A match is only believable if it explains a real share of
+    // what the student actually typed. Without this, one near-miss word answers
+    // a question that has nothing to do with the entry (&quot;what is a laser&quot; fuzzy
+    // matched &quot;zoom&quot;; &quot;general relativity&quot; matched &quot;geneva&quot;). Coverage counts
+    // how many of the query&#x27;s content words the entry accounts for, so a typo
+    // of the whole topic (&quot;calorimter&quot;) still scores 1.0 while an unrelated
+    // question with one coincidental near-miss scores far below the bar.
+    if (score &gt; 0) {
+      let matchedQueryWords &#x3D; 0;
+      let matchedDistinctive &#x3D; 0;
+      let distinctiveWords &#x3D; 0;
+      for (const qt of qContent) {
+        const generic &#x3D; GENERIC_CONTAINER.has(qt);
+        if (!generic) distinctiveWords++;
+        const matched &#x3D; entry.aliases.some((alias) &#x3D;&gt;
+          contentTokens(alias).some((aw) &#x3D;&gt; fuzzyTokenScore(qt, aw) &gt;&#x3D; 0.7),
+        );
+        if (matched) {
+          matchedQueryWords++;
+          if (!generic) matchedDistinctive++;
+        }
+      }
+      // &quot;Event&quot; is the universal container noun here: ANY object question can
+      // be phrased as &quot;a &lt;topic&gt; event&quot; (a dimuon event, a Higgs event), so it
+      // carries no discriminating information and must not count against a
+      // match the way a distinctive noun does. &quot;Star&quot; in &quot;neutron star&quot; and
+      // &quot;panel&quot; in &quot;histogram panel&quot; DO discriminate (they name a different
+      // object), so they stay in the denominator and those stay rejected.
+      const coverage &#x3D; distinctiveWords
+        ? matchedDistinctive / distinctiveWords
+        : matchedQueryWords / qContent.length;
+      // A real match explains MOST of the question. Half is not enough:
+      // &quot;magnetic monopole&quot; half-matches &quot;magnetic field&quot; and &quot;neutron star&quot;
+      // half-matches &quot;neutrino&quot;, and answering those would be inventing.
+      // Longer questions are allowed a little more slack, since they carry
+      // extra descriptive words the aliases will not contain.
+      const minCoverage &#x3D; qContent.length &gt;&#x3D; 4 ? 0.5 : 0.66;
+      if (coverage &lt; minCoverage) score &#x3D; 0;
+      else score *&#x3D; 0.6 + 0.4 * coverage;
+
+      // A ONE-WORD question is trivially &quot;fully covered&quot;, so coverage cannot
+      // discriminate there. It must instead be a close match to a real alias:
+      // otherwise &quot;laser&quot;, &quot;relativity&quot; or &quot;neutron&quot; fuzzy-match their way to
+      // an unrelated entry. A typo of a real topic (&quot;calorimter&quot;) still clears
+      // this comfortably; an unrelated word does not.
+      if (score &gt; 0 &amp;&amp; qContent.length &#x3D;&#x3D;&#x3D; 1) {
+        const closest &#x3D; Math.max(
+          0,
+          ...entry.aliases.flatMap((alias) &#x3D;&gt;
+            contentTokens(alias).map((aw) &#x3D;&gt; fuzzyTokenScore(qContent[0], aw)),
+          ),
+        );
+        if (closest &lt; singleWordBar) score &#x3D; 0;
+      }
+    }
+    // An entry that failed the coverage gate is OUT. The tie-break bonuses
+    // below must never resurrect it: &quot;neutron star&quot; covers only half of what
+    // was typed, and without this the +2 topic-name bonus alone carried the
+    // &quot;neutron&quot; entry past the answer threshold, which is exactly the invented
+    // answer the gate exists to prevent. Bonuses break ties between believable
+    // matches; they are not evidence on their own.
+    if (score &lt;&#x3D; 0) continue;
+    // Small bonus for title-word overlap (fuzzy), to break near ties.
+    for (const tk of contentTokens(entry.title)) {
+      if (bestTokenScore(tk, qContent) &gt;&#x3D; 0.85) score +&#x3D; 0.5;
+    }
+    // A query that is essentially JUST the topic name (&quot;what is the lhc&quot;)
+    // should reach the entry that owns that name as an exact alias, rather
+    // than a related entry that merely mentions it in a longer phrase.
+    if (qContent.length &lt;&#x3D; 2) {
+      const owns &#x3D; entry.aliases.some((a) &#x3D;&gt; {
+        const w &#x3D; contentTokens(a);
+        return w.length &#x3D;&#x3D;&#x3D; 1 &amp;&amp; qContent.includes(w[0]);
+      });
+      if (owns) score +&#x3D; 2;
+    }
+    // Prefer the entry that can actually answer the KIND of question asked:
+    // a &quot;how do I&quot; question should land on steps, a &quot;why&quot; on a purpose. Only
+    // applied to an already-convincing match, so a facet bonus can never lift
+    // an otherwise-weak entry above the no-match threshold.
+    if (score &gt;&#x3D; matchThreshold) {
+      if (intent &#x3D;&#x3D;&#x3D; &#x27;howto&#x27; &amp;&amp; entry.howto) {
+        // A dedicated task recipe is the best answer to a how-to question.
+        score +&#x3D; entry.id.startsWith(&#x27;task-&#x27;) ? 3.5 : 2;
+      } else if (intent &#x3D;&#x3D;&#x3D; &#x27;why&#x27; &amp;&amp; entry.why) score +&#x3D; 1;
+      else if (intent &#x3D;&#x3D;&#x3D; &#x27;where&#x27; &amp;&amp; entry.where) score +&#x3D; 1;
+    }
+    if (score &gt; bestScore) {
+      bestScore &#x3D; score;
+      best &#x3D; entry;
+    }
+  }
+  // Require a real signal (a fuzzy whole-word alias or a phrase), not noise.
+  return bestScore &gt;&#x3D; matchThreshold ? best : null;
+}
+
+/**
+ * Find the topic a question ALMOST matched, for a &quot;did you mean ...?&quot; prompt.
+ *
+ * Answering requires a high-confidence match, because a confidently wrong
+ * explanation is the worst thing a physics tutor can do. That strictness makes
+ * an aggressive typo (&quot;foton&quot;, &quot;trigerr&quot;) fall just short. Rather than trade
+ * safety for recall, those become a SUGGESTION: the student is offered the
+ * topic and confirms, so the strict answer bar is never lowered.
+ * @param text The user&#x27;s question.
+ * @param kb The knowledge base.
+ * @returns A near-miss entry, or null when there is no answer and no near-miss.
+ */
+export function suggestKnowledge(
+  text: string,
+  kb: KnowledgeEntry[] &#x3D; KNOWLEDGE_BASE,
+): KnowledgeEntry | null {
+  // Only when there is no confident answer to give.
+  if (findKnowledge(text, kb)) return null;
+  return findKnowledge(text, kb, RELAXED_SINGLE_WORD) ?? null;
+}
+
+/** The command metadata the derivation needs (a subset of &#x60;Command&#x60;). */
+export interface DerivableCommand {
+  /** Registered command name. */
+  name: string;
+  /** Human-readable label. */
+  title?: string;
+  /** What the command does. */
+  description: string;
+  /** Grouping category. */
+  category: string;
+  /** Whether it changes the view. */
+  mutates?: boolean;
+  /** Argument schema, used to tell whether it can be run with no input. */
+  inputSchema?: { properties?: Record&lt;string, unknown&gt;; required?: string[] };
+}
+
+/**
+ * Build knowledge entries FROM the command registry, so the tutor explains
+ * features it was never explicitly taught.
+ *
+ * A curated base goes stale the moment a feature is added without a matching
+ * entry. Commands, though, already describe themselves: every one carries a
+ * title, description and category that were reviewed when it was added. Deriving
+ * the answer from that metadata means a new command is explainable as soon as
+ * it is registered, the answer can never contradict what the command actually
+ * does, and each experiment (ATLAS, CMS, LHCb, TrackML) automatically gets
+ * entries for whatever it registers.
+ *
+ * Commands the curated base already covers properly are skipped, so a rich
+ * hand-written explanation is never displaced by a generated one-liner.
+ * @param commands The registered commands.
+ * @param curated The curated base to defer to.
+ * @returns Generated entries for the commands not already covered.
+ */
+export function deriveCommandEntries(
+  commands: DerivableCommand[],
+  curated: KnowledgeEntry[] &#x3D; KNOWLEDGE_BASE,
+): KnowledgeEntry[] {
+  const entries: KnowledgeEntry[] &#x3D; [];
+  for (const command of commands) {
+    const title &#x3D; command.title ?? command.name;
+    // Defer to a curated explanation when one already exists for this topic.
+    if (findKnowledge(title, curated)) continue;
+
+    const spaced &#x3D; command.name.replace(/[-_]+/g, &#x27; &#x27;);
+    const aliases &#x3D; [...new Set([title.toLowerCase(), spaced, command.name])];
+    const required &#x3D; command.inputSchema?.required ?? [];
+    const runnable &#x3D; required.length &#x3D;&#x3D;&#x3D; 0;
+
+    entries.push({
+      id: &#x60;command:${command.name}&#x60;,
+      title,
+      aliases,
+      body: &#x60;${command.description} It is available as the &quot;${title}&quot; command (${command.category}), which you can run from the command palette with Ctrl/Cmd + K or by asking for it in plain language.&#x60;,
+      howto: &#x60;Press Ctrl/Cmd + K to open the command palette, type &quot;${title}&quot;, and press Enter${
+        required.length ? &#x60;, then fill in: ${required.join(&#x27;, &#x27;)}&#x60; : &#x27;&#x27;
+      }. You can also ask for it in the Ask box in your own words.&#x60;,
+      ...(runnable
+        ? { action: { command: command.name, args: {}, label: &#x60;Run ${title}&#x60; } }
+        : {}),
+      related: [&#x27;command-palette&#x27;],
+      tags: [&#x27;phoenix&#x27;],
+    });
+  }
+  return entries;
+}
+
+/** Look up an entry by id (used to resolve &#x60;related&#x60; into titles). */
+export function getKnowledgeEntry(
+  id: string,
+  kb: KnowledgeEntry[] &#x3D; KNOWLEDGE_BASE,
+): KnowledgeEntry | undefined {
+  return kb.find((e) &#x3D;&gt; e.id &#x3D;&#x3D;&#x3D; id);
+}
+
+/**
+ * The vetted content. Phoenix-feature descriptions follow the official user
+ * guide; physics definitions are standard textbook definitions kept simple.
+ */
+export const KNOWLEDGE_BASE: KnowledgeEntry[] &#x3D; [
+  // ---------- Phoenix: the application ----------
+  {
+    id: &#x27;phoenix&#x27;,
+    title: &#x27;Phoenix&#x27;,
+    aliases: [
+      &#x27;phoenix&#x27;,
+      &#x27;this app&#x27;,
+      &#x27;this application&#x27;,
+      &#x27;this program&#x27;,
+      &#x27;this tool&#x27;,
+      &#x27;what is phoenix&#x27;,
+    ],
+    body: &#x27;Phoenix is a web-based, experiment-independent event display for high-energy physics. It runs entirely in your browser and shows detector geometry together with real reconstructed event data (tracks, jets, calorimeter deposits and more) in 3D. It is supported by the HEP Software Foundation and is the official web event display of the ATLAS experiment.&#x27;,
+    related: [&#x27;event-display&#x27;, &#x27;atlas&#x27;, &#x27;hsf&#x27;, &#x27;event&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;event-display&#x27;,
+    title: &#x27;Event display&#x27;,
+    aliases: [
+      &#x27;event display&#x27;,
+      &#x27;event viewer&#x27;,
+      &#x27;visualization&#x27;,
+      &#x27;visualiser&#x27;,
+      &#x27;display&#x27;,
+    ],
+    body: &#x27;An event display draws the particles and detector of a single collision so people can see what happened. Phoenix renders the reconstructed objects in 3D so you can rotate, zoom and inspect them, which helps with understanding events, outreach and masterclasses.&#x27;,
+    related: [&#x27;phoenix&#x27;, &#x27;event&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;phoenix-menu&#x27;,
+    title: &#x27;The Phoenix menu&#x27;,
+    aliases: [&#x27;phoenix menu&#x27;, &#x27;the menu&#x27;, &#x27;side menu&#x27;, &#x27;tree menu&#x27;, &#x27;menu&#x27;],
+    body: &#x27;The Phoenix menu (top-right) controls what geometry and event data is shown and how. Each item has a visibility toggle and can expand into sub-items. Detector parts have a gear for options such as colour and opacity. An event-data collection, once expanded, shows Draw, Cut and Color buttons for its options.&#x27;,
+    howto:
+      &quot;Each menu item has a slider on the left to show or hide it, its name, and an arrow to expand sub-items. Items with their own options, such as a detector part&#x27;s colour and opacity, have a gear icon that opens them. An event-data collection keeps its options in a row of Draw, Cut and Color buttons that appears when you expand it. The gear at the very top saves or loads the whole menu configuration.&quot;,
+    where: &#x27;The panel at the top right of the screen.&#x27;,
+    related: [&#x27;iconbar&#x27;, &#x27;collections-info&#x27;, &#x27;cuts&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;iconbar&#x27;,
+    title: &#x27;The Phoenix iconbar&#x27;,
+    aliases: [
+      &#x27;iconbar&#x27;,
+      &#x27;icon bar&#x27;,
+      &#x27;toolbar&#x27;,
+      &#x27;bottom bar&#x27;,
+      &#x27;the icons&#x27;,
+      &#x27;tool bar&#x27;,
+    ],
+    body: &#x27;The iconbar along the bottom holds the interaction tools: the command palette, the event selector, zoom, view options, auto-rotate, dark/light theme, clipping, orthographic/perspective, the overlay view, object selection, animations, performance mode, VR/AR, screenshot options, import/export and shareable links. One of its buttons, More Info, opens the text panels: the info panel, the event browser, collections info, the eta-phi panel, the geometry browser and track kinematics.&#x27;,
+    related: [&#x27;phoenix-menu&#x27;, &#x27;command-palette&#x27;, &#x27;keyboard-controls&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;command-palette&#x27;,
+    title: &#x27;The command palette&#x27;,
+    aliases: [
+      &#x27;command palette&#x27;,
+      &#x27;this palette&#x27;,
+      &#x27;ask box&#x27;,
+      &#x27;ask phoenix&#x27;,
+      &#x27;command bar&#x27;,
+      &#x27;search commands&#x27;,
+    ],
+    body: &#x27;The command palette (Ctrl/Cmd + K, or the leftmost iconbar button) lets you run any Phoenix action by typing, or ask a question like this one in plain language. In &quot;Ask&quot; mode it maps your request to a command and runs it, or answers &quot;what is...&quot; questions.&#x27;,
+    howto:
+      &#x27;Press Ctrl+K (Cmd+K on a Mac) or click the command palette button at the left of the iconbar. In Commands mode, type to filter the list and press Enter to run one, filling in any parameters it asks for. In Ask mode, type a request in plain language, or ask a question like this one.&#x27;,
+    where: &#x27;Ctrl/Cmd+K, or the leftmost button in the iconbar.&#x27;,
+    related: [&#x27;iconbar&#x27;, &#x27;keyboard-controls&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;object-selection&#x27;,
+    title: &#x27;Object selection&#x27;,
+    aliases: [
+      &#x27;object selection&#x27;,
+      &#x27;select object&#x27;,
+      &#x27;selecting objects&#x27;,
+      &#x27;click an object&#x27;,
+      &#x27;picking&#x27;,
+    ],
+    body: &quot;With object selection enabled, clicking an object in the 3D view opens a window showing its reconstructed details (for example a track&#x27;s momentum). It is how you inspect a single physics object.&quot;,
+    howto:
+      &quot;Enable object selection from the iconbar, then click an object in the 3D view. A panel opens showing that object&#x27;s reconstructed information. Click another object to inspect it instead.&quot;,
+    why: &#x27;It answers the most natural question a student has when looking at an event: what exactly is that thing I can see?&#x27;,
+    where: &#x27;The object selection button in the iconbar.&#x27;,
+    related: [&#x27;collections-info&#x27;, &#x27;track&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;collections-info&#x27;,
+    title: &#x27;Collections info panel&#x27;,
+    aliases: [
+      &#x27;collections info&#x27;,
+      &#x27;collection information&#x27;,
+      &#x27;collections panel&#x27;,
+      &#x27;collection list&#x27;,
+      &#x27;list of collections&#x27;,
+    ],
+    body: &#x27;The collections info panel lists the event-data collections and their objects as text. Under the Selection column you can zoom the camera to an object or highlight it, and you can attach labels to objects here.&#x27;,
+    howto:
+      &#x27;Open the More Info menu in the iconbar and choose collections info. Choose a collection to see its objects listed as text with their values. Each row has buttons to move the camera to that object, to highlight it in the 3D view, and to add, update or remove a label on it.&#x27;,
+    why: &quot;It links the numbers to the picture: you can read an object&#x27;s values and immediately jump the camera to it or highlight it, which is how you find one specific particle among hundreds.&quot;,
+    where:
+      &#x27;The collections info panel, under the More Info button in the iconbar.&#x27;,
+    related: [&#x27;object-selection&#x27;, &#x27;labels&#x27;, &#x27;event&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;info-panel&#x27;,
+    title: &#x27;Info panel&#x27;,
+    aliases: [&#x27;info panel&#x27;, &#x27;information panel&#x27;, &#x27;info window&#x27;],
+    body: &#x27;The info panel, titled Messages Panel, shows the Phoenix version and the last ten things that happened in the display, such as which event and run was loaded and which objects you selected or deselected. It is a quick way to check what you just did.&#x27;,
+    howto:
+      &#x27;Open the More Info button in the iconbar and tick Info Panel. The panel shows your most recent actions, newest first, and you can untick it to hide it again.&#x27;,
+    where: &#x27;Under the More Info button in the iconbar.&#x27;,
+    related: [&#x27;collections-info&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;clipping&#x27;,
+    title: &#x27;Geometry clipping&#x27;,
+    aliases: [
+      &#x27;clipping&#x27;,
+      &#x27;object clipping&#x27;,
+      &#x27;clipping button&#x27;,
+      &#x27;clip&#x27;,
+      &#x27;slice&#x27;,
+      &#x27;cut away geometry&#x27;,
+      &#x27;clipping planes&#x27;,
+      &#x27;look inside&#x27;,
+      &#x27;see inside&#x27;,
+      &#x27;inside the detector&#x27;,
+    ],
+    body: &#x27;Clipping &quot;slices&quot; away part of the detector geometry so you can see the event data and structures hidden inside the outer layers. Turn it on from the iconbar or with Shift-C.&#x27;,
+    action: {
+      command: &#x27;set-clipping&#x27;,
+      args: { on: true },
+      label: &#x27;Turn on clipping&#x27;,
+    },
+    howto:
+      &#x27;Click the clipping button in the iconbar (or press Shift-C) to switch it on. The detector is cut away so you can see the event data and inner layers that the outer detector normally hides. Clipping angles can be adjusted from the Phoenix menu options.&#x27;,
+    why: &#x27;The outer detector layers hide everything inside them. Slicing the geometry away is the only way to actually see the tracks and deposits at the centre where the collision happened.&#x27;,
+    where:
+      &#x27;The clipping button in the iconbar, or the keyboard shortcut Shift-C.&#x27;,
+    related: [&#x27;detector&#x27;, &#x27;keyboard-controls&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;auto-rotate&#x27;,
+    title: &#x27;Auto-rotate&#x27;,
+    aliases: [
+      &#x27;auto rotate&#x27;,
+      &#x27;autorotate&#x27;,
+      &#x27;spin the detector&#x27;,
+      &#x27;orbit&#x27;,
+      &#x27;rotate the view&#x27;,
+      &#x27;spinning&#x27;,
+    ],
+    body: &#x27;Auto-rotate sets the camera slowly orbiting the origin so the detector turns on its own, which is handy for demos and screenshots. Toggle it from the iconbar or with Shift-R.&#x27;,
+    action: {
+      command: &#x27;toggle-auto-rotate&#x27;,
+      args: { on: true },
+      label: &#x27;Start auto-rotate&#x27;,
+    },
+    howto:
+      &#x27;Click the auto-rotate button in the iconbar, or press Shift-R. Click it again to stop. Moving the camera to a named view also stops the rotation so the view stays put.&#x27;,
+    where: &#x27;The auto-rotate button in the iconbar, or Shift-R.&#x27;,
+    related: [&#x27;preset-views&#x27;, &#x27;keyboard-controls&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;dark-theme&#x27;,
+    title: &#x27;Dark / light theme&#x27;,
+    aliases: [
+      &#x27;dark theme&#x27;,
+      &#x27;light theme&#x27;,
+      &#x27;dark mode&#x27;,
+      &#x27;light mode&#x27;,
+      &#x27;night mode&#x27;,
+      &#x27;theme&#x27;,
+    ],
+    body: &#x27;Phoenix has a dark and a light theme; dark is easier on the eyes for 3D, light is better for printing and slides. Switch from the iconbar or with Shift-T.&#x27;,
+    action: {
+      command: &#x27;set-theme&#x27;,
+      args: { dark: true },
+      label: &#x27;Switch to dark theme&#x27;,
+    },
+    howto:
+      &#x27;Click the theme button in the iconbar, or press Shift-T, to switch between the dark and light themes.&#x27;,
+    where: &#x27;The theme button in the iconbar, or Shift-T.&#x27;,
+    related: [&#x27;iconbar&#x27;, &#x27;keyboard-controls&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;preset-views&#x27;,
+    title: &#x27;Preset views&#x27;,
+    aliases: [
+      &#x27;preset views&#x27;,
+      &#x27;preset view&#x27;,
+      &#x27;named views&#x27;,
+      &#x27;camera views&#x27;,
+      &#x27;front view&#x27;,
+      &#x27;side view&#x27;,
+      &#x27;standard views&#x27;,
+    ],
+    body: &#x27;Preset views snap the camera to standard angles of the detector (for example a side or front-on view). Pick one from the &quot;View options&quot; iconbar button, or press Shift and a number.&#x27;,
+    howto:
+      &#x27;Open View options in the iconbar and choose one of the listed preset views, or hold Shift and press the number of the view you want.&#x27;,
+    where: &#x27;The View options button in the iconbar, or Shift plus a number.&#x27;,
+    related: [&#x27;auto-rotate&#x27;, &#x27;projection&#x27;, &#x27;keyboard-controls&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;projection&#x27;,
+    title: &#x27;Orthographic / perspective view&#x27;,
+    aliases: [
+      &#x27;orthographic&#x27;,
+      &#x27;perspective&#x27;,
+      &#x27;projection&#x27;,
+      &#x27;camera projection&#x27;,
+      &#x27;ortho&#x27;,
+      &#x27;orthographic view&#x27;,
+      &#x27;perspective view&#x27;,
+    ],
+    body: &#x27;Perspective view makes far objects look smaller (like the eye), while orthographic keeps parallel lines parallel, which is useful for reading geometry without distortion. Switch with the iconbar or Shift-V.&#x27;,
+    howto:
+      &#x27;Press the camera projection button in the iconbar, whose tooltip says Switch to orthographic view or Switch to perspective view, or press Shift and V. You can also type switch to orthographic into the command palette.&#x27;,
+    where: &#x27;The camera projection button in the iconbar.&#x27;,
+    action: { command: &#x27;toggle-camera-projection&#x27;, label: &#x27;Toggle projection&#x27; },
+    related: [&#x27;preset-views&#x27;, &#x27;keyboard-controls&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;axis&#x27;,
+    title: &#x27;The axes&#x27;,
+    aliases: [&#x27;axis&#x27;, &#x27;axes&#x27;, &#x27;xyz axis&#x27;, &#x27;coordinate axes&#x27;, &#x27;show axis&#x27;],
+    body: &#x27;The axes draw the x, y and z directions at the origin so you can orient yourself. In detector coordinates z runs along the beam line. Show or hide them from the &quot;View options&quot; iconbar button.&#x27;,
+    action: {
+      command: &#x27;show-axis&#x27;,
+      args: { show: true },
+      label: &#x27;Show the axes&#x27;,
+    },
+    related: [&#x27;eta&#x27;, &#x27;detector&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;zoom&#x27;,
+    title: &#x27;Zooming and moving the camera&#x27;,
+    aliases: [
+      &#x27;zoom&#x27;,
+      &#x27;zooming&#x27;,
+      &#x27;zoom in&#x27;,
+      &#x27;zoom out&#x27;,
+      &#x27;move the camera&#x27;,
+      &#x27;navigate&#x27;,
+      &#x27;get closer&#x27;,
+      &#x27;rotate the view with the mouse&#x27;,
+      &#x27;pan&#x27;,
+      &#x27;controls&#x27;,
+    ],
+    body: &#x27;You can move around the event freely: zoom to get closer to the collision point, orbit to look from another angle, and pan to shift the view.&#x27;,
+    howto:
+      &#x27;Use the plus and minus buttons in the iconbar to zoom in and out, or Shift with the + and - keys. With the mouse, drag to orbit around the detector, scroll to zoom, and drag with the right button (or two fingers) to pan. The View options button also has preset views if you want a standard angle.&#x27;,
+    where:
+      &#x27;The zoom buttons at the left of the iconbar, or Shift with the + and - keys.&#x27;,
+    related: [&#x27;preset-views&#x27;, &#x27;auto-rotate&#x27;, &#x27;keyboard-controls&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;overlay-view&#x27;,
+    title: &#x27;Overlay view&#x27;,
+    aliases: [&#x27;overlay&#x27;, &#x27;overlay view&#x27;, &#x27;second view&#x27;, &#x27;inset view&#x27;],
+    body: &#x27;The overlay is a small separate view of the detector shown on top of the main one, so you can watch a fixed angle while you move the main camera.&#x27;,
+    howto:
+      &#x27;Press the Overlay view button in the iconbar to open the small window. Its own buttons let you make its background transparent, fix it at its current angle, switch it between orthographic and perspective, link it so it follows the main camera, swap it with the main view, or copy the main camera angle into it once.&#x27;,
+    where: &#x27;The Overlay view button in the iconbar.&#x27;,
+    related: [&#x27;iconbar&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;performance-mode&#x27;,
+    title: &#x27;Performance mode&#x27;,
+    aliases: [
+      &#x27;performance mode&#x27;,
+      &#x27;performance&#x27;,
+      &#x27;faster&#x27;,
+      &#x27;fps&#x27;,
+      &#x27;frame rate&#x27;,
+      &#x27;speed up&#x27;,
+      &#x27;lag&#x27;,
+      &#x27;performance toggle&#x27;,
+    ],
+    body: &#x27;Performance mode makes Phoenix run faster by switching off antialiasing, the smoothing of jagged edges, so each frame is cheaper to draw. Edges look slightly rougher, but it helps on laptops or with big events. The small frame-rate graph on the display shows whether it is helping.&#x27;,
+    howto:
+      &#x27;Press the Performance mode button in the iconbar to switch it on, and press it again to go back to smoother edges.&#x27;,
+    where: &#x27;The Performance mode button in the iconbar.&#x27;,
+    related: [&#x27;iconbar&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;vr-ar&#x27;,
+    title: &#x27;VR / AR mode&#x27;,
+    aliases: [
+      &#x27;vr&#x27;,
+      &#x27;ar&#x27;,
+      &#x27;vr mode&#x27;,
+      &#x27;ar mode&#x27;,
+      &#x27;virtual reality&#x27;,
+      &#x27;augmented reality&#x27;,
+      &#x27;headset&#x27;,
+      &#x27;webxr&#x27;,
+    ],
+    body: &#x27;Phoenix can enter Virtual Reality or Augmented Reality using WebXR, if your device or headset supports it. VR has been tested on Android phones and Oculus headsets; AR needs a recent Chrome on Android or the WebXR Viewer on iOS.&#x27;,
+    howto:
+      &#x27;For virtual reality, press the VR button in the iconbar and put on your headset; press it again to leave. For augmented reality, open the AR button and choose AR with overlays or AR without overlays; press the button again to leave. If your device cannot do either, the button stays greyed out and says so when you hover over it.&#x27;,
+    where: &#x27;The VR and AR buttons in the iconbar.&#x27;,
+    related: [&#x27;iconbar&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;screenshot&#x27;,
+    title: &#x27;Screenshot mode&#x27;,
+    aliases: [
+      &#x27;screenshot&#x27;,
+      &#x27;screen shot&#x27;,
+      &#x27;make picture&#x27;,
+      &#x27;save image&#x27;,
+      &#x27;export image&#x27;,
+      &#x27;take a picture&#x27;,
+      &#x27;save a picture&#x27;,
+      &#x27;picture for my report&#x27;,
+      &#x27;image for my report&#x27;,
+      &#x27;save the view&#x27;,
+    ],
+    body: &#x27;Screenshot mode hides all the overlays so you can capture a clean image of just the 3D scene. There is also a &quot;make picture&quot; tool for exporting the view.&#x27;,
+    howto:
+      &#x27;Open the make picture button in the iconbar and choose screenshot mode to hide all the overlay panels so only the 3D scene is visible, then capture the image. The same button also exports the current view directly.&#x27;,
+    why: &#x27;Reports, posters and slides need a clean image of just the event, without menus and panels covering it.&#x27;,
+    where:
+      &#x27;The make picture button in the iconbar, which also holds the screenshot options.&#x27;,
+    related: [&#x27;share-link&#x27;, &#x27;event-state&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;share-link&#x27;,
+    title: &#x27;Shareable link&#x27;,
+    aliases: [
+      &#x27;share link&#x27;,
+      &#x27;shareable link&#x27;,
+      &#x27;share&#x27;,
+      &#x27;link to event&#x27;,
+      &#x27;url to event&#x27;,
+      &#x27;send this view&#x27;,
+    ],
+    body: &#x27;The &quot;create shareable link&quot; tool builds a URL that reopens the current experiment and view, so you can send exactly what you are looking at to someone else.&#x27;,
+    howto:
+      &#x27;Open the shareable link tool in the iconbar. It builds a URL that reopens Phoenix with the current experiment and view, which you can paste to someone else.&#x27;,
+    where: &#x27;The create shareable link button in the iconbar.&#x27;,
+    related: [&#x27;event-state&#x27;, &#x27;url-options&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;event-browser&#x27;,
+    title: &#x27;Event browser&#x27;,
+    aliases: [
+      &#x27;event browser&#x27;,
+      &#x27;browse events&#x27;,
+      &#x27;browse&#x27;,
+      &#x27;event list&#x27;,
+      &#x27;open event&#x27;,
+      &#x27;choose event&#x27;,
+    ],
+    body: &#x27;If set up on the server, the event browser lets you browse a directory of example events and load them, with search and filtering. You can also step between loaded events.&#x27;,
+    howto:
+      &#x27;Open the More Info menu in the iconbar and choose the event browser. It lists the available events, with search and filters, and clicking one loads it into the display. When several events are already loaded you can also step between them with the next and previous controls.&#x27;,
+    why: &#x27;Physics is statistical: one event tells you very little. Being able to move quickly between many events is how you find the rare interesting ones.&#x27;,
+    where:
+      &#x27;Under the More Info button in the iconbar (available when set up on the server).&#x27;,
+    related: [&#x27;event&#x27;, &#x27;cycle-events&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;cycle-events&#x27;,
+    title: &#x27;Cycling events&#x27;,
+    aliases: [
+      &#x27;cycle events&#x27;,
+      &#x27;next event&#x27;,
+      &#x27;previous event&#x27;,
+      &#x27;change event&#x27;,
+      &#x27;switch event&#x27;,
+      &#x27;navigate events&#x27;,
+    ],
+    body: &#x27;When several events are loaded, each one is a separate collision snapshot, and you can step between them with the event selector dropdown in the iconbar, or by asking for the next or previous event in the command palette. Some experiment pages, such as LHCb, also have a cycle button that steps through the loaded events automatically every few seconds. Clicking it a second time keeps cycling and reloads the list when it reaches the end, which suits a live feed of events, and a third click stops it.&#x27;,
+    howto:
+      &#x27;Choose an event from the event dropdown in the iconbar, or type next event or previous event into the command palette (Ctrl or Cmd with K). On pages with a cycle button, click it once to step through the loaded events automatically, a second time to keep going and reload the list at the end, and a third time to stop.&#x27;,
+    action: { command: &#x27;next-event&#x27;, label: &#x27;Go to the next event&#x27; },
+    related: [&#x27;event&#x27;, &#x27;event-browser&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;eta-phi&#x27;,
+    title: &#x27;Eta-phi view&#x27;,
+    aliases: [
+      &#x27;eta phi&#x27;,
+      &#x27;etaphi&#x27;,
+      &#x27;eta phi map&#x27;,
+      &#x27;eta phi view&#x27;,
+      &#x27;lego plot&#x27;,
+      &#x27;lego&#x27;,
+      &#x27;eta phi panel&#x27;,
+    ],
+    body: &#x27;The eta-phi view &quot;unrolls&quot; the detector into a flat 2D map: pseudorapidity (eta) along one axis and azimuthal angle (phi) along the other. Each object is plotted by its direction, so you can spot patterns like two objects back-to-back in phi at a glance. It sits under the More Info menu.&#x27;,
+    howto:
+      &#x27;Open the More Info menu in the iconbar and choose the eta-phi panel. Each object in the event is plotted as a point at its eta (along the beam direction) and phi (around the beam). Hovering or reading the positions lets you spot structure quickly, such as two objects sitting opposite each other in phi.&#x27;,
+    why: &#x27;A detector is a 3D cylinder, which is hard to read at a glance. Unrolling it into a flat eta-phi map makes patterns obvious, for example two back-to-back objects, which is how physicists spot interesting events quickly.&#x27;,
+    where: &#x27;Under the More Info button in the iconbar.&#x27;,
+    related: [&#x27;eta&#x27;, &#x27;phi&#x27;, &#x27;kinematics&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;kinematics&#x27;,
+    title: &#x27;Kinematics panel&#x27;,
+    aliases: [
+      &#x27;kinematics&#x27;,
+      &#x27;kinematics panel&#x27;,
+      &#x27;momentum table&#x27;,
+      &#x27;track table&#x27;,
+      &#x27;kinematics table&#x27;,
+    ],
+    body: &#x27;The kinematics panel is a table of the reconstructed kinematics of objects such as tracks (for example transverse momentum, eta and phi), with configurable columns. It sits under the More Info menu and is useful for reading exact numbers rather than just the picture.&#x27;,
+    howto:
+      &#x27;Open the More Info menu in the iconbar and choose the kinematics panel. Pick the collection you want (for example Tracks) and the table lists one row per object with its reconstructed numbers, such as transverse momentum, eta and phi. Use it when you need the exact values rather than the 3D picture; the columns shown are configurable per experiment.&#x27;,
+    why: &#x27;The 3D view shows you the shape of an event, but physics measurements need numbers. The kinematics panel gives you the reconstructed values (momentum, direction) so you can compare objects and do real calculations.&#x27;,
+    where:
+      &#x27;Under the More Info button in the iconbar at the bottom of the screen.&#x27;,
+    related: [&#x27;pt&#x27;, &#x27;eta&#x27;, &#x27;phi&#x27;, &#x27;track&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;masterclass&#x27;,
+    title: &#x27;Masterclass mode&#x27;,
+    aliases: [
+      &#x27;masterclass&#x27;,
+      &#x27;master class&#x27;,
+      &#x27;masterclass panel&#x27;,
+      &#x27;students&#x27;,
+      &#x27;tag particles&#x27;,
+    ],
+    body: &#x27;The masterclass is a simplified Phoenix for students: you tag particles in an event and measure quantities such as the invariant mass of a pair, the way real physicists search for particles. It presents a cut-down UI so the focus stays on the physics.&#x27;,
+    howto:
+      &#x27;Open the masterclass panel. Step 1, choose a collection and tick the tracks you are interested in. Step 2, tag the selected tracks as a particle type. Step 3 shows your tagged particles. Step 4 shows the results, including the invariant mass in GeV for the combination you tagged.&#x27;,
+    why: &quot;It lets students do what physicists actually do: pick candidate particles out of a real event and combine them to reconstruct the parent particle&#x27;s mass, rather than just looking at a picture.&quot;,
+    where:
+      &#x27;The masterclass panel button in the iconbar (enabled in the masterclass setup).&#x27;,
+    related: [&#x27;invariant-mass&#x27;, &#x27;phoenix&#x27;, &#x27;hsf&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;labels&#x27;,
+    title: &#x27;Labels&#x27;,
+    aliases: [&#x27;labels&#x27;, &#x27;label&#x27;, &#x27;annotate&#x27;, &#x27;annotation&#x27;, &#x27;text on objects&#x27;],
+    body: &#x27;Labels are text notes you can attach to individual physics objects from the collections info panel. You can save the labels to a JSON file and load them again later.&#x27;,
+    related: [&#x27;collections-info&#x27;, &#x27;event-state&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;event-state&#x27;,
+    title: &#x27;Saving the event display state&#x27;,
+    aliases: [
+      &#x27;save state&#x27;,
+      &#x27;load state&#x27;,
+      &#x27;event state&#x27;,
+      &#x27;save view&#x27;,
+      &#x27;restore view&#x27;,
+      &#x27;save configuration&#x27;,
+    ],
+    body: &#x27;Phoenix can save the current state (menu configuration, clipping and camera position) to a JSON file from the top Phoenix menu node, and load it back later, so a view is reproducible. It can also be loaded through the URL.&#x27;,
+    related: [&#x27;share-link&#x27;, &#x27;url-options&#x27;, &#x27;labels&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;url-options&#x27;,
+    title: &#x27;URL options&#x27;,
+    aliases: [
+      &#x27;url options&#x27;,
+      &#x27;url parameters&#x27;,
+      &#x27;query parameters&#x27;,
+      &#x27;load by url&#x27;,
+      &#x27;file parameter&#x27;,
+      &#x27;link parameters&#x27;,
+    ],
+    body: &#x27;Phoenix accepts URL parameters: &quot;file&quot; and &quot;type&quot; load an event data file (for example type&#x3D;json or type&#x3D;jivexml), &quot;config&quot; loads a saved state/config file, and &quot;hideWidgets&quot; hides the menu and iconbar for embedding.&#x27;,
+    related: [&#x27;event-state&#x27;, &#x27;share-link&#x27;, &#x27;data-formats&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;keyboard-controls&#x27;,
+    title: &#x27;Keyboard shortcuts&#x27;,
+    aliases: [
+      &#x27;keyboard&#x27;,
+      &#x27;keyboard controls&#x27;,
+      &#x27;shortcuts&#x27;,
+      &#x27;hotkeys&#x27;,
+      &#x27;key bindings&#x27;,
+      &#x27;keys&#x27;,
+    ],
+    body: &#x27;Handy shortcuts: Shift-T change theme, Shift-Number switch to that preset view, Shift-R rotate, Shift with + or - to zoom, Shift-C clipping, Shift-V orthographic/perspective. Ctrl/Cmd + K opens the command palette.&#x27;,
+    related: [&#x27;command-palette&#x27;, &#x27;iconbar&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;cuts&#x27;,
+    title: &#x27;Cuts on collections&#x27;,
+    aliases: [
+      &#x27;cut&#x27;,
+      &#x27;cuts&#x27;,
+      &#x27;filter&#x27;,
+      &#x27;filtering&#x27;,
+      &#x27;threshold&#x27;,
+      &#x27;pt cut&#x27;,
+      &#x27;selection cut&#x27;,
+    ],
+    body: &quot;A cut hides objects that fall outside a range of a quantity, for example only showing tracks above a chosen transverse momentum. In Phoenix, cuts on a collection are set with that collection&#x27;s Cut button in the Phoenix menu, which shows when you expand the collection.&quot;,
+    howto:
+      &#x27;In the Phoenix menu, find the collection you want (for example a track collection) and expand it with its arrow. In the row of buttons that appears, press Cut, then set the range of a quantity such as transverse momentum, and objects outside that range are hidden.&#x27;,
+    why: &#x27;Real events contain hundreds of low-momentum tracks that hide the interesting ones. Cutting on a quantity such as momentum removes the clutter so the significant objects stand out.&#x27;,
+    where:
+      &#x27;The Cut button under a collection in the Phoenix menu (top right), shown when you expand the collection.&#x27;,
+    related: [&#x27;pt&#x27;, &#x27;phoenix-menu&#x27;, &#x27;collections-info&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+
+  // ---------- Physics: events and objects ----------
+  {
+    id: &#x27;event&#x27;,
+    title: &#x27;Event (collision)&#x27;,
+    aliases: [&#x27;event&#x27;, &#x27;collision&#x27;, &#x27;events&#x27;, &#x27;collisions&#x27;, &#x27;bunch crossing&#x27;],
+    body: &#x27;An event is one snapshot of a particle collision: everything the detector recorded when two beams crossed and particles interacted. Phoenix shows one event at a time, with all its reconstructed objects.&#x27;,
+    related: [&#x27;track&#x27;, &#x27;jet&#x27;, &#x27;vertex&#x27;, &#x27;detector&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;track&#x27;,
+    title: &#x27;Track&#x27;,
+    aliases: [
+      &#x27;track&#x27;,
+      &#x27;tracks&#x27;,
+      &#x27;trajectory&#x27;,
+      &#x27;charged particle path&#x27;,
+      &#x27;trajectories&#x27;,
+    ],
+    body: &quot;A track is the reconstructed path of a charged particle through the tracking detector. A magnetic field bends the path, and the amount of bending reveals the particle&#x27;s momentum and charge. Tracks are usually drawn as curved lines from near the collision point.&quot;,
+    why: &#x27;Tracks are how charged particles are identified and measured: the curvature in the magnetic field gives the momentum and the sign of the charge, and where the tracks meet gives the collision point.&#x27;,
+    related: [&#x27;hit&#x27;, &#x27;vertex&#x27;, &#x27;pt&#x27;, &#x27;muon&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;hit&#x27;,
+    title: &#x27;Hit&#x27;,
+    aliases: [&#x27;hit&#x27;, &#x27;hits&#x27;, &#x27;detector hit&#x27;, &#x27;space point&#x27;],
+    body: &quot;A hit is a single position measurement left when a particle passes through a layer of a tracking detector. A set of hits along a particle&#x27;s path is what tracks are reconstructed from. Phoenix can draw hits as points, lines or boxes.&quot;,
+    related: [&#x27;track&#x27;, &#x27;detector&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;jet&#x27;,
+    title: &#x27;Jet&#x27;,
+    aliases: [&#x27;jet&#x27;, &#x27;jets&#x27;, &#x27;particle spray&#x27;, &#x27;cone&#x27;],
+    body: &#x27;A jet is a collimated spray of many particles produced when a quark or gluon is knocked out of a collision. Because quarks and gluons are never seen alone, they show up as jets. Phoenix draws each jet as a cone whose length reflects its energy.&#x27;,
+    why: &#x27;Quarks and gluons can never be observed on their own, so a jet is the closest thing to seeing one. Counting and measuring jets is how the strong-force part of a collision is studied.&#x27;,
+    related: [&#x27;calorimeter&#x27;, &#x27;track&#x27;, &#x27;event&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;calorimeter&#x27;,
+    title: &#x27;Calorimeter&#x27;,
+    aliases: [&#x27;calorimeter&#x27;, &#x27;calo&#x27;, &#x27;calorimeters&#x27;, &#x27;energy detector&#x27;],
+    body: &quot;A calorimeter measures a particle&#x27;s energy by absorbing it and recording the resulting shower. It is segmented into cells, and each cell records the energy deposited in it. In Phoenix, calorimeter clusters are drawn as boxes that get longer with more energy (transverse energy in the ATLAS events), but small clusters are all drawn at the same minimum size. Single cells are drawn the same size in the ATLAS events, and as boxes that grow with their energy in the LHCb events.&quot;,
+    related: [&#x27;calo-cell&#x27;, &#x27;calo-cluster&#x27;, &#x27;jet&#x27;, &#x27;detector&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;calo-cell&#x27;,
+    title: &#x27;Calorimeter cell (CaloCell)&#x27;,
+    aliases: [
+      &#x27;calo cell&#x27;,
+      &#x27;calocell&#x27;,
+      &#x27;calo cells&#x27;,
+      &#x27;calocells&#x27;,
+      &#x27;cell&#x27;,
+      &#x27;calorimeter cell&#x27;,
+    ],
+    body: &quot;A calorimeter cell (CaloCell) is one segment of the calorimeter and the energy it recorded. How Phoenix draws cells depends on the data. In the ATLAS events every cell is drawn as a box of the same size, so the size does not show the energy; the energy cut hides low-energy cells (open that collection in the Phoenix menu and press its Cut button). In the LHCb events each cell&#x27;s box grows longer with its energy. There can be very many cells in one event.&quot;,
+    related: [&#x27;calorimeter&#x27;, &#x27;calo-cluster&#x27;, &#x27;energy&#x27;],
+    tags: [&#x27;physics&#x27;, &#x27;data&#x27;],
+  },
+  {
+    id: &#x27;calo-cluster&#x27;,
+    title: &#x27;Calorimeter cluster (CaloCluster)&#x27;,
+    aliases: [
+      &#x27;calo cluster&#x27;,
+      &#x27;calocluster&#x27;,
+      &#x27;clusters&#x27;,
+      &#x27;caloclusters&#x27;,
+      &#x27;cluster&#x27;,
+      &#x27;topocluster&#x27;,
+    ],
+    body: &quot;A calorimeter cluster (CaloCluster) groups neighbouring cell energies into one reconstructed energy deposit, which is closer to a single particle or jet than the raw cells. Phoenix draws it as a box that gets longer as its energy goes up, with a minimum size, so small clusters all look the same. In the ATLAS events the length follows the cluster&#x27;s transverse energy (the part of its energy at right angles to the beam) rather than its total energy.&quot;,
+    related: [&#x27;calo-cell&#x27;, &#x27;calorimeter&#x27;, &#x27;jet&#x27;, &#x27;pt&#x27;],
+    tags: [&#x27;physics&#x27;, &#x27;data&#x27;],
+  },
+  {
+    id: &#x27;vertex&#x27;,
+    title: &#x27;Vertex&#x27;,
+    aliases: [&#x27;vertex&#x27;, &#x27;vertices&#x27;, &#x27;interaction point&#x27;, &#x27;decay vertex&#x27;],
+    body: &#x27;A vertex is a point where particles originate: the primary vertex is where the collision happened, and secondary vertices are where unstable particles later decayed. Reconstructing vertices helps tell which tracks belong together.&#x27;,
+    why: &#x27;Vertices separate what came from the main collision from what came from a later decay or from another overlapping collision, which is essential when hundreds of tracks are present.&#x27;,
+    related: [&#x27;track&#x27;, &#x27;event&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;missing-energy&#x27;,
+    title: &#x27;Missing transverse energy (MET)&#x27;,
+    aliases: [
+      &#x27;missing energy&#x27;,
+      &#x27;missing transverse energy&#x27;,
+      &#x27;met&#x27;,
+      &#x27;missing et&#x27;,
+      &#x27;metx&#x27;,
+      &#x27;imbalance&#x27;,
+    ],
+    body: &#x27;Missing transverse energy (MET) is an imbalance in the momentum measured across the plane transverse to the beam. Since that momentum should sum to zero, an imbalance signals particles that escaped undetected, such as neutrinos. Phoenix draws it as a dashed line in the transverse plane.&#x27;,
+    related: [&#x27;pt&#x27;, &#x27;muon&#x27;, &#x27;event&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;muon&#x27;,
+    title: &#x27;Muon&#x27;,
+    aliases: [&#x27;muon&#x27;, &#x27;muons&#x27;, &#x27;mu particle&#x27;],
+    body: &#x27;A muon is a heavy cousin of the electron. It is charged but passes through the calorimeters with little loss, so it is identified in the outer muon detectors and leaves a track. Muon pairs are a classic way to reconstruct particles like the Z boson.&#x27;,
+    related: [&#x27;electron&#x27;, &#x27;track&#x27;, &#x27;invariant-mass&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;electron&#x27;,
+    title: &#x27;Electron&#x27;,
+    aliases: [&#x27;electron&#x27;, &#x27;electrons&#x27;],
+    body: &#x27;An electron is a light charged lepton. It leaves a track in the tracker and dumps its energy in the electromagnetic calorimeter, so it shows up as a track pointing at a calorimeter deposit.&#x27;,
+    related: [&#x27;photon&#x27;, &#x27;muon&#x27;, &#x27;calorimeter&#x27;, &#x27;track&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;photon&#x27;,
+    title: &#x27;Photon&#x27;,
+    aliases: [&#x27;photon&#x27;, &#x27;photons&#x27;, &#x27;gamma&#x27;],
+    body: &#x27;A photon is a particle of light and is electrically neutral, so it leaves no track but deposits its energy in the electromagnetic calorimeter. A calorimeter deposit with no matching track is a photon signature.&#x27;,
+    related: [&#x27;electron&#x27;, &#x27;calorimeter&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;eta&#x27;,
+    title: &#x27;Pseudorapidity (eta)&#x27;,
+    aliases: [&#x27;eta&#x27;, &#x27;pseudorapidity&#x27;],
+    body: &quot;Pseudorapidity (eta) describes the angle of a particle relative to the beam line: eta near 0 means the particle goes out sideways (transverse), while large eta means it goes forward, close to the beam. It is used because differences in eta are the same regardless of the collision&#x27;s boost along the beam.&quot;,
+    why: &#x27;Because collisions are boosted along the beam by an unknown amount, angles measured from the beam are not directly comparable between events. Differences in pseudorapidity are unchanged by that boost, so eta lets physicists compare directions fairly.&#x27;,
+    related: [&#x27;phi&#x27;, &#x27;pt&#x27;, &#x27;eta-phi&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;phi&#x27;,
+    title: &#x27;Azimuthal angle (phi)&#x27;,
+    aliases: [&#x27;phi&#x27;, &#x27;azimuthal angle&#x27;, &#x27;azimuth&#x27;],
+    body: &quot;Phi is the azimuthal angle around the beam line, that is, where a particle points as you go around the circle transverse to the beam. Together eta and phi fix a particle&#x27;s direction.&quot;,
+    related: [&#x27;eta&#x27;, &#x27;eta-phi&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;pt&#x27;,
+    title: &#x27;Transverse momentum (pT)&#x27;,
+    aliases: [&#x27;pt&#x27;, &#x27;transverse momentum&#x27;, &#x27;momentum&#x27;, &#x27;p t&#x27;, &#x27;transverse&#x27;],
+    body: &quot;Transverse momentum (pT) is the part of a particle&#x27;s momentum in the plane perpendicular to the beam. It matters because, unlike momentum along the beam, the transverse momentum of the colliding partons is essentially zero, so the total pT of an event is conserved and useful for finding interesting particles.&quot;,
+    why: &#x27;The two protons collide head on, so the total momentum across the beam starts at essentially zero and must stay zero. Momentum along the beam is conserved too, but the colliding quarks and gluons carry unknown shares of it and most of the leftovers escape down the beam pipe, so only the transverse part can actually be measured, which is why nearly every LHC measurement is a transverse one.&#x27;,
+    related: [&#x27;eta&#x27;, &#x27;missing-energy&#x27;, &#x27;kinematics&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;energy&#x27;,
+    title: &#x27;Energy&#x27;,
+    aliases: [&#x27;energy&#x27;],
+    body: &#x27;Particle energies in high-energy physics are measured in electronvolts, usually GeV (a billion eV). In Phoenix, a jet is drawn as a cone whose length grows with its energy. Calorimeter clusters are drawn as boxes that get longer with more energy (transverse energy in the ATLAS events), but small clusters are all drawn at the same minimum size. Single calorimeter cells grow with their energy in the LHCb events but are all drawn the same size in the ATLAS events.&#x27;,
+    related: [&#x27;calorimeter&#x27;, &#x27;jet&#x27;, &#x27;pt&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;invariant-mass&#x27;,
+    title: &#x27;Invariant mass&#x27;,
+    aliases: [&#x27;invariant mass&#x27;, &#x27;mass&#x27;, &#x27;reconstruct mass&#x27;],
+    body: &#x27;Invariant mass combines the energies and momenta of several particles into a single number that equals the mass of a parent particle they came from. Plotting the invariant mass of pairs (for example two muons) is how particles like the Z boson and the Higgs are found.&#x27;,
+    why: &#x27;A parent particle decays long before it reaches the detector, so it can never be seen directly. Its mass is recovered from the decay products, and a peak at a fixed mass is what announces a real particle.&#x27;,
+    related: [&#x27;muon&#x27;, &#x27;masterclass&#x27;, &#x27;pt&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+
+  // ---------- Data formats ----------
+  {
+    id: &#x27;data-formats&#x27;,
+    title: &#x27;Event data formats&#x27;,
+    aliases: [
+      &#x27;data format&#x27;,
+      &#x27;data formats&#x27;,
+      &#x27;file format&#x27;,
+      &#x27;file formats&#x27;,
+      &#x27;event file&#x27;,
+      &#x27;phoenix json&#x27;,
+      &#x27;json&#x27;,
+      &#x27;jivexml&#x27;,
+      &#x27;load data&#x27;,
+    ],
+    body: &#x27;Phoenix reads event data as Phoenix JSON (its own simple JSON format) and, for ATLAS, JiveXML. Geometry can be loaded as .obj, .gltf/.glb, .root or (gzipped) .json. The intermediate JSON format is what lets one display serve many experiments.&#x27;,
+    related: [&#x27;physlite&#x27;, &#x27;geometry-formats&#x27;, &#x27;url-options&#x27;],
+    tags: [&#x27;data&#x27;],
+  },
+  {
+    id: &#x27;physlite&#x27;,
+    title: &#x27;PHYSLITE (ATLAS ROOT)&#x27;,
+    aliases: [
+      &#x27;physlite&#x27;,
+      &#x27;root file&#x27;,
+      &#x27;root data&#x27;,
+      &#x27;atlas root&#x27;,
+      &#x27;analysis format&#x27;,
+    ],
+    body: &#x27;PHYSLITE is a compact ATLAS analysis format stored in ROOT files. Phoenix can read PHYSLITE directly in the browser, so ATLAS open-data events can be shown without converting them first.&#x27;,
+    related: [&#x27;data-formats&#x27;, &#x27;atlas&#x27;],
+    tags: [&#x27;data&#x27;, &#x27;detector&#x27;],
+  },
+  {
+    id: &#x27;geometry-formats&#x27;,
+    title: &#x27;Geometry formats&#x27;,
+    aliases: [
+      &#x27;geometry format&#x27;,
+      &#x27;geometry formats&#x27;,
+      &#x27;gltf&#x27;,
+      &#x27;glb&#x27;,
+      &#x27;obj file&#x27;,
+      &#x27;geometry file&#x27;,
+      &#x27;detector geometry&#x27;,
+    ],
+    body: &#x27;Detector geometry in Phoenix can be loaded from .obj, .gltf/.glb, .root or .json (optionally gzipped) files. GLTF is the usual choice and supports Phoenix extensions for naming and organising detector parts.&#x27;,
+    related: [&#x27;data-formats&#x27;, &#x27;detector&#x27;],
+    tags: [&#x27;data&#x27;],
+  },
+
+  // ---------- Detector &amp; organisations ----------
+  {
+    id: &#x27;detector&#x27;,
+    title: &#x27;The detector&#x27;,
+    aliases: [
+      &#x27;detector&#x27;,
+      &#x27;subdetector&#x27;,
+      &#x27;sub detector&#x27;,
+      &#x27;detectors&#x27;,
+      &#x27;geometry&#x27;,
+    ],
+    body: &#x27;A collider detector is built in layers around the beam: an inner tracker measures charged-particle paths, calorimeters measure energy, and outer muon detectors catch muons. Phoenix shows this geometry so you can see where each object was measured; clipping helps you look inside.&#x27;,
+    why: &#x27;Different particles behave differently, so a single technology cannot identify them all. Layering trackers, calorimeters and muon detectors lets each particle type be recognised by the pattern of where it left signals.&#x27;,
+    related: [&#x27;track&#x27;, &#x27;calorimeter&#x27;, &#x27;muon&#x27;, &#x27;clipping&#x27;],
+    tags: [&#x27;detector&#x27;],
+  },
+  {
+    id: &#x27;atlas&#x27;,
+    title: &#x27;ATLAS&#x27;,
+    aliases: [&#x27;atlas&#x27;, &#x27;atlas experiment&#x27;, &#x27;atlas detector&#x27;],
+    body: &quot;ATLAS is one of the large general-purpose experiments at CERN&#x27;s Large Hadron Collider. Phoenix is its official web event display, showing the ATLAS geometry with physics objects such as tracks, jets and calorimeter cells.&quot;,
+    related: [&#x27;cms&#x27;, &#x27;lhcb&#x27;, &#x27;detector&#x27;, &#x27;phoenix&#x27;],
+    tags: [&#x27;detector&#x27;],
+  },
+  {
+    id: &#x27;cms&#x27;,
+    title: &#x27;CMS&#x27;,
+    aliases: [&#x27;cms&#x27;, &#x27;cms experiment&#x27;, &#x27;cms detector&#x27;],
+    body: &quot;CMS is another large general-purpose experiment at CERN&#x27;s Large Hadron Collider, alongside ATLAS. Phoenix has a CMS demo showing its geometry and objects, including its muon chambers.&quot;,
+    related: [&#x27;atlas&#x27;, &#x27;lhcb&#x27;, &#x27;detector&#x27;],
+    tags: [&#x27;detector&#x27;],
+  },
+  {
+    id: &#x27;lhcb&#x27;,
+    title: &#x27;LHCb&#x27;,
+    aliases: [&#x27;lhcb&#x27;, &#x27;lhcb experiment&#x27;, &#x27;lhcb detector&#x27;],
+    body: &quot;LHCb is an experiment at CERN&#x27;s Large Hadron Collider specialised in studying quark-flavour physics. Unlike ATLAS and CMS it is a forward spectrometer, laid out along the beam rather than wrapped around the collision, and Phoenix has a demo of its geometry and tracks.&quot;,
+    related: [&#x27;atlas&#x27;, &#x27;cms&#x27;, &#x27;detector&#x27;],
+    tags: [&#x27;detector&#x27;],
+  },
+  {
+    id: &#x27;trackml&#x27;,
+    title: &#x27;TrackML&#x27;,
+    aliases: [&#x27;trackml&#x27;, &#x27;track ml&#x27;, &#x27;tracking challenge&#x27;],
+    body: &#x27;TrackML is a machine-learning challenge that used an imaginary detector to develop better track-reconstruction algorithms. Phoenix has a TrackML demo to visualise that detector and its hits.&#x27;,
+    related: [&#x27;track&#x27;, &#x27;hit&#x27;, &#x27;detector&#x27;],
+    tags: [&#x27;detector&#x27;],
+  },
+  {
+    id: &#x27;hsf&#x27;,
+    title: &#x27;HEP Software Foundation (HSF)&#x27;,
+    aliases: [&#x27;hsf&#x27;, &#x27;hep software foundation&#x27;, &#x27;software foundation&#x27;],
+    body: &#x27;The HEP Software Foundation (HSF) is a community that coordinates shared software across high-energy-physics experiments. Phoenix is an HSF project, which is why it is built to be experiment-independent and reusable.&#x27;,
+    related: [&#x27;phoenix&#x27;, &#x27;cern&#x27;],
+    tags: [&#x27;hsf&#x27;],
+  },
+  {
+    id: &#x27;cern&#x27;,
+    title: &#x27;CERN and the LHC&#x27;,
+    aliases: [&#x27;cern&#x27;, &#x27;geneva&#x27;, &#x27;european laboratory&#x27;],
+    body: &#x27;CERN is the European laboratory near Geneva that runs the Large Hadron Collider (LHC), a 27 km ring that collides protons at very high energy. Experiments like ATLAS, CMS and LHCb record those collisions, and Phoenix visualises the results.&#x27;,
+    related: [&#x27;atlas&#x27;, &#x27;detector&#x27;, &#x27;event&#x27;],
+    tags: [&#x27;hsf&#x27;, &#x27;detector&#x27;],
+  },
+
+  // ---------- More Phoenix features ----------
+  {
+    id: &#x27;geometry-browser&#x27;,
+    title: &#x27;Geometry browser&#x27;,
+    aliases: [
+      &#x27;geometry browser&#x27;,
+      &#x27;browse geometry&#x27;,
+      &#x27;detector parts&#x27;,
+      &#x27;subdetector list&#x27;,
+      &#x27;show hide geometry&#x27;,
+      &#x27;toggle geometry&#x27;,
+    ],
+    body: &#x27;The geometry browser lets you browse the detector parts and show or hide them individually, with a search box, so you can peel the detector down to just the pieces you want to see.&#x27;,
+    howto:
+      &#x27;Open the geometry browser from the More Info menu. It lists the detector parts, with a search box to find one by name and a toggle per part to show or hide it. Hiding the outer parts is a quick way to reveal what is inside without using clipping.&#x27;,
+    why: &#x27;Detectors have many layers. Being able to hide individual parts lets you build up the picture piece by piece instead of looking at an opaque block.&#x27;,
+    where: &#x27;Under the More Info button in the iconbar.&#x27;,
+    related: [&#x27;detector&#x27;, &#x27;clipping&#x27;, &#x27;phoenix-menu&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;event-data-explorer&#x27;,
+    title: &#x27;Event data explorer&#x27;,
+    aliases: [
+      &#x27;event data explorer&#x27;,
+      &#x27;data explorer&#x27;,
+      &#x27;browse event data&#x27;,
+      &#x27;load event from directory&#x27;,
+      &#x27;event data from directory&#x27;,
+    ],
+    body: &#x27;The event data explorer is an optional tool a Phoenix site can add when it serves event files from its own server. It opens a window listing the event data files available there, and choosing one loads it into the display. The standard Phoenix demo pages do not include it, so to move between events that are already loaded, use the event selector instead.&#x27;,
+    howto:
+      &#x27;Where a site includes it, press the Browse events in data directory button in the iconbar, then pick a file from the list that opens to load it. If you do not see that button, the page you are on does not provide it.&#x27;,
+    related: [&#x27;event-browser&#x27;, &#x27;data-formats&#x27;, &#x27;event&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;animations&#x27;,
+    title: &#x27;Animations&#x27;,
+    aliases: [
+      &#x27;animation&#x27;,
+      &#x27;animations&#x27;,
+      &#x27;animate event&#x27;,
+      &#x27;animate camera&#x27;,
+      &#x27;collision animation&#x27;,
+      &#x27;preset animation&#x27;,
+      &#x27;fly through&#x27;,
+      &#x27;camera animation&#x27;,
+    ],
+    body: &#x27;Phoenix can animate an event: the collision animation replays the event building up as if the particles were just produced, and preset camera animations fly the camera through the detector for a cinematic tour. Both are on the iconbar.&#x27;,
+    howto:
+      &#x27;For the collision animation, press the Animate event button in the iconbar: the event builds up over about ten seconds, as if the particles were only just produced. For a camera tour, open the Preset animations button in the iconbar, pick a tour such as Cavern to ID or Animate camera, and press Play. The Download button next to each tour records it as a video file you can keep.&#x27;,
+    where: &#x27;The Animate event and Preset animations buttons in the iconbar.&#x27;,
+    related: [&#x27;auto-rotate&#x27;, &#x27;event&#x27;, &#x27;screenshot&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;sessions&#x27;,
+    title: &#x27;Phoenix sessions (record and replay)&#x27;,
+    aliases: [
+      &#x27;session&#x27;,
+      &#x27;sessions&#x27;,
+      &#x27;record&#x27;,
+      &#x27;recording&#x27;,
+      &#x27;replay&#x27;,
+      &#x27;screen recording&#x27;,
+      &#x27;record a session&#x27;,
+      &#x27;phoenix sessions&#x27;,
+    ],
+    body: &#x27;Phoenix sessions let you record what you do in the display and replay it later, so you can capture a guided walkthrough of an event and share it. A small pill shows the recording or replay state.&#x27;,
+    related: [&#x27;share-link&#x27;, &#x27;event-state&#x27;, &#x27;screenshot&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;experiment-info&#x27;,
+    title: &#x27;Experiment info&#x27;,
+    aliases: [
+      &#x27;experiment info&#x27;,
+      &#x27;experiment logo&#x27;,
+      &#x27;run info&#x27;,
+      &#x27;event info&#x27;,
+      &#x27;which experiment&#x27;,
+    ],
+    body: &#x27;The experiment info box shows the experiment logo, which links to that experiment at CERN, a short title, and details of the event on screen such as its run and event number, updated whenever the event changes. It appears on some experiment pages, such as LHCb, CMS and the ATLAS masterclass, and you can drag it out of the way.&#x27;,
+    howto:
+      &#x27;Read the run and event number straight from the box. Click the experiment logo to open that experiment page at CERN, and drag the box by its edge if it is covering part of the event.&#x27;,
+    related: [&#x27;run-event-number&#x27;, &#x27;event&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;import-export&#x27;,
+    title: &#x27;Import / export&#x27;,
+    aliases: [
+      &#x27;import&#x27;,
+      &#x27;export&#x27;,
+      &#x27;load data&#x27;,
+      &#x27;load geometry&#x27;,
+      &#x27;open file&#x27;,
+      &#x27;upload&#x27;,
+      &#x27;load event&#x27;,
+      &#x27;io options&#x27;,
+    ],
+    body: &#x27;The import/export tool loads new event data or detector geometry into Phoenix (depending on the configuration), and can export the current view. Supported inputs include Phoenix JSON and JiveXML event data and .obj/.gltf/.root/.json geometry.&#x27;,
+    howto:
+      &#x27;Open the import/export tool in the iconbar and choose the file to load. Event data can be Phoenix JSON or, for ATLAS, JiveXML; geometry can be .obj, .gltf/.glb, .root or .json. You can also load a file straight from a URL using the file and type URL parameters.&#x27;,
+    where: &#x27;The import/export button in the iconbar.&#x27;,
+    related: [&#x27;data-formats&#x27;, &#x27;geometry-formats&#x27;, &#x27;url-options&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;colors&#x27;,
+    title: &#x27;Object colours&#x27;,
+    aliases: [
+      &#x27;color&#x27;,
+      &#x27;colour&#x27;,
+      &#x27;colors&#x27;,
+      &#x27;colours&#x27;,
+      &#x27;why is it red&#x27;,
+      &#x27;what do the colors mean&#x27;,
+      &#x27;colour code&#x27;,
+    ],
+    body: &quot;Object colours in Phoenix are set by each experiment&#x27;s configuration rather than a universal code, and you can change a collection&#x27;s colour with the Color button under that collection in the Phoenix menu. So a colour tells you which collection an object belongs to in that setup, not a fixed physics meaning.&quot;,
+    related: [&#x27;phoenix-menu&#x27;, &#x27;collections-info&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+
+  // ---------- Particle physics for masterclasses ----------
+  {
+    id: &#x27;standard-model&#x27;,
+    title: &#x27;The Standard Model&#x27;,
+    aliases: [&#x27;standard model&#x27;, &#x27;sm&#x27;, &#x27;particle physics theory&#x27;],
+    body: &#x27;The Standard Model is the theory that describes the known fundamental particles (quarks and leptons) and the forces between them, carried by bosons. It is extremely well tested; its last piece, the Higgs boson, was found at the LHC in 2012. It does not include gravity.&#x27;,
+    related: [&#x27;particle&#x27;, &#x27;boson&#x27;, &#x27;higgs-boson&#x27;, &#x27;lepton&#x27;, &#x27;quark&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;particle&#x27;,
+    title: &#x27;Fundamental particle&#x27;,
+    aliases: [
+      &#x27;particle&#x27;,
+      &#x27;particles&#x27;,
+      &#x27;fundamental particle&#x27;,
+      &#x27;elementary particle&#x27;,
+    ],
+    body: &#x27;A fundamental particle is a building block of nature with no known smaller parts. In the Standard Model these are the quarks and leptons (matter) and the bosons that carry forces.&#x27;,
+    related: [&#x27;standard-model&#x27;, &#x27;fermion&#x27;, &#x27;boson&#x27;, &#x27;quark&#x27;, &#x27;lepton&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;fermion&#x27;,
+    title: &#x27;Fermion&#x27;,
+    aliases: [&#x27;fermion&#x27;, &#x27;fermions&#x27;, &#x27;matter particle&#x27;],
+    body: &#x27;Fermions are the matter particles: the quarks and the leptons. They cannot occupy the same state as each other, which is why matter takes up space.&#x27;,
+    related: [&#x27;boson&#x27;, &#x27;quark&#x27;, &#x27;lepton&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;boson&#x27;,
+    title: &#x27;Boson&#x27;,
+    aliases: [&#x27;boson&#x27;, &#x27;bosons&#x27;, &#x27;force carrier&#x27;],
+    body: &#x27;Bosons are the particles with whole-number spin. Four of them carry the forces: the photon (electromagnetism), the W and Z (weak force) and the gluon (strong force). The Higgs is also a boson, but it is the particle of the Higgs field rather than a force carrier. Unlike fermions, many bosons can share the same state.&#x27;,
+    related: [&#x27;fermion&#x27;, &#x27;photon&#x27;, &#x27;z-boson&#x27;, &#x27;w-boson&#x27;, &#x27;higgs-boson&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;lepton&#x27;,
+    title: &#x27;Lepton&#x27;,
+    aliases: [&#x27;lepton&#x27;, &#x27;leptons&#x27;],
+    body: &#x27;Leptons are fundamental fermions that do not feel the strong force. The charged leptons are the electron, the muon and the tau, and each comes paired with a neutrino.&#x27;,
+    related: [&#x27;electron&#x27;, &#x27;muon&#x27;, &#x27;tau&#x27;, &#x27;neutrino&#x27;, &#x27;quark&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;quark&#x27;,
+    title: &#x27;Quark&#x27;,
+    aliases: [&#x27;quark&#x27;, &#x27;quarks&#x27;, &#x27;up quark&#x27;, &#x27;down quark&#x27;],
+    body: &#x27;Quarks are fundamental fermions that feel the strong force. They are never seen alone: they bind into composite particles called hadrons (like protons), and when knocked out of a collision they appear as jets.&#x27;,
+    related: [&#x27;hadron&#x27;, &#x27;jet&#x27;, &#x27;proton&#x27;, &#x27;lepton&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;hadron&#x27;,
+    title: &#x27;Hadron&#x27;,
+    aliases: [&#x27;hadron&#x27;, &#x27;hadrons&#x27;, &#x27;composite particle&#x27;, &#x27;meson&#x27;, &#x27;baryon&#x27;],
+    body: &#x27;A hadron is a particle made of quarks held together by the strong force, such as the proton and neutron. Hadrons are what most of the particles in a jet are.&#x27;,
+    related: [&#x27;quark&#x27;, &#x27;proton&#x27;, &#x27;jet&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;neutrino&#x27;,
+    title: &#x27;Neutrino&#x27;,
+    aliases: [&#x27;neutrino&#x27;, &#x27;neutrinos&#x27;, &#x27;invisible particle&#x27;],
+    body: &#x27;A neutrino is a neutral, almost massless lepton that barely interacts, so detectors cannot see it directly. Its presence is inferred as missing transverse energy: momentum that seems to vanish from the event.&#x27;,
+    related: [&#x27;missing-energy&#x27;, &#x27;lepton&#x27;, &#x27;w-boson&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;tau&#x27;,
+    title: &#x27;Tau lepton&#x27;,
+    aliases: [&#x27;tau&#x27;, &#x27;tau lepton&#x27;, &#x27;tauon&#x27;],
+    body: &#x27;The tau is the heaviest charged lepton, a much heavier cousin of the electron and muon. It is unstable and decays almost immediately, so it is seen through its decay products.&#x27;,
+    related: [&#x27;lepton&#x27;, &#x27;electron&#x27;, &#x27;muon&#x27;, &#x27;decay&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;proton&#x27;,
+    title: &#x27;Proton&#x27;,
+    aliases: [&#x27;proton&#x27;, &#x27;protons&#x27;, &#x27;what collides&#x27;, &#x27;beam particles&#x27;],
+    body: &#x27;A proton is a positively charged hadron made of quarks, and one of the particles that make up atomic nuclei. The LHC accelerates two beams of protons and collides them head-on.&#x27;,
+    related: [&#x27;quark&#x27;, &#x27;hadron&#x27;, &#x27;beam&#x27;, &#x27;cern&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;antimatter&#x27;,
+    title: &#x27;Antimatter and the positron&#x27;,
+    aliases: [&#x27;antimatter&#x27;, &#x27;antiparticle&#x27;, &#x27;anti particle&#x27;],
+    body: &quot;Every particle has an antiparticle with the opposite electric charge and the same mass; the electron&#x27;s antiparticle is the positron. When a particle meets its antiparticle they annihilate into energy.&quot;,
+    related: [&#x27;electron&#x27;, &#x27;charge&#x27;, &#x27;particle&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;z-boson&#x27;,
+    title: &#x27;Z boson&#x27;,
+    aliases: [&#x27;z boson&#x27;, &#x27;z0&#x27;, &#x27;neutral boson&#x27;, &#x27;z particle&#x27;],
+    body: &#x27;The Z boson is a heavy, electrically neutral carrier of the weak force. It is often found through its decay into two opposite-sign leptons, such as two muons or two electrons, which is a favourite masterclass measurement.&#x27;,
+    related: [&#x27;w-boson&#x27;, &#x27;boson&#x27;, &#x27;muon&#x27;, &#x27;dilepton&#x27;, &#x27;invariant-mass&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;w-boson&#x27;,
+    title: &#x27;W boson&#x27;,
+    aliases: [&#x27;w boson&#x27;, &#x27;w particle&#x27;, &#x27;charged boson&#x27;],
+    body: &#x27;The W boson is a heavy, electrically charged carrier of the weak force. About two thirds of the time it decays into a quark and an antiquark, which show up as jets, but those are hard to pick out from the many ordinary jets in a collision. About one time in three it decays into a charged lepton and a neutrino. When that lepton is an electron or a muon, the signature is one high-momentum lepton plus missing transverse energy, which is clean enough to recognise, so that is the decay masterclasses look for.&#x27;,
+    related: [&#x27;z-boson&#x27;, &#x27;boson&#x27;, &#x27;neutrino&#x27;, &#x27;missing-energy&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;higgs-boson&#x27;,
+    title: &#x27;Higgs boson&#x27;,
+    aliases: [&#x27;higgs&#x27;, &#x27;higgs boson&#x27;, &#x27;god particle&#x27;, &#x27;higgs particle&#x27;],
+    body: &#x27;The Higgs boson is the particle of the Higgs field, which gives other fundamental particles their mass. It was discovered at the LHC by ATLAS and CMS in 2012, seen through decays such as two photons or four leptons.&#x27;,
+    related: [&#x27;standard-model&#x27;, &#x27;boson&#x27;, &#x27;invariant-mass&#x27;, &#x27;photon&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;decay&#x27;,
+    title: &#x27;Particle decay&#x27;,
+    aliases: [&#x27;decay&#x27;, &#x27;decays&#x27;, &#x27;decay products&#x27;, &#x27;unstable particle&#x27;],
+    body: &#x27;A decay is when an unstable particle transforms into lighter particles. Most interesting particles (like the Z, W and Higgs) decay almost instantly, so what the detector actually records are their decay products, which you combine to reconstruct the parent.&#x27;,
+    related: [&#x27;invariant-mass&#x27;, &#x27;vertex&#x27;, &#x27;resonance&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;signal-background&#x27;,
+    title: &#x27;Signal and background&#x27;,
+    aliases: [&#x27;signal&#x27;, &#x27;background&#x27;, &#x27;signal vs background&#x27;, &#x27;noise&#x27;],
+    body: &#x27;The signal is the process you are trying to find; the background is every other process that can look similar. Discovering a particle means seeing more events than the background alone can explain.&#x27;,
+    related: [&#x27;resonance&#x27;, &#x27;trigger&#x27;, &#x27;invariant-mass&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;resonance&#x27;,
+    title: &#x27;Resonance (mass peak)&#x27;,
+    aliases: [&#x27;resonance&#x27;, &#x27;mass peak&#x27;, &#x27;bump&#x27;, &#x27;peak&#x27;, &#x27;mass distribution&#x27;],
+    body: &quot;A resonance is a bump in an invariant-mass distribution sitting at a particle&#x27;s mass. When you histogram the invariant mass of many events, a real particle shows up as a peak above the smooth background.&quot;,
+    related: [&#x27;invariant-mass&#x27;, &#x27;signal-background&#x27;, &#x27;z-boson&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;dilepton&#x27;,
+    title: &#x27;Dilepton / dimuon events&#x27;,
+    aliases: [
+      &#x27;dilepton&#x27;,
+      &#x27;dimuon&#x27;,
+      &#x27;dielectron&#x27;,
+      &#x27;two muons&#x27;,
+      &#x27;two leptons&#x27;,
+      &#x27;lepton pair&#x27;,
+      &#x27;opposite sign&#x27;,
+    ],
+    body: &#x27;A dilepton event has two leptons, for example two muons (dimuon) or two electrons. An opposite-sign lepton pair is the classic signature of a Z boson, and computing its invariant mass reveals the parent particle. The Higgs can also show up as four leptons, which is two such pairs: at about 125 GeV it is too light to make two real Z bosons (about 91 GeV each), so in this decay it makes one Z and a lighter &quot;virtual&quot; Z (written Z*). That is why usually only one of the two pairs has a mass near 91 GeV.&#x27;,
+    related: [&#x27;z-boson&#x27;, &#x27;muon&#x27;, &#x27;invariant-mass&#x27;, &#x27;masterclass&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;charge&#x27;,
+    title: &#x27;Electric charge&#x27;,
+    aliases: [
+      &#x27;charge&#x27;,
+      &#x27;electric charge&#x27;,
+      &#x27;positive negative&#x27;,
+      &#x27;sign of charge&#x27;,
+    ],
+    body: &quot;Electric charge is the property that makes a particle feel the electromagnetic force. In the detector it shows up directly: a charged particle&#x27;s track curves in the magnetic field, and the direction of the curve tells you whether the charge is positive or negative.&quot;,
+    related: [&#x27;track&#x27;, &#x27;antimatter&#x27;, &#x27;muon&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;trigger&#x27;,
+    title: &#x27;Trigger&#x27;,
+    aliases: [&#x27;trigger&#x27;, &#x27;triggering&#x27;, &#x27;event selection&#x27;, &#x27;data acquisition&#x27;],
+    body: &#x27;The trigger is the fast, real-time system that decides which collisions to save, because far too many happen to record them all. It keeps events that look interesting (for example a high-momentum lepton) and discards the rest.&#x27;,
+    why: &#x27;The LHC produces far more collisions than could ever be recorded, so a decision has to be made in real time about which ones to keep. Almost all data is discarded, by design.&#x27;,
+    related: [&#x27;luminosity&#x27;, &#x27;signal-background&#x27;, &#x27;event&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;luminosity&#x27;,
+    title: &#x27;Luminosity and lumi blocks&#x27;,
+    aliases: [
+      &#x27;luminosity&#x27;,
+      &#x27;lumi&#x27;,
+      &#x27;lumi block&#x27;,
+      &#x27;luminosity block&#x27;,
+      &#x27;how much data was recorded&#x27;,
+    ],
+    body: &#x27;Luminosity measures how many collisions the collider delivers per area per time; more luminosity means more data and a better chance of rare events. Data is recorded in short &quot;luminosity blocks&quot; of roughly constant conditions.&#x27;,
+    related: [&#x27;trigger&#x27;, &#x27;run-event-number&#x27;, &#x27;pileup&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;run-event-number&#x27;,
+    title: &#x27;Run and event numbers&#x27;,
+    aliases: [
+      &#x27;run number&#x27;,
+      &#x27;event number&#x27;,
+      &#x27;run and event&#x27;,
+      &#x27;event id&#x27;,
+      &#x27;lumiblock number&#x27;,
+    ],
+    body: &#x27;The run number labels a period of data-taking and the event number labels a specific collision within it, so together they uniquely identify an event. Phoenix usually shows them alongside the experiment logo.&#x27;,
+    related: [&#x27;experiment-info&#x27;, &#x27;event&#x27;, &#x27;luminosity&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;pileup&#x27;,
+    title: &#x27;Pileup&#x27;,
+    aliases: [
+      &#x27;pileup&#x27;,
+      &#x27;pile up&#x27;,
+      &#x27;multiple collisions&#x27;,
+      &#x27;overlapping collisions&#x27;,
+    ],
+    body: &#x27;Pileup is the extra proton-proton collisions that happen in the same beam crossing as the one you care about, overlapping their particles in the detector. High luminosity brings more pileup, which makes reconstruction harder.&#x27;,
+    why: &#x27;Extra overlapping collisions add tracks and energy that did not come from the interesting event, so understanding pileup is necessary before any measurement can be trusted.&#x27;,
+    related: [&#x27;luminosity&#x27;, &#x27;vertex&#x27;, &#x27;event&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;coordinate-system&#x27;,
+    title: &#x27;Detector coordinates&#x27;,
+    aliases: [
+      &#x27;coordinate system&#x27;,
+      &#x27;coordinates&#x27;,
+      &#x27;transverse plane&#x27;,
+      &#x27;z axis beam&#x27;,
+      &#x27;r phi z&#x27;,
+      &#x27;longitudinal&#x27;,
+    ],
+    body: &#x27;Collider detectors use z along the beam line, the transverse plane (x-y) perpendicular to it, and phi as the angle around the beam; r is the distance from the beam. &quot;Transverse&quot; quantities are measured in that perpendicular plane.&#x27;,
+    related: [&#x27;axis&#x27;, &#x27;eta&#x27;, &#x27;phi&#x27;, &#x27;pt&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;calorimeter-types&#x27;,
+    title: &#x27;Electromagnetic vs hadronic calorimeter&#x27;,
+    aliases: [
+      &#x27;electromagnetic calorimeter&#x27;,
+      &#x27;hadronic calorimeter&#x27;,
+      &#x27;ecal&#x27;,
+      &#x27;hcal&#x27;,
+      &#x27;em calorimeter&#x27;,
+    ],
+    body: &quot;The electromagnetic calorimeter (inner) measures electrons and photons, while the hadronic calorimeter (outer) measures hadrons and jets. Together they capture nearly all of a particle&#x27;s energy as it showers.&quot;,
+    related: [&#x27;calorimeter&#x27;, &#x27;shower&#x27;, &#x27;jet&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;shower&#x27;,
+    title: &#x27;Particle shower&#x27;,
+    aliases: [&#x27;shower&#x27;, &#x27;showers&#x27;, &#x27;cascade&#x27;, &#x27;particle cascade&#x27;],
+    body: &quot;A shower is the cascade of many secondary particles created when a high-energy particle is absorbed in a calorimeter. Measuring the shower is how the calorimeter works out the original particle&#x27;s energy.&quot;,
+    related: [&#x27;calorimeter&#x27;, &#x27;calorimeter-types&#x27;, &#x27;energy&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;reconstruction&#x27;,
+    title: &#x27;Reconstruction&#x27;,
+    aliases: [
+      &#x27;reconstruction&#x27;,
+      &#x27;reconstructed&#x27;,
+      &#x27;reco&#x27;,
+      &#x27;how objects are made&#x27;,
+    ],
+    body: &#x27;Reconstruction is the process of turning raw detector signals (hits and energy deposits) into the physics objects you actually look at, such as tracks, jets and vertices. Phoenix displays these reconstructed objects, not the raw electronics.&#x27;,
+    related: [&#x27;track&#x27;, &#x27;jet&#x27;, &#x27;vertex&#x27;, &#x27;hit&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;beam&#x27;,
+    title: &#x27;The beam and beam pipe&#x27;,
+    aliases: [&#x27;beam&#x27;, &#x27;beam pipe&#x27;, &#x27;beam line&#x27;, &#x27;beamline&#x27;],
+    body: &#x27;The beam is the stream of protons travelling along the centre of the detector inside the beam pipe, and it defines the z axis. Collisions happen where the two beams cross at the centre of the experiment.&#x27;,
+    related: [&#x27;proton&#x27;, &#x27;coordinate-system&#x27;, &#x27;detector&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+
+  // ---------- Interpretation: what am I actually looking at ----------
+  {
+    id: &#x27;is-this-a-photo&#x27;,
+    title: &#x27;Is this a photograph of the collision?&#x27;,
+    aliases: [
+      &#x27;is this a photo&#x27;,
+      &#x27;is this a photograph&#x27;,
+      &#x27;is this real&#x27;,
+      &#x27;is this a picture of a collision&#x27;,
+      &#x27;is this a simulation&#x27;,
+      &#x27;did this really happen&#x27;,
+      &#x27;photograph of a collision&#x27;,
+      &#x27;real collision&#x27;,
+      &#x27;really happened&#x27;,
+    ],
+    body: &#x27;No. Nothing here is a photograph. Detectors record electrical signals from thousands of sensors, and reconstruction software turns those signals into objects such as tracks and energy deposits. What you see is that reconstructed result drawn onto a model of the detector. When you are looking at recorded collision data the measurements behind the picture are real, and when you are looking at simulated data they came from a physics simulation, but either way the picture is a visualisation of measurements, not an image of particles.&#x27;,
+    why: &#x27;It matters because a track is a fitted curve through a handful of measured points, not a photographed trail. Knowing that keeps you from over-reading the picture.&#x27;,
+    related: [&#x27;track&#x27;, &#x27;reconstruction&#x27;, &#x27;monte-carlo&#x27;, &#x27;hit&#x27;],
+    tags: [&#x27;physics&#x27;, &#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;magnetic-field&#x27;,
+    title: &#x27;Why tracks curve (the magnetic field)&#x27;,
+    aliases: [
+      &#x27;why do tracks curve&#x27;,
+      &#x27;why are tracks curved&#x27;,
+      &#x27;curved tracks&#x27;,
+      &#x27;magnetic field&#x27;,
+      &#x27;magnet&#x27;,
+      &#x27;why bent&#x27;,
+      &#x27;curvature&#x27;,
+      &#x27;why do the lines bend&#x27;,
+    ],
+    body: &#x27;Detectors are built inside a powerful magnet. A charged particle moving through a magnetic field is deflected, so its path bends into a curve. The amount of bending depends on its momentum: high-momentum particles are barely deflected and look almost straight, while low-momentum ones curl tightly.&#x27;,
+    why: &#x27;The curvature is the measurement. Bending is how the momentum is determined, and the direction of the bend tells you whether the charge is positive or negative. Without the magnet a tracker could not measure momentum at all.&#x27;,
+    related: [&#x27;track&#x27;, &#x27;charge&#x27;, &#x27;pt&#x27;, &#x27;detector&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;empty-event&#x27;,
+    title: &#x27;Why does the event look empty?&#x27;,
+    aliases: [
+      &#x27;nothing is showing&#x27;,
+      &#x27;event looks empty&#x27;,
+      &#x27;looks empty&#x27;,
+      &#x27;why is it empty&#x27;,
+      &#x27;no tracks visible&#x27;,
+      &#x27;blank screen&#x27;,
+      &#x27;nothing is displayed&#x27;,
+      &#x27;nothing rendered&#x27;,
+    ],
+    body: &#x27;Usually nothing is wrong. The most common reasons are that the collections are switched off in the Phoenix menu, that a cut is hiding the objects, that the camera is pointing away from or is inside the detector, or that no event has been loaded yet.&#x27;,
+    howto:
+      &#x27;Check the Phoenix menu (top right) and make sure the event data collections are toggled on. Expand a collection, press its Cut button and widen any cuts you set (or press Reset cuts). Zoom out or pick a preset view from View options to reframe the camera. If nothing is loaded, use the event browser or import/export to load an event.&#x27;,
+    related: [&#x27;phoenix-menu&#x27;, &#x27;cuts&#x27;, &#x27;preset-views&#x27;, &#x27;event-browser&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;lhc-status&#x27;,
+    title: &#x27;Is the LHC running right now?&#x27;,
+    aliases: [
+      &#x27;is the lhc running&#x27;,
+      &#x27;is the lhc switched on&#x27;,
+      &#x27;lhc status&#x27;,
+      &#x27;lhc running&#x27;,
+      &#x27;long shutdown&#x27;,
+      &#x27;ls3&#x27;,
+      &#x27;lhc shutdown&#x27;,
+      &#x27;is cern running&#x27;,
+      &#x27;still running&#x27;,
+      &#x27;switched off&#x27;,
+    ],
+    body: &#x27;Not at the moment. The LHC finished its third run in June 2026 and entered Long Shutdown 3, a planned break of about four years for the High-Luminosity upgrade. The accelerator complex is expected to restart gradually from around 2028, with High-Luminosity LHC operation targeted for about 2030. These dates have moved before, so check the CERN website for the current status. Collision data recorded before the shutdown is just as real as it was when it was taken.&#x27;,
+    related: [&#x27;lhc&#x27;, &#x27;cern&#x27;, &#x27;open-data&#x27;, &#x27;luminosity&#x27;],
+    tags: [&#x27;detector&#x27;],
+  },
+  {
+    id: &#x27;dark-matter&#x27;,
+    title: &#x27;Dark matter&#x27;,
+    aliases: [
+      &#x27;dark matter&#x27;,
+      &#x27;dark energy&#x27;,
+      &#x27;invisible matter&#x27;,
+      &#x27;missing mass of the universe&#x27;,
+    ],
+    body: &#x27;Astronomical observations show galaxies behave as though they contain far more mass than we can see. That unseen component is called dark matter, and it makes up roughly a quarter of the universe, against about five per cent for ordinary matter. It has never been observed directly; the LHC experiments look for it because a dark-matter particle produced in a collision would escape the detector and show up as missing transverse energy.&#x27;,
+    why: &#x27;It is one of the clearest signs that the Standard Model is incomplete, which is a large part of why the LHC keeps taking data.&#x27;,
+    related: [&#x27;missing-energy&#x27;, &#x27;standard-model&#x27;, &#x27;neutrino&#x27;, &#x27;lhc&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;forces&#x27;,
+    title: &#x27;The fundamental forces&#x27;,
+    aliases: [
+      &#x27;fundamental forces&#x27;,
+      &#x27;four forces&#x27;,
+      &#x27;strong force&#x27;,
+      &#x27;weak force&#x27;,
+      &#x27;electromagnetic force&#x27;,
+      &#x27;gravity&#x27;,
+      &#x27;strong interaction&#x27;,
+    ],
+    body: &#x27;The Standard Model describes three forces: the strong force, which binds quarks into protons and neutrons; the electromagnetic force, which acts on charged particles; and the weak force, which is responsible for certain decays. Each is carried by particles (gluons, photons, and the W and Z bosons). Gravity is not part of the Standard Model.&#x27;,
+    related: [&#x27;standard-model&#x27;, &#x27;boson&#x27;, &#x27;quark&#x27;, &#x27;decay&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;units&#x27;,
+    title: &#x27;GeV, TeV and electronvolts&#x27;,
+    aliases: [
+      &#x27;gev&#x27;,
+      &#x27;mev&#x27;,
+      &#x27;electronvolt&#x27;,
+      &#x27;what does gev mean&#x27;,
+      &#x27;units&#x27;,
+      &#x27;is that a lot&#x27;,
+      &#x27;how much is a gev&#x27;,
+    ],
+    body: &quot;Particle energies are measured in electronvolts (eV). A GeV is a billion eV and a TeV is a thousand GeV. For scale, a proton&#x27;s mass is about 1 GeV and the Higgs boson is about 125 GeV, so a track of a few GeV is ordinary while one of tens of GeV is notable. Masses and momenta are quoted in the same units, which is why you see momentum given in GeV.&quot;,
+    related: [&#x27;energy&#x27;, &#x27;pt&#x27;, &#x27;invariant-mass&#x27;, &#x27;lhc-energy&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;discovery&#x27;,
+    title: &#x27;How do physicists know a discovery is real?&#x27;,
+    aliases: [&#x27;how do you know&#x27;, &#x27;discovery&#x27;, &#x27;how sure are they&#x27;, &#x27;proof&#x27;],
+    body: &#x27;No single event proves anything, because ordinary processes can imitate almost any signature by chance. Physicists collect very many events and look for an excess above the expected background. By convention a discovery is only claimed at a significance of five sigma, meaning the chance of the background faking the excess is around one in a few million.&#x27;,
+    related: [
+      &#x27;significance&#x27;,
+      &#x27;signal-background&#x27;,
+      &#x27;resonance&#x27;,
+      &#x27;invariant-mass&#x27;,
+    ],
+    tags: [&#x27;physics&#x27;],
+  },
+
+  {
+    id: &#x27;limits&#x27;,
+    title: &#x27;What Phoenix cannot do&#x27;,
+    aliases: [
+      &#x27;simulate a collision&#x27;,
+      &#x27;simulate collisions&#x27;,
+      &#x27;generate events&#x27;,
+      &#x27;generate new events&#x27;,
+      &#x27;change the magnetic field&#x27;,
+      &#x27;change the magnetic field strength&#x27;,
+      &#x27;edit the geometry&#x27;,
+      &#x27;edit the detector geometry&#x27;,
+      &#x27;modify the detector&#x27;,
+      &#x27;export to excel&#x27;,
+      &#x27;export a spreadsheet&#x27;,
+      &#x27;run a fit&#x27;,
+      &#x27;fit a curve&#x27;,
+      &#x27;reprocess the data&#x27;,
+      &#x27;reconstruct the event myself&#x27;,
+      &#x27;change the reconstruction&#x27;,
+    ],
+    body: &quot;Phoenix is a viewer, not a physics program. It displays event data and geometry that were produced elsewhere, so it cannot simulate or generate collisions, re-run reconstruction, change detector conditions such as the magnetic field, edit the geometry, or fit and export data tables. Those jobs belong to the experiments&#x27; own software; Phoenix loads and shows the result.&quot;,
+    why: &#x27;Keeping the display read-only is what makes it trustworthy: everything you see came from real reconstructed data rather than from something the viewer made up.&#x27;,
+    related: [&#x27;reconstruction&#x27;, &#x27;data-formats&#x27;, &#x27;import-export&#x27;, &#x27;open-data&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+
+  // ---------- Task recipes: cross-topic &quot;how do I ...?&quot; ----------
+  {
+    id: &#x27;task-filter-tracks&#x27;,
+    title: &#x27;Filtering tracks (cuts on a collection)&#x27;,
+    aliases: [
+      &#x27;filter tracks&#x27;,
+      &#x27;filter the tracks&#x27;,
+      &#x27;cut tracks&#x27;,
+      &#x27;only show tracks&#x27;,
+      &#x27;high pt tracks&#x27;,
+      &#x27;tracks above&#x27;,
+      &#x27;remove low momentum tracks&#x27;,
+      &#x27;hide small tracks&#x27;,
+      &#x27;too many tracks&#x27;,
+    ],
+    body: &#x27;Filtering means hiding the objects outside a range of some quantity, most often keeping only tracks above a chosen transverse momentum so the busy low-momentum ones stop hiding the interesting event.&#x27;,
+    howto:
+      &#x27;Open the Phoenix menu (top right) and find the track collection you want. Expand it with its arrow and press the Cut button in the row of options that appears. Set the range for the quantity you want to cut on, for example a minimum transverse momentum, and objects outside the range are hidden. Widen the range again to bring them back.&#x27;,
+    why: &#x27;A single LHC collision produces hundreds of low-momentum tracks. Cutting them away is how you make the few high-momentum tracks that signal something interesting actually visible.&#x27;,
+    where:
+      &#x27;The Cut button under the track collection in the Phoenix menu, shown when you expand the collection.&#x27;,
+    related: [&#x27;cuts&#x27;, &#x27;track&#x27;, &#x27;pt&#x27;, &#x27;phoenix-menu&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;task-invariant-mass&#x27;,
+    title: &#x27;Measuring an invariant mass&#x27;,
+    aliases: [
+      &#x27;measure invariant mass&#x27;,
+      &#x27;measure the mass&#x27;,
+      &#x27;calculate invariant mass&#x27;,
+      &#x27;calculate the mass&#x27;,
+      &#x27;measure the invariant mass&#x27;,
+      &#x27;measure invariant&#x27;,
+      &#x27;how to measure mass&#x27;,
+      &#x27;work out the invariant mass&#x27;,
+      &#x27;combine two particles&#x27;,
+      &#x27;invariant mass of two&#x27;,
+      &#x27;mass of two muons&#x27;,
+      &#x27;reconstruct a particle&#x27;,
+      &#x27;find the z boson&#x27;,
+      &#x27;tag particles&#x27;,
+    ],
+    body: &#x27;Combining two (or more) reconstructed particles gives their invariant mass, which equals the mass of the parent particle they came from. Seeing a peak at a particular mass is how particles such as the Z boson are identified.&#x27;,
+    howto:
+      &#x27;Open the masterclass panel. Step 1, choose the collection and tick the tracks you think came from the decay (for example two muons). Step 2, tag the selected tracks as a particle type. Step 3 lists what you have tagged. Step 4 shows the results, including the invariant mass in GeV. Compare that number with the known particle masses to see what you found.&#x27;,
+    why: &#x27;It is the actual method physicists use to discover particles: you cannot see the parent particle directly because it decays immediately, so you reconstruct it from its decay products.&#x27;,
+    where: &#x27;The masterclass panel in the iconbar.&#x27;,
+    related: [&#x27;invariant-mass&#x27;, &#x27;masterclass&#x27;, &#x27;muon&#x27;, &#x27;dilepton&#x27;, &#x27;z-boson&#x27;],
+    tags: [&#x27;phoenix&#x27;, &#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;task-inspect-object&#x27;,
+    title: &#x27;Inspecting one object (its numbers)&#x27;,
+    aliases: [
+      &#x27;see the numbers&#x27;,
+      &#x27;read the numbers&#x27;,
+      &#x27;inspect an object&#x27;,
+      &#x27;inspect a track&#x27;,
+      &#x27;details of a track&#x27;,
+      &#x27;information about an object&#x27;,
+      &#x27;values of a track&#x27;,
+      &#x27;momentum of a track&#x27;,
+      &#x27;click on a track&#x27;,
+    ],
+    body: &#x27;Every object drawn in the 3D view has reconstructed values behind it, such as momentum and direction, and Phoenix gives you several ways to read them.&#x27;,
+    howto:
+      &#x27;There are three good ways. Enable object selection in the iconbar and click the object in the 3D view to open its information. Or open the collections info panel, find the object in the list, and use its buttons to move the camera to it or highlight it. Or open the kinematics panel from the More Info menu to see a whole collection as a table of numbers.&#x27;,
+    why: &#x27;The picture tells you the shape of an event; the numbers are what you actually measure with. Physics conclusions come from the values, not the render.&#x27;,
+    related: [&#x27;object-selection&#x27;, &#x27;collections-info&#x27;, &#x27;kinematics&#x27;, &#x27;track&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;task-find-particles&#x27;,
+    title: &#x27;Finding particles in an event&#x27;,
+    aliases: [
+      &#x27;find the two muons&#x27;,
+      &#x27;find a jet&#x27;,
+      &#x27;find the electrons&#x27;,
+      &#x27;locate a particle&#x27;,
+      &#x27;where are the muon tracks&#x27;,
+      &#x27;show me the muon tracks&#x27;,
+    ],
+    body: &#x27;Particles are grouped into named collections (Muons, Electrons, Jets, Tracks and so on), so finding them means finding the right collection and then the object within it.&#x27;,
+    howto:
+      &#x27;Open the More Info menu in the iconbar, choose collections info, and pick the collection you want, for example Muons. Each row is one object, and its buttons move the camera to it or highlight it in the 3D view. You can also hide the other collections from the Phoenix menu so only the ones you care about are drawn.&#x27;,
+    related: [
+      &#x27;collections-info&#x27;,
+      &#x27;muon&#x27;,
+      &#x27;phoenix-menu&#x27;,
+      &#x27;task-inspect-object&#x27;,
+    ],
+    tags: [&#x27;phoenix&#x27;],
+  },
+
+  // ---------- CERN / LHC ecosystem ----------
+  {
+    id: &#x27;lhc&#x27;,
+    title: &#x27;The Large Hadron Collider (LHC)&#x27;,
+    aliases: [
+      &#x27;lhc&#x27;,
+      &#x27;large hadron collider&#x27;,
+      &#x27;the collider&#x27;,
+      &#x27;how big is the lhc&#x27;,
+      &#x27;size of the lhc&#x27;,
+    ],
+    body: &quot;The LHC is the world&#x27;s largest and most powerful particle accelerator: a ring about 27 km around (26 659 m), roughly 100 m underground on the French-Swiss border at CERN. It uses 9593 magnets, including 1232 main dipoles, cooled to 1.9 K (-271.3 C), to steer two beams of protons (or heavy ions) in opposite directions and collide them. It first started up on 10 September 2008.&quot;,
+    why: &#x27;Higher collision energy lets physicists create heavier particles that do not exist in everyday matter, which is how the Higgs boson was found. It is essentially a microscope for the smallest scales.&#x27;,
+    related: [&#x27;cern&#x27;, &#x27;lhc-energy&#x27;, &#x27;lhc-experiments&#x27;, &#x27;proton&#x27;, &#x27;detector&#x27;],
+    tags: [&#x27;detector&#x27;, &#x27;hsf&#x27;],
+  },
+  {
+    id: &#x27;lhc-energy&#x27;,
+    title: &#x27;LHC collision energy&#x27;,
+    aliases: [
+      &#x27;collision energy&#x27;,
+      &#x27;how much collision energy&#x27;,
+      &#x27;beam energy&#x27;,
+      &#x27;what energy does it run at&#x27;,
+    ],
+    body: &#x27;In its third run, from 2022 until June 2026, the LHC collided protons at a nominal energy of 13.6 TeV (teraelectronvolts), the highest ever reached in a laboratory. That is the combined energy of the two beams; a TeV is a trillion electronvolts.&#x27;,
+    why: &#x27;Energy converts into mass, so a higher collision energy means heavier particles can be produced. Rare, heavy particles only appear if there is enough energy to make them.&#x27;,
+    related: [&#x27;lhc&#x27;, &#x27;energy&#x27;, &#x27;pt&#x27;],
+    tags: [&#x27;detector&#x27;],
+  },
+  {
+    id: &#x27;lhc-experiments&#x27;,
+    title: &#x27;The LHC experiments&#x27;,
+    aliases: [
+      &#x27;lhc experiments&#x27;,
+      &#x27;experiments at the lhc&#x27;,
+      &#x27;which experiments&#x27;,
+      &#x27;detectors at cern&#x27;,
+      &#x27;four experiments&#x27;,
+    ],
+    body: &#x27;Four large detectors sit at the points where the LHC beams cross: ATLAS and CMS (general-purpose experiments, which both found the Higgs boson), ALICE (heavy-ion collisions and quark-gluon plasma) and LHCb (quark-flavour physics). Several smaller experiments also run at the LHC, including LHCf, TOTEM, MoEDAL-MAPP, FASER and SND@LHC.&#x27;,
+    related: [&#x27;atlas&#x27;, &#x27;cms&#x27;, &#x27;lhcb&#x27;, &#x27;alice&#x27;, &#x27;lhc&#x27;],
+    tags: [&#x27;detector&#x27;],
+  },
+  {
+    id: &#x27;alice&#x27;,
+    title: &#x27;ALICE&#x27;,
+    aliases: [&#x27;alice&#x27;, &#x27;alice experiment&#x27;, &#x27;heavy ion experiment&#x27;],
+    body: &#x27;ALICE is the LHC experiment specialised in heavy-ion collisions, where lead nuclei are collided to create a quark-gluon plasma, the extremely hot and dense state of matter thought to have existed just after the Big Bang. Phoenix does not ship an ALICE demo.&#x27;,
+    related: [&#x27;lhc-experiments&#x27;, &#x27;atlas&#x27;, &#x27;cms&#x27;, &#x27;lhcb&#x27;],
+    tags: [&#x27;detector&#x27;],
+  },
+  {
+    id: &#x27;accelerator&#x27;,
+    title: &#x27;Particle accelerator&#x27;,
+    aliases: [
+      &#x27;particle accelerator&#x27;,
+      &#x27;accelerator&#x27;,
+      &#x27;how does an accelerator work&#x27;,
+      &#x27;accelerate particles&#x27;,
+    ],
+    body: &#x27;A particle accelerator uses electric fields to push charged particles to very high speeds and magnetic fields to steer and focus them. At the LHC the particles travel in a ring, gaining energy on each lap, until two beams are steered into each other inside a detector.&#x27;,
+    why: &#x27;To study the smallest structures you need the highest energies: high-energy collisions both resolve small distances and create heavy, short-lived particles that can then be studied.&#x27;,
+    related: [&#x27;lhc&#x27;, &#x27;cern&#x27;, &#x27;beam&#x27;, &#x27;proton&#x27;],
+    tags: [&#x27;detector&#x27;],
+  },
+  {
+    id: &#x27;lhc-safety&#x27;,
+    title: &#x27;Is the LHC dangerous?&#x27;,
+    aliases: [
+      &#x27;is the lhc dangerous&#x27;,
+      &#x27;lhc dangerous&#x27;,
+      &#x27;lhc safety&#x27;,
+      &#x27;collider safety&#x27;,
+      &#x27;black hole&#x27;,
+      &#x27;black holes&#x27;,
+      &#x27;destroy the planet&#x27;,
+      &#x27;destroy the earth&#x27;,
+      &#x27;end the world&#x27;,
+      &#x27;is the lhc safe&#x27;,
+      &#x27;is it safe&#x27;,
+    ],
+    body: &quot;No. CERN and independent scientists have reviewed the safety of LHC collisions and found no conceivable danger. Cosmic rays constantly strike Earth&#x27;s atmosphere at energies higher than the LHC produces, so nature has already run the equivalent of many millions of LHC experiments and the planet is still here. The LHC does not create black holes that could pose any risk.&quot;,
+    related: [&#x27;lhc&#x27;, &#x27;cern&#x27;, &#x27;antimatter&#x27;],
+    tags: [&#x27;detector&#x27;],
+  },
+  {
+    id: &#x27;open-data&#x27;,
+    title: &#x27;Open data&#x27;,
+    aliases: [
+      &#x27;open data&#x27;,
+      &#x27;public data&#x27;,
+      &#x27;real data&#x27;,
+      &#x27;is this real data&#x27;,
+      &#x27;where does the data come from&#x27;,
+      &#x27;cern open data&#x27;,
+    ],
+    body: &#x27;The LHC experiments release real collision data publicly, for example through the CERN Open Data portal, so students and researchers outside the collaborations can look at genuine events. Not every event in the Phoenix demos is real, though. The ATLAS and CMS demo events are recorded collisions, but the LHCb demo events are simulated (they are labelled &quot;Simulation data&quot;). The TrackML demo is simulated too: it comes from an imaginary detector, built for a tracking challenge.&#x27;,
+    related: [&#x27;event&#x27;, &#x27;masterclass&#x27;, &#x27;data-formats&#x27;, &#x27;physlite&#x27;],
+    tags: [&#x27;data&#x27;],
+  },
+  {
+    id: &#x27;help&#x27;,
+    title: &#x27;What you can ask&#x27;,
+    aliases: [
+      &#x27;what can i ask&#x27;,
+      &#x27;what can you do&#x27;,
+      &#x27;what do you know&#x27;,
+      &#x27;help&#x27;,
+      &#x27;who are you&#x27;,
+      &#x27;what are you&#x27;,
+      &#x27;commands&#x27;,
+    ],
+    body: &#x27;You can ask me to DO things (&quot;show the axes&quot;, &quot;next event&quot;, &quot;spin the detector&quot;, &quot;dark mode&quot;), or ask questions and I will explain: what something is (&quot;what is a jet&quot;, &quot;what is eta-phi&quot;), how to use a feature (&quot;how do I use the kinematics panel&quot;), why something matters (&quot;why do we use eta&quot;), and where to find it (&quot;where is the clipping button&quot;). I cover Phoenix\&#x27;s features, particle-physics concepts, the detectors, and CERN and the LHC. I only answer from vetted information, so if I do not know something I will say so rather than guess.&#x27;,
+    related: [&#x27;command-palette&#x27;, &#x27;phoenix&#x27;, &#x27;masterclass&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  // ---------------------------------------------------------------------------
+  // Particles a student meets while reading an event, beyond the ones the
+  // display labels directly. These come up constantly in masterclass questions
+  // (&quot;what actually made that track?&quot;) so the tutor should not be silent.
+  // ---------------------------------------------------------------------------
+  {
+    id: &#x27;pion&#x27;,
+    title: &#x27;Pion&#x27;,
+    aliases: [&#x27;pion&#x27;, &#x27;pions&#x27;, &#x27;pi meson&#x27;, &#x27;charged pion&#x27;],
+    body: &#x27;A pion is the lightest hadron, made of a quark and an antiquark. Pions are by far the most common particles produced in LHC collisions, so most of the tracks you see in a busy event are charged pions. The neutral pion decays almost immediately into two photons, which show up as energy in the electromagnetic calorimeter rather than as a track.&#x27;,
+    why: &#x27;Pions dominate the debris of a collision, so they are the background that interesting signals have to be picked out from. Knowing that most tracks are ordinary pions is what makes a clean pair of high-momentum muons look special.&#x27;,
+    related: [&#x27;hadron&#x27;, &#x27;track&#x27;, &#x27;jet&#x27;, &#x27;quark&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;kaon&#x27;,
+    title: &#x27;Kaon&#x27;,
+    aliases: [&#x27;kaon&#x27;, &#x27;kaons&#x27;, &#x27;k meson&#x27;, &#x27;strange meson&#x27;],
+    body: &#x27;A kaon is a meson containing a strange quark or antiquark. Kaons live long enough to travel a measurable distance before decaying, so they can appear as a V shape: a neutral particle leaves no track, then two charged tracks appear together some distance from the collision point.&#x27;,
+    why: &#x27;Kaons were where the difference between matter and antimatter was first seen experimentally, and their visible flight distance makes them a clear example of a particle decaying inside the detector rather than at the collision point.&#x27;,
+    related: [&#x27;hadron&#x27;, &#x27;vertex&#x27;, &#x27;cp-violation&#x27;, &#x27;quark&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;gluon&#x27;,
+    title: &#x27;Gluon&#x27;,
+    aliases: [&#x27;gluon&#x27;, &#x27;gluons&#x27;],
+    body: &#x27;The gluon is the carrier of the strong force, the force that binds quarks into protons and neutrons. Gluons are massless and carry colour charge themselves, which means they interact with each other. A gluon is never seen on its own: it turns into a spray of hadrons, so what the detector records is a jet.&#x27;,
+    why: &#x27;Because gluons interact with each other, the strong force does not fade with distance the way electromagnetism does. That is why quarks and gluons can never be pulled free and always appear as jets.&#x27;,
+    related: [&#x27;jet&#x27;, &#x27;quark&#x27;, &#x27;forces&#x27;, &#x27;hadron&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;neutron&#x27;,
+    title: &#x27;Neutron&#x27;,
+    aliases: [&#x27;neutron&#x27;, &#x27;neutrons&#x27;],
+    body: &#x27;A neutron is a neutral particle made of three quarks (one up and two down), and along with the proton it makes up atomic nuclei. Being neutral it leaves no track in the tracker, so it is seen only once it showers in the calorimeters, mostly in the hadronic one.&#x27;,
+    related: [&#x27;proton&#x27;, &#x27;hadron&#x27;, &#x27;calorimeter&#x27;, &#x27;quark&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;positron&#x27;,
+    title: &#x27;Positron&#x27;,
+    aliases: [&#x27;positron&#x27;, &#x27;positrons&#x27;, &#x27;anti electron&#x27;, &#x27;antielectron&#x27;],
+    body: &#x27;A positron is the antiparticle of the electron: identical mass, opposite (positive) charge. In the detector it looks like an electron, a track plus a shower in the electromagnetic calorimeter, except that the magnetic field bends it the other way.&#x27;,
+    why: &#x27;The direction a track curves is how the detector measures charge, so an electron and a positron are told apart purely by which way they bend.&#x27;,
+    related: [&#x27;electron&#x27;, &#x27;antimatter&#x27;, &#x27;charge&#x27;, &#x27;magnetic-field&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;top-quark&#x27;,
+    title: &#x27;Top quark&#x27;,
+    aliases: [&#x27;top quark&#x27;, &#x27;top quarks&#x27;, &#x27;t quark&#x27;],
+    body: &#x27;The top quark is the heaviest known elementary particle, roughly as heavy as an entire gold atom despite being pointlike. It is so short-lived that it decays before it can form a hadron, almost always into a W boson and a bottom quark, so it is only ever seen through its decay products.&#x27;,
+    why: &#x27;Its huge mass means the top quark couples most strongly to the Higgs field, which makes it a sensitive place to look for anything beyond the Standard Model.&#x27;,
+    related: [&#x27;quark&#x27;, &#x27;w-boson&#x27;, &#x27;bottom-quark&#x27;, &#x27;higgs-boson&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;bottom-quark&#x27;,
+    title: &#x27;Bottom quark&#x27;,
+    aliases: [&#x27;bottom quark&#x27;, &#x27;b quark&#x27;, &#x27;beauty quark&#x27;, &#x27;b hadron&#x27;, &#x27;b jet&#x27;],
+    body: &#x27;The bottom quark forms hadrons that live long enough to travel a few millimetres before decaying. That short flight is visible: the tracks from the decay meet at a secondary vertex slightly displaced from the collision point, which is what lets a jet be identified as coming from a bottom quark.&#x27;,
+    related: [&#x27;b-tagging&#x27;, &#x27;vertex&#x27;, &#x27;jet&#x27;, &#x27;quark&#x27;, &#x27;lhcb&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  // ---------------------------------------------------------------------------
+  // How physicists actually reason about an event: identification, statistics
+  // and simulation. These are the &quot;why is that conclusion allowed?&quot; questions.
+  // ---------------------------------------------------------------------------
+  {
+    id: &#x27;b-tagging&#x27;,
+    title: &#x27;B-tagging&#x27;,
+    aliases: [
+      &#x27;b tagging&#x27;,
+      &#x27;btag&#x27;,
+      &#x27;b tag&#x27;,
+      &#x27;flavour tagging&#x27;,
+      &#x27;flavor tagging&#x27;,
+    ],
+    body: &#x27;B-tagging is deciding whether a jet came from a bottom quark. Hadrons containing a bottom quark fly a small but measurable distance before decaying, so their tracks point back to a vertex displaced from the collision point rather than to the collision point itself. Finding that displaced vertex tags the jet.&#x27;,
+    why: &#x27;Many interesting processes, top quark decays and one of the main Higgs decays among them, produce bottom quarks, so being able to pick those jets out of the far more common ordinary jets is what makes those measurements possible.&#x27;,
+    related: [&#x27;bottom-quark&#x27;, &#x27;vertex&#x27;, &#x27;impact-parameter&#x27;, &#x27;jet&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;impact-parameter&#x27;,
+    title: &#x27;Impact parameter&#x27;,
+    aliases: [
+      &#x27;impact parameter&#x27;,
+      &#x27;displaced track&#x27;,
+      &#x27;distance of closest approach&#x27;,
+    ],
+    body: &#x27;The impact parameter of a track is how close it comes to the collision point. Tracks from particles produced right at the collision point have a small impact parameter, while tracks from a particle that travelled before decaying miss the collision point by a visible amount.&#x27;,
+    related: [&#x27;vertex&#x27;, &#x27;b-tagging&#x27;, &#x27;track&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;isolation&#x27;,
+    title: &#x27;Isolation&#x27;,
+    aliases: [&#x27;isolation&#x27;, &#x27;isolated lepton&#x27;, &#x27;isolated&#x27;, &#x27;non isolated&#x27;],
+    body: &#x27;A lepton is called isolated when there is little other activity around it. Electrons and muons produced directly by a W or Z boson come out on their own, while leptons produced inside hadron decays are surrounded by the rest of the jet. Requiring isolation is therefore a simple and powerful way to select the interesting ones.&#x27;,
+    why: &#x27;It is one of the main handles that separates a genuine boson decay from the far more common leptons made inside jets, which is exactly the choice a masterclass student is making by eye.&#x27;,
+    related: [&#x27;muon&#x27;, &#x27;electron&#x27;, &#x27;jet&#x27;, &#x27;signal-background&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;jet-algorithm&#x27;,
+    title: &#x27;Jet algorithms&#x27;,
+    aliases: [
+      &#x27;jet algorithm&#x27;,
+      &#x27;anti kt&#x27;,
+      &#x27;antikt&#x27;,
+      &#x27;jet clustering&#x27;,
+      &#x27;jet radius&#x27;,
+      &#x27;cone size&#x27;,
+    ],
+    body: &quot;A jet is not something the detector measures directly, it is the result of grouping nearby energy deposits together. A jet algorithm does that grouping, with a radius parameter setting how wide a jet is. The algorithms used at the LHC are built so that the answer does not change if a particle radiates a soft or collinear extra particle, which is what makes the result theoretically comparable with predictions. Phoenix does not run any of this: it draws the jets that the experiment&#x27;s reconstruction had already built before the file was written.&quot;,
+    related: [&#x27;jet&#x27;, &#x27;gluon&#x27;, &#x27;calorimeter&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;cross-section&#x27;,
+    title: &#x27;Cross-section&#x27;,
+    aliases: [&#x27;cross section&#x27;, &#x27;crosssection&#x27;, &#x27;probability of a process&#x27;],
+    body: &#x27;A cross-section measures how likely a given process is when particles collide. It has units of area, and multiplying it by the total luminosity collected over a period gives the expected number of those events. Interesting processes have tiny cross-sections compared with ordinary collisions, which is why so many collisions are needed.&#x27;,
+    related: [&#x27;luminosity&#x27;, &#x27;signal-background&#x27;, &#x27;branching-ratio&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;branching-ratio&#x27;,
+    title: &#x27;Branching ratio&#x27;,
+    aliases: [&#x27;branching ratio&#x27;, &#x27;branching fraction&#x27;, &#x27;decay fraction&#x27;],
+    body: &#x27;A particle can usually decay in several different ways, and the branching ratio is the fraction of the time it takes a particular one. Some rare decay modes are studied anyway because they are far easier to see: the Higgs decay into four leptons happens very rarely, but it is so clean that it was one of the channels used to discover it.&#x27;,
+    related: [&#x27;decay&#x27;, &#x27;higgs-boson&#x27;, &#x27;signal-background&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;significance&#x27;,
+    title: &#x27;Statistical significance (sigma)&#x27;,
+    aliases: [
+      &#x27;significance&#x27;,
+      &#x27;sigma&#x27;,
+      &#x27;five sigma&#x27;,
+      &#x27;5 sigma&#x27;,
+      &#x27;statistical significance&#x27;,
+    ],
+    body: &#x27;Significance says how unlikely it is that a bump in the data is just a random fluctuation of the background, quoted in standard deviations, or sigma. Particle physics conventionally calls three sigma evidence and five sigma a discovery. Five sigma is a deliberately demanding bar, because with so many collisions and so many places to look, mild fluctuations are guaranteed to occur somewhere.&#x27;,
+    why: &#x27;It is the reason a single striking event never counts as a discovery: the claim has to be that the whole dataset cannot reasonably be explained by background alone.&#x27;,
+    related: [&#x27;signal-background&#x27;, &#x27;uncertainty&#x27;, &#x27;discovery&#x27;, &#x27;resonance&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;uncertainty&#x27;,
+    title: &#x27;Uncertainty (statistical and systematic)&#x27;,
+    aliases: [
+      &#x27;uncertainty&#x27;,
+      &#x27;error bar&#x27;,
+      &#x27;error bars&#x27;,
+      &#x27;systematic uncertainty&#x27;,
+      &#x27;statistical uncertainty&#x27;,
+      &#x27;margin of error&#x27;,
+    ],
+    body: &#x27;A measurement has two kinds of uncertainty. Statistical uncertainty comes from having a finite number of events and shrinks as more data is collected. Systematic uncertainty comes from how well the detector and the theory are understood, for example the calibration of the energy scale, and more data alone does not reduce it.&#x27;,
+    related: [&#x27;significance&#x27;, &#x27;reconstruction&#x27;, &#x27;monte-carlo&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;monte-carlo&#x27;,
+    title: &#x27;Simulated events (Monte Carlo)&#x27;,
+    aliases: [&#x27;monte carlo&#x27;, &#x27;simulated events&#x27;, &#x27;simulated data&#x27;, &#x27;generator&#x27;],
+    body: &#x27;Physicists produce large samples of simulated collisions: the physics of the collision is generated from theory, and then the resulting particles are tracked through a detailed model of the detector to produce the same kind of output as real data. Comparing real data against simulation is how backgrounds are estimated and how the detector response is understood.&#x27;,
+    why: &#x27;It is the only way to know what the data should look like if a signal is absent, which is what any claim of an excess is measured against.&#x27;,
+    related: [&#x27;signal-background&#x27;, &#x27;reconstruction&#x27;, &#x27;uncertainty&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;feynman-diagram&#x27;,
+    title: &#x27;Feynman diagram&#x27;,
+    aliases: [&#x27;feynman diagram&#x27;, &#x27;feynman diagrams&#x27;, &#x27;feynman&#x27;],
+    body: &#x27;A Feynman diagram is a shorthand picture of a particle interaction, with lines for particles and vertices where they meet. It is a bookkeeping device for a calculation rather than a photograph of what happens: the lines are not the paths particles take through space.&#x27;,
+    related: [&#x27;forces&#x27;, &#x27;decay&#x27;, &#x27;is-this-a-photo&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;conservation-laws&#x27;,
+    title: &#x27;Conservation laws&#x27;,
+    aliases: [
+      &#x27;conservation&#x27;,
+      &#x27;conservation law&#x27;,
+      &#x27;conserved&#x27;,
+      &#x27;conservation of energy&#x27;,
+      &#x27;conservation of momentum&#x27;,
+    ],
+    body: &#x27;Certain quantities are the same before and after a collision or decay: energy, momentum, and electric charge among them. These rules are what make it possible to infer something that was never detected, which is exactly how an invisible neutrino is deduced from momentum that does not balance.&#x27;,
+    related: [&#x27;missing-energy&#x27;, &#x27;neutrino&#x27;, &#x27;invariant-mass&#x27;, &#x27;charge&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;spin&#x27;,
+    title: &#x27;Spin&#x27;,
+    aliases: [
+      &#x27;spin&#x27;,
+      &#x27;spin of a particle&#x27;,
+      &#x27;particle spin&#x27;,
+      &#x27;intrinsic angular momentum&#x27;,
+    ],
+    body: &#x27;Spin is an intrinsic form of angular momentum that a particle carries. Its value divides particles into two families: fermions, the matter particles, have half-integer spin, while bosons have whole-number spin. The Higgs boson is the one fundamental particle with zero spin.&#x27;,
+    related: [&#x27;fermion&#x27;, &#x27;boson&#x27;, &#x27;higgs-boson&#x27;, &#x27;particle&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;cp-violation&#x27;,
+    title: &#x27;CP violation&#x27;,
+    aliases: [
+      &#x27;cp violation&#x27;,
+      &#x27;matter antimatter asymmetry&#x27;,
+      &#x27;why is there more matter&#x27;,
+    ],
+    body: &#x27;CP violation is a small difference in how matter and antimatter behave. It matters because the Big Bang should have made equal amounts of both, which would have left nothing behind, and yet the universe is made of matter. The amount of CP violation seen so far is not nearly enough to explain that, which is one reason it is still studied closely, particularly at LHCb.&#x27;,
+    related: [&#x27;antimatter&#x27;, &#x27;lhcb&#x27;, &#x27;kaon&#x27;, &#x27;dark-matter&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;supersymmetry&#x27;,
+    title: &#x27;Supersymmetry&#x27;,
+    aliases: [
+      &#x27;supersymmetry&#x27;,
+      &#x27;susy&#x27;,
+      &#x27;sparticles&#x27;,
+      &#x27;beyond the standard model&#x27;,
+    ],
+    body: &#x27;Supersymmetry is a proposed extension of the Standard Model in which every known particle has a heavier partner. It is attractive because it would tidy up several theoretical problems and could supply a dark matter candidate. No supersymmetric particle has been found, and LHC searches have ruled out large parts of the simpler versions.&#x27;,
+    related: [&#x27;standard-model&#x27;, &#x27;dark-matter&#x27;, &#x27;limits&#x27;, &#x27;missing-energy&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;quark-gluon-plasma&#x27;,
+    title: &#x27;Quark-gluon plasma&#x27;,
+    aliases: [
+      &#x27;quark gluon plasma&#x27;,
+      &#x27;qgp&#x27;,
+      &#x27;heavy ion&#x27;,
+      &#x27;heavy ion collisions&#x27;,
+      &#x27;lead lead collisions&#x27;,
+    ],
+    body: &#x27;When lead nuclei are collided instead of protons, the energy density is high enough that quarks and gluons are briefly no longer confined inside individual hadrons, forming a state called the quark-gluon plasma. It is thought to be the state the universe was in microseconds after the Big Bang, and ALICE is the LHC experiment built to study it.&#x27;,
+    related: [&#x27;alice&#x27;, &#x27;quark&#x27;, &#x27;gluon&#x27;, &#x27;hadron&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  // ---------------------------------------------------------------------------
+  // The machine and the detector hardware. Students ask about these as soon as
+  // they wonder where the events they are looking at actually came from.
+  // ---------------------------------------------------------------------------
+  {
+    id: &#x27;injector-chain&#x27;,
+    title: &#x27;How protons reach the LHC&#x27;,
+    aliases: [
+      &#x27;injector chain&#x27;,
+      &#x27;injectors&#x27;,
+      &#x27;linac&#x27;,
+      &#x27;proton source&#x27;,
+      &#x27;where do the protons come from&#x27;,
+      &#x27;how do protons get into the lhc&#x27;,
+      &#x27;how are protons accelerated&#x27;,
+      &#x27;accelerator complex&#x27;,
+    ],
+    body: &#x27;Protons are not injected straight into the LHC. They start as hydrogen gas, are stripped of their electrons, and then pass through a chain of progressively larger accelerators, each handing the beam to the next at a higher energy, before the LHC takes them to their final energy. The smaller machines in the chain are older accelerators that were once the flagship experiments themselves.&#x27;,
+    related: [&#x27;lhc&#x27;, &#x27;accelerator&#x27;, &#x27;beam&#x27;, &#x27;lhc-energy&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;dipole-magnets&#x27;,
+    title: &#x27;LHC magnets&#x27;,
+    aliases: [
+      &#x27;dipole&#x27;,
+      &#x27;dipoles&#x27;,
+      &#x27;dipole magnets&#x27;,
+      &#x27;lhc magnets&#x27;,
+      &#x27;superconducting magnets&#x27;,
+      &#x27;how does the lhc bend the beam&#x27;,
+    ],
+    body: &#x27;The LHC keeps its beams on a circular path with over a thousand superconducting dipole magnets. To carry the necessary current without resistance they are cooled with superfluid helium to below 2 kelvin, colder than outer space, which makes the LHC one of the coldest large volumes in the universe while it is running.&#x27;,
+    why: &#x27;The strength of the bending field is what limits the beam energy for a ring of a given size, so magnet technology, not the tunnel, is the real constraint on collision energy.&#x27;,
+    related: [&#x27;lhc&#x27;, &#x27;accelerator&#x27;, &#x27;magnetic-field&#x27;, &#x27;beam&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;bunch&#x27;,
+    title: &#x27;Bunches and bunch crossings&#x27;,
+    aliases: [
+      &#x27;bunch&#x27;,
+      &#x27;bunches&#x27;,
+      &#x27;bunch crossing&#x27;,
+      &#x27;how often do collisions happen&#x27;,
+      &#x27;collision rate&#x27;,
+    ],
+    body: &#x27;The beams are not continuous streams, they are split into bunches of protons separated by a fixed gap. Bunches cross inside the experiments tens of millions of times a second, and each crossing produces dozens of separate proton-proton collisions at once. That rate is why a trigger is needed: only a small fraction of crossings can ever be recorded.&#x27;,
+    related: [&#x27;beam&#x27;, &#x27;pileup&#x27;, &#x27;trigger&#x27;, &#x27;luminosity&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;hl-lhc&#x27;,
+    title: &#x27;High-Luminosity LHC&#x27;,
+    aliases: [&#x27;hl lhc&#x27;, &#x27;high luminosity lhc&#x27;, &#x27;hllhc&#x27;, &#x27;lhc upgrade&#x27;, &#x27;run 4&#x27;],
+    body: &#x27;The High-Luminosity LHC is the upgrade the machine is being rebuilt for during the current long shutdown. It will deliver many more collisions per crossing, which means far more data for rare processes, and also far more pileup for the detectors and the reconstruction software to cope with. First high-luminosity operation is currently targeted for 2030.&#x27;,
+    why: &#x27;More collisions is the only way to reach processes too rare to see so far, but it also makes every event vastly more crowded, which is what drives the detector and computing upgrades happening now.&#x27;,
+    related: [&#x27;lhc-status&#x27;, &#x27;pileup&#x27;, &#x27;luminosity&#x27;, &#x27;lhc&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;tracker&#x27;,
+    title: &#x27;Tracking detector&#x27;,
+    aliases: [
+      &#x27;tracker&#x27;,
+      &#x27;tracking detector&#x27;,
+      &#x27;inner detector&#x27;,
+      &#x27;pixel detector&#x27;,
+      &#x27;silicon detector&#x27;,
+      &#x27;inner tracker&#x27;,
+    ],
+    body: &#x27;The tracking detector is the innermost layer, wrapped closely around the beam pipe. It is built from finely segmented silicon that records a hit wherever a charged particle passes, without absorbing it. Joining those hits gives the particle path, and because the whole tracker sits in a magnetic field, the curvature of that path gives the momentum and the sign of the charge.&#x27;,
+    why: &#x27;It follows charged particles without stopping them, before the calorimeters absorb most of them, and it is the part closest to the collision, so it shows where each charged particle came from, which is what makes finding vertices possible.&#x27;,
+    related: [&#x27;track&#x27;, &#x27;hit&#x27;, &#x27;vertex&#x27;, &#x27;magnetic-field&#x27;, &#x27;detector&#x27;],
+    tags: [&#x27;detector&#x27;],
+  },
+  {
+    id: &#x27;muon-spectrometer&#x27;,
+    title: &#x27;Muon system&#x27;,
+    aliases: [
+      &#x27;muon spectrometer&#x27;,
+      &#x27;muon system&#x27;,
+      &#x27;muon chambers&#x27;,
+      &#x27;muon detector&#x27;,
+    ],
+    body: &#x27;The muon system is the outermost layer of the detector. Almost everything else has been stopped by the calorimeters by that point, so a track that reaches the outside is very likely a muon. Measuring the muon again out there, far from the collision point, gives a second independent measurement of its momentum, which is combined with the tracker measurement. The outer measurement matters most for the very highest-momentum muons, whose tracks are almost straight in the tracker.&#x27;,
+    related: [&#x27;muon&#x27;, &#x27;detector&#x27;, &#x27;calorimeter&#x27;, &#x27;track&#x27;],
+    tags: [&#x27;detector&#x27;],
+  },
+  // ---------------------------------------------------------------------------
+  // CERN, the collaborations, and the software ecosystem Phoenix belongs to.
+  // ---------------------------------------------------------------------------
+  {
+    id: &#x27;collaboration&#x27;,
+    title: &#x27;Who works on the experiments&#x27;,
+    aliases: [
+      &#x27;collaboration&#x27;,
+      &#x27;how many people work on atlas&#x27;,
+      &#x27;physicists&#x27;,
+      &#x27;how many scientists&#x27;,
+    ],
+    body: &#x27;Each of the large LHC experiments is run by a collaboration of thousands of people from hundreds of institutes across dozens of countries. Nobody builds or analyses one of these detectors alone: the detector, the software, the calibration and the analysis are all shared work, and results are published under the whole collaboration name.&#x27;,
+    related: [&#x27;cern&#x27;, &#x27;atlas&#x27;, &#x27;cms&#x27;, &#x27;hsf&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;www&#x27;,
+    title: &#x27;The web was invented at CERN&#x27;,
+    aliases: [
+      &#x27;world wide web&#x27;,
+      &#x27;www&#x27;,
+      &#x27;who invented the web&#x27;,
+      &#x27;internet at cern&#x27;,
+      &#x27;web invented at cern&#x27;,
+    ],
+    body: &#x27;The World Wide Web began at CERN as a proposal for sharing documents between physicists working in different places. CERN later put the software into the public domain, which is a large part of why the web grew as it did. Phoenix running in a browser is a small continuation of that: the tools are built to be opened by anyone with a link, not installed.&#x27;,
+    related: [&#x27;cern&#x27;, &#x27;phoenix&#x27;, &#x27;open-data&#x27;],
+    tags: [&#x27;hsf&#x27;],
+  },
+  {
+    id: &#x27;grid-computing&#x27;,
+    title: &#x27;How LHC data is processed&#x27;,
+    aliases: [
+      &#x27;grid&#x27;,
+      &#x27;grid computing&#x27;,
+      &#x27;wlcg&#x27;,
+      &#x27;computing&#x27;,
+      &#x27;where is the data stored&#x27;,
+      &#x27;how much data does the lhc produce&#x27;,
+    ],
+    body: &#x27;The LHC produces far more data than any single computing centre could handle, so processing is spread over a worldwide network of computing centres that share storage and processing. Data recorded at CERN is distributed outward, and physicists run their analyses wherever there is capacity rather than where the data happens to sit.&#x27;,
+    related: [&#x27;trigger&#x27;, &#x27;open-data&#x27;, &#x27;cern&#x27;, &#x27;hsf&#x27;],
+    tags: [&#x27;hsf&#x27;],
+  },
+  {
+    id: &#x27;root&#x27;,
+    title: &#x27;ROOT and JSROOT&#x27;,
+    aliases: [&#x27;root&#x27;, &#x27;root files&#x27;, &#x27;jsroot&#x27;, &#x27;root framework&#x27;],
+    body: &#x27;ROOT is the analysis framework most particle physics is done in, and the .root file is the standard way data is stored. JSROOT is its JavaScript counterpart, which is what lets a browser read those files directly. Phoenix uses JSROOT so that .root geometry can be loaded without any conversion step.&#x27;,
+    related: [&#x27;data-formats&#x27;, &#x27;geometry-formats&#x27;, &#x27;import-export&#x27;, &#x27;hsf&#x27;],
+    tags: [&#x27;hsf&#x27;],
+  },
+  {
+    id: &#x27;geant4&#x27;,
+    title: &#x27;Detector simulation&#x27;,
+    aliases: [
+      &#x27;geant&#x27;,
+      &#x27;geant4&#x27;,
+      &#x27;detector simulation&#x27;,
+      &#x27;how is the detector simulated&#x27;,
+    ],
+    body: &#x27;Simulated collisions are only useful if the detector response is modelled too. The LHC experiments do this with Geant4, a software toolkit for simulating how particles pass through matter: generated particles are tracked step by step through a detailed description of the detector material, recording what they would have deposited. The output looks like real data and goes through the same reconstruction, which is what makes the comparison meaningful.&#x27;,
+    related: [&#x27;monte-carlo&#x27;, &#x27;reconstruction&#x27;, &#x27;detector&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;ippog&#x27;,
+    title: &#x27;Who runs the masterclasses&#x27;,
+    aliases: [
+      &#x27;ippog&#x27;,
+      &#x27;who runs masterclasses&#x27;,
+      &#x27;international masterclasses&#x27;,
+      &#x27;outreach&#x27;,
+    ],
+    body: &#x27;The International Masterclasses are organised by IPPOG, the International Particle Physics Outreach Group, together with the experiments, and run every year at universities and research institutes. Students spend a day working with real measurements from the LHC and then join a video link with other groups to combine their results, which is close to how a real collaboration works.&#x27;,
+    related: [&#x27;masterclass&#x27;, &#x27;cern&#x27;, &#x27;open-data&#x27;],
+    tags: [&#x27;physics&#x27;],
+  },
+  {
+    id: &#x27;event-displays&#x27;,
+    title: &#x27;Other event displays&#x27;,
+    aliases: [
+      &#x27;other event displays&#x27;,
+      &#x27;event display software&#x27;,
+      &#x27;how is phoenix different&#x27;,
+      &#x27;alternatives to phoenix&#x27;,
+    ],
+    body: &#x27;Most experiments have their own event display, usually written for that experiment and often needing an installation. Phoenix takes the opposite approach: it is experiment-agnostic, runs in a browser, and is developed in the open under the HEP Software Foundation, so several experiments can share one display instead of each maintaining its own.&#x27;,
+    related: [&#x27;phoenix&#x27;, &#x27;hsf&#x27;, &#x27;experiment-info&#x27;],
+    tags: [&#x27;hsf&#x27;],
+  },
+  {
+    id: &#x27;histogram&#x27;,
+    title: &#x27;Histograms and mass peaks&#x27;,
+    aliases: [&#x27;histogram&#x27;, &#x27;histograms&#x27;, &#x27;histogram panel&#x27;, &#x27;mass histogram&#x27;],
+    body: &#x27;A histogram counts how many events fall into each range of a quantity. It is the step that turns single events into a measurement: no one event proves anything, but plotting the invariant mass of many events makes a particle show up as a peak standing above a smooth background. Phoenix has a histogram panel that collects the masses you record in this browser, drawn with JSROOT as a real ROOT histogram: by default invariant mass from 20 to 120 GeV in 50 bins, marking 91.2 GeV so a Z peak is easy to pick out, with the entry count and mean shown alongside. Masses outside that range are not added.&#x27;,
+    howto:
+      &#x27;Open the histogram panel from the iconbar. It starts empty and gets one entry each time you press Record Result in the masterclass panel, as long as the mass is inside the histogram range (20 to 120 GeV by default). A result outside that range, such as a J/psi near 3 GeV or a Higgs candidate near 125 GeV, is not added and does not change the count or mean. What you have collected is kept in the browser so it survives a reload.&#x27;,
+    why: &quot;A single event tells you very little. A particle shows up as a bump in a distribution built from many events, so pooling everyone&#x27;s measurements into one histogram is what makes a resonance such as the Z visible at all.&quot;,
+    where:
+      &#x27;The histogram panel button in the iconbar (enabled in the masterclass setup).&#x27;,
+    related: [
+      &#x27;invariant-mass&#x27;,
+      &#x27;resonance&#x27;,
+      &#x27;signal-background&#x27;,
+      &#x27;masterclass&#x27;,
+    ],
+    tags: [&#x27;physics&#x27;],
+  },
+  // ---------------------------------------------------------------------------
+  // Practical questions about running Phoenix itself.
+  // ---------------------------------------------------------------------------
+  {
+    id: &#x27;screenshot-mode&#x27;,
+    title: &#x27;Screenshot mode&#x27;,
+    aliases: [
+      &#x27;screenshot mode&#x27;,
+      &#x27;fullscreen&#x27;,
+      &#x27;full screen&#x27;,
+      &#x27;hide the menus&#x27;,
+      &#x27;presentation mode&#x27;,
+      &#x27;clean view&#x27;,
+    ],
+    body: &#x27;Screenshot mode makes Phoenix fill the screen and hides the surrounding menus, leaving just the event. It is useful for projecting during a class or for capturing a clean image without the interface in the way.&#x27;,
+    howto:
+      &#x27;Choose screenshot mode under the make picture button in the iconbar. Leaving fullscreen returns the menus.&#x27;,
+    where: &#x27;Screenshot options, under the make picture button in the iconbar.&#x27;,
+    related: [&#x27;screenshot&#x27;, &#x27;iconbar&#x27;, &#x27;masterclass&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;browser-support&#x27;,
+    title: &#x27;What Phoenix needs to run&#x27;,
+    aliases: [
+      &#x27;browser support&#x27;,
+      &#x27;requirements&#x27;,
+      &#x27;which browser&#x27;,
+      &#x27;does it work on my computer&#x27;,
+      &#x27;system requirements&#x27;,
+      &#x27;webgl&#x27;,
+    ],
+    body: &#x27;Phoenix runs in any current desktop browser with hardware-accelerated 3D graphics, which is the normal default. Nothing has to be installed and no account is needed. Very large events are limited mostly by the graphics hardware, so an older laptop will still work but will render fewer objects smoothly.&#x27;,
+    related: [&#x27;performance-mode&#x27;, &#x27;phoenix&#x27;, &#x27;vr-ar&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;source-code&#x27;,
+    title: &#x27;Phoenix is open source&#x27;,
+    aliases: [
+      &#x27;source code&#x27;,
+      &#x27;github&#x27;,
+      &#x27;open source&#x27;,
+      &#x27;licence&#x27;,
+      &#x27;license&#x27;,
+      &#x27;can i contribute&#x27;,
+      &#x27;where is the code&#x27;,
+    ],
+    body: &#x27;Phoenix is developed in the open under the HEP Software Foundation and released under the Apache 2.0 licence, so anyone can read the code, run it, or contribute. Experiments configure it for their own data rather than forking it, which is what keeps one display usable by several collaborations.&#x27;,
+    related: [&#x27;hsf&#x27;, &#x27;phoenix&#x27;, &#x27;event-displays&#x27;],
+    tags: [&#x27;hsf&#x27;],
+  },
+  {
+    id: &#x27;slow-performance&#x27;,
+    title: &#x27;If Phoenix feels slow&#x27;,
+    aliases: [
+      &#x27;slow&#x27;,
+      &#x27;laggy&#x27;,
+      &#x27;low fps&#x27;,
+      &#x27;stuttering&#x27;,
+      &#x27;why is it slow&#x27;,
+      &#x27;why is phoenix slow&#x27;,
+      &#x27;performance problem&#x27;,
+      &#x27;freezing&#x27;,
+    ],
+    body: &#x27;Rendering speed depends on how much is on screen. Busy events with all the detector geometry and every collection visible are the heaviest case. Hiding geometry you are not looking at, turning off collections you do not need, and switching on performance mode all help, and performance mode is designed exactly for this.&#x27;,
+    howto:
+      &#x27;Turn on performance mode, hide detector parts you are not using from the Phoenix menu, and switch off collections you are not looking at. Closing other heavy browser tabs also helps, since they share the same graphics hardware.&#x27;,
+    related: [&#x27;performance-mode&#x27;, &#x27;geometry-browser&#x27;, &#x27;phoenix-menu&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;event-selector&#x27;,
+    title: &#x27;Event selector&#x27;,
+    aliases: [
+      &#x27;event selector&#x27;,
+      &#x27;choose an event&#x27;,
+      &#x27;pick an event&#x27;,
+      &#x27;switch event&#x27;,
+      &#x27;change event&#x27;,
+      &#x27;event dropdown&#x27;,
+    ],
+    body: &#x27;The event selector is the dropdown listing the events in the file that is loaded. Picking one loads it into the view, so it is the quickest way to jump straight to a particular event rather than stepping through them in order.&#x27;,
+    howto:
+      &#x27;Open the event dropdown in the iconbar and choose an event. To move through events in order instead, use the next and previous event controls.&#x27;,
+    where: &#x27;The event dropdown in the iconbar.&#x27;,
+    related: [&#x27;cycle-events&#x27;, &#x27;event-browser&#x27;, &#x27;event&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;view-options&#x27;,
+    title: &#x27;View options&#x27;,
+    aliases: [
+      &#x27;view options&#x27;,
+      &#x27;view menu&#x27;,
+      &#x27;view tools&#x27;,
+      &#x27;view options and tools&#x27;,
+    ],
+    body: &#x27;The view options menu groups the controls that change how the scene is presented rather than what is in it: the preset camera views, the axis, the Cartesian and eta-phi grids, labels and the 3D measurement tools. It is the place to look when you want to change your viewpoint instead of the data.&#x27;,
+    howto:
+      &#x27;Open the View options and Tools button in the iconbar. Tick Show Cartesian Grid, Show Eta Phi Grid, Show Axis, Show Labels, Show 3D Coordinates or Show 3D Distance to switch each one on, or click one of the preset views listed underneath to jump the camera to it.&#x27;,
+    where: &#x27;The view options button in the iconbar.&#x27;,
+    related: [&#x27;preset-views&#x27;, &#x27;axis&#x27;, &#x27;overlay-view&#x27;, &#x27;iconbar&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+  {
+    id: &#x27;more-info&#x27;,
+    title: &#x27;More info menu&#x27;,
+    aliases: [&#x27;more info&#x27;, &#x27;more information&#x27;, &#x27;extra info&#x27;, &#x27;info menu&#x27;],
+    body: &#x27;The more info menu collects the panels that show numbers rather than geometry, such as the kinematics of the selected objects and other per-event information. Grouping them keeps the main bar uncluttered while leaving the detail one click away.&#x27;,
+    howto:
+      &#x27;Press the More Info button in the iconbar and tick the panels you want: Info Panel, Event Browser, Collections Info, Eta-Phi Panel, Geometry Browser or Track Kinematics. Each opens in its own window, and unticking it closes that window.&#x27;,
+    where: &#x27;The more information button in the iconbar.&#x27;,
+    related: [&#x27;kinematics&#x27;, &#x27;info-panel&#x27;, &#x27;collections-info&#x27;, &#x27;iconbar&#x27;],
+    tags: [&#x27;phoenix&#x27;],
+  },
+];
+</code></pre>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'interface';
+            var COMPODOC_CURRENT_PAGE_URL = 'SelectedFacet.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

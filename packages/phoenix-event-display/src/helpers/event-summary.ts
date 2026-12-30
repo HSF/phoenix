@@ -93,7 +93,7 @@ function computeMET(eventData: PhoenixEventData): number {
     const metArray = metCollections[collName];
     if (Array.isArray(metArray) && metArray.length > 0) {
       const met = metArray[0] as MissingEnergyParams;
-      if (met.etx !== undefined && met.ety !== undefined) {
+      if (met && Number.isFinite(met.etx) && Number.isFinite(met.ety)) {
         // Built from the components. `sumEt` is the scalar sum ET and is
         // deliberately not used here: it is much larger than the magnitude.
         return Math.sqrt(met.etx * met.etx + met.ety * met.ety);

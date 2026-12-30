@@ -547,6 +547,8 @@ function computeMET(eventData: PhoenixEventData): number {
     if (Array.isArray(metArray) &amp;&amp; metArray.length &gt; 0) {
       const met &#x3D; metArray[0] as MissingEnergyParams;
       if (met.etx !&#x3D;&#x3D; undefined &amp;&amp; met.ety !&#x3D;&#x3D; undefined) {
+        // Built from the components. &#x60;sumEt&#x60; is the scalar sum ET and is
+        // deliberately not used here: it is much larger than the magnitude.
         return Math.sqrt(met.etx * met.etx + met.ety * met.ety);
       }
     }
