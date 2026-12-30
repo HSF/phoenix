@@ -41,6 +41,24 @@ describe('Zip Helper', () => {
     expect(events['JiveXML_1.xml']).toEqual({ EventXML: {} });
   });
 
+  it('should ignore non-XML files with a JiveXML filename prefix', async () => {
+    const zip = new JSZip();
+    zip.file('events/JiveXML_event.XML', '<Event/>');
+    zip.file('JiveXML_readme.txt', 'Not an XML file');
+    zip.file('JiveXML_manifest', 'No extension');
+    const archive = await zip.generateAsync({ type: 'arraybuffer' });
+    const mockJiveLoader = {
+      process: jest.fn(),
+      getEventData: jest.fn().mockReturnValue({ EventXML: {} }),
+    };
+
+    const events = await loadEventsFromZip(archive, mockJiveLoader as any);
+
+    expect(mockJiveLoader.process).toHaveBeenCalledTimes(1);
+    expect(mockJiveLoader.process).toHaveBeenCalledWith('<Event/>');
+    expect(events).toEqual({ 'events/JiveXML_event.XML': { EventXML: {} } });
+  });
+
   it('should preserve JSON events and parse JiveXML metadata from a mixed zip', async () => {
     const jsonEvent = { eventNumber: '21', Tracks: {} };
     const xml =
