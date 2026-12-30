@@ -522,16 +522,31 @@ export class JiveXMLLoader extends PhoenixLoader {
     // Commenting out some variables we don't yet use.
     // const width = this.getNumberArrayFromHTML(sctClustersHTML, 'width');
     const x0 = this.getNumberArrayFromHTML(sctClustersHTML, 'x0');
-    // const x1 = this.getNumberArrayFromHTML(sctClustersHTML, 'x1');
+    const x1 = this.getNumberArrayFromHTML(sctClustersHTML, 'x1');
     const y0 = this.getNumberArrayFromHTML(sctClustersHTML, 'y0');
-    // const y1 = this.getNumberArrayFromHTML(sctClustersHTML, 'y1');
+    const y1 = this.getNumberArrayFromHTML(sctClustersHTML, 'y1');
     const z0 = this.getNumberArrayFromHTML(sctClustersHTML, 'z0');
-    // const z1 = this.getNumberArrayFromHTML(sctClustersHTML, 'z1');
+    const z1 = this.getNumberArrayFromHTML(sctClustersHTML, 'z1');
     eventData.Hits.SCT = [];
 
+    // A strip only measures one direction, so the particle may have crossed it
+    // anywhere between its two ends. Files without the second end get a point.
+    const hasBothEnds = [x1, y1, z1].every(
+      (coordinates) => coordinates.length === numOfSCTClusters,
+    );
+
     for (let i = 0; i < numOfSCTClusters; i++) {
-      const sct = { pos: [] as number[], id: 0, phiModule: 0, side: 0 };
+      const sct = {
+        pos: [] as number[],
+        type: hasBothEnds ? 'Line' : 'Point',
+        id: 0,
+        phiModule: 0,
+        side: 0,
+      };
       sct.pos = [x0[i] * 10.0, y0[i] * 10.0, z0[i] * 10.0];
+      if (hasBothEnds) {
+        sct.pos.push(x1[i] * 10.0, y1[i] * 10.0, z1[i] * 10.0);
+      }
       sct.id = id[i];
       sct.phiModule = phiModule[i];
       sct.side = side[i];
