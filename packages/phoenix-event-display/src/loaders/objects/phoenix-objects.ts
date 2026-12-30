@@ -889,8 +889,11 @@ export class PhoenixObjects {
       tempMatrix.compose(position, tempObj.quaternion, tempScale);
       mesh.setMatrixAt(i, tempMatrix);
 
-      // Per-instance color
-      tempColor.set(cell.color ?? EVENT_DATA_TYPE_COLORS.CaloClusters);
+      // Three.js leaves the color unchanged for unrecognized color names.
+      tempColor.copy(EVENT_DATA_TYPE_COLORS.CaloClusters);
+      if (cell.color != null) {
+        tempColor.set(cell.color);
+      }
       mesh.setColorAt(i, tempColor);
 
       // Write back identifiers for filtering and collection lookups
