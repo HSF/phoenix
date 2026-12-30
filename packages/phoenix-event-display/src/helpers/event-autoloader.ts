@@ -44,8 +44,8 @@ export interface AutoloadOptions {
 export class EventAutoloader {
   /** Options the autoloader was created with. */
   private options: AutoloadOptions;
-  /** Handle of the polling interval, or `null` when not polling. */
-  private intervalId: ReturnType<typeof setInterval> | null = null;
+  /** Timer for the next poll, or `null` when not polling. */
+  private timerId: ReturnType<typeof setTimeout> | null = null;
   /** Open SSE connection, or `null` when not using an SSE source. */
   private eventSource: EventSource | null = null;
   /** URLs of event files that have already been loaded, so they are not loaded twice. */
@@ -76,10 +76,7 @@ export class EventAutoloader {
     if (source.type === 'sse') {
       this.startSSE(source.url);
     } else {
-      const intervalMs = (source as { intervalMs?: number }).intervalMs ?? 5000;
-      // Run once immediately, then on interval
-      this.poll();
-      this.intervalId = setInterval(() => this.poll(), intervalMs);
+      this.poll(source.intervalMs ?? 5000);
     }
   }
 
@@ -87,9 +84,9 @@ export class EventAutoloader {
   stop() {
     this.running = false;
     this.generation++;
-    if (this.intervalId !== null) {
-      clearInterval(this.intervalId);
-      this.intervalId = null;
+    if (this.timerId !== null) {
+      clearTimeout(this.timerId);
+      this.timerId = null;
     }
     if (this.eventSource) {
       this.eventSource.close();
@@ -103,7 +100,7 @@ export class EventAutoloader {
   }
 
   /** Polls the configured source once and reports any error through `onError`. */
-  private async poll() {
+  private async poll(intervalMs: number) {
     const { source } = this.options;
     const generation = this.generation;
     try {
@@ -114,6 +111,11 @@ export class EventAutoloader {
       }
     } catch (err: any) {
       this.reportError(err, generation);
+    } finally {
+      // A stopped or restarted run must not schedule another poll.
+      if (this.running && this.isCurrent(generation)) {
+        this.timerId = setTimeout(() => this.poll(intervalMs), intervalMs);
+      }
     }
   }
 
@@ -220,6 +222,7 @@ export class EventAutoloader {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`REST endpoint fetch failed: ${res.status}`);
     const json = await res.json();
+    if (!this.isCurrent(generation)) return;
 
     if (json?.url) {
       const fileUrl: string = json.url;
