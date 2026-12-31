@@ -502,4 +502,57 @@ describe('EventAutoloader', () => {
       expect(onError.mock.calls[0][0].message).toContain('event.json.zip');
     });
   });
+
+  describe('SSE', () => {
+    const originalEventSource = global.EventSource;
+    let stream: { onmessage: ((event: any) => void) | null; close: jest.Mock };
+
+    beforeEach(() => {
+      stream = { onmessage: null, close: jest.fn() };
+      global.EventSource = jest.fn().mockImplementation(() => stream) as any;
+    });
+
+    afterEach(() => {
+      global.EventSource = originalEventSource;
+    });
+
+    it('should report invalid JSON as an SSE parse error without calling onEvent', () => {
+      const onEvent = jest.fn();
+      const onError = jest.fn();
+      const autoloader = new EventAutoloader({
+        source: { type: 'sse', url: 'https://example.com/events' },
+        onEvent,
+        onError,
+      });
+
+      autoloader.start();
+      stream.onmessage?.({ data: '{invalid json' });
+      autoloader.stop();
+
+      expect(onEvent).not.toHaveBeenCalled();
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(onError.mock.calls[0][0].message).toMatch(/^SSE parse error: /);
+    });
+
+    it('should preserve the original error when onEvent throws on valid JSON', () => {
+      const callbackError = new Error('renderer failed');
+      const onEvent = jest.fn().mockImplementation(() => {
+        throw callbackError;
+      });
+      const onError = jest.fn();
+      const autoloader = new EventAutoloader({
+        source: { type: 'sse', url: 'https://example.com/events' },
+        onEvent,
+        onError,
+      });
+
+      autoloader.start();
+      stream.onmessage?.({ data: '{"event":1}' });
+      autoloader.stop();
+
+      expect(onEvent).toHaveBeenCalledWith({ event: 1 });
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(onError.mock.calls[0][0]).toBe(callbackError);
+    });
+  });
 });
