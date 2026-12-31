@@ -276,4 +276,35 @@ describe('AnimationsManager', () => {
     manager.animateEvent(1000);
     expect(cluster.visible).toBe(false);
   });
+
+  it.each([true, false])(
+    'should restore labels with visibility %s after overlapping presets',
+    (visible) => {
+      const tweenGroup = new TweenGroup();
+      const manager = new AnimationsManager(
+        scene,
+        camera,
+        rendererManager,
+        tweenGroup,
+      );
+      const labelsGroup = new Object3D();
+      labelsGroup.name = SceneManager.LABELS_ID;
+      labelsGroup.visible = visible;
+      scene.add(labelsGroup);
+      const preset: AnimationPreset = {
+        name: 'Test preset',
+        positions: [{ position: [0, 0, 10], duration: 1000 }],
+      };
+      const start = performance.now();
+
+      // Start a second preset while the first one is still running.
+      manager.animatePreset(preset);
+      tweenGroup.update(start + 500);
+      manager.animatePreset(preset);
+      expect(labelsGroup.visible).toBe(false);
+
+      tweenGroup.update(start + 5000);
+      expect(labelsGroup.visible).toBe(visible);
+    },
+  );
 });

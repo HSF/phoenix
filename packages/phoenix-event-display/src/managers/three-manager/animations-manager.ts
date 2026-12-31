@@ -37,6 +37,10 @@ export interface AnimationPreset {
 export class AnimationsManager {
   /** Whether the event data is currently being animated by `animateEvent`. */
   private isAnimatingEvent: boolean = false;
+  /** Number of preset animations that are currently running. */
+  private runningPresets: number = 0;
+  /** Whether labels were visible before the running presets hid them. */
+  private labelsVisibleBeforePreset: boolean = true;
 
   /**
    * Constructor for the animation manager.
@@ -612,8 +616,13 @@ export class AnimationsManager {
     const { positions, animateEventAfterInterval, collisionDuration } =
       animationPreset;
 
-    // 🔥 Hide labels at the start of the preset animation
+    // 🔥 Hide labels at the start of the preset animation. Only the first of
+    // several overlapping presets sees the visibility the user has chosen.
     const labelsGroup = this.scene.getObjectByName(SceneManager.LABELS_ID);
+    if (this.runningPresets === 0) {
+      this.labelsVisibleBeforePreset = labelsGroup?.visible ?? true;
+    }
+    this.runningPresets++;
     if (labelsGroup) labelsGroup.visible = false;
 
     if (animateEventAfterInterval && collisionDuration) {
@@ -640,10 +649,13 @@ export class AnimationsManager {
       previousTween = tween;
     });
 
-    // 🔥 When animation finishes, show labels again
+    // 🔥 When the last running preset finishes, restore the labels
     previousTween.onComplete(() => {
+      this.runningPresets--;
       const labelsGroup = this.scene.getObjectByName(SceneManager.LABELS_ID);
-      if (labelsGroup) labelsGroup.visible = true;
+      if (labelsGroup && this.runningPresets === 0) {
+        labelsGroup.visible = this.labelsVisibleBeforePreset;
+      }
 
       onEnd?.(); // Call original callback
     });
