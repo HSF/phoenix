@@ -230,4 +230,10 @@ describe('VRManager', () => {
       expect(vrManager.setupVRControls).not.toHaveBeenCalled();
     });
   });
+
+  it('should place the viewer above the floor, also after AR', () => {
+    expect(renderer.xr.setReferenceSpaceType).toHaveBeenLastCalledWith(
+      'local-floor',
+    );
+  });
 });

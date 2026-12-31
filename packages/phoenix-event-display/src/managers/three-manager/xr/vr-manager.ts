@@ -122,6 +122,8 @@ export class VRManager extends XRManager {
    */
   protected async onXRSessionStarted(session: any) {
     this.previousScale = this.getWorldScale();
+    // An AR session leaves the shared renderer on 'local'
+    this.renderer.xr.setReferenceSpaceType('local-floor');
     await super.onXRSessionStarted(session);
   }
 
