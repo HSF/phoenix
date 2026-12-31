@@ -1,6 +1,6 @@
 import JSZip from 'jszip';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { JiveXMLLoader } from 'phoenix-event-display';
+import { CMSLoader, JiveXMLLoader } from 'phoenix-event-display';
 
 import { IOOptionsDialogComponent } from './io-options-dialog.component';
 import { MatDialogRef } from '@angular/material/dialog';
@@ -368,6 +368,7 @@ describe('IOOptionsDialogComponent bad file handling', () => {
     parseGLTFGeometry: jest.fn(),
     loadRootGeometry: jest.fn(),
     loadRootJSONGeometry: jest.fn(),
+    parsePhoenixEvents: jest.fn(),
     getInfoLogger: () => ({ add: infoLoggerAdd }),
   };
   let consoleErrorSpy: jest.SpyInstance;
@@ -532,6 +533,57 @@ describe('IOOptionsDialogComponent bad file handling', () => {
         file,
       );
       expect(notificationError).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('.ig', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    /** Make readIgArchive call back like it does for the given outcome. */
+    const readIgArchive = (outcome: 'events' | 'error') =>
+      jest
+        .spyOn(CMSLoader.prototype, 'readIgArchive')
+        .mockImplementation((...args: any[]) => {
+          const [, onFileRead, , onError] = args;
+          if (outcome === 'events') {
+            onFileRead([{ eventPath: 'Events/Run_1/Event_1' }]);
+          } else {
+            onError?.(new Error('Corrupted zip'));
+          }
+        });
+
+    it('reports an error and keeps the dialog open if the archive cannot be read', () => {
+      readIgArchive('error');
+
+      component.handleIgEventDataInput(
+        mockFileList([new File(['not a zip'], 'bad.ig')]),
+      );
+
+      const message =
+        'Could not load .ig file. Please ensure it is a valid .ig archive with at least one event.';
+      expect(notificationError).toHaveBeenCalledWith(message);
+      expect(infoLoggerAdd).toHaveBeenCalledWith(message, 'Error');
+      expect(mockEventDisplayService.parsePhoenixEvents).not.toHaveBeenCalled();
+      expect(mockDialogRef.close).not.toHaveBeenCalled();
+    });
+
+    it('loads the events and closes the dialog if the archive is read', () => {
+      readIgArchive('events');
+      jest
+        .spyOn(CMSLoader.prototype, 'getAllEventsData')
+        .mockReturnValue({ 'Event 1': {} } as any);
+
+      component.handleIgEventDataInput(
+        mockFileList([new File([''], 'good.ig')]),
+      );
+
+      expect(mockEventDisplayService.parsePhoenixEvents).toHaveBeenCalledWith({
+        'Event 1': {},
+      });
+      expect(notificationError).not.toHaveBeenCalled();
+      expect(mockDialogRef.close).toHaveBeenCalledTimes(1);
     });
   });
 
