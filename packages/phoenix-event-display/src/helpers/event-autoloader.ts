@@ -275,11 +275,20 @@ export class EventAutoloader {
     this.eventSource = new EventSource(url);
 
     this.eventSource.onmessage = (event) => {
+      let data: any;
       try {
-        const data = JSON.parse(event.data);
-        this.options.onEvent(data);
+        data = JSON.parse(event.data);
       } catch (err: any) {
         this.options.onError?.(new Error(`SSE parse error: ${err?.message}`));
+        return;
+      }
+
+      try {
+        this.options.onEvent(data);
+      } catch (err: any) {
+        this.options.onError?.(
+          err instanceof Error ? err : new Error(String(err)),
+        );
       }
     };
 
