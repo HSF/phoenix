@@ -9,6 +9,21 @@ import { UIManager } from '../../../managers/ui-manager';
 jest.mock('../../../helpers/file');
 
 describe('UIManager loadLabelsFile eventDataType', () => {
+  it.each(['null', '{"Tracks":null}', '{"Tracks":{"shared":null}}'])(
+    'handles invalid label maps in %s without throwing',
+    (saved) => {
+      const loader = new PhoenixLoader();
+      (loader as any).eventData = { Tracks: { shared: [{ uuid: 'track' }] } };
+      const three = { addLabelToObject: jest.fn() } as unknown as ThreeManager;
+      const ui = new UIManager(three);
+      (ui as any).configuration = { eventDataLoader: loader };
+      jest.mocked(loadFile).mockImplementation((read) => read(saved));
+
+      expect(() => ui['loadLabelsFile']()).not.toThrow();
+      expect(three.addLabelToObject).not.toHaveBeenCalled();
+    },
+  );
+
   it('passes eventDataType to addLabelToEventObject and skips unknown targets', () => {
     jest.clearAllMocks();
     const loader = new PhoenixLoader();
@@ -26,6 +41,7 @@ describe('UIManager loadLabelsFile eventDataType', () => {
     const warnSpy = jest.spyOn(console, 'warn').mockImplementation();
 
     const saved = JSON.stringify({
+      Tracks: { shared: null },
       Vertices: { shared: { 0: 'vertexLabel' } },
       Jets: { shared: { 0: 'missingTypeLabel' } },
     });
@@ -46,6 +62,7 @@ describe('UIManager loadLabelsFile eventDataType', () => {
     expect(loader.getLabelsObject().Vertices.shared[0]).toBe('vertexLabel');
     expect(loader.getLabelsObject().Tracks).toBeUndefined();
     expect(loader.getLabelsObject().Jets).toBeUndefined();
+    expect(warnSpy).toHaveBeenCalledWith('Skipping invalid label map:', null);
     expect(warnSpy).toHaveBeenCalledWith(
       'Skipping labels for a collection not in the current event:',
       'Jets',
