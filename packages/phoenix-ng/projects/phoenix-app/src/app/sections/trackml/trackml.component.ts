@@ -1,5 +1,5 @@
 import { Component, type OnInit, type OnDestroy } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Subscription, switchMap, tap } from 'rxjs';
 import { EventDisplayService } from 'phoenix-ui-components';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import {
@@ -114,28 +114,28 @@ export class TrackmlComponent implements OnInit, OnDestroy {
   }
 
   private loadTrackMLData() {
+    // Keep the loading screen up until the event is built, as building it
+    // blocks the page for a while.
+    const loadingManager = this.eventDisplay.getLoadingManager();
+    loadingManager.addLoadableItem('trackml_event');
+    const finishLoading = () => loadingManager.itemLoaded('trackml_event');
+
     this.subscriptions.push(
       this.http
         .get(this.hitsFile, this.httpOptions)
-        .subscribe((resHits: any) => {
-          if (this.isDestroyed) return;
-          this.loadHits(resHits);
-          this.subscriptions.push(
-            this.http
-              .get(this.particlesFile, this.httpOptions)
-              .subscribe((resParticles: any) => {
-                if (this.isDestroyed) return;
-                this.loadParticles(resParticles);
-                this.subscriptions.push(
-                  this.http
-                    .get(this.truthFile, this.httpOptions)
-                    .subscribe((resTruth: any) => {
-                      if (this.isDestroyed) return;
-                      this.loadTruth(resTruth);
-                    }),
-                );
-              }),
-          );
+        .pipe(
+          tap((resHits: any) => this.loadHits(resHits)),
+          switchMap(() => this.http.get(this.particlesFile, this.httpOptions)),
+          tap((resParticles: any) => this.loadParticles(resParticles)),
+          switchMap(() => this.http.get(this.truthFile, this.httpOptions)),
+          tap((resTruth: any) => this.loadTruth(resTruth)),
+        )
+        .subscribe({
+          complete: finishLoading,
+          error: (error) => {
+            console.error('Could not load the TrackML event.', error);
+            finishLoading();
+          },
         }),
     );
   }

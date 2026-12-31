@@ -615,12 +615,17 @@ export class SceneManager {
       const path = oldGeometry?.parameters?.path;
       if (!tubeObject || !path) continue;
 
-      const { tubularSegments, radialSegments, closed } =
+      const { tubularSegments, radius, radialSegments, closed } =
         oldGeometry.parameters;
+      const newRadius = SceneManager.getTrackTubeRadius(trackParams);
+      // Rebuilding every tube is slow for large collections, so skip the
+      // tubes which already have this width.
+      if (newRadius === radius) continue;
+
       tubeObject.geometry = new TubeGeometry(
         path,
         tubularSegments,
-        SceneManager.getTrackTubeRadius(trackParams),
+        newRadius,
         radialSegments,
         closed,
       );

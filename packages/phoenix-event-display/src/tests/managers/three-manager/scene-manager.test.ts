@@ -720,6 +720,45 @@ describe('SceneManager', () => {
         expect(getRadius(otherTrackGroup)).toBe(2);
       });
 
+      it('should not rebuild the tubes when the line width scale has not changed', () => {
+        const [trackGroup] = createTrackCollection('Unchanged', [
+          getTrackParams(),
+        ]);
+        const geometry = getTube(trackGroup).geometry;
+        const dispose = jest.spyOn(geometry, 'dispose');
+
+        // The default scale, as applied when the menu of a collection is added
+        sceneManager.setCollectionLineWidthScale('Unchanged', 1);
+
+        expect(getTube(trackGroup).geometry).toBe(geometry);
+        expect(dispose).not.toHaveBeenCalled();
+
+        sceneManager.setCollectionLineWidthScale('Unchanged', 2);
+        const scaledGeometry = getTube(trackGroup).geometry;
+        sceneManager.setCollectionLineWidthScale('Unchanged', 2);
+
+        expect(getTube(trackGroup).geometry).toBe(scaledGeometry);
+        expect(getRadius(trackGroup)).toBe(4);
+      });
+
+      it('should rebuild the tubes when the line width scale changes', () => {
+        const [trackGroup] = createTrackCollection('Changed', [
+          getTrackParams(),
+        ]);
+        const geometry = getTube(trackGroup).geometry;
+        const dispose = jest.spyOn(geometry, 'dispose');
+
+        sceneManager.setCollectionLineWidthScale('Changed', 2);
+
+        expect(getTube(trackGroup).geometry).not.toBe(geometry);
+        expect(dispose).toHaveBeenCalledTimes(1);
+        expect(getRadius(trackGroup)).toBe(4);
+
+        sceneManager.setCollectionLineWidthScale('Changed', 1);
+
+        expect(getRadius(trackGroup)).toBe(2);
+      });
+
       it('should ignore invalid scales and unknown collections', () => {
         const [trackGroup] = createTrackCollection('Invalid', [
           getTrackParams(),
