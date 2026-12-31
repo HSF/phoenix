@@ -50,22 +50,26 @@ describe('EventAutoloader', () => {
   it.each([
     {
       url: 'https://example.com/event.json?v=2',
+      resolvedUrl: 'https://example.com/event.json?v=2',
       body: '{"event":1}',
       expected: { event: 1 },
     },
     {
       url: '/events/event.xml#section',
+      resolvedUrl: 'https://example.com/events/event.xml#section',
       body: '<Event/>',
       expected: { __jivexml__: '<Event/>' },
     },
     {
       url: 'event.json?name=other.xml#preview.zip',
+      resolvedUrl:
+        'https://example.com/api/event.json?name=other.xml#preview.zip',
       body: '{"event":2}',
       expected: { event: 2 },
     },
   ])(
     'uses the file path to detect the event type for $url',
-    async ({ url, body, expected }) => {
+    async ({ url, resolvedUrl, body, expected }) => {
       const onEvent = jest.fn();
       const onError = jest.fn();
       global.fetch = jest
@@ -86,12 +90,45 @@ describe('EventAutoloader', () => {
       await jest.advanceTimersByTimeAsync(0);
       autoloader.stop();
 
-      expect(global.fetch).toHaveBeenNthCalledWith(2, url);
+      expect(global.fetch).toHaveBeenNthCalledWith(2, resolvedUrl);
       expect(onError).not.toHaveBeenCalled();
       expect(onEvent).toHaveBeenCalledTimes(1);
       expect(onEvent).toHaveBeenCalledWith(expected);
     },
   );
+
+  it('resolves relative REST links against the final response URL after a redirect', async () => {
+    const onEvent = jest.fn();
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        url: 'https://stream.example.com/run/latest',
+        json: async () => ({ url: './event.json' }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        text: async () => '{"Event1":{}}',
+      });
+    global.fetch = fetchMock;
+    const autoloader = new EventAutoloader({
+      source: {
+        type: 'rest-endpoint',
+        url: 'https://example.com/api/latest',
+      },
+      onEvent,
+    });
+
+    autoloader.start();
+    await jest.advanceTimersByTimeAsync(0);
+    autoloader.stop();
+
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      'https://stream.example.com/run/event.json',
+    );
+    expect(onEvent).toHaveBeenCalledWith({ Event1: {} });
+  });
 
   it('should parse apache-listing HTML and fetch unseen .json and .xml files', async () => {
     const onEvent = jest.fn();

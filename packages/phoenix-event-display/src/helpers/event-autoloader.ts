@@ -225,7 +225,8 @@ export class EventAutoloader {
     if (!this.isCurrent(generation)) return;
 
     if (json?.url) {
-      const fileUrl: string = json.url;
+      const endpoint = res.url || new URL(url, globalThis.document?.baseURI);
+      const fileUrl = new URL(json.url, endpoint).href;
       if (this.seenFiles.has(fileUrl)) return;
       this.seenFiles.add(fileUrl);
       await this.fetchAndEmit(fileUrl, generation);
