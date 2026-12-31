@@ -437,6 +437,8 @@ export class ImportManager {
               scene.name,
               menuNodeName,
             );
+            // With several scenes each is named after itself, not the file
+            const ownName = gltf.scenes.length > 1 ? sceneName : undefined;
 
             const materials: Record<
               string,
@@ -516,11 +518,19 @@ export class ImportManager {
               }
             }
 
-            this.processGeometry(scene, name ?? sceneName?.name, scale, true);
+            this.processGeometry(
+              scene,
+              ownName?.name ?? name ?? sceneName?.name,
+              scale,
+              true,
+            );
 
             allGeometries.push({
               object: scene,
-              menuNodeName: menuNodeName ?? sceneName?.menuNodeName,
+              menuNodeName:
+                ownName?.menuNodeName ??
+                menuNodeName ??
+                sceneName?.menuNodeName,
             });
           }
           resolve(allGeometries);
