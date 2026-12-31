@@ -80,6 +80,43 @@ describe('AnimationsManager', () => {
     expect(labelsGroup.visible).toBe(true);
   });
 
+  it('should keep labels off after a preset animation if they were toggled off', () => {
+    const labelsGroup = new Object3D();
+    labelsGroup.name = SceneManager.LABELS_ID;
+    // The user has turned labels off before running the preset.
+    labelsGroup.visible = false;
+    scene.add(labelsGroup);
+
+    const tweenGroup = (animationsManager as any).tweenGroup as TweenGroup;
+    animationsManager.animatePreset({
+      name: 'test',
+      positions: [{ position: [0, 0, 0], duration: 100 }],
+    });
+
+    tweenGroup.update(performance.now() + 100000);
+
+    expect(labelsGroup.visible).toBe(false);
+  });
+
+  it('should restore labels after a preset animation if they were on', () => {
+    const labelsGroup = new Object3D();
+    labelsGroup.name = SceneManager.LABELS_ID;
+    labelsGroup.visible = true;
+    scene.add(labelsGroup);
+
+    const tweenGroup = (animationsManager as any).tweenGroup as TweenGroup;
+    animationsManager.animatePreset({
+      name: 'test',
+      positions: [{ position: [0, 0, 0], duration: 100 }],
+    });
+    // Labels are hidden while the preset runs.
+    expect(labelsGroup.visible).toBe(false);
+
+    tweenGroup.update(performance.now() + 100000);
+
+    expect(labelsGroup.visible).toBe(true);
+  });
+
   describe('It depends on the event data', () => {
     beforeEach(() => {
       const mockEventData = new Object3D();

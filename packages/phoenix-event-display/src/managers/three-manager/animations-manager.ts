@@ -612,8 +612,10 @@ export class AnimationsManager {
     const { positions, animateEventAfterInterval, collisionDuration } =
       animationPreset;
 
-    // 🔥 Hide labels at the start of the preset animation
+    // Hide labels at the start of the preset animation, remembering whether
+    // they were on so a toggled-off labels group is not switched back on.
     const labelsGroup = this.scene.getObjectByName(SceneManager.LABELS_ID);
+    const labelsWereVisible = labelsGroup?.visible ?? true;
     if (labelsGroup) labelsGroup.visible = false;
 
     if (animateEventAfterInterval && collisionDuration) {
@@ -640,10 +642,10 @@ export class AnimationsManager {
       previousTween = tween;
     });
 
-    // 🔥 When animation finishes, show labels again
+    // When the animation finishes, restore labels to their pre-preset state
     previousTween.onComplete(() => {
       const labelsGroup = this.scene.getObjectByName(SceneManager.LABELS_ID);
-      if (labelsGroup) labelsGroup.visible = true;
+      if (labelsGroup) labelsGroup.visible = labelsWereVisible;
 
       onEnd?.(); // Call original callback
     });
