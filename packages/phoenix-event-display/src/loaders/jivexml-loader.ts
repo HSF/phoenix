@@ -672,11 +672,32 @@ export class JiveXMLLoader extends PhoenixLoader {
     const id = this.getNumberArrayFromHTML(dcHTML, 'id');
     const identifier = this.getStringArrayFromHTML(dcHTML, 'identifier');
 
+    // Only for the wires of the TGCs
+    const shortWidth = this.getNumberArrayFromHTML(dcHTML, 'swidth');
+    const longWidth = this.getNumberArrayFromHTML(dcHTML, 'lwidth');
+
     eventData.Hits[name] = [];
 
     for (let i = 0; i < numOfDC; i++) {
+      const measuresPhi =
+        name === 'TGC' || name === 'CSC'
+          ? this.getMeasuresPhi(identifier[i])
+          : undefined;
+      if (name === 'TGC' && measuresPhi === '0') {
+        // The length of a group of wires is its size across the wires. The
+        // wires are as long as the chamber is wide.
+        length[i] = (shortWidth[i] + longWidth[i]) / 2 || length[i];
+      }
+
       const muonHit = {
-        pos: this.getMuonLinePositions(i, x, y, z, length),
+        pos: this.getMuonLinePositions(
+          i,
+          x,
+          y,
+          z,
+          length,
+          measuresPhi === '1' ? 'radius' : 'phi',
+        ),
         id: id[i],
         type: 'Line',
         identifier: identifier[i],
@@ -712,17 +733,34 @@ export class JiveXMLLoader extends PhoenixLoader {
 
     for (let i = 0; i < numOfDC; i++) {
       const rpcHit = {
-        pos: this.getMuonLinePositions(i, x, y, z, length),
+        pos: this.getMuonLinePositions(
+          i,
+          x,
+          y,
+          z,
+          length,
+          this.getMeasuresPhi(identifier[i]) === '1' ? 'z' : 'phi',
+        ),
         id: id[i],
         type: 'Line',
         identifier: identifier[i],
         width: width[i],
       };
 
-      //TODO - handle phi measurements
       eventData.Hits[name].push(rpcHit);
     }
   }
+
+  /**
+   * Get what an RPC, TGC or CSC hit measures. A strip which measures phi does
+   * not run along phi like the tubes, the wires and the other strips.
+   * @param identifier Identifier of the hit, which ends with measuresPhi/strip.
+   * @returns '1' if the hit measures phi and '0' if not.
+   */
+  private getMeasuresPhi(identifier?: string): string | undefined {
+    return identifier?.split('/').slice(-2)[0];
+  }
+
   /**
    * Get the end coordinates of a line, given its centre and its length.
    * @param i index of the current coordinate
@@ -730,6 +768,7 @@ export class JiveXMLLoader extends PhoenixLoader {
    * @param y Array of y coordinates
    * @param z Array of z coordinates
    * @param length Length of the line (i.e. strip or tube) that we need to draw
+   * @param along Coordinate which changes along the line
    */
   private getMuonLinePositions(
     i: number,
@@ -737,18 +776,21 @@ export class JiveXMLLoader extends PhoenixLoader {
     y: number[],
     z: number[],
     length: number[],
+    along: 'phi' | 'z' | 'radius',
   ) {
     const radius = Math.sqrt(x[i] * x[i] + y[i] * y[i]);
-    const scaling = length[i] / radius;
-    // didn't bother multiplying by 10 for radius and length, since they cancel in scaling
+    const direction = {
+      phi: [-y[i] / radius, x[i] / radius, 0],
+      z: [0, 0, 1],
+      radius: [x[i] / radius, y[i] / radius, 0],
+    }[along];
+    // From cm to mm, and half of the length on each side of the centre
+    const centre = [x[i] * 10, y[i] * 10, z[i] * 10];
+    const half = direction.map((value) => value * length[i] * 5);
     // 2 coords, beginning and end of line
     const pos = [
-      x[i] * 10.0 - y[i] * scaling * 5.0,
-      y[i] * 10.0 + x[i] * scaling * 5.0,
-      z[i] * 10.0,
-      x[i] * 10.0 + y[i] * scaling * 5.0,
-      y[i] * 10.0 - x[i] * scaling * 5.0,
-      z[i] * 10.0,
+      ...centre.map((value, j) => value + half[j]),
+      ...centre.map((value, j) => value - half[j]),
     ];
     return pos;
   }
