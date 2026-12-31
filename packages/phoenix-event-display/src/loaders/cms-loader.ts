@@ -36,11 +36,14 @@ export class CMSLoader extends PhoenixLoader {
    * @param file Path to the ".ig" file or an object of type `File`.
    * @param onFileRead Callback called with an array of event data when the file is read.
    * @param eventPathName Complete event path or event number as in the ".ig" archive.
+   * @param onError Callback called instead of `onFileRead` if the file cannot be
+   * fetched or read, or if it has no events.
    */
   public readIgArchive(
     file: string | File,
     onFileRead: (allEvents: any[]) => void,
     eventPathName?: string,
+    onError?: (error: Error) => void,
   ) {
     this.loadingManager.addLoadableItem('ig_archive');
     const igArchive = new JSZip();
@@ -88,12 +91,14 @@ export class CMSLoader extends PhoenixLoader {
         // Ensure all async processing completes before firing the callback
         await Promise.all(filePromises);
 
-        // Fire callback only when all data is ready
-        if (eventsDataInIg.length > 0) {
-          onFileRead(eventsDataInIg);
+        if (eventsDataInIg.length === 0) {
+          throw new Error('No events found in the .ig archive.');
         }
+        // Fire callback only when all data is ready
+        onFileRead(eventsDataInIg);
       } catch (error) {
         console.error('Error parsing .ig archive:', error);
+        onError?.(error);
       } finally {
         // FINALLY BLOCK: Guarantees the loading manager resolves whether it succeeds or fails
         this.loadingManager.itemLoaded('ig_archive');
@@ -112,6 +117,7 @@ export class CMSLoader extends PhoenixLoader {
         .catch((error) => {
           console.error('Error fetching .ig file:', error);
           this.loadingManager.itemLoaded('ig_archive');
+          onError?.(error);
         });
     }
   }

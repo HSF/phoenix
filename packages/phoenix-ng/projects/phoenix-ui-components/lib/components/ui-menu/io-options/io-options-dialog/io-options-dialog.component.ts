@@ -608,11 +608,22 @@ export class IOOptionsDialogComponent implements OnInit {
 
   handleIgEventDataInput(files: FileList) {
     const cmsLoader = new CMSLoader();
-    cmsLoader.readIgArchive(files[0], (allEvents: any[]) => {
-      const allEventsData = cmsLoader.getAllEventsData(allEvents);
-      this.eventDisplay.parsePhoenixEvents(allEventsData);
-      this.onClose();
-    });
+    cmsLoader.readIgArchive(
+      files[0],
+      (allEvents: any[]) => {
+        const allEventsData = cmsLoader.getAllEventsData(allEvents);
+        this.eventDisplay.parsePhoenixEvents(allEventsData);
+        this.onClose();
+      },
+      undefined,
+      () => {
+        // The loader has already logged the error to the console
+        const message =
+          'Could not load .ig file. Please ensure it is a valid .ig archive with at least one event.';
+        this.eventDisplay.getInfoLogger().add(message, 'Error');
+        this.notificationService.error(message);
+      },
+    );
   }
 
   async handleZipEventDataInput(files: FileList) {

@@ -59,6 +59,119 @@ describe('CMSLoader', () => {
     },
   );
 
+  describe('readIgArchive failures', () => {
+    const originalFetch = globalThis.fetch;
+
+    beforeEach(() => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      globalThis.fetch = originalFetch;
+    });
+
+    const igFile = async (files: { [path: string]: string }) => {
+      const archive = new JSZip();
+      for (const [filePath, content] of Object.entries(files)) {
+        archive.file(filePath, content);
+      }
+      return new File(
+        [await archive.generateAsync({ type: 'uint8array' })],
+        'events.ig',
+      );
+    };
+
+    /** Read an archive and wait until its loading item has finished. */
+    const read = async (
+      file: string | File,
+      eventPathName?: string,
+      withErrorCallback = true,
+    ) => {
+      const loader = new CMSLoader();
+      const onFileRead = jest.fn();
+      const onError = jest.fn();
+      const finished = new Promise<void>((resolve) =>
+        jest
+          .spyOn((loader as any).loadingManager, 'itemLoaded')
+          .mockImplementation((id) => id === 'ig_archive' && resolve()),
+      );
+      loader.readIgArchive(
+        file,
+        onFileRead,
+        eventPathName,
+        withErrorCallback ? onError : undefined,
+      );
+      await finished;
+      return { onFileRead, onError };
+    };
+
+    it('should report a file which is not a zip archive', async () => {
+      const { onFileRead, onError } = await read(
+        new File(['this is a plain text file'], 'bad.ig'),
+      );
+
+      expect(onFileRead).not.toHaveBeenCalled();
+      expect(onError).toHaveBeenCalledWith(expect.any(Error));
+    });
+
+    it('should report an archive without events', async () => {
+      const { onFileRead, onError } = await read(
+        await igFile({ 'Geometry/geometry': '{}' }),
+      );
+
+      expect(onFileRead).not.toHaveBeenCalled();
+      expect(onError).toHaveBeenCalledWith(
+        new Error('No events found in the .ig archive.'),
+      );
+    });
+
+    it('should report an archive without the requested event', async () => {
+      const { onFileRead, onError } = await read(
+        await igFile({ 'Events/Run_1/Event_1': '{}' }),
+        'Event_2',
+      );
+
+      expect(onFileRead).not.toHaveBeenCalled();
+      expect(onError).toHaveBeenCalledTimes(1);
+    });
+
+    it('should report a file which cannot be fetched', async () => {
+      globalThis.fetch = jest.fn(async () => ({
+        ok: false,
+        status: 404,
+      })) as any;
+
+      const { onFileRead, onError } = await read('missing.ig');
+
+      expect(globalThis.fetch).toHaveBeenCalledWith('missing.ig');
+      expect(onFileRead).not.toHaveBeenCalled();
+      expect(onError).toHaveBeenCalledWith(
+        new Error('HTTP error! status: 404'),
+      );
+    });
+
+    it('should still read the events of a valid archive', async () => {
+      const { onFileRead, onError } = await read(
+        await igFile({ 'Events/Run_1/Event_1': '{}' }),
+      );
+
+      expect(onError).not.toHaveBeenCalled();
+      expect(onFileRead).toHaveBeenCalledWith([
+        { eventPath: 'Events/Run_1/Event_1' },
+      ]);
+    });
+
+    it('should still finish loading a bad file without an error callback', async () => {
+      const { onFileRead } = await read(
+        new File(['this is a plain text file'], 'bad.ig'),
+        undefined,
+        false,
+      );
+
+      expect(onFileRead).not.toHaveBeenCalled();
+    });
+  });
+
   it('should read track attributes using the associated track index ti', () => {
     const loader = new CMSLoader();
     (loader as any).data = {
