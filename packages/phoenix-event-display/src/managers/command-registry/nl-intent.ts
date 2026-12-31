@@ -1545,6 +1545,7 @@ interface Ambiguous {
 
 /** An explicitly prohibited one-shot action, not an unmatched request. */
 interface NegatedAction {
+  /** Indicates that the requested action must not be executed. */
   negated: true;
 }
 
