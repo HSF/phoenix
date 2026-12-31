@@ -57,6 +57,25 @@ describe('TrackmlLoader', () => {
     });
   });
 
+  it('skips hits with incomplete or non-finite coordinates before rendering', () => {
+    trackmlLoader.processHits(
+      [
+        'hit_id,x,y,z,volume_id,layer_id,module_id',
+        '1,0,1,2,8,2,1',
+        '2,3,,5,8,2,2',
+        '3,6,7',
+        '4,Infinity,8,9,8,2,3',
+        '5,10,11,12,8,2,4',
+      ].join('\n'),
+    );
+
+    const hits = trackmlLoader.getEventData('1000').Hits.Reconstructed;
+    expect(hits).toEqual([
+      [0, 1, 2],
+      [10, 11, 12],
+    ]);
+  });
+
   it('should handle sparse hit_ids without crashing', () => {
     const hits = [
       'hit_id,x,y,z,volume_id,layer_id,module_id',

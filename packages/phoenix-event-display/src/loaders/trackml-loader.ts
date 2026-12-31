@@ -34,11 +34,14 @@ export class TrackmlLoader extends PhoenixLoader {
     for (let line = 1; line < data.length; line++) {
       if (!data[line].trim()) continue;
       values = data[line].split(',');
-      this.hitData[values[0]] = [
+      const position = [
         parseFloat(values[1]),
         parseFloat(values[2]),
         parseFloat(values[3]),
       ];
+      if (position.every(Number.isFinite)) {
+        this.hitData[values[0]] = position;
+      }
     }
   }
 
