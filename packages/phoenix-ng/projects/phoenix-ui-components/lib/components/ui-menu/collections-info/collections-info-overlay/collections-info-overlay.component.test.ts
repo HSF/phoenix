@@ -348,4 +348,68 @@ describe('CollectionsInfoOverlayComponent', () => {
       expect(component.matchesSearch(row)).toBe(false);
     });
   });
+
+  describe('long lists', () => {
+    const pos = Array.from({ length: 30 }, (_, i) => [i, i * 2.5, -i]);
+    const dparams = [0.01, -12.3, 1.23, 0.45, -0.001];
+
+    it('should collapse long lists such as track positions, but not short ones', () => {
+      expect(component.isLongValue(pos)).toBe(true);
+      expect(component.isLongValue(dparams)).toBe(false);
+      expect(component.isLongValue(1.5)).toBe(false);
+      expect(component.isLongValue({ x: 1, y: 2, z: 3 })).toBe(false);
+    });
+
+    it('should summarize points and plain values', () => {
+      expect(component.summarizeValue(pos)).toBe('30 points');
+      expect(
+        component.summarizeValue([
+          { x: 1, y: 2, z: 3 },
+          { x: 4, y: 5, z: 6 },
+        ]),
+      ).toBe('2 points');
+      expect(component.summarizeValue(Array(50).fill(1.5))).toBe('50 values');
+    });
+
+    it('should show the full list only in the cell that was expanded', () => {
+      mockEventDisplay.getCollection.mockReturnValueOnce([
+        { uuid: 'a', pos, dparams },
+        { uuid: 'b', pos, dparams },
+      ]);
+      component.showObjectsInfo = true;
+      component.changeCollection('trackCollection1');
+      fixture.detectChanges();
+
+      const element: HTMLElement = fixture.nativeElement;
+      const toggles =
+        element.querySelectorAll<HTMLButtonElement>('.long-value-toggle');
+      expect(toggles.length).toBe(2);
+      expect(toggles[0].textContent).toContain('30 points');
+      expect(element.querySelector('.long-value-list')).toBeNull();
+      // Short lists stay inline
+      expect(element.textContent).toContain(
+        '[0.01, -12.30, 1.23, 0.45, -0.00]',
+      );
+
+      toggles[0].click();
+      fixture.detectChanges();
+      const lists = element.querySelectorAll('.long-value-list');
+      expect(lists.length).toBe(1);
+      expect(lists[0].querySelectorAll('li').length).toBe(30);
+      expect(lists[0].querySelector('li:nth-child(2)').textContent.trim()).toBe(
+        '[1, 2.50, -1]',
+      );
+      expect(toggles[0].getAttribute('aria-expanded')).toBe('true');
+
+      toggles[0].click();
+      fixture.detectChanges();
+      expect(element.querySelector('.long-value-list')).toBeNull();
+    });
+
+    it('should still find rows by values inside a collapsed list', () => {
+      component.collectionColumns = ['pos'];
+      component.searchQuery = '72.50';
+      expect(component.matchesSearch({ pos })).toBe(true);
+    });
+  });
 });
