@@ -144,7 +144,7 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
     }
 
     const escapeCell = (value: any): string => {
-      const text = value == null ? '' : String(value);
+      const text = value == null ? '' : this.formatValue(value);
       return `"${text.replace(/"/g, '""')}"`;
     };
 

@@ -326,4 +326,30 @@ describe('CollectionsInfoOverlayComponent', () => {
     expect(component.visibleRowCount).toBe(2);
     expect(component.totalRowCount).toBe(3);
   });
+
+  it('should format CSV cells with formatValue', async () => {
+    const originalCreateObjectURL = URL.createObjectURL;
+    const originalRevokeObjectURL = URL.revokeObjectURL;
+    let capturedBlob: Blob | undefined;
+    URL.createObjectURL = jest.fn((blob: Blob) => {
+      capturedBlob = blob;
+      return 'blob:test';
+    });
+    URL.revokeObjectURL = jest.fn();
+
+    try {
+      component.selectedCollection = 'TestTracks';
+      component.collectionColumns = ['pos', 'pt'];
+      component.showingCollection = [
+        { pos: { x: 1.239, y: 2, z: -3.14159 }, pt: 1.2, isCut: false },
+      ];
+      component.exportCSV();
+
+      const csv = await capturedBlob!.text();
+      expect(csv).toBe('"pos","pt"\n"[1.24, 2, -3.14]","1.20"');
+    } finally {
+      URL.createObjectURL = originalCreateObjectURL;
+      URL.revokeObjectURL = originalRevokeObjectURL;
+    }
+  });
 });
