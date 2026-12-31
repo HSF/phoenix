@@ -50,6 +50,18 @@ describe('Zip Helper', () => {
     });
   });
 
+  it('skips JSON archive entries that are not event maps', async () => {
+    const zip = new JSZip();
+    zip.file('notes.json', '"text"');
+    zip.file('list.json', '[{"Tracks":{}}]');
+    zip.file('event.json', '{"Event1":{"Tracks":{}}}');
+    const archive = await zip.generateAsync({ type: 'arraybuffer' });
+
+    await expect(loadEventsFromZip(archive)).resolves.toEqual({
+      Event1: { Tracks: {} },
+    });
+  });
+
   it('preserves events when JSON files share a name', async () => {
     const zip = new JSZip();
     zip.file('first.json', JSON.stringify({ 'Event 1': { eventNumber: 101 } }));
