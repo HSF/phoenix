@@ -157,7 +157,34 @@
               *ngFor="let column of collectionColumns"
               [attr.data-label]="getPrettySymbol(column)"
             >
-              {{ formatValue(object[column]) }}
+              <ng-container
+                *ngIf="isLongValue(object[column]); else shortValue"
+              >
+                <button
+                  type="button"
+                  class="btn-blank long-value-toggle"
+                  [attr.aria-expanded]="isExpanded(object, column)"
+                  [matTooltip]="
+                    isExpanded(object, column) ? 'Collapse' : 'Show all'
+                  "
+                  (click)="toggleExpanded(object, column)"
+                >
+                  {{ isExpanded(object, column) ? '&#9662;' : '&#9656;' }}
+                  {{ summarizeValue(object[column]) }}
+                </button>
+                <ol
+                  *ngIf="isExpanded(object, column)"
+                  class="long-value-list"
+                  start="0"
+                >
+                  <li *ngFor="let item of object[column]">
+                    {{ formatValue(item) }}
+                  </li>
+                </ol>
+              </ng-container>
+              <ng-template #shortValue>
+                {{ formatValue(object[column]) }}
+              </ng-template>
             </td>
           </tr>
         </tbody>

@@ -152,6 +152,26 @@
   td {
     min-height: 20px;
 
+    .long-value-toggle {
+      padding: 0;
+      color: inherit;
+      white-space: nowrap;
+      text-decoration: underline dotted;
+      cursor: pointer;
+    }
+
+    .long-value-list {
+      max-height: 8rem;
+      margin: 0.2rem 0 0;
+      padding: 0 0 0 2.2rem;
+      overflow-y: auto;
+      white-space: nowrap;
+
+      li {
+        padding-right: 0.5rem;
+      }
+    }
+
     .object-select {
       position: relative;
       width: 1.6rem;
