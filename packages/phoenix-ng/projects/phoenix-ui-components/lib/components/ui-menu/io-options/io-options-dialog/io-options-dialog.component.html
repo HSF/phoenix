@@ -1,4 +1,14 @@
-<div class="dialog">
+<div
+  class="dialog"
+  [class.drag-over]="isDragOver"
+  (dragenter)="onDragEnter($event)"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave()"
+  (drop)="onDrop($event)"
+>
+  <div class="drop-overlay" *ngIf="isDragOver" aria-hidden="true">
+    Drop file to load
+  </div>
   <h1 mat-dialog-title>Import and export</h1>
   <div mat-dialog-content class="dialog-content">
     <div *ngIf="eventDataImportOptions.length > 0">
@@ -120,6 +130,10 @@
         <img src="assets/icons/obj.svg" alt="" /> Save OBJ
       </button>
     </div>
+
+    <p class="drop-hint">
+      Drag and drop a supported file anywhere in this dialog to load it.
+    </p>
   </div>
 
   <div mat-dialog-actions align="end">

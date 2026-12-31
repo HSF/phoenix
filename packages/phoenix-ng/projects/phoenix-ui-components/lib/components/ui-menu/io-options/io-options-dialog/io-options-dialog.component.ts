@@ -16,6 +16,11 @@ import {
   ImportOption,
 } from '../../../../services/extras/event-data-import';
 
+interface DropTarget {
+  accept: string;
+  handler: (files: FileList) => void;
+}
+
 @Component({
   standalone: false,
   selector: 'app-io-options-dialog',
@@ -28,30 +33,35 @@ export class IOOptionsDialogComponent implements OnInit {
 
   eventDataOptionsWithHandler: ImportOption[];
 
+  /** Whether a file is currently being dragged over the dialog. */
+  isDragOver = false;
+
+  private dragCounter = 0;
+
   private supportedEventDataFormats = [
     new ImportOption(
       EventDataFormat.JSON,
       '.json',
       this.handleJSONEventDataInput.bind(this),
-      'application/json',
+      '.json,application/json',
     ),
     new ImportOption(
       EventDataFormat.EDM4HEPJSON,
       '.edm4hep.json',
       this.handleEDM4HEPJSONEventDataInput.bind(this),
-      'application/json',
+      '.edm4hep.json,application/json',
     ),
     new ImportOption(
       EventDataFormat.JIVEXML,
       '.xml',
       this.handleJiveXMLDataInput.bind(this),
-      'text/xml',
+      '.xml,text/xml',
     ),
     new ImportOption(
       EventDataFormat.ZIP,
       '.zip',
       this.handleZipEventDataInput.bind(this),
-      '.zip',
+      '.zip,.json.zip,.phnxzip',
     ),
     // Both ROOT formats accept '.root', so the button labels have to say which
     // is which — the template renders "Load {{ fileType }}".
@@ -73,6 +83,33 @@ export class IOOptionsDialogComponent implements OnInit {
       this.handleIgEventDataInput.bind(this),
       '.ig',
     ),
+  ];
+
+  /**
+   * Handlers for the geometry and scene import buttons. These are always shown
+   * in the dialog, unlike the configurable event data formats.
+   */
+  private geometryDropTargets: DropTarget[] = [
+    {
+      accept: '.obj',
+      handler: (files) => this.handleOBJInput(files),
+    },
+    {
+      accept: '.gltf,.glb,.gltf.zip,.glb.zip',
+      handler: (files) => this.handleGLTFInput(files),
+    },
+    {
+      accept: '.root',
+      handler: (files) => this.handleROOTInput(files),
+    },
+    {
+      accept: '.json.gz',
+      handler: (files) => this.handleRootJSONInput(files),
+    },
+    {
+      accept: '.phnx',
+      handler: (files) => this.handlePhoenixInput(files),
+    },
   ];
 
   constructor(
@@ -100,6 +137,186 @@ export class IOOptionsDialogComponent implements OnInit {
         this.eventDataOptionsWithHandler.push(eventDataImportOption);
       }
     });
+  }
+
+  /**
+   * Highlight the dialog when a file is dragged over it.
+   * @param event The drag event.
+   */
+  onDragEnter(event: DragEvent): void {
+    if (!this.containsFiles(event)) {
+      return;
+    }
+    event.preventDefault();
+    this.dragCounter++;
+    this.isDragOver = true;
+  }
+
+  /**
+   * Allow files to be dropped on the dialog.
+   * @param event The drag event.
+   */
+  onDragOver(event: DragEvent): void {
+    if (!this.containsFiles(event)) {
+      return;
+    }
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'copy';
+    }
+    this.isDragOver = true;
+  }
+
+  /**
+   * Clear the highlight once the dragged file leaves the dialog. A counter is
+   * used because dragenter/dragleave also fire when crossing child elements.
+   */
+  onDragLeave(): void {
+    if (this.dragCounter === 0) {
+      return;
+    }
+    this.dragCounter--;
+    if (this.dragCounter === 0) {
+      this.isDragOver = false;
+    }
+  }
+
+  /**
+   * Load the first file dropped onto the dialog through the same handler as
+   * its matching import button. Extra dropped files are ignored and reported,
+   * since the dialog can only load one file at a time.
+   * @param event The drop event.
+   */
+  onDrop(event: DragEvent): void {
+    const files = event.dataTransfer?.files;
+    if (!files || files.length === 0) {
+      return;
+    }
+
+    event.preventDefault();
+    this.dragCounter = 0;
+    this.isDragOver = false;
+
+    const file = files[0];
+    const target = this.findDropTarget(file);
+    if (target) {
+      if (files.length > 1) {
+        const ignored = files.length - 1;
+        this.notificationService.warning(
+          `Only the first dropped file ("${file.name}") will be loaded; ` +
+            `the other ${ignored} ${
+              ignored === 1 ? 'file was' : 'files were'
+            } ignored.`,
+        );
+      }
+      target.handler(files);
+      return;
+    }
+
+    const supportedExtensions = this.getSupportedDropExtensions();
+    const ignoredNote =
+      files.length > 1
+        ? ` Only the first dropped file was checked; the other ${
+            files.length - 1
+          } ${files.length - 1 === 1 ? 'file was' : 'files were'} ignored.`
+        : '';
+    const message =
+      `Unsupported file format "${file.name}" for drag and drop.` +
+      ignoredNote +
+      ` Supported formats: ${supportedExtensions}.`;
+    console.error(message);
+    this.eventDisplay.getInfoLogger().add(message, 'Error');
+    this.notificationService.error(message);
+  }
+
+  private containsFiles(event: DragEvent): boolean {
+    const dataTransfer = event.dataTransfer;
+    if (!dataTransfer) {
+      return false;
+    }
+    if (
+      dataTransfer.types &&
+      Array.from(dataTransfer.types).includes('Files')
+    ) {
+      return true;
+    }
+    return (dataTransfer.files?.length ?? 0) > 0;
+  }
+
+  /**
+   * Pick the import handler whose accepted extension is the most specific
+   * match for the dropped file - e.g. `.edm4hep.json` over `.json` and
+   * `.gltf.zip` over `.zip`. Event data targets are checked before geometry
+   * targets, so `.root` goes to an enabled event data format if there is one
+   * and to ROOT geometry otherwise.
+   */
+  private findDropTarget(file: File): DropTarget | undefined {
+    const fileName = file.name.toLowerCase();
+    const fileType = (file.type ?? '').toLowerCase();
+    let bestExtensionMatch:
+      | { target: DropTarget; extensionLength: number }
+      | undefined;
+    let mimeMatch: DropTarget | undefined;
+
+    for (const target of this.getDropTargets()) {
+      const acceptTokens = (target.accept ?? '')
+        .split(',')
+        .map((token) => token.trim().toLowerCase())
+        .filter((token) => token.length > 0);
+
+      for (const token of acceptTokens) {
+        if (token.startsWith('.')) {
+          if (
+            fileName.endsWith(token) &&
+            (!bestExtensionMatch ||
+              token.length > bestExtensionMatch.extensionLength)
+          ) {
+            bestExtensionMatch = { target, extensionLength: token.length };
+          }
+        } else if (
+          !mimeMatch &&
+          fileType &&
+          this.matchesMimeType(fileType, token)
+        ) {
+          mimeMatch = target;
+        }
+      }
+    }
+
+    return bestExtensionMatch?.target ?? mimeMatch;
+  }
+
+  private getDropTargets(): DropTarget[] {
+    const eventDataTargets: DropTarget[] =
+      this.eventDataOptionsWithHandler?.map((option) => ({
+        accept: option.accept ?? '',
+        handler: option.handler,
+      })) ?? [];
+
+    return [...eventDataTargets, ...this.geometryDropTargets];
+  }
+
+  private matchesMimeType(fileType: string, acceptToken: string): boolean {
+    if (acceptToken === '*/*') {
+      return true;
+    }
+    if (acceptToken.endsWith('/*')) {
+      return fileType.startsWith(acceptToken.slice(0, -1));
+    }
+    return fileType === acceptToken;
+  }
+
+  private getSupportedDropExtensions(): string {
+    const extensions = new Set<string>();
+    for (const target of this.getDropTargets()) {
+      for (const token of (target.accept ?? '').split(',')) {
+        const normalizedToken = token.trim().toLowerCase();
+        if (normalizedToken.startsWith('.')) {
+          extensions.add(normalizedToken);
+        }
+      }
+    }
+    return Array.from(extensions).join(', ');
   }
 
   getSupportedEventDataFormats() {
