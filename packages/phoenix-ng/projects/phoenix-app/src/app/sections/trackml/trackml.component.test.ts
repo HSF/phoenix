@@ -34,6 +34,7 @@ describe('TrackmlComponent', () => {
     }),
     listenToLoadedEventsChange: jest.fn(() => jest.fn()),
     listenToDisplayedEventChange: jest.fn(() => jest.fn()),
+    getCollections: jest.fn(() => ({})),
     getCurrentEventKey: jest.fn(() => null),
     getUIManager: jest.fn().mockReturnThis(),
     getThreeManager: jest.fn().mockReturnThis(),
