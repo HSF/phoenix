@@ -62,8 +62,11 @@ export class PrettySymbols {
 
       prettyDParams['θ'] = paramsCopy.dparams[3];
       prettyDParams['ϕ'] = paramsCopy.dparams[2];
-      prettyDParams['|p|'] = Math.abs(1 / paramsCopy.dparams[4]);
-      prettyDParams['q'] = Math.sign(1 / paramsCopy.dparams[4]);
+      const qOverP = paramsCopy.dparams[4];
+      if (Number.isFinite(qOverP) && Number.isFinite(1 / qOverP)) {
+        prettyDParams['|p|'] = Math.abs(1 / qOverP);
+        prettyDParams['q'] = Math.sign(qOverP);
+      }
       prettyDParams['d0'] = paramsCopy.dparams[0];
       prettyDParams['z0'] = paramsCopy.dparams[1];
 
