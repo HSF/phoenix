@@ -58,12 +58,14 @@ describe('JiveXMLLoader', () => {
       expect(forward.dparams[1]).toBeCloseTo(10.0);
     });
 
-    it('should normalize phi0 values outside [-3*PI, 3*PI] into [-PI, PI]', () => {
+    it('should normalize phi0 and keep it consistent with dparams', () => {
       const phiValues = [
         4 * Math.PI,
         -4 * Math.PI,
         3.5 * Math.PI,
         -3.5 * Math.PI,
+        4.5,
+        -4.0,
       ];
       const count = phiValues.length;
       const ones = Array(count).fill('1.0').join(' ');
@@ -83,11 +85,21 @@ describe('JiveXMLLoader', () => {
       loader.process(xml);
       const tracks = loader.getEventData().Tracks.WrappedPhiTracks;
 
-      expect(tracks).toHaveLength(4);
+      expect(tracks).toHaveLength(6);
       expect(tracks[0].phi).toBeCloseTo(0);
       expect(tracks[1].phi).toBeCloseTo(0);
       expect(tracks[2].phi).toBeCloseTo(-Math.PI / 2);
       expect(tracks[3].phi).toBeCloseTo(Math.PI / 2);
+      expect(tracks[4].phi).toBeCloseTo(4.5 - 2 * Math.PI);
+      expect(tracks[5].phi).toBeCloseTo(-4.0 + 2 * Math.PI);
+      expect(
+        tracks.every(
+          (track: { phi: number; dparams: number[] }) =>
+            track.phi >= -Math.PI &&
+            track.phi <= Math.PI &&
+            track.dparams[2] === track.phi,
+        ),
+      ).toBe(true);
     });
   });
 
