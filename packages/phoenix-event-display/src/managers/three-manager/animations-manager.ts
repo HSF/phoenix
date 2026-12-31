@@ -55,6 +55,14 @@ export class AnimationsManager {
   }
 
   /**
+   * Set the camera to animate, as switching the view replaces the main camera.
+   * @param camera Currently active camera.
+   */
+  public setCamera(camera: Camera) {
+    this.activeCamera = camera;
+  }
+
+  /**
    * Get the camera tween for animating camera to a position.
    * @param pos End position of the camera tween.
    * @param duration Duration of the tween.

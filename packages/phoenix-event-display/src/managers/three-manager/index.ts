@@ -980,6 +980,7 @@ export class ThreeManager {
    */
   public revertMainCamera(): boolean {
     this.controlsManager.revertCameraType(this.controlsManager.getMainCamera());
+    this.updateActiveCamera();
     return this.controlsManager.getMainCamera() instanceof OrthographicCamera;
   }
 
@@ -1047,6 +1048,17 @@ export class ThreeManager {
    */
   public switchContexts() {
     this.controlsManager.switchContexts();
+    this.updateActiveCamera();
+  }
+
+  /**
+   * Pass the main camera on to the managers which keep it, since switching the
+   * view creates a new one.
+   */
+  private updateActiveCamera() {
+    const camera = this.controlsManager.getMainCamera();
+    this.animationsManager.setCamera(camera);
+    new StateManager().setCamera(camera);
   }
 
   /**
