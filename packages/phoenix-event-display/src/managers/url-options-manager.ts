@@ -112,8 +112,10 @@ export class URLOptionsManager {
 
     let file: string, type: string;
 
-    const isZipFile = (path: string) =>
-      path.endsWith('.zip') || path.endsWith('.phnxzip');
+    const isZipFile = (path: string) => {
+      const [filePath] = path.split(/[?#]/, 1);
+      return filePath.endsWith('.zip') || filePath.endsWith('.phnxzip');
+    };
     const urlFile = this.urlOptions.get('file') ?? '';
     // The type of a zip archive is known from its extension, so it is optional
     const urlType =
