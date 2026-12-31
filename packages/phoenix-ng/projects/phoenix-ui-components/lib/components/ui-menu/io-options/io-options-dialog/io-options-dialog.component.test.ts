@@ -612,6 +612,7 @@ describe('IOOptionsDialogComponent drag and drop', () => {
 
   const infoLoggerAdd = jest.fn();
   const notificationError = jest.fn();
+  const notificationWarning = jest.fn();
   const mockDialogRef = { close: jest.fn() };
   const mockEventDisplayService = {
     buildEventDataFromJSON: jest.fn(),
@@ -655,7 +656,10 @@ describe('IOOptionsDialogComponent drag and drop', () => {
     if (options) {
       component.eventDataImportOptions = options;
     }
-    (component as any).notificationService = { error: notificationError };
+    (component as any).notificationService = {
+      error: notificationError,
+      warning: notificationWarning,
+    };
     fixture.detectChanges();
     return component;
   };
@@ -744,7 +748,37 @@ describe('IOOptionsDialogComponent drag and drop', () => {
       'json',
       expect.any(Function),
     );
+    expect(notificationWarning).not.toHaveBeenCalled();
     expect(component.isDragOver).toBe(false);
+  });
+
+  it('warns that only the first of several dropped files is loaded', () => {
+    createComponent([EventDataFormat.JSON]);
+    const handleFileInputSpy = jest
+      .spyOn(component, 'handleFileInput')
+      .mockImplementation(() => {});
+    const first = new File(['{}'], 'first.json', {
+      type: 'application/json',
+    });
+    const second = new File(['{}'], 'second.json', {
+      type: 'application/json',
+    });
+    const third = new File(['{}'], 'third.json', {
+      type: 'application/json',
+    });
+
+    component.onDrop(mockDragEvent('drop', [first, second, third]));
+
+    expect(handleFileInputSpy).toHaveBeenCalledWith(
+      first,
+      'json',
+      expect.any(Function),
+    );
+    expect(notificationWarning).toHaveBeenCalledWith(
+      'Only the first dropped file ("first.json") will be loaded; ' +
+        'the other 2 files were ignored.',
+    );
+    expect(notificationError).not.toHaveBeenCalled();
   });
 
   it('prefers the most specific matching extension', () => {
@@ -946,8 +980,28 @@ describe('IOOptionsDialogComponent drag and drop', () => {
     );
     expect(notificationError).toHaveBeenCalledWith(expectedMessage);
     expect(infoLoggerAdd).toHaveBeenCalledWith(expectedMessage, 'Error');
+    expect(notificationWarning).not.toHaveBeenCalled();
     expect(mockEventDisplayService.parsePhoenixEvents).not.toHaveBeenCalled();
     expect(mockDialogRef.close).not.toHaveBeenCalled();
+  });
+
+  it('mentions ignored files when the first dropped file is unsupported', () => {
+    createComponent([EventDataFormat.JSON]);
+    const file = new File(['hello'], 'notes.txt', { type: 'text/plain' });
+    const second = new File(['{}'], 'event.json', {
+      type: 'application/json',
+    });
+
+    component.onDrop(mockDragEvent('drop', [file, second]));
+
+    expect(notificationError).toHaveBeenCalledWith(
+      expect.stringContaining(
+        'Only the first dropped file was checked; ' +
+          'the other 1 file was ignored.',
+      ),
+    );
+    expect(notificationWarning).not.toHaveBeenCalled();
+    expect(mockEventDisplayService.parsePhoenixEvents).not.toHaveBeenCalled();
   });
 
   it('handles drop events through the template bindings on the dialog', () => {

@@ -182,8 +182,9 @@ export class IOOptionsDialogComponent implements OnInit {
   }
 
   /**
-   * Load a file dropped onto the dialog through the same handler as its
-   * matching import button.
+   * Load the first file dropped onto the dialog through the same handler as
+   * its matching import button. Extra dropped files are ignored and reported,
+   * since the dialog can only load one file at a time.
    * @param event The drop event.
    */
   onDrop(event: DragEvent): void {
@@ -199,14 +200,30 @@ export class IOOptionsDialogComponent implements OnInit {
     const file = files[0];
     const target = this.findDropTarget(file);
     if (target) {
+      if (files.length > 1) {
+        const ignored = files.length - 1;
+        this.notificationService.warning(
+          `Only the first dropped file ("${file.name}") will be loaded; ` +
+            `the other ${ignored} ${
+              ignored === 1 ? 'file was' : 'files were'
+            } ignored.`,
+        );
+      }
       target.handler(files);
       return;
     }
 
     const supportedExtensions = this.getSupportedDropExtensions();
+    const ignoredNote =
+      files.length > 1
+        ? ` Only the first dropped file was checked; the other ${
+            files.length - 1
+          } ${files.length - 1 === 1 ? 'file was' : 'files were'} ignored.`
+        : '';
     const message =
-      `Unsupported file format "${file.name}" for drag and drop. ` +
-      `Supported formats: ${supportedExtensions}.`;
+      `Unsupported file format "${file.name}" for drag and drop.` +
+      ignoredNote +
+      ` Supported formats: ${supportedExtensions}.`;
     console.error(message);
     this.eventDisplay.getInfoLogger().add(message, 'Error');
     this.notificationService.error(message);
