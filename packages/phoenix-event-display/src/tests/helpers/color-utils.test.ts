@@ -14,6 +14,13 @@ describe('parseColor', () => {
     consoleWarn.mockRestore();
   });
 
+  it('reuses the supplied color without returning a stale result for invalid input', () => {
+    const target = new Color();
+    expect(parseColor('0xff0000', target)).toBe(target);
+    expect(target.getHexString()).toBe('ff0000');
+    expect(parseColor('not-a-color', target)).toBeUndefined();
+  });
+
   it.each([
     // The same color is written in all of these ways in event data.
     ['ff0000', 'ff0000'],

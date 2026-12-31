@@ -5,6 +5,7 @@ import {
   LineBasicMaterial,
   LineSegments,
   Mesh,
+  MeshPhongMaterial,
   Object3D,
   Points,
   PointsMaterial,
@@ -446,6 +447,28 @@ describe('PhoenixObjects', () => {
       );
     },
   );
+
+  it.each([
+    ['ff0000', 'ff0000'],
+    ['0xff0000', 'ff0000'],
+    ['#ff0000', 'ff0000'],
+    ['not-a-color', EVENT_DATA_TYPE_COLORS.CaloClusters.getHexString()],
+  ])('parses calorimeter color %s consistently', (color, expected) => {
+    const params = { energy: 10, eta: 0, phi: 0, color };
+    const cluster = PhoenixObjects.getCluster({ ...params }) as Mesh;
+    const cell = PhoenixObjects.getCaloCell({ ...params, uuid: '' }) as Mesh;
+    const cells = PhoenixObjects.getCaloCellsInstanced([
+      { ...params },
+    ]) as InstancedMesh;
+    const instanceColor = new Color();
+    cells.getColorAt(0, instanceColor);
+
+    expect([
+      (cluster.material as MeshPhongMaterial).color.getHexString(),
+      (cell.material as MeshPhongMaterial).color.getHexString(),
+      instanceColor.getHexString(),
+    ]).toEqual([expected, expected, expected]);
+  });
 
   it('should create a Cluster and get it as an object', () => {
     const clusterParams = {
