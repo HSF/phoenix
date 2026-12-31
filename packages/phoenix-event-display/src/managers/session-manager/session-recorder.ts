@@ -123,7 +123,10 @@ export class SessionRecorder {
     this.startWallTime = Date.now();
 
     try {
-      this.initialState = this.host.getStateSnapshot() ?? {};
+      // A copy, as the menu goes on changing the objects in the snapshot
+      this.initialState = JSON.parse(
+        JSON.stringify(this.host.getStateSnapshot() ?? {}),
+      );
     } catch {
       this.initialState = {};
     }
