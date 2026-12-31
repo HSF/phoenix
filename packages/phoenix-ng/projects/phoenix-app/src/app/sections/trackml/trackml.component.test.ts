@@ -2,8 +2,10 @@ import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TrackmlComponent } from './trackml.component';
 import { EventDisplayService } from 'phoenix-ui-components';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { of } from 'rxjs/internal/observable/of';
+import { Subject, throwError } from 'rxjs';
+import { LoadingManager } from 'phoenix-event-display';
 import { AppModule } from '../../app.module';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 
@@ -26,6 +28,8 @@ describe('TrackmlComponent', () => {
     openingClippingAngle: jest.fn().mockReturnThis(),
     loadOBJGeometry: jest.fn(),
     getLoadingManager: jest.fn().mockReturnThis(),
+    addLoadableItem: jest.fn(),
+    itemLoaded: jest.fn(),
     addProgressListener: jest.fn().mockImplementation(() => {
       component.loadingProgress = 100;
     }),
@@ -121,5 +125,98 @@ describe('TrackmlComponent', () => {
     component.ngOnInit();
 
     expect((component as any).loadTrackMLData).toHaveBeenCalled();
+  });
+
+  describe('loading screen', () => {
+    const loadingManager = new LoadingManager();
+    let files: { [file: string]: string };
+
+    const mockDownloads = (
+      getFile: (url: string) => any = (url) => of(files[url]),
+    ) => jest.spyOn(http, 'get').mockImplementation(getFile as any);
+
+    beforeEach(() => {
+      files = {
+        [component.hitsFile]: `hit_id,x,y,z,volume_id,layer_id,module_id
+1,-64.4099,-7.1637,-1502.5,7,2,1`,
+        [component.particlesFile]: `particle_id,vx,vy,vz,px,py,pz,q,nhits
+4503668346847232,-0.00928816,0.00986098,-0.0778789,-0.0552689,0.323272,-0.203492,-1,8`,
+        [component.truthFile]: `hit_id,particle_id,tx,ty,tz,tpx,tpy,tpz,weight
+1,4503668346847232,-64.4116,-7.16412,-1502.5,250710,-149908,-956385,0`,
+      };
+      loadingManager.reset();
+      component.loaded = false;
+      mockEventDisplay.getLoadingManager.mockReturnValue(loadingManager);
+      mockEventDisplay.buildEventDataFromJSON.mockClear();
+    });
+
+    afterEach(() => {
+      loadingManager.reset();
+      mockEventDisplay.getLoadingManager.mockReturnThis();
+      mockEventDisplay.buildEventDataFromJSON.mockReset();
+    });
+
+    it('should stay up until the event is built', () => {
+      const truth = new Subject<string>();
+      mockDownloads((url) =>
+        url === component.truthFile ? truth : of(files[url]),
+      );
+
+      component.ngOnInit();
+
+      expect(component.loaded).toBe(false);
+
+      truth.next(files[component.truthFile]);
+      truth.complete();
+
+      expect(mockEventDisplay.buildEventDataFromJSON).toHaveBeenCalledTimes(1);
+      expect(component.loaded).toBe(true);
+    });
+
+    it.each(['hitsFile', 'particlesFile', 'truthFile'] as const)(
+      'should clear when the %s cannot be downloaded',
+      (file) => {
+        const consoleError = jest
+          .spyOn(console, 'error')
+          .mockImplementation(() => {});
+        mockDownloads((url) =>
+          url === component[file]
+            ? throwError(
+                () =>
+                  new HttpErrorResponse({ url, status: 404, statusText: '' }),
+              )
+            : of(files[url]),
+        );
+
+        component.ngOnInit();
+
+        expect(mockEventDisplay.buildEventDataFromJSON).not.toHaveBeenCalled();
+        expect(component.loaded).toBe(true);
+        expect(consoleError).toHaveBeenCalledWith(
+          'Could not load the TrackML event.',
+          expect.any(HttpErrorResponse),
+        );
+        consoleError.mockRestore();
+      },
+    );
+
+    it('should clear when the event cannot be built', () => {
+      const consoleError = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
+      mockEventDisplay.buildEventDataFromJSON.mockImplementation(() => {
+        throw new Error('Invalid event');
+      });
+      mockDownloads();
+
+      component.ngOnInit();
+
+      expect(component.loaded).toBe(true);
+      expect(consoleError).toHaveBeenCalledWith(
+        'Could not load the TrackML event.',
+        expect.any(Error),
+      );
+      consoleError.mockRestore();
+    });
   });
 });
