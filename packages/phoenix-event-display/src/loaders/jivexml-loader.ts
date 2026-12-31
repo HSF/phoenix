@@ -280,6 +280,12 @@ export class JiveXMLLoader extends PhoenixLoader {
           numOfTracks,
         );
       for (let i = 0; i < numOfTracks; i++) {
+        const phi = phi0[i];
+        const normalizedPhi = Number.isFinite(phi)
+          ? ((((phi + Math.PI) % (2.0 * Math.PI)) + 2.0 * Math.PI) %
+              (2.0 * Math.PI)) -
+            Math.PI
+          : phi;
         let storeTrack = true; // Need to do this because we need to retrieve all info so counters don't go wrong.
         const debugTrack = false;
         const track = {
@@ -311,11 +317,11 @@ export class JiveXMLLoader extends PhoenixLoader {
         track.dparams = [
           d0[i] * 10.0, // JiveXML uses cm, like the polylines
           z0[i] * 10.0,
-          phi0[i],
+          normalizedPhi,
           theta,
           Math.sign(pT[i]) / momentum,
         ];
-        track.phi = phi0[i];
+        track.phi = normalizedPhi;
 
         // if (track.phi == 1.37786) {
         // if (i === 0) {
@@ -323,13 +329,6 @@ export class JiveXMLLoader extends PhoenixLoader {
         //   debugTrack = true;
         //   storeTrack = true;
         // }
-
-        if (Number.isFinite(track.phi)) {
-          track.phi =
-            ((((track.phi + Math.PI) % (2.0 * Math.PI)) + 2.0 * Math.PI) %
-              (2.0 * Math.PI)) -
-            Math.PI;
-        }
 
         if (!CoordinateHelper.anglesAreSane(theta, track.phi)) {
           badTracks['Improper angles'] =
