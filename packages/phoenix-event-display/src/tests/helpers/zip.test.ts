@@ -37,6 +37,19 @@ describe('Zip Helper', () => {
     expect(events['Event2']).toBeDefined();
   });
 
+  it('recognizes mixed-case JSON extensions in nested archive entries', async () => {
+    const zip = new JSZip();
+    zip.file('run/EVENT.JSON', '{"First": {"eventNumber": 1}}');
+    zip.file('run/second.JsOn', '{"Second": {"eventNumber": 2}}');
+    zip.file('run/backup.json.bak', '{"Backup": {}}');
+    const archive = await zip.generateAsync({ type: 'arraybuffer' });
+
+    expect(await loadEventsFromZip(archive)).toEqual({
+      First: { eventNumber: 1 },
+      Second: { eventNumber: 2 },
+    });
+  });
+
   it('preserves events when JSON files share a name', async () => {
     const zip = new JSZip();
     zip.file('first.json', JSON.stringify({ 'Event 1': { eventNumber: 101 } }));
