@@ -18,7 +18,7 @@
 
 ### The demo grid
 
-When you first open the Phoenix [demo](https://hepsoftwarefoundation.org/phoenix) (see the developer [instructions](../guides/developers.md) for how to check it out and run locally) you will see a grid of Phoenix demos:
+When you first open the Phoenix [demo](https://hepsoftwarefoundation.org/phoenix) (see the developer [instructions](developers/README.md) for how to check it out and run locally) you will see a grid of Phoenix demos:
 
   * **Playground** : a blank canvas where you can load 3D objects, move them around and generally experiment with Phoenix
   * **Geometry display** : a simple demo of generating geometry procedurally/programmatically with Phoenix

@@ -1,0 +1,561 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>Phoenix API Docs</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">Phoenix API Docs</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content interface">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Interfaces</li>
+  <li class="breadcrumb-item"
+  >
+  EnumSourceHost</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" 
+                class="nav-link"
+                class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" 
+                class="nav-link"
+                
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+        <p class="comment">
+            <h3>File</h3>
+        </p>
+        <p class="comment">
+            <code>src/managers/command-registry/enum-sources.ts</code>
+        </p>
+
+
+            <p class="comment">
+                <h3>Description</h3>
+            </p>
+            <p class="comment">
+                <p>The slice of the event display the enum sources are read from. Every member
+is optional so a partial host (a test double, a display that is still
+booting) is accepted; a missing member simply yields no values.</p>
+
+            </p>
+
+
+        <section data-compodoc="block-index">
+            <h3 id="index">Index</h3>
+            <table class="table table-sm table-bordered index-table">
+                <tbody>
+                    <tr>
+                        <td class="col-md-4">
+                            <h6><b>Methods</b></h6>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                            <ul class="index-list">
+                                <li>
+                                        <span class="modifier">Optional</span>
+                                    <a href="#getCollections" 
+>
+                                        getCollections
+                                    </a>
+                                </li>
+                                <li>
+                                        <span class="modifier">Optional</span>
+                                    <a href="#getEventsData" 
+>
+                                        getEventsData
+                                    </a>
+                                </li>
+                                <li>
+                                        <span class="modifier">Optional</span>
+                                    <a href="#getGeometryPartNames" 
+>
+                                        getGeometryPartNames
+                                    </a>
+                                </li>
+                                <li>
+                                        <span class="modifier">Optional</span>
+                                    <a href="#getUIManager" 
+>
+                                        getUIManager
+                                    </a>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+            <section data-compodoc="block-methods">
+    
+    <h3 id="methods">
+        Methods
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="getCollections"></a>
+                    <span class="name">
+                            <span class="modifier">Optional</span>
+                        <span ><b>getCollections</b></span>
+                        <a href="#getCollections"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>getCollections()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="19"
+                                    class="link-to-prism">src/managers/command-registry/enum-sources.ts:19</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Collection names grouped by event-data type, as <code>EventDisplay.getCollections</code>.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>    <code>literal type | undefined</code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>Real collection names (the values) keyed by type (the keys).</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="getEventsData"></a>
+                    <span class="name">
+                            <span class="modifier">Optional</span>
+                        <span ><b>getEventsData</b></span>
+                        <a href="#getEventsData"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>getEventsData()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="29"
+                                    class="link-to-prism">src/managers/command-registry/enum-sources.ts:29</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>All loaded events.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>    <code>object | undefined</code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>The events keyed by event key, if any are loaded.</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="getGeometryPartNames"></a>
+                    <span class="name">
+                            <span class="modifier">Optional</span>
+                        <span ><b>getGeometryPartNames</b></span>
+                        <a href="#getGeometryPartNames"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>getGeometryPartNames()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="34"
+                                    class="link-to-prism">src/managers/command-registry/enum-sources.ts:34</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Names of the detector-geometry parts currently in the scene.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>    <code>string[]</code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>The part names.</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="getUIManager"></a>
+                    <span class="name">
+                            <span class="modifier">Optional</span>
+                        <span ><b>getUIManager</b></span>
+                        <a href="#getUIManager"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>getUIManager()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="24"
+                                    class="link-to-prism">src/managers/command-registry/enum-sources.ts:24</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>The UI manager, whose preset views name the camera presets.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>    <code>literal type | undefined</code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>The UI manager, if any.</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+    </div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import type { CommandProperty } from &#x27;./command.model&#x27;;
+
+/** Name of a live source a command parameter draws its allowed values from. */
+export type EnumSourceName &#x3D; NonNullable&lt;CommandProperty[&#x27;enumSource&#x27;]&gt;;
+
+/** Live values for every enum source: unique, non-empty strings (possibly none). */
+export type ResolvedEnumSources &#x3D; Record&lt;EnumSourceName, string[]&gt;;
+
+/**
+ * The slice of the event display the enum sources are read from. Every member
+ * is optional so a partial host (a test double, a display that is still
+ * booting) is accepted; a missing member simply yields no values.
+ */
+export interface EnumSourceHost {
+  /**
+   * Collection names grouped by event-data type, as &#x60;EventDisplay.getCollections&#x60;.
+   * @returns Real collection names (the values) keyed by type (the keys).
+   */
+  getCollections?(): { [type: string]: string[] } | undefined;
+  /**
+   * The UI manager, whose preset views name the camera presets.
+   * @returns The UI manager, if any.
+   */
+  getUIManager?(): { getPresetViews?(): { name?: string }[] } | undefined;
+  /**
+   * All loaded events.
+   * @returns The events keyed by event key, if any are loaded.
+   */
+  getEventsData?(): object | undefined;
+  /**
+   * Names of the detector-geometry parts currently in the scene.
+   * @returns The part names.
+   */
+  getGeometryPartNames?(): string[];
+}
+
+/**
+ * Resolve the live allowed values for every &#x60;enumSource&#x60; command parameter.
+ *
+ * - &#x60;collections&#x60;: the collection NAMES, &#x60;Object.values(getCollections()).flat()&#x60;.
+ *   The keys of &#x60;getCollections()&#x60; are event-data types (&quot;Tracks&quot;), which
+ *   &#x60;getCollection(name)&#x60; cannot resolve; advertising them was a real bug.
+ * - &#x60;presetViews&#x60;: &#x60;getUIManager().getPresetViews()&#x60; names.
+ * - &#x60;eventKeys&#x60;: the keys of &#x60;getEventsData()&#x60;.
+ * - &#x60;geometryParts&#x60;: &#x60;getGeometryPartNames()&#x60;.
+ *
+ * Never throws: the scene, configuration or UI may not exist yet, and each
+ * source is read independently so one failure leaves the others intact. The
+ * lists are de-duplicated and stripped of non-strings, so each is usable as a
+ * JSON Schema &#x60;enum&#x60; as it stands.
+ * @param host The event display (or any partial host).
+ * @returns All four sources, each an array (empty when unavailable).
+ */
+export function resolveEnumSources(
+  host: EnumSourceHost | null | undefined,
+): ResolvedEnumSources {
+  return {
+    collections: readValues(() &#x3D;&gt;
+      Object.values(host?.getCollections?.() ?? {}).flat(),
+    ),
+    presetViews: readValues(() &#x3D;&gt;
+      (host?.getUIManager?.()?.getPresetViews?.() ?? []).map(
+        (view) &#x3D;&gt; view?.name,
+      ),
+    ),
+    eventKeys: readValues(() &#x3D;&gt; Object.keys(host?.getEventsData?.() ?? {})),
+    geometryParts: readValues(() &#x3D;&gt; host?.getGeometryPartNames?.() ?? []),
+  };
+}
+
+/**
+ * Run one source read and keep its unique, non-empty string values.
+ * @param read Reads the raw values; may throw.
+ * @returns The cleaned values, or an empty list if the read failed.
+ */
+function readValues(read: () &#x3D;&gt; unknown): string[] {
+  try {
+    const values &#x3D; read();
+    if (!Array.isArray(values)) return [];
+    return [
+      ...new Set(
+        values.filter((v): v is string &#x3D;&gt; typeof v &#x3D;&#x3D;&#x3D; &#x27;string&#x27; &amp;&amp; v !&#x3D;&#x3D; &#x27;&#x27;),
+      ),
+    ];
+  } catch {
+    return [];
+  }
+}
+</code></pre>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'interface';
+            var COMPODOC_CURRENT_PAGE_URL = 'EnumSourceHost.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

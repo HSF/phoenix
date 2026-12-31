@@ -115,6 +115,7 @@ describe('KinematicsPanelOverlayComponent data', () => {
           eventChanged = callback;
           return jest.fn();
         },
+        listenToStateChange: () => jest.fn(),
         getActiveObjectId: () => ({ onUpdate: () => jest.fn() }),
         getCollections: () => ({ Tracks: ['Tracks'] }),
         getCollection,
@@ -137,5 +138,48 @@ describe('KinematicsPanelOverlayComponent data', () => {
 
     eventChanged();
     expect(getCollection).toHaveBeenCalledTimes(2);
+  });
+
+  it('should update the cut rows when a cut changes while the panel is open', () => {
+    const scene = new Group();
+    const eventData = new Group();
+    eventData.name = SceneManager.EVENT_DATA_ID;
+    scene.add(eventData);
+    const [low, high] = [new Object3D(), new Object3D()];
+    eventData.add(low, high);
+
+    let stateChanged: () => void;
+    const component = new KinematicsPanelOverlayComponent(
+      {
+        listenToDisplayedEventChange: () => jest.fn(),
+        listenToStateChange: (callback: () => void) => {
+          stateChanged = callback;
+          return jest.fn();
+        },
+        getActiveObjectId: () => ({ onUpdate: () => jest.fn() }),
+        getCollections: () => ({ Tracks: ['Tracks'] }),
+        getCollection: () => [
+          { uuid: low.uuid, pT: 1000 },
+          { uuid: high.uuid, pT: 5000 },
+        ],
+        getThreeManager: () => ({
+          getSceneManager: () => ({ getScene: () => scene }),
+        }),
+      } as any,
+      { detectChanges: jest.fn() } as any,
+    );
+    component.ngOnInit();
+    component.showKinematics = true;
+    const isCut = () => component.rows.map((row) => row.isCut);
+    // Sorted by pT, highest first
+    expect(isCut()).toEqual([false, false]);
+
+    low.visible = false;
+    stateChanged();
+    expect(isCut()).toEqual([false, true]);
+
+    low.visible = true;
+    stateChanged();
+    expect(isCut()).toEqual([false, false]);
   });
 });

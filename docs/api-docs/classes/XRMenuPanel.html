@@ -1,0 +1,4718 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>Phoenix API Docs</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">Phoenix API Docs</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content class">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Classes</li>
+  <li class="breadcrumb-item" >XRMenuPanel</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" 
+                class="nav-link"
+                class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" 
+                class="nav-link"
+                
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+        <p class="comment">
+            <h3>File</h3>
+        </p>
+        <p class="comment">
+            <code>src/managers/three-manager/xr/ui/xr-menu-panel.ts</code>
+        </p>
+
+
+            <p class="comment">
+                <h3>Description</h3>
+            </p>
+            <p class="comment">
+                <p>The Phoenix menu as a panel in the 3D scene.</p>
+<p>This is a view of the same <code>PhoenixMenuNode</code> tree the Phoenix menu of the
+web page shows. It does not build a menu of its own, so everything that is
+added to the Phoenix menu appears here, and what is changed here is changed
+in the web page and in a saved state as well.</p>
+
+            </p>
+
+            <p class="comment">
+                <h3>Extends</h3>
+            </p>
+            <p class="comment">
+                            <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+            </p>
+
+
+
+            <section data-compodoc="block-index">
+    <h3 id="index">Index</h3>
+    <table class="table table-sm table-bordered index-table">
+        <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Properties</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#lastChangeCheck" >lastChangeCheck</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Public</span>
+                                    <span class="modifier">Optional</span>
+                                <a href="#onChange" >onChange</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#openConfigs" >openConfigs</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#paintedSignature" >paintedSignature</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                    <span class="modifier">Optional</span>
+                                <a href="#root" >root</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Protected</span>
+                                <a href="#canvas" >canvas</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Protected</span>
+                                <a href="#ctx" >ctx</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#dirty" >dirty</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#displayScale" >displayScale</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Protected</span>
+                                <a href="#maxScroll" >maxScroll</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Public</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#mesh" >mesh</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Static</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#PIXELS_PER_METRE" >PIXELS_PER_METRE</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Protected</span>
+                                <a href="#pointer" >pointer</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#pressed" >pressed</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Protected</span>
+                                <a href="#regions" >regions</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Protected</span>
+                                <a href="#scrollOffset" >scrollOffset</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Protected</span>
+                                <a href="#texture" >texture</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Methods</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#buildRows" >buildRows</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#changed" >changed</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Public</span>
+                                <a href="#hasRoot" >hasRoot</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#hasVisibleConfigs" >hasVisibleConfigs</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Protected</span>
+                                <a href="#paint" >paint</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#paintCheckbox" >paintCheckbox</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#paintConfigRow" >paintConfigRow</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#paintNodeRow" >paintNodeRow</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#paintOptionsButton" >paintOptionsButton</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#paintTrack" >paintTrack</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Public</span>
+                                <a href="#setRoot" >setRoot</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#signature" >signature</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#toggleConfigs" >toggleConfigs</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Public</span>
+                                <a href="#update" >update</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Protected</span>
+                                <a href="#addRegion" >addRegion</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#applyMeshScale" >applyMeshScale</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#contains" >contains</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Public</span>
+                                <a href="#dispose" >dispose</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#drag" >drag</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Protected</span>
+                                <a href="#fitText" >fitText</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Public</span>
+                                <a href="#invalidate" >invalidate</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Protected</span>
+                                <a href="#isHovered" >isHovered</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Public</span>
+                                <a href="#pointerDown" >pointerDown</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Public</span>
+                                <a href="#pointerLeave" >pointerLeave</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Public</span>
+                                <a href="#pointerMove" >pointerMove</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Public</span>
+                                <a href="#pointerUp" >pointerUp</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#regionAtPointer" >regionAtPointer</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Protected</span>
+                                <a href="#roundRect" >roundRect</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Public</span>
+                                <a href="#scrollBy" >scrollBy</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Protected</span>
+                                <a href="#setCanvasSize" >setCanvasSize</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Public</span>
+                                <a href="#setDisplayScale" >setDisplayScale</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Protected</span>
+                                <a href="#setFont" >setFont</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#toPixels" >toPixels</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+            <section data-compodoc="block-constructor">
+    <h3 id="constructor">Constructor</h3>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+<code>constructor(canvas?: HTMLCanvasElement)</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="79" class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:79</a></div>
+                            </td>
+                        </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                            <div class="io-description"><p>Create the menu panel.</p>
+</div>
+                            <div>
+                                    <b>Parameters :</b>
+                                    <table class="params">
+                                        <thead>
+                                            <tr>
+                                                <td>Name</td>
+                                                    <td>Type</td>
+                                                <td>Optional</td>
+                                                    <td>Description</td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                                <tr>
+                                                        <td>canvas</td>
+                                                  
+                                                        <td>
+                                                                    <code>HTMLCanvasElement</code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            Yes
+                                                    </td>
+                                                    
+                                                        <td>
+                                                                <p>Canvas to draw on. Created if not given.</p>
+
+                                                        </td>
+                                                </tr>
+                                        </tbody>
+                                    </table>
+                            </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+</section>
+
+            <section data-compodoc="block-properties">
+    
+    <h3 id="inputs">
+        Properties
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="lastChangeCheck"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>lastChangeCheck</b></span>
+                        <a href="#lastChangeCheck"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>0</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="79" class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:79</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>Time of the last check for changes made from outside.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onChange"></a>
+                    <span class="name">
+                            <span class="modifier">Public</span>
+                            <span class="modifier">Optional</span>
+                        <span ><b>onChange</b></span>
+                        <a href="#onChange"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="70" class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:70</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>Called after the menu changed something.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="openConfigs"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>openConfigs</b></span>
+                        <a href="#openConfigs"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>new WeakSet&lt;PhoenixMenuNode&gt;()</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="75" class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:75</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>Nodes whose configs are shown.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="paintedSignature"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>paintedSignature</b></span>
+                        <a href="#paintedSignature"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="77" class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:77</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>Fingerprint of what the last repaint showed.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="root"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                            <span class="modifier">Optional</span>
+                        <span ><b>root</b></span>
+                        <a href="#root"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="../classes/PhoenixMenuNode.html" target="_self" >PhoenixMenuNode</a></code>
+
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="73" class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:73</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>Root node of the menu.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="canvas"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>canvas</b></span>
+                        <a href="#canvas"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>HTMLCanvasElement</code>
+
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                            </td>
+                        </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:73</a></code>
+</div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>Canvas the panel is drawn on.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="ctx"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>ctx</b></span>
+                        <a href="#ctx"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>CanvasRenderingContext2D | null</code>
+
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                            </td>
+                        </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:75</a></code>
+</div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>2D context of the canvas. Null where the canvas API is unavailable.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="dirty"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>dirty</b></span>
+                        <a href="#dirty"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>true</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                            </td>
+                        </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:95</a></code>
+</div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>Whether the panel has to be repainted.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="displayScale"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>displayScale</b></span>
+                        <a href="#displayScale"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>1</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                            </td>
+                        </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:97</a></code>
+</div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>Extra scale applied to the mesh on top of its natural size.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="maxScroll"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>maxScroll</b></span>
+                        <a href="#maxScroll"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>0</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                            </td>
+                        </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:85</a></code>
+</div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>The largest scroll offset. Set by the subclass while painting.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="mesh"></a>
+                    <span class="name">
+                            <span class="modifier">Public</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>mesh</b></span>
+                        <a href="#mesh"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>Mesh&lt;PlaneGeometry | MeshBasicMaterial&gt;</code>
+
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                            </td>
+                        </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:71</a></code>
+</div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>The mesh to add to the scene.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="PIXELS_PER_METRE"></a>
+                    <span class="name">
+                            <span class="modifier">Static</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>PIXELS_PER_METRE</b></span>
+                        <a href="#PIXELS_PER_METRE"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>1280</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                            </td>
+                        </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:68</a></code>
+</div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>Canvas pixels per metre of panel.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="pointer"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>pointer</b></span>
+                        <a href="#pointer"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>literal type | null</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>null</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                            </td>
+                        </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:81</a></code>
+</div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>Position of the pointer on the canvas, if it is over the panel.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="pressed"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>pressed</b></span>
+                        <a href="#pressed"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>literal type | null</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>null</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                            </td>
+                        </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:88</a></code>
+</div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>The press in progress.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="regions"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>regions</b></span>
+                        <a href="#regions"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="../interfaces/XRPanelRegion.html" target="_self" >XRPanelRegion[]</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>[]</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                            </td>
+                        </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:79</a></code>
+</div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>Interactive regions registered by the last repaint.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="scrollOffset"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>scrollOffset</b></span>
+                        <a href="#scrollOffset"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>0</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                            </td>
+                        </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:83</a></code>
+</div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>How far the scrollable content is scrolled, in pixels.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="texture"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>texture</b></span>
+                        <a href="#texture"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>CanvasTexture</code>
+
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                            </td>
+                        </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:77</a></code>
+</div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>Texture showing the canvas on the mesh.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+</section>
+
+            <section data-compodoc="block-methods">
+    
+    <h3 id="methods">
+        Methods
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="buildRows"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>buildRows</b></span>
+                        <a href="#buildRows"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>buildRows()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="234"
+                                    class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:234</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>List the rows which are currently part of the menu, top to bottom.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="../miscellaneous/typealiases.html#MenuRow" target="_self" >MenuRow[]</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>The rows.</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="changed"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>changed</b></span>
+                        <a href="#changed"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>changed()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="304"
+                                    class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:304</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Something was changed through the menu.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="hasRoot"></a>
+                    <span class="name">
+                            <span class="modifier">Public</span>
+                        <span ><b>hasRoot</b></span>
+                        <a href="#hasRoot"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>hasRoot()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="103"
+                                    class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:103</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Whether there is a menu to show.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>Whether a root node is set.</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="hasVisibleConfigs"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>hasVisibleConfigs</b></span>
+                        <a href="#hasVisibleConfigs"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>hasVisibleConfigs(node: <a href="../classes/PhoenixMenuNode.html" target="_self">PhoenixMenuNode</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="299"
+                                    class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:299</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Whether a node has configs to show.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>node</td>
+                                            <td>
+                                                            <code><a href="../classes/PhoenixMenuNode.html" target="_self" >PhoenixMenuNode</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="paint"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>paint</b></span>
+                        <a href="#paint"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>paint()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:131</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Draw the menu.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="paintCheckbox"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>paintCheckbox</b></span>
+                        <a href="#paintCheckbox"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>paintCheckbox(x: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, y: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, checked: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank">boolean</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="752"
+                                    class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:752</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Draw a checkbox.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>x</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>y</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>checked</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="paintConfigRow"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>paintConfigRow</b></span>
+                        <a href="#paintConfigRow"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>paintConfigRow(row: <a href="../miscellaneous/typealiases.html#MenuRow" target="_self">MenuRow</a>, y: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, clip: <a href="../interfaces/XRPanelRect.html" target="_self">XRPanelRect</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="452"
+                                    class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:452</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Draw the row of a config and make it interactive.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>row</td>
+                                            <td>
+                                                            <code><a href="../miscellaneous/typealiases.html#MenuRow" target="_self" >MenuRow</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>y</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>clip</td>
+                                            <td>
+                                                            <code><a href="../interfaces/XRPanelRect.html" target="_self" >XRPanelRect</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="paintNodeRow"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>paintNodeRow</b></span>
+                        <a href="#paintNodeRow"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>paintNodeRow(row: <a href="../miscellaneous/typealiases.html#MenuRow" target="_self">MenuRow</a>, y: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, clip: <a href="../interfaces/XRPanelRect.html" target="_self">XRPanelRect</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="322"
+                                    class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:322</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Draw the row of a node: expander, toggle, name and options button.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>row</td>
+                                            <td>
+                                                            <code><a href="../miscellaneous/typealiases.html#MenuRow" target="_self" >MenuRow</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>y</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>clip</td>
+                                            <td>
+                                                            <code><a href="../interfaces/XRPanelRect.html" target="_self" >XRPanelRect</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="paintOptionsButton"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>paintOptionsButton</b></span>
+                        <a href="#paintOptionsButton"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>paintOptionsButton(node: <a href="../classes/PhoenixMenuNode.html" target="_self">PhoenixMenuNode</a>, x: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, y: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, height: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, clip?: <a href="../interfaces/XRPanelRect.html" target="_self">XRPanelRect</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="413"
+                                    class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:413</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Draw the button which shows and hides the configs of a node.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>node</td>
+                                            <td>
+                                                            <code><a href="../classes/PhoenixMenuNode.html" target="_self" >PhoenixMenuNode</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>x</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>y</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>height</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>clip</td>
+                                            <td>
+                                                            <code><a href="../interfaces/XRPanelRect.html" target="_self" >XRPanelRect</a></code>
+                                            </td>
+
+                                            <td>
+                                                    Yes
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="paintTrack"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>paintTrack</b></span>
+                        <a href="#paintTrack"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>paintTrack(x: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, w: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, y: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, handles: literal type[])</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="777"
+                                    class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:777</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Draw the track of a slider with its handles. With two handles the part
+between them is highlighted, with one the part before it.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>x</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>w</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>y</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>handles</td>
+                                            <td>
+                                                        <code>literal type[]</code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="setRoot"></a>
+                    <span class="name">
+                            <span class="modifier">Public</span>
+                        <span ><b>setRoot</b></span>
+                        <a href="#setRoot"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>setRoot(root?: <a href="../classes/PhoenixMenuNode.html" target="_self">PhoenixMenuNode</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="93"
+                                    class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:93</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Set the menu to show.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>root</td>
+                                            <td>
+                                                            <code><a href="../classes/PhoenixMenuNode.html" target="_self" >PhoenixMenuNode</a></code>
+                                            </td>
+
+                                            <td>
+                                                    Yes
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Root node of the Phoenix menu.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="signature"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>signature</b></span>
+                        <a href="#signature"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>signature(rows: <a href="../miscellaneous/typealiases.html#MenuRow" target="_self">MenuRow[]</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="269"
+                                    class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:269</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Fingerprint of everything the rows display, to notice changes.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>rows</td>
+                                            <td>
+                                                            <code><a href="../miscellaneous/typealiases.html#MenuRow" target="_self" >MenuRow[]</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Rows of the menu.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>The fingerprint.</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="toggleConfigs"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>toggleConfigs</b></span>
+                        <a href="#toggleConfigs"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>toggleConfigs(node: <a href="../classes/PhoenixMenuNode.html" target="_self">PhoenixMenuNode</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="310"
+                                    class="link-to-prism">src/managers/three-manager/xr/ui/xr-menu-panel.ts:310</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Show or hide the configs of a node.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>node</td>
+                                            <td>
+                                                            <code><a href="../classes/PhoenixMenuNode.html" target="_self" >PhoenixMenuNode</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="update"></a>
+                    <span class="name">
+                            <span class="modifier">Public</span>
+                        <span ><b>update</b></span>
+                        <a href="#update"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>update(time: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:114</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Repaint the panel if it needs to be, which includes the menu having been
+changed by something else - a new event, or the menu of the web page.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Default value</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>time</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+                                            <td>
+                                                    <code>0</code>
+                                            </td>
+
+                                            <td>
+                                                    <p>Current time in milliseconds.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>Whether the panel was repainted.</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="addRegion"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>addRegion</b></span>
+                        <a href="#addRegion"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>addRegion(region: <a href="../interfaces/XRPanelRegion.html" target="_self">XRPanelRegion</a>, clip?: <a href="../interfaces/XRPanelRect.html" target="_self">XRPanelRect</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:323</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Register an interactive region.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>region</td>
+                                            <td>
+                                                            <code><a href="../interfaces/XRPanelRegion.html" target="_self" >XRPanelRegion</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The region. Later regions are on top of earlier ones.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>clip</td>
+                                            <td>
+                                                            <code><a href="../interfaces/XRPanelRect.html" target="_self" >XRPanelRect</a></code>
+                                            </td>
+
+                                            <td>
+                                                    Yes
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Rectangle to restrict the region to, like a scrolling area.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="applyMeshScale"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>applyMeshScale</b></span>
+                        <a href="#applyMeshScale"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>applyMeshScale()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:452</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Size the mesh to the canvas.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="contains"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>contains</b></span>
+                        <a href="#contains"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>contains(rect: <a href="../interfaces/XRPanelRect.html" target="_self">XRPanelRect</a>, x: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, y: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:440</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Whether a point is inside a rectangle.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>rect</td>
+                                            <td>
+                                                            <code><a href="../interfaces/XRPanelRect.html" target="_self" >XRPanelRect</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>x</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>y</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="dispose"></a>
+                    <span class="name">
+                            <span class="modifier">Public</span>
+                        <span ><b>dispose</b></span>
+                        <a href="#dispose"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>dispose()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:289</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Free the GPU resources of the panel.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="drag"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>drag</b></span>
+                        <a href="#drag"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>drag(region: <a href="../interfaces/XRPanelRegion.html" target="_self">XRPanelRegion</a>, phase: <a href="../miscellaneous/typealiases.html#XRPanelDragPhase" target="_self">XRPanelDragPhase</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:418</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Call the drag handler of a region with the position of the pointer.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>region</td>
+                                            <td>
+                                                            <code><a href="../interfaces/XRPanelRegion.html" target="_self" >XRPanelRegion</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>phase</td>
+                                            <td>
+                                                            <code><a href="../miscellaneous/typealiases.html#XRPanelDragPhase" target="_self" >XRPanelDragPhase</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="fitText"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>fitText</b></span>
+                        <a href="#fitText"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>fitText(text: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>, maxWidth: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:394</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Shorten a text with an ellipsis until it fits a width, with the font
+currently set on the context.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>text</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Text to fit.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>maxWidth</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Width to fit it in.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>The text, shortened if it had to be.</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="invalidate"></a>
+                    <span class="name">
+                            <span class="modifier">Public</span>
+                        <span ><b>invalidate</b></span>
+                        <a href="#invalidate"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>invalidate()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:167</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Mark the panel as needing a repaint.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="isHovered"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>isHovered</b></span>
+                        <a href="#isHovered"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>isHovered(rect: <a href="../interfaces/XRPanelRect.html" target="_self">XRPanelRect</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:359</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Whether the pointer is over a rectangle, to draw it highlighted.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>rect</td>
+                                            <td>
+                                                            <code><a href="../interfaces/XRPanelRect.html" target="_self" >XRPanelRect</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The rectangle.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>Whether the pointer is over it.</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="pointerDown"></a>
+                    <span class="name">
+                            <span class="modifier">Public</span>
+                        <span ><b>pointerDown</b></span>
+                        <a href="#pointerDown"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>pointerDown(u: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, v: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:225</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Press on the panel.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>u</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Horizontal position, 0 at the left edge and 1 at the right.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>v</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Vertical position, 0 at the bottom edge and 1 at the top.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="pointerLeave"></a>
+                    <span class="name">
+                            <span class="modifier">Public</span>
+                        <span ><b>pointerLeave</b></span>
+                        <a href="#pointerLeave"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>pointerLeave()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:261</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>The pointer left the panel, which also cancels a press.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="pointerMove"></a>
+                    <span class="name">
+                            <span class="modifier">Public</span>
+                        <span ><b>pointerMove</b></span>
+                        <a href="#pointerMove"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>pointerMove(u: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, v: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:193</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Move the pointer over the panel.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>u</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Horizontal position, 0 at the left edge and 1 at the right.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>v</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Vertical position, 0 at the bottom edge and 1 at the top.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="pointerUp"></a>
+                    <span class="name">
+                            <span class="modifier">Public</span>
+                        <span ><b>pointerUp</b></span>
+                        <a href="#pointerUp"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>pointerUp()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:241</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Release the press on the panel.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="regionAtPointer"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>regionAtPointer</b></span>
+                        <a href="#regionAtPointer"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>regionAtPointer()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:430</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>The topmost region under the pointer.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="../interfaces/XRPanelRegion.html" target="_self" >XRPanelRegion | undefined</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="roundRect"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>roundRect</b></span>
+                        <a href="#roundRect"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>roundRect(x: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, y: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, w: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, h: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, r: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:374</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Trace a rectangle with rounded corners as the current path.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>x</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Left edge.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>y</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Top edge.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>w</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Width.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>h</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Height.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>r</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Radius of the corners.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="scrollBy"></a>
+                    <span class="name">
+                            <span class="modifier">Public</span>
+                        <span ><b>scrollBy</b></span>
+                        <a href="#scrollBy"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>scrollBy(pixels: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:277</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Scroll the content of the panel.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>pixels</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Distance to scroll by. Positive scrolls further down.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="setCanvasSize"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>setCanvasSize</b></span>
+                        <a href="#setCanvasSize"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>setCanvasSize(widthPx: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, heightPx: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:306</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Change the size of the canvas, and with it of the panel.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>widthPx</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Width in pixels.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>heightPx</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Height in pixels.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="setDisplayScale"></a>
+                    <span class="name">
+                            <span class="modifier">Public</span>
+                        <span ><b>setDisplayScale</b></span>
+                        <a href="#setDisplayScale"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>setDisplayScale(scale: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:160</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Scale the panel on top of its natural size, to fit it in a small view.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>scale</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Scale factor.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="setFont"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>setFont</b></span>
+                        <a href="#setFont"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>setFont(size: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, bold: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank">boolean</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:411</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Set the font of the context.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Default value</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>size</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+                                            <td>
+                                            </td>
+
+                                            <td>
+                                                    <p>Size in pixels.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>bold</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+                                            <td>
+                                                    <code>false</code>
+                                            </td>
+
+                                            <td>
+                                                    <p>Whether the font is bold.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="toPixels"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>toPixels</b></span>
+                        <a href="#toPixels"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>toPixels(u: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, v: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Inherited from         <code><a href="../classes/XRCanvasPanel.html" target="_self" >XRCanvasPanel</a></code>
+</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in         <code><a href="../classes/XRCanvasPanel.html#source" target="_self" >XRCanvasPanel:447</a></code>
+</div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Convert UV coordinates of the mesh to pixels of the canvas.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>u</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>v</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>    <code>{ x: number; y: number; }</code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+
+
+
+
+    </div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import type { PhoenixMenuNode } from &#x27;../../../ui-manager/phoenix-menu/phoenix-menu-node&#x27;;
+import {
+  XRCanvasPanel,
+  XR_PANEL_THEME as THEME,
+  type XRPanelRect,
+} from &#x27;./xr-canvas-panel&#x27;;
+
+/** Width of the menu canvas in pixels. */
+const WIDTH &#x3D; 768;
+/** Height of the menu canvas in pixels. */
+const HEIGHT &#x3D; 1024;
+/** Height of the title bar. */
+const HEADER &#x3D; 84;
+/** Padding around the content. */
+const PAD &#x3D; 18;
+/** Height of the row of a menu node. */
+const ROW &#x3D; 62;
+/** Indentation of each level of the tree. */
+const INDENT &#x3D; 30;
+/** Width kept free for the scrollbar. */
+const SCROLLBAR &#x3D; 16;
+/** Milliseconds between checks for changes made to the menu from outside. */
+const CHANGE_CHECK_INTERVAL &#x3D; 250;
+
+/** Colors offered for a color option, as there is no color picker in XR. */
+export const XR_MENU_PALETTE &#x3D; [
+  &#x27;#ffffff&#x27;,
+  &#x27;#ff4d4d&#x27;,
+  &#x27;#ff9f1a&#x27;,
+  &#x27;#ffe14d&#x27;,
+  &#x27;#4dff7c&#x27;,
+  &#x27;#4dd2ff&#x27;,
+  &#x27;#4d6bff&#x27;,
+  &#x27;#c44dff&#x27;,
+];
+
+/** Heights of the rows of the different types of config. */
+const CONFIG_HEIGHTS: { [type: string]: number } &#x3D; {
+  label: 48,
+  checkbox: 56,
+  slider: 60,
+  button: 66,
+  color: 60,
+  rangeSlider: 116,
+  select: 60,
+};
+
+/** A row of the menu: either a node of the tree or one of its configs. */
+type MenuRow &#x3D; {
+  /** Node the row is of, or whose config it shows. */
+  node: PhoenixMenuNode;
+  /** Config the row shows, if it is not the row of the node itself. */
+  config?: any;
+  /** Level of indentation. */
+  depth: number;
+  /** Height in pixels. */
+  height: number;
+};
+
+/**
+ * The Phoenix menu as a panel in the 3D scene.
+ *
+ * This is a view of the same &#x60;PhoenixMenuNode&#x60; tree the Phoenix menu of the
+ * web page shows. It does not build a menu of its own, so everything that is
+ * added to the Phoenix menu appears here, and what is changed here is changed
+ * in the web page and in a saved state as well.
+ */
+export class XRMenuPanel extends XRCanvasPanel {
+  /** Called after the menu changed something. */
+  public onChange?: () &#x3D;&gt; void;
+
+  /** Root node of the menu. */
+  private root?: PhoenixMenuNode;
+  /** Nodes whose configs are shown. */
+  private openConfigs &#x3D; new WeakSet&lt;PhoenixMenuNode&gt;();
+  /** Fingerprint of what the last repaint showed. */
+  private paintedSignature &#x3D; &#x27;&#x27;;
+  /** Time of the last check for changes made from outside. */
+  private lastChangeCheck &#x3D; 0;
+
+  /**
+   * Create the menu panel.
+   * @param canvas Canvas to draw on. Created if not given.
+   */
+  constructor(canvas?: HTMLCanvasElement) {
+    super(WIDTH, HEIGHT, canvas);
+  }
+
+  /**
+   * Set the menu to show.
+   * @param root Root node of the Phoenix menu.
+   */
+  public setRoot(root?: PhoenixMenuNode) {
+    this.root &#x3D; root;
+    this.scrollOffset &#x3D; 0;
+    this.invalidate();
+  }
+
+  /**
+   * Whether there is a menu to show.
+   * @returns Whether a root node is set.
+   */
+  public hasRoot(): boolean {
+    return !!this.root;
+  }
+
+  /**
+   * Repaint the panel if it needs to be, which includes the menu having been
+   * changed by something else - a new event, or the menu of the web page.
+   * @param time Current time in milliseconds.
+   * @returns Whether the panel was repainted.
+   * @override
+   */
+  public update(time: number &#x3D; 0): boolean {
+    if (
+      this.visible &amp;&amp;
+      Math.abs(time - this.lastChangeCheck) &gt;&#x3D; CHANGE_CHECK_INTERVAL
+    ) {
+      this.lastChangeCheck &#x3D; time;
+      if (this.signature(this.buildRows()) !&#x3D;&#x3D; this.paintedSignature) {
+        this.invalidate();
+      }
+    }
+    return super.update(time);
+  }
+
+  /**
+   * Draw the menu.
+   * @override
+   */
+  protected paint() {
+    const rows &#x3D; this.buildRows();
+    this.paintedSignature &#x3D; this.signature(rows);
+
+    const body: XRPanelRect &#x3D; {
+      x: 0,
+      y: HEADER,
+      w: WIDTH,
+      h: HEIGHT - HEADER - PAD,
+    };
+    const contentHeight &#x3D; rows.reduce((sum, row) &#x3D;&gt; sum + row.height, 0);
+    this.maxScroll &#x3D; Math.max(0, contentHeight - body.h);
+    this.scrollOffset &#x3D; Math.min(this.scrollOffset, this.maxScroll);
+
+    const ctx &#x3D; this.ctx;
+    if (!ctx) return;
+
+    // Background and title bar
+    ctx.save();
+    this.roundRect(0, 0, WIDTH, HEIGHT, 28);
+    ctx.clip();
+    ctx.fillStyle &#x3D; THEME.background;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.fillStyle &#x3D; THEME.header;
+    ctx.fillRect(0, 0, WIDTH, HEADER);
+    ctx.restore();
+
+    ctx.textBaseline &#x3D; &#x27;middle&#x27;;
+    ctx.textAlign &#x3D; &#x27;left&#x27;;
+    this.setFont(32, true);
+    ctx.fillStyle &#x3D; THEME.text;
+    ctx.fillText(
+      this.fitText(this.root?.name ?? &#x27;Phoenix Menu&#x27;, WIDTH - 2 * PAD - 70),
+      PAD + 10,
+      HEADER / 2,
+    );
+    if (this.root &amp;&amp; this.hasVisibleConfigs(this.root)) {
+      this.paintOptionsButton(this.root, WIDTH - PAD - 56, 0, HEADER);
+    }
+
+    if (!this.root) {
+      this.setFont(26);
+      ctx.fillStyle &#x3D; THEME.textDim;
+      ctx.textAlign &#x3D; &#x27;center&#x27;;
+      ctx.fillText(&#x27;No Phoenix menu is configured&#x27;, WIDTH / 2, HEIGHT / 2);
+      ctx.textAlign &#x3D; &#x27;left&#x27;;
+    }
+
+    // Rows, clipped to the scrolling area
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(body.x, body.y, body.w, body.h);
+    ctx.clip();
+    let y &#x3D; body.y - this.scrollOffset;
+    for (const row of rows) {
+      if (y + row.height &gt; body.y &amp;&amp; y &lt; body.y + body.h) {
+        if (row.config) {
+          this.paintConfigRow(row, y, body);
+        } else {
+          this.paintNodeRow(row, y, body);
+        }
+      }
+      y +&#x3D; row.height;
+    }
+    ctx.restore();
+
+    // Scrollbar
+    if (this.maxScroll &gt; 0) {
+      const track &#x3D; {
+        x: WIDTH - SCROLLBAR - 2,
+        y: body.y,
+        w: SCROLLBAR,
+        h: body.h,
+      };
+      const thumbHeight &#x3D; Math.max(60, (body.h * body.h) / contentHeight);
+      const thumbY &#x3D;
+        track.y +
+        ((track.h - thumbHeight) * this.scrollOffset) / this.maxScroll;
+      ctx.fillStyle &#x3D; THEME.row;
+      this.roundRect(track.x + 4, track.y, 8, track.h, 4);
+      ctx.fill();
+      ctx.fillStyle &#x3D; THEME.off;
+      this.roundRect(track.x + 4, thumbY, 8, thumbHeight, 4);
+      ctx.fill();
+      this.addRegion({
+        ...track,
+        onDrag: (_fx, fy) &#x3D;&gt; {
+          this.scrollOffset &#x3D; fy * this.maxScroll;
+        },
+      });
+    }
+
+    // Border
+    ctx.strokeStyle &#x3D; THEME.border;
+    ctx.lineWidth &#x3D; 3;
+    this.roundRect(1.5, 1.5, WIDTH - 3, HEIGHT - 3, 27);
+    ctx.stroke();
+  }
+
+  /**
+   * List the rows which are currently part of the menu, top to bottom.
+   * @returns The rows.
+   */
+  private buildRows(): MenuRow[] {
+    const rows: MenuRow[] &#x3D; [];
+    const root &#x3D; this.root;
+    if (!root) return rows;
+
+    const addConfigs &#x3D; (node: PhoenixMenuNode, depth: number) &#x3D;&gt; {
+      for (const config of node.configs as any[]) {
+        if (config.hidden) continue;
+        rows.push({
+          node,
+          config,
+          depth,
+          height: CONFIG_HEIGHTS[config.type] ?? CONFIG_HEIGHTS.label,
+        });
+      }
+    };
+    const addNode &#x3D; (node: PhoenixMenuNode, depth: number) &#x3D;&gt; {
+      rows.push({ node, depth, height: ROW });
+      if (this.openConfigs.has(node)) addConfigs(node, depth + 1);
+      if (node.childrenActive) {
+        for (const child of node.children) addNode(child, depth + 1);
+      }
+    };
+
+    // The root is the title bar, so its children are the top level.
+    if (this.openConfigs.has(root)) addConfigs(root, 0);
+    for (const child of root.children) addNode(child, 0);
+    return rows;
+  }
+
+  /**
+   * Fingerprint of everything the rows display, to notice changes.
+   * @param rows Rows of the menu.
+   * @returns The fingerprint.
+   */
+  private signature(rows: MenuRow[]): string {
+    const parts: any[] &#x3D; [this.root?.name];
+    for (const { node, config } of rows) {
+      if (config) {
+        parts.push(
+          config.label,
+          config.isChecked,
+          config.value,
+          config.highValue,
+          config.color,
+          config.enableMin,
+          config.enableMax,
+          config.min,
+          config.max,
+          config.options?.length,
+        );
+      } else {
+        parts.push(
+          node.name,
+          node.toggleState,
+          node.childrenActive,
+          node.children.length,
+          this.hasVisibleConfigs(node),
+        );
+      }
+    }
+    return parts.join(&#x27;|&#x27;);
+  }
+
+  /** Whether a node has configs to show. */
+  private hasVisibleConfigs(node: PhoenixMenuNode): boolean {
+    return (node.configs as any[]).some((config) &#x3D;&gt; !config.hidden);
+  }
+
+  /** Something was changed through the menu. */
+  private changed() {
+    this.invalidate();
+    this.onChange?.();
+  }
+
+  /** Show or hide the configs of a node. */
+  private toggleConfigs(node: PhoenixMenuNode) {
+    if (this.openConfigs.has(node)) {
+      this.openConfigs.delete(node);
+    } else {
+      this.openConfigs.add(node);
+    }
+    this.invalidate();
+  }
+
+  /**
+   * Draw the row of a node: expander, toggle, name and options button.
+   */
+  private paintNodeRow(row: MenuRow, y: number, clip: XRPanelRect) {
+    const ctx &#x3D; this.ctx!;
+    const node &#x3D; row.node;
+    const right &#x3D; WIDTH - PAD - SCROLLBAR;
+    const mid &#x3D; y + ROW / 2;
+    const rect &#x3D; { x: PAD, y: y + 2, w: right - PAD, h: ROW - 4 };
+    const hasChildren &#x3D; node.children.length &gt; 0;
+    const hasConfigs &#x3D; this.hasVisibleConfigs(node);
+
+    ctx.fillStyle &#x3D; this.isHovered(rect) ? THEME.rowHover : THEME.row;
+    this.roundRect(rect.x, rect.y, rect.w, rect.h, 10);
+    ctx.fill();
+    this.addRegion(
+      {
+        ...rect,
+        onClick: () &#x3D;&gt; {
+          if (hasChildren) {
+            node.childrenActive &#x3D; !node.childrenActive;
+            this.changed();
+          } else if (hasConfigs) {
+            this.toggleConfigs(node);
+          }
+        },
+      },
+      clip,
+    );
+
+    let x &#x3D; PAD + row.depth * INDENT + 12;
+
+    // Expander
+    if (hasChildren) {
+      ctx.fillStyle &#x3D; THEME.textDim;
+      ctx.beginPath();
+      if (node.childrenActive) {
+        ctx.moveTo(x, mid - 6);
+        ctx.lineTo(x + 20, mid - 6);
+        ctx.lineTo(x + 10, mid + 8);
+      } else {
+        ctx.moveTo(x + 4, mid - 10);
+        ctx.lineTo(x + 18, mid);
+        ctx.lineTo(x + 4, mid + 10);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Room between the two, so that a finger can tell them apart
+    x +&#x3D; 48;
+
+    // Toggle
+    const isOn &#x3D; node.toggleState ?? true;
+    if (node.onToggle) {
+      ctx.fillStyle &#x3D; isOn ? THEME.accent : THEME.off;
+      this.roundRect(x, mid - 16, 58, 32, 16);
+      ctx.fill();
+      ctx.fillStyle &#x3D; THEME.text;
+      ctx.beginPath();
+      ctx.arc(isOn ? x + 42 : x + 16, mid, 12, 0, Math.PI * 2);
+      ctx.fill();
+      this.addRegion(
+        {
+          x: x - 10,
+          y,
+          w: 80,
+          h: ROW,
+          onClick: () &#x3D;&gt; {
+            node.toggleSelfAndDescendants(!isOn);
+            this.changed();
+          },
+        },
+        clip,
+      );
+      x +&#x3D; 74;
+    }
+
+    // Options button
+    let nameRight &#x3D; right - 12;
+    if (hasConfigs) {
+      nameRight &#x3D; right - 64;
+      this.paintOptionsButton(node, right - 58, y, ROW, clip);
+    }
+
+    // Name
+    this.setFont(28);
+    ctx.textAlign &#x3D; &#x27;left&#x27;;
+    ctx.fillStyle &#x3D; isOn ? THEME.text : THEME.textDim;
+    ctx.fillText(this.fitText(node.name, nameRight - x), x, mid);
+  }
+
+  /**
+   * Draw the button which shows and hides the configs of a node.
+   */
+  private paintOptionsButton(
+    node: PhoenixMenuNode,
+    x: number,
+    y: number,
+    height: number,
+    clip?: XRPanelRect,
+  ) {
+    const ctx &#x3D; this.ctx!;
+    const rect &#x3D; { x, y: y + 4, w: 54, h: height - 8 };
+    const mid &#x3D; y + height / 2;
+    const open &#x3D; this.openConfigs.has(node);
+
+    if (this.isHovered(rect)) {
+      ctx.fillStyle &#x3D; THEME.rowHover;
+      this.roundRect(rect.x, rect.y, rect.w, rect.h, 10);
+      ctx.fill();
+    }
+    // Two sliders as the icon for &quot;options&quot;
+    ctx.strokeStyle &#x3D; open ? THEME.accent : THEME.textDim;
+    ctx.fillStyle &#x3D; open ? THEME.accent : THEME.textDim;
+    ctx.lineWidth &#x3D; 3;
+    for (const [dy, knob] of [
+      [-8, 0.3],
+      [8, 0.7],
+    ]) {
+      ctx.beginPath();
+      ctx.moveTo(x + 11, mid + dy);
+      ctx.lineTo(x + 43, mid + dy);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x + 11 + 32 * knob, mid + dy, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    this.addRegion({ ...rect, onClick: () &#x3D;&gt; this.toggleConfigs(node) }, clip);
+  }
+
+  /**
+   * Draw the row of a config and make it interactive.
+   */
+  private paintConfigRow(row: MenuRow, y: number, clip: XRPanelRect) {
+    const ctx &#x3D; this.ctx!;
+    const config &#x3D; row.config;
+    const right &#x3D; WIDTH - PAD - SCROLLBAR;
+    const x &#x3D; PAD + row.depth * INDENT + 12;
+    const w &#x3D; right - 12 - x;
+    const h &#x3D; row.height;
+    const mid &#x3D; y + h / 2;
+
+    ctx.fillStyle &#x3D; THEME.config;
+    ctx.fillRect(PAD, y, right - PAD, h);
+
+    this.setFont(24, config.type &#x3D;&#x3D;&#x3D; &#x27;label&#x27;);
+    ctx.textAlign &#x3D; &#x27;left&#x27;;
+    ctx.fillStyle &#x3D; config.type &#x3D;&#x3D;&#x3D; &#x27;label&#x27; ? THEME.text : THEME.textDim;
+    const label &#x3D; String(config.label ?? &#x27;&#x27;);
+
+    switch (config.type) {
+      case &#x27;checkbox&#x27;: {
+        ctx.fillText(this.fitText(label, w - 50), x, mid);
+        this.paintCheckbox(x + w - 32, mid - 16, !!config.isChecked);
+        this.addRegion(
+          {
+            x,
+            y,
+            w,
+            h,
+            onClick: () &#x3D;&gt; {
+              config.isChecked &#x3D; !config.isChecked;
+              config.onChange?.(config.isChecked);
+              this.changed();
+            },
+          },
+          clip,
+        );
+        break;
+      }
+
+      case &#x27;slider&#x27;: {
+        const labelWidth &#x3D; w * 0.36;
+        const valueWidth &#x3D; 100;
+        ctx.fillText(this.fitText(label, labelWidth - 8), x, mid);
+        const min &#x3D; Number(config.min);
+        const max &#x3D; Number(config.max);
+        const value &#x3D; Number(config.value ?? min);
+        const track &#x3D; {
+          x: x + labelWidth + 14,
+          w: w - labelWidth - valueWidth - 28,
+        };
+        this.paintTrack(track.x, track.w, mid, [
+          { fraction: fraction(value, min, max), active: true },
+        ]);
+        ctx.textAlign &#x3D; &#x27;right&#x27;;
+        ctx.fillStyle &#x3D; THEME.text;
+        ctx.fillText(formatNumber(value), x + w, mid);
+        if (max &gt; min) {
+          this.addRegion(
+            {
+              x: track.x,
+              y,
+              w: track.w,
+              h,
+              onDrag: (fx) &#x3D;&gt; {
+                const step &#x3D; config.step || (max - min) / 100;
+                config.value &#x3D; snap(min + fx * (max - min), min, max, step);
+                config.onChange?.(config.value);
+                this.onChange?.();
+              },
+            },
+            clip,
+          );
+        }
+        break;
+      }
+
+      case &#x27;button&#x27;: {
+        const rect &#x3D; { x, y: y + 7, w, h: h - 14 };
+        ctx.fillStyle &#x3D; this.isHovered(rect) ? THEME.rowHover : THEME.row;
+        this.roundRect(rect.x, rect.y, rect.w, rect.h, 10);
+        ctx.fill();
+        ctx.strokeStyle &#x3D; THEME.border;
+        ctx.lineWidth &#x3D; 2;
+        ctx.stroke();
+        ctx.fillStyle &#x3D; THEME.text;
+        ctx.textAlign &#x3D; &#x27;center&#x27;;
+        ctx.fillText(this.fitText(label, w - 20), x + w / 2, mid);
+        this.addRegion(
+          {
+            ...rect,
+            onClick: () &#x3D;&gt; {
+              config.onClick?.();
+              this.changed();
+            },
+          },
+          clip,
+        );
+        break;
+      }
+
+      case &#x27;color&#x27;: {
+        const size &#x3D; 36;
+        const gap &#x3D; 8;
+        const paletteWidth &#x3D; XR_MENU_PALETTE.length * (size + gap);
+        ctx.fillText(this.fitText(label, w - paletteWidth - 60), x, mid);
+        // The current color, which need not be one of the palette
+        if (config.color) {
+          ctx.fillStyle &#x3D; config.color;
+          ctx.beginPath();
+          ctx.arc(x + w - paletteWidth - 28, mid, 13, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        XR_MENU_PALETTE.forEach((color, index) &#x3D;&gt; {
+          const sx &#x3D; x + w - paletteWidth + index * (size + gap) + gap;
+          const rect &#x3D; { x: sx, y: mid - size / 2, w: size, h: size };
+          ctx.fillStyle &#x3D; color;
+          this.roundRect(rect.x, rect.y, rect.w, rect.h, 8);
+          ctx.fill();
+          const selected &#x3D; String(config.color).toLowerCase() &#x3D;&#x3D;&#x3D; color;
+          if (selected || this.isHovered(rect)) {
+            ctx.strokeStyle &#x3D; selected ? THEME.accent : THEME.text;
+            ctx.lineWidth &#x3D; 4;
+            this.roundRect(rect.x - 3, rect.y - 3, size + 6, size + 6, 10);
+            ctx.stroke();
+          }
+          this.addRegion(
+            {
+              x: sx - gap / 2,
+              y,
+              w: size + gap,
+              h,
+              onClick: () &#x3D;&gt; {
+                config.color &#x3D; color;
+                config.onChange?.(color);
+                this.changed();
+              },
+            },
+            clip,
+          );
+        });
+        break;
+      }
+
+      case &#x27;rangeSlider&#x27;: {
+        const min &#x3D; Number(config.min);
+        const max &#x3D; Number(config.max);
+        const low &#x3D; Number(config.value ?? min);
+        const high &#x3D; Number(config.highValue ?? max);
+        const line1 &#x3D; y + 30;
+        const line2 &#x3D; y + 80;
+        const range &#x3D; &#x60;${formatNumber(low)} – ${formatNumber(high)}&#x60;;
+
+        ctx.textAlign &#x3D; &#x27;right&#x27;;
+        ctx.fillStyle &#x3D; THEME.text;
+        ctx.fillText(range, x + w, line1);
+        const rangeWidth &#x3D; ctx.measureText(range).width;
+        ctx.textAlign &#x3D; &#x27;left&#x27;;
+        ctx.fillStyle &#x3D; THEME.textDim;
+        ctx.fillText(this.fitText(label, w - rangeWidth - 16), x, line1);
+
+        // Checkboxes switching the lower and the upper bound on and off
+        this.paintCheckbox(x, line2 - 16, !!config.enableMin);
+        this.addRegion(
+          {
+            x: x - 8,
+            y: y + 50,
+            w: 48,
+            h: 60,
+            onClick: () &#x3D;&gt; {
+              config.enableMin &#x3D; !config.enableMin;
+              config.setEnableMin?.(config.enableMin);
+              this.changed();
+            },
+          },
+          clip,
+        );
+        this.paintCheckbox(x + w - 32, line2 - 16, !!config.enableMax);
+        this.addRegion(
+          {
+            x: x + w - 40,
+            y: y + 50,
+            w: 48,
+            h: 60,
+            onClick: () &#x3D;&gt; {
+              config.enableMax &#x3D; !config.enableMax;
+              config.setEnableMax?.(config.enableMax);
+              this.changed();
+            },
+          },
+          clip,
+        );
+
+        const track &#x3D; { x: x + 62, w: w - 124 };
+        this.paintTrack(track.x, track.w, line2, [
+          { fraction: fraction(low, min, max), active: !!config.enableMin },
+          { fraction: fraction(high, min, max), active: !!config.enableMax },
+        ]);
+        if (max &gt; min) {
+          // Which of the two ends is being dragged, decided when it starts
+          let draggingLow &#x3D; true;
+          this.addRegion(
+            {
+              x: track.x,
+              y: y + 50,
+              w: track.w,
+              h: 60,
+              onDrag: (fx, _fy, phase) &#x3D;&gt; {
+                const step &#x3D; config.step || (max - min) / 100;
+                const value &#x3D; snap(min + fx * (max - min), min, max, step);
+                const currentLow &#x3D; Number(config.value ?? min);
+                const currentHigh &#x3D; Number(config.highValue ?? max);
+                if (phase &#x3D;&#x3D;&#x3D; &#x27;start&#x27;) {
+                  draggingLow &#x3D;
+                    Math.abs(value - currentLow) &lt;&#x3D;
+                    Math.abs(value - currentHigh);
+                }
+                if (phase &#x3D;&#x3D;&#x3D; &#x27;end&#x27;) return;
+                config.value &#x3D; draggingLow
+                  ? Math.min(value, currentHigh)
+                  : currentLow;
+                config.highValue &#x3D; draggingLow
+                  ? currentHigh
+                  : Math.max(value, currentLow);
+                config.onChange?.({
+                  value: config.value,
+                  highValue: config.highValue,
+                });
+                this.onChange?.();
+              },
+            },
+            clip,
+          );
+        }
+        break;
+      }
+
+      case &#x27;select&#x27;: {
+        const options: string[] &#x3D; config.options ?? [];
+        const labelWidth &#x3D; w * 0.36;
+        ctx.fillText(this.fitText(label, labelWidth - 8), x, mid);
+        const current &#x3D; config.value ?? options[0] ?? &#x27;&#x27;;
+        const box &#x3D; {
+          x: x + labelWidth,
+          y: y + 8,
+          w: w - labelWidth,
+          h: h - 16,
+        };
+        ctx.fillStyle &#x3D; THEME.row;
+        this.roundRect(box.x, box.y, box.w, box.h, 10);
+        ctx.fill();
+        ctx.textAlign &#x3D; &#x27;center&#x27;;
+        ctx.fillStyle &#x3D; THEME.text;
+        ctx.fillText(
+          this.fitText(String(current), box.w - 110),
+          box.x + box.w / 2,
+          mid,
+        );
+        // Arrows stepping through the options, as there is no dropdown
+        [-1, 1].forEach((direction) &#x3D;&gt; {
+          const arrow &#x3D; {
+            x: direction &lt; 0 ? box.x : box.x + box.w - 50,
+            y: box.y,
+            w: 50,
+            h: box.h,
+          };
+          const cx &#x3D; arrow.x + 25;
+          ctx.fillStyle &#x3D; this.isHovered(arrow) ? THEME.accent : THEME.textDim;
+          ctx.beginPath();
+          ctx.moveTo(cx + direction * 9, mid);
+          ctx.lineTo(cx - direction * 7, mid - 11);
+          ctx.lineTo(cx - direction * 7, mid + 11);
+          ctx.closePath();
+          ctx.fill();
+          this.addRegion(
+            {
+              ...arrow,
+              onClick: () &#x3D;&gt; {
+                if (options.length &#x3D;&#x3D;&#x3D; 0) return;
+                const index &#x3D; Math.max(options.indexOf(current), 0);
+                const next &#x3D;
+                  options[
+                    (index + direction + options.length) % options.length
+                  ];
+                config.value &#x3D; next;
+                config.onChange?.(next);
+                this.changed();
+              },
+            },
+            clip,
+          );
+        });
+        break;
+      }
+
+      default:
+        // A plain label, or a type of config this panel does not know yet
+        ctx.fillText(this.fitText(label, w), x, mid);
+    }
+  }
+
+  /** Draw a checkbox. */
+  private paintCheckbox(x: number, y: number, checked: boolean) {
+    const ctx &#x3D; this.ctx!;
+    const size &#x3D; 32;
+    this.roundRect(x, y, size, size, 7);
+    if (checked) {
+      ctx.fillStyle &#x3D; THEME.accent;
+      ctx.fill();
+      ctx.strokeStyle &#x3D; THEME.text;
+      ctx.lineWidth &#x3D; 4;
+      ctx.beginPath();
+      ctx.moveTo(x + 7, y + 17);
+      ctx.lineTo(x + 14, y + 24);
+      ctx.lineTo(x + 26, y + 9);
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle &#x3D; THEME.textDim;
+      ctx.lineWidth &#x3D; 3;
+      ctx.stroke();
+    }
+  }
+
+  /**
+   * Draw the track of a slider with its handles. With two handles the part
+   * between them is highlighted, with one the part before it.
+   */
+  private paintTrack(
+    x: number,
+    w: number,
+    y: number,
+    handles: { fraction: number; active: boolean }[],
+  ) {
+    const ctx &#x3D; this.ctx!;
+    ctx.lineCap &#x3D; &#x27;round&#x27;;
+    ctx.lineWidth &#x3D; 8;
+    ctx.strokeStyle &#x3D; THEME.off;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + w, y);
+    ctx.stroke();
+
+    const from &#x3D; handles.length &gt; 1 ? handles[0].fraction : 0;
+    const to &#x3D; handles[handles.length - 1].fraction;
+    ctx.strokeStyle &#x3D; THEME.accent;
+    ctx.beginPath();
+    ctx.moveTo(x + w * from, y);
+    ctx.lineTo(x + w * to, y);
+    ctx.stroke();
+    ctx.lineCap &#x3D; &#x27;butt&#x27;;
+
+    for (const handle of handles) {
+      ctx.fillStyle &#x3D; handle.active ? THEME.text : THEME.off;
+      ctx.beginPath();
+      ctx.arc(x + w * handle.fraction, y, 14, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+/** Position of a value in a range, as a fraction from 0 to 1. */
+function fraction(value: number, min: number, max: number): number {
+  if (!(max &gt; min)) return 0;
+  return Math.min(Math.max((value - min) / (max - min), 0), 1);
+}
+
+/** Round a value to the steps of a slider, without floating point noise. */
+function snap(value: number, min: number, max: number, step: number): number {
+  const snapped &#x3D; min + Math.round((value - min) / step) * step;
+  return parseFloat(Math.min(Math.max(snapped, min), max).toPrecision(12));
+}
+
+/** Format a number for display in the small space of a menu row. */
+function formatNumber(value: number): string {
+  if (!Number.isFinite(value)) return String(value);
+  return parseFloat(value.toPrecision(4)).toString();
+}
+</code></pre>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'class';
+            var COMPODOC_CURRENT_PAGE_URL = 'XRMenuPanel.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

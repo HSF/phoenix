@@ -39,10 +39,13 @@ export class URLOptionsManager {
    * Constructor for the URL options manager.
    * @param eventDisplay The Phoenix event display.
    * @param configuration Configuration of the event display.
+   * @param signal Aborted when the view is left. The event display is then
+   * used for the next view, so nothing may be applied to it any more.
    */
   constructor(
     private eventDisplay: EventDisplay,
     private configuration: Configuration,
+    private signal: AbortSignal = new AbortController().signal,
   ) {
     const { search, hash } = window.location;
     this.urlOptions = new URLSearchParams(search);
@@ -109,8 +112,10 @@ export class URLOptionsManager {
 
     let file: string, type: string;
 
-    const isZipFile = (path: string) =>
-      path.endsWith('.zip') || path.endsWith('.phnxzip');
+    const isZipFile = (path: string) => {
+      const [filePath] = path.split(/[?#]/, 1);
+      return filePath.endsWith('.zip') || filePath.endsWith('.phnxzip');
+    };
     const urlFile = this.urlOptions.get('file') ?? '';
     // The type of a zip archive is known from its extension, so it is optional
     const urlType =
@@ -147,7 +152,7 @@ export class URLOptionsManager {
     const loadConfig = () => {
       if (this.urlOptions.get('config')) {
         this.eventDisplay.getLoadingManager().addLoadableItem('url_config');
-        fetch(this.urlOptions.get('config') ?? '')
+        fetch(this.urlOptions.get('config') ?? '', { signal: this.signal })
           .then((res) => {
             if (!res.ok) {
               throw new Error(
@@ -166,6 +171,7 @@ export class URLOptionsManager {
             stateManager.loadStateFromJSON(jsonState);
           })
           .catch((error) => {
+            if (this.signal.aborted) return;
             this.eventDisplay
               .getInfoLogger()
               .add(
@@ -178,6 +184,7 @@ export class URLOptionsManager {
             );
           })
           .finally(() => {
+            if (this.signal.aborted) return;
             this.eventDisplay.getLoadingManager().itemLoaded('url_config');
             this.applyViewStateOption();
           });
@@ -203,12 +210,14 @@ export class URLOptionsManager {
       this.eventDisplay.getLoadingManager().addLoadableItem('url_event');
       processEventFile(file)
         .catch((error) => {
+          if (this.signal.aborted) return;
           this.eventDisplay
             .getInfoLogger()
             .add('Could not find the file specified in URL.', 'Error');
           console.error('Could not find the file specified in URL.', error);
         })
         .finally(() => {
+          if (this.signal.aborted) return;
           // Load config from URL after loading the event
           loadConfig();
           this.eventDisplay.getLoadingManager().itemLoaded('url_event');
@@ -225,7 +234,7 @@ export class URLOptionsManager {
    */
   private async handleJiveXMLEvent(fileURL: string) {
     const fileData = await (
-      await fetch(fileURL).then((response) => {
+      await fetch(fileURL, { signal: this.signal }).then((response) => {
         if (response.status >= 400 && response.status < 600) {
           throw new Error('Bad response from server');
         }
@@ -255,7 +264,13 @@ export class URLOptionsManager {
    * @returns An empty promise. ;(
    */
   private async handleJSONEvent(fileURL: string) {
-    const fileData = await (await fetch(fileURL)).json();
+    const response = await fetch(fileURL, { signal: this.signal });
+    if (!response.ok) {
+      throw new Error(
+        `Bad response from server (${response.status} ${response.statusText})`,
+      );
+    }
+    const fileData = await response.json();
     this.configuration.eventDataLoader = new PhoenixLoader();
     this.eventDisplay.parsePhoenixEvents(fileData);
   }
@@ -266,7 +281,13 @@ export class URLOptionsManager {
    * @returns An empty promise. ;(
    */
   private async handleZipFileEvents(fileURL: string) {
-    const fileBuffer = await (await fetch(fileURL)).arrayBuffer();
+    const response = await fetch(fileURL, { signal: this.signal });
+    if (!response.ok) {
+      throw new Error(
+        `Bad response from server (${response.status} ${response.statusText})`,
+      );
+    }
+    const fileBuffer = await response.arrayBuffer();
     await this.eventDisplay.parseZipEventData(fileBuffer);
   }
 
@@ -398,6 +419,7 @@ export class URLOptionsManager {
           await sessionManager.prepareFromBase64(replayParam, 'shared link');
         } else if (sessionParam) {
           const { text, host } = await this.fetchRemoteSession(sessionParam);
+          if (this.signal.aborted) return;
           sessionManager.prepareFromJsonText(text, host);
         }
       } catch (error) {

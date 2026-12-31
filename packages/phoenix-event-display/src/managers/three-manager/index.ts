@@ -1,4 +1,3 @@
-import { EventEmitter } from '@angular/core';
 import { Group as TweenGroup, Tween } from '@tweenjs/tween.js';
 import type { Object3DEventMap, Intersection } from 'three';
 import {
@@ -159,12 +158,12 @@ export class ThreeManager {
   private mousemoveCallback: ((event: MouseEvent) => void) | null = null;
   /** Stored keydown handler for cleanup. */
   private keydownHandler: ((e: KeyboardEvent) => void) | null = null;
-  /** Emitting that a new 3D coordinate has been clicked upon */
-  originChanged = new EventEmitter<Vector3>();
+  /** Scene point selected as the new grid origin. */
+  readonly originChanged = new ActiveVariable<Vector3>();
   /** Whether the shifting of the grid is enabled */
   public shiftGrid: boolean = false;
-  /** Emitting that shifting the grid by pointer has to be stopped */
-  stopShifting = new EventEmitter<boolean>();
+  /** Notifies listeners when pointer shifting ends. */
+  readonly stopShifting = new ActiveVariable<boolean>();
 
   /**
    * Create the three manager for three.js operations.
@@ -489,11 +488,11 @@ export class ThreeManager {
   }
 
   /**
-   * Emit originChanged emitter
+   * Update the grid origin and notify listeners.
    */
   public originChangedEmit(origin: Vector3) {
     this.origin = origin;
-    this.originChanged.emit(origin);
+    this.originChanged.update(origin);
   }
 
   /**
@@ -510,7 +509,10 @@ export class ThreeManager {
     mousePosition.x = (event.clientX / window.innerWidth) * 2 - 1;
     mousePosition.y = -(event.clientY / window.innerHeight) * 2 + 1;
     raycaster.setFromCamera(mousePosition, camera);
-    const intersects = raycaster.intersectObjects(scene.children);
+    // Hidden groups are skipped with everything inside of them
+    const visibleObjects: Object3D[] = [];
+    scene.traverseVisible((object) => visibleObjects.push(object));
+    const intersects = raycaster.intersectObjects(visibleObjects, false);
 
     let mainIntersect = null;
     if (intersects.length > 0 && !this.stateManager.clippingEnabled.value) {
@@ -836,7 +838,7 @@ export class ThreeManager {
     this.removeShiftGridListeners();
 
     this.stopShiftingCallback = () => {
-      this.stopShifting.emit(true);
+      this.stopShifting.update(true);
       this.shiftGrid = false;
       this.removeShiftGridListeners();
     };
@@ -978,6 +980,7 @@ export class ThreeManager {
    */
   public revertMainCamera(): boolean {
     this.controlsManager.revertCameraType(this.controlsManager.getMainCamera());
+    this.updateActiveCamera();
     return this.controlsManager.getMainCamera() instanceof OrthographicCamera;
   }
 
@@ -1045,6 +1048,17 @@ export class ThreeManager {
    */
   public switchContexts() {
     this.controlsManager.switchContexts();
+    this.updateActiveCamera();
+  }
+
+  /**
+   * Pass the main camera on to the managers which keep it, since switching the
+   * view creates a new one.
+   */
+  private updateActiveCamera() {
+    const camera = this.controlsManager.getMainCamera();
+    this.animationsManager.setCamera(camera);
+    new StateManager().setCamera(camera);
   }
 
   /**
@@ -1100,6 +1114,7 @@ export class ThreeManager {
    * @param menuNodeName Name of the menu where to add the scene in the gui
    * @param scale Scale of the geometry.
    * @param initiallyVisible Whether the geometry is initially visible or not.
+   * @param signal Signal to cancel the download.
    * @returns Promise for loading the geometry.
    */
   public async loadGLTFGeometry(
@@ -1108,6 +1123,7 @@ export class ThreeManager {
     menuNodeName: string,
     scale: number,
     initiallyVisible: boolean,
+    signal?: AbortSignal,
   ): Promise<GeometryUIParameters[]> {
     const geometries = this.sceneManager.getGeometries();
 
@@ -1117,6 +1133,7 @@ export class ThreeManager {
       menuNodeName,
       scale,
       initiallyVisible,
+      signal,
     );
 
     for (const { object } of allGeometriesUIParameters) {
@@ -1167,13 +1184,23 @@ export class ThreeManager {
   /**
    * Parses and loads a scene in Phoenix (.phnx) format.
    * @param scene Geometry in Phoenix (.phnx) format.
-   * @returns Promise for loading the scene.
+   * @returns Promise for the geometries of the scene, once it has loaded.
    */
-  public async parsePhnxScene(scene: any): Promise<void> {
+  public async parsePhnxScene(scene: any): Promise<Object3D[]> {
     const { geometries, eventData } =
       await this.importManager.parsePhnxScene(scene);
-    if (geometries != null) this.sceneManager.getScene().add(geometries);
-    if (eventData != null) this.sceneManager.getScene().add(eventData);
+    const loadedGeometries = [...(geometries?.children ?? [])];
+
+    // The scene already has a group for the geometries and one for the event
+    // data, which the menu and clearEventData() use, so fill those.
+    for (const geometry of loadedGeometries) {
+      this.sceneManager.getGeometries().attach(geometry);
+    }
+    for (const typeGroup of [...(eventData?.children ?? [])]) {
+      this.sceneManager.getEventData().attach(typeGroup);
+    }
+
+    return loadedGeometries;
   }
 
   /**
@@ -1388,7 +1415,7 @@ export class ThreeManager {
 
   /**
    * Zoom all the cameras by a specific zoom factor.
-   * The factor may either be greater (zoom in) or smaller (zoom out) than 1.
+   * The factor may either be smaller (zoom in) or greater (zoom out) than 1.
    * @param zoomFactor The factor to zoom by.
    * @param zoomTime The time it takes for a zoom animation to complete.
    */
@@ -2323,7 +2350,7 @@ export class ThreeManager {
       window.removeEventListener('mousemove', this.mousemoveCallback);
       this.mousemoveCallback = null;
     }
-    this.removeShiftGridListeners();
+    this.stopShiftingCallback?.();
     this.shiftCartesianGridCallback = null;
 
     // Clean up any dangling DOM elements from interactive features
@@ -2333,7 +2360,13 @@ export class ThreeManager {
 
     // Cleanup sub-managers
     if (this.rendererManager) {
+      // Drawing the scene again would keep its memory
+      this.stopAnimationLoop();
+      this.animationLoop = undefined;
       this.rendererManager.cleanup();
+    }
+    if (this.importManager) {
+      this.importManager.cleanup();
     }
     if (this.controlsManager) {
       this.controlsManager.cleanup();
@@ -2343,6 +2376,9 @@ export class ThreeManager {
     }
     if (this.selectionManager) {
       this.selectionManager.cleanup();
+    }
+    if (this.sceneManager) {
+      this.sceneManager.cleanup();
     }
   }
 }

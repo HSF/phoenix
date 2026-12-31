@@ -53,6 +53,8 @@ export interface JetParams {
   et?: number;
   /** Cone radius for visualization width. */
   coneR?: number;
+  /** Scale applied to the energy used for the rendered cone length. */
+  displayScale?: number;
   /** Jet origin X displacement. */
   origin_X?: number;
   /** Jet origin Y displacement. */
@@ -115,7 +117,7 @@ export interface CaloClusterParams {
 
 /** Parameters for a single calorimeter cell. */
 export interface CaloCellParams {
-  /** Cell energy. */
+  /** Cell energy in MeV. */
   energy: number;
   /** Azimuthal angle. */
   phi: number;

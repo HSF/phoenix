@@ -1,0 +1,1222 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>Phoenix API Docs</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">Phoenix API Docs</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content interface">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Interfaces</li>
+  <li class="breadcrumb-item"
+  >
+  XRControllerState</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" 
+                class="nav-link"
+                class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" 
+                class="nav-link"
+                
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+        <p class="comment">
+            <h3>File</h3>
+        </p>
+        <p class="comment">
+            <code>src/managers/three-manager/xr/xr-manager.ts</code>
+        </p>
+
+
+            <p class="comment">
+                <h3>Description</h3>
+            </p>
+            <p class="comment">
+                <p>What is known about one XR controller, hand or screen touch.</p>
+
+            </p>
+
+
+        <section data-compodoc="block-index">
+            <h3 id="index">Index</h3>
+            <table class="table table-sm table-bordered index-table">
+                <tbody>
+                    <tr>
+                        <td class="col-md-4">
+                            <h6><b>Properties</b></h6>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                            <ul class="index-list">
+                                <li>
+                                        <a href="#controller" 
+>
+                                            controller
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#hasRay" 
+>
+                                            hasRay
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#index" 
+>
+                                            index
+                                        </a>
+                                </li>
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#inputSource" 
+>
+                                            inputSource
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#listeners" 
+>
+                                            listeners
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#pending" 
+>
+                                            pending
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#press" 
+>
+                                            press
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#ray" 
+>
+                                            ray
+                                        </a>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+
+
+            <section data-compodoc="block-properties">
+                <h3 id="inputs">Properties</h3>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="controller"></a>
+                                        <span class="name "><b>controller</b>
+                                            <a href="#controller">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>controller:         <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >any</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >any</a></code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Object which follows the pointing ray of the controller.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="hasRay"></a>
+                                        <span class="name "><b>hasRay</b>
+                                            <a href="#hasRay">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>hasRay:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Whether the ray was ever set.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="index"></a>
+                                        <span class="name "><b>index</b>
+                                            <a href="#index">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>index:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Index of the controller in the renderer.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="inputSource"></a>
+                                        <span class="name "><b>inputSource</b>
+                                            <a href="#inputSource">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>inputSource:         <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >any</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >any</a></code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>The WebXR input source behind the controller, while it is connected.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="listeners"></a>
+                                        <span class="name "><b>listeners</b>
+                                            <a href="#listeners">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>listeners:     <code>literal type[]</code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>    <code>literal type[]</code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Listeners added to the controller, to remove them again.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="pending"></a>
+                                        <span class="name "><b>pending</b>
+                                            <a href="#pending">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>pending:     <code>literal type[]</code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>    <code>literal type[]</code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Presses and releases which were not handled yet, in order. A press has
+the ray it was made with, if the controller had a pose at that moment.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="press"></a>
+                                        <span class="name "><b>press</b>
+                                            <a href="#press">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>press:     <code>&quot;ui&quot; | &quot;object&quot; | &quot;world&quot; | null</code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>    <code>&quot;ui&quot; | &quot;object&quot; | &quot;world&quot; | null</code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>What the press in progress went to.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="ray"></a>
+                                        <span class="name "><b>ray</b>
+                                            <a href="#ray">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>ray:     <code>Ray</code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>    <code>Ray</code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Pointing ray in world coordinates, as of the last frame it had a pose.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+            </section>
+    </div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import {
+  ArrayCamera,
+  Camera,
+  Group,
+  Matrix4,
+  PerspectiveCamera,
+  Ray,
+  Scene,
+  Vector3,
+  WebGLRenderer,
+} from &#x27;three&#x27;;
+import { SceneManager } from &#x27;../scene-manager&#x27;;
+import type { XRUIHit, XRUILayout, XRUIManager } from &#x27;./ui/xr-ui-manager&#x27;;
+
+// NOTE: This was created on 28/06/2021
+// It might become outdated given how WebXR is still a work in progress
+
+// LAST UPDATED ON 29/06/2021
+
+/** Type of the XR session. */
+export enum XRSessionType {
+  VR &#x3D; &#x27;VR&#x27;,
+  AR &#x3D; &#x27;AR&#x27;,
+}
+
+/** What is known about one XR controller, hand or screen touch. */
+export interface XRControllerState {
+  /** Index of the controller in the renderer. */
+  index: number;
+  /** Object which follows the pointing ray of the controller. */
+  controller: any;
+  /** The WebXR input source behind the controller, while it is connected. */
+  inputSource?: any;
+  /**
+   * Presses and releases which were not handled yet, in order. A press has
+   * the ray it was made with, if the controller had a pose at that moment.
+   */
+  pending: { type: &#x27;down&#x27; | &#x27;up&#x27;; ray?: Ray }[];
+  /** Pointing ray in world coordinates, as of the last frame it had a pose. */
+  ray: Ray;
+  /** Whether the ray was ever set. */
+  hasRay: boolean;
+  /** What the press in progress went to. */
+  press: &#x27;ui&#x27; | &#x27;object&#x27; | &#x27;world&#x27; | null;
+  /** Listeners added to the controller, to remove them again. */
+  listeners: { type: string; listener: (event: any) &#x3D;&gt; void }[];
+}
+
+/** Distance of the view-fixed user interface from the camera, in metres. */
+const HUD_DISTANCE &#x3D; 0.25;
+/** How far a thumbstick has to be pushed to count. */
+const THUMBSTICK_DEADZONE &#x3D; 0.15;
+/** Pixels per second a fully pushed thumbstick scrolls a panel by. */
+const THUMBSTICK_SCROLL_SPEED &#x3D; 1200;
+
+/**
+ * XR manager for XR related operations.
+ */
+export class XRManager {
+  /** Whether the XR is currently active or not. */
+  protected xrActive: boolean &#x3D; false;
+  /** Returns required and optional features when requesting an XR session. */
+  protected sessionInit: () &#x3D;&gt; { [key: string]: any };
+  /** Renderer to set the XR session for. */
+  protected renderer: WebGLRenderer;
+  /** Currently active XR session. */
+  protected currentXRSession: any &#x3D; null;
+  /** Callback to call when the XR session ends. */
+  protected onSessionEnded: () &#x3D;&gt; void;
+  /** Bound &#x27;end&#x27; listener, kept so it can be removed again. */
+  private boundOnXRSessionEnded?: () &#x3D;&gt; void;
+  /** Group containing the the camera for XR. */
+  public cameraGroup: Group | undefined;
+  /** The camera used by XR. */
+  public xrCamera: Camera;
+  /**
+   * Called when a controller is pressed while pointing at neither the user
+   * interface nor anything else that handles it, to select what it points at.
+   * Returns whether something was selected.
+   */
+  public pickObject?: (ray: Ray) &#x3D;&gt; boolean;
+
+  /** The three.js scene, for the managers which scale it. */
+  protected scene?: Scene;
+  /** The user interface shown inside the scene during the session. */
+  protected ui?: XRUIManager;
+  /** Controllers of the session. */
+  protected controllers: XRControllerState[] &#x3D; [];
+  /** World matrix of the head of the user, as of the last update. */
+  protected headMatrixWorld &#x3D; new Matrix4();
+  /** Vector reused in calculations. */
+  private scratchVector &#x3D; new Vector3();
+  /** Whether the session is shown on a handheld screen. */
+  private handheld &#x3D; false;
+  /** Whether the head matrix was ever set in this session. */
+  protected hasHeadPose &#x3D; false;
+  /** Whether the user interface still has to be put in front of the user. */
+  private uiNeedsPlacing &#x3D; false;
+  /** Whether the user interface is waiting for the first frame to be shown. */
+  private uiPending &#x3D; false;
+
+  /**
+   * Create the XR manager.
+   * @param sessionType Type of the session, either AR or VR.
+   * @param sessionInit Other options for the session like optional features.
+   */
+  constructor(private sessionType: XRSessionType) {}
+
+  /**
+   * Set and configure the XR session.
+   * @param renderer Renderer to set the XR session for.
+   * @param onSessionStarted Callback to call when the XR session starts.
+   * @param onSessionEnded Callback to call when the XR session ends.
+   * @param onSessionError Callback to call when the XR session fails to start.
+   */
+  public setXRSession(
+    renderer: WebGLRenderer,
+    onSessionStarted?: () &#x3D;&gt; void,
+    onSessionEnded?: () &#x3D;&gt; void,
+    onSessionError?: (error: any) &#x3D;&gt; void,
+  ) {
+    this.renderer &#x3D; renderer;
+    if (onSessionEnded) this.onSessionEnded &#x3D; onSessionEnded;
+    const webXR &#x3D; (navigator as any)?.xr;
+    const xrType &#x3D; this.sessionType &#x3D;&#x3D;&#x3D; XRSessionType.VR ? &#x27;vr&#x27; : &#x27;ar&#x27;;
+
+    webXR
+      ?.requestSession(&#x60;immersive-${xrType}&#x60;, this.sessionInit?.())
+      .then(async (session: any) &#x3D;&gt; {
+        await this.onXRSessionStarted(session);
+        onSessionStarted?.();
+      })
+      .catch((error: any) &#x3D;&gt; {
+        console.error(&#x60;${xrType.toUpperCase()} Error:&#x60;, error);
+        onSessionError?.(error);
+      });
+  }
+
+  /**
+   * Callback for when the XR session is started.
+   * @param session The XR session.
+   */
+  protected async onXRSessionStarted(session: any) {
+    this.xrActive &#x3D; true;
+    // Keep the bound listener: &#x60;bind&#x60; returns a new function every time, so
+    // removeEventListener needs this exact reference to match.
+    this.boundOnXRSessionEnded &#x3D; this.onXRSessionEnded.bind(this);
+    session.addEventListener(&#x27;end&#x27;, this.boundOnXRSessionEnded);
+    // Record the session before awaiting, so that a session ending while
+    // setSession is still in flight is still cleaned up.
+    this.currentXRSession &#x3D; session;
+    this.setupControllers();
+    await this.renderer.xr.setSession(session);
+  }
+
+  /**
+   * Callback when the XR session ends.
+   */
+  protected onXRSessionEnded() {
+    // The session ends either from &#x60;endXRSession&#x60; or from the headset itself,
+    // and both routes arrive here, so this has to be safe to run twice.
+    if (!this.currentXRSession) {
+      return;
+    }
+    this.xrActive &#x3D; false;
+    if (this.boundOnXRSessionEnded) {
+      this.currentXRSession.removeEventListener(
+        &#x27;end&#x27;,
+        this.boundOnXRSessionEnded,
+      );
+      this.boundOnXRSessionEnded &#x3D; undefined;
+    }
+    this.currentXRSession &#x3D; null;
+    this.uiPending &#x3D; false;
+    this.handheld &#x3D; false;
+    this.ui?.detach();
+    this.teardownControllers();
+    this.hasHeadPose &#x3D; false;
+    // Take the group out of the scene here: once it is forgotten nothing else
+    // can find it to remove it.
+    this.cameraGroup?.removeFromParent();
+    this.cameraGroup &#x3D; undefined;
+    this.onSessionEnded?.();
+  }
+
+  /**
+   * End the current XR session.
+   */
+  public endXRSession() {
+    this.currentXRSession?.end();
+  }
+
+  /**
+   * Get the group containing the camera for XR.
+   * XR camera works by adding a Group with Camera to the scene.
+   * @param camera Camera which is to be cloned for XR use.
+   * @returns The camera group used in XR mode.
+   */
+  public getCameraGroup(camera?: Camera): Group {
+    // Set up the camera position in the XR - Adding a group with camera does it
+    if (!this.cameraGroup) {
+      this.cameraGroup &#x3D; new Group();
+    }
+    if (camera &amp;&amp; this.xrActive) {
+      this.xrCamera &#x3D; this.renderer.xr
+        .getCamera()
+        .copy(new ArrayCamera([camera.clone() as PerspectiveCamera]));
+      this.xrCamera.name &#x3D; &#x27;XR_CAMERA&#x27;;
+
+      const cameraPosition &#x3D;
+        this.sessionType &#x3D;&#x3D;&#x3D; XRSessionType.VR
+          ? this.xrCamera.position
+          : new Vector3(0, 0, 0.1);
+      this.cameraGroup.position.copy(cameraPosition);
+      this.cameraGroup.add(this.xrCamera);
+    }
+
+    return this.cameraGroup;
+  }
+
+  /**
+   * Get the camera used by XR.
+   * @returns The camera used by XR.
+   */
+  public getXRCamera() {
+    return this.xrCamera;
+  }
+
+  /**
+   * Whether an XR session is running.
+   * @returns Whether an XR session is running.
+   */
+  public isActive(): boolean {
+    return this.xrActive;
+  }
+
+  /**
+   * Set the user interface to show inside the scene during the session.
+   * @param ui The XR user interface.
+   */
+  public setUI(ui: XRUIManager) {
+    this.ui &#x3D; ui;
+  }
+
+  /**
+   * Show the user interface, once the session started and the camera group
+   * is in the scene. Nothing is shown where the web page itself is visible
+   * on top of the session.
+   */
+  public attachUI() {
+    if (!this.ui || !this.xrActive) return;
+    // How to lay it out can depend on what the first frame is rendered for
+    this.uiPending &#x3D; true;
+  }
+
+  /**
+   * Where the head of the user is.
+   * @param target Vector to write the position to, in world coordinates.
+   * @returns The vector, or null as long as the session has no pose.
+   */
+  public getHeadPosition(target: Vector3): Vector3 | null {
+    return this.hasHeadPose
+      ? target.setFromMatrixPosition(this.headMatrixWorld)
+      : null;
+  }
+
+  /**
+   * Height of the floor the user stands on.
+   * @returns The height in world coordinates, or undefined if it is not known.
+   */
+  public getFloorHeight(): number | undefined {
+    return undefined;
+  }
+
+  /**
+   * Whether the session is shown on a handheld screen, like that of a phone.
+   * @returns Whether it is a handheld screen. False until the first frame.
+   */
+  public isHandheld(): boolean {
+    return this.xrActive &amp;&amp; this.handheld;
+  }
+
+  /**
+   * On a handheld screen, change between the panels being fixed to the
+   * screen and standing in the world. A headset only has the latter.
+   * @param layout The layout to change to. The other one if not given.
+   */
+  public setUILayout(layout?: XRUILayout) {
+    if (!this.ui?.isAttached() || !this.isHandheld()) return;
+    layout ??&#x3D; this.ui.getLayout() &#x3D;&#x3D;&#x3D; &#x27;hud&#x27; ? &#x27;world&#x27; : &#x27;hud&#x27;;
+    if (layout &#x3D;&#x3D;&#x3D; this.ui.getLayout()) return;
+    this.ui.attach(this.getCameraGroup(), layout);
+    this.uiNeedsPlacing &#x3D; true;
+  }
+
+  /**
+   * Bring the panels of the user interface back in front of the user.
+   */
+  public recenterUI() {
+    this.uiNeedsPlacing &#x3D; true;
+  }
+
+  /**
+   * Update the user interface, the controllers and the movement.
+   * To be called on every frame of the session, before rendering.
+   * @param delta Time since the last frame in seconds.
+   * @param time Current time in milliseconds.
+   */
+  public update(delta: number, time: number) {
+    if (!this.xrActive) return;
+    this.updateHeadPose();
+
+    if (this.uiPending &amp;&amp; this.ui &amp;&amp; this.hasHeadPose) {
+      this.uiPending &#x3D; false;
+      const layout &#x3D; this.getUILayout();
+      this.handheld &#x3D; layout &#x3D;&#x3D;&#x3D; &#x27;hud&#x27;;
+      if (layout) {
+        this.ui.attach(this.getCameraGroup(), layout);
+        this.uiNeedsPlacing &#x3D; true;
+      }
+    }
+
+    const ui &#x3D; this.ui?.isAttached() ? this.ui : undefined;
+    if (ui &amp;&amp; this.hasHeadPose) {
+      if (ui.getLayout() &#x3D;&#x3D;&#x3D; &#x27;hud&#x27;) {
+        const view &#x3D; (this.renderer.xr.getCamera() as ArrayCamera).cameras[0];
+        ui.updateHud(this.headMatrixWorld, view.projectionMatrix, HUD_DISTANCE);
+      } else if (this.uiNeedsPlacing) {
+        ui.placeInFrontOf(this.headMatrixWorld);
+        this.uiNeedsPlacing &#x3D; false;
+      }
+    }
+
+    for (const state of this.controllers) {
+      this.updateController(state, delta, ui);
+    }
+    this.updateMovement(delta);
+    ui?.update(time);
+  }
+
+  /**
+   * How the user interface is laid out in the current session.
+   * @returns The layout, or null if the user interface is not to be shown.
+   */
+  protected getUILayout(): XRUILayout | null {
+    const session &#x3D; this.currentXRSession;
+    // With a DOM overlay the web page, and so the usual Phoenix UI, is shown
+    // on top of the session.
+    if (session?.domOverlayState) return null;
+    // A handheld screen is pointed at by touching it
+    if (session?.interactionMode &#x3D;&#x3D;&#x3D; &#x27;screen-space&#x27;) return &#x27;hud&#x27;;
+    // Not every browser says which it is. A headset has a view for each eye,
+    // some way apart. A handheld screen has a single view, or, with the
+    // WebXR Viewer for iOS, two views from the very same place.
+    const views &#x3D; (this.renderer.xr.getCamera() as ArrayCamera)?.cameras ?? [];
+    const apart &#x3D; views.some((view) &#x3D;&gt; !view.matrix.equals(views[0].matrix));
+    return apart ? &#x27;world&#x27; : &#x27;hud&#x27;;
+  }
+
+  /**
+   * Scale the event display to a size fit for XR, where one unit is a metre.
+   * @param scale Number to scale the scene to.
+   */
+  protected scaleWorld(scale: number) {
+    [
+      SceneManager.EVENT_DATA_ID,
+      SceneManager.GEOMETRIES_ID,
+      SceneManager.LABELS_ID,
+    ].forEach((groupName) &#x3D;&gt; {
+      this.scene?.getObjectByName(groupName)?.scale.setScalar(scale);
+    });
+  }
+
+  /**
+   * The scale of the event display in the scene.
+   * @returns The scale, 1 if it is not scaled.
+   */
+  protected getWorldScale(): number {
+    return (
+      this.scene?.getObjectByName(SceneManager.EVENT_DATA_ID)?.scale.x ?? 1
+    );
+  }
+
+  /**
+   * Called on every frame with where the ray of a controller hits the user
+   * interface, to draw the ray.
+   * @param _state The controller.
+   * @param _hit Where the ray hits, or null if it does not.
+   */
+  protected onControllerRay(_state: XRControllerState, _hit: XRUIHit | null) {}
+
+  /**
+   * Called when a controller is pressed or released while pointing at nothing.
+   * @param _state The controller.
+   * @param _pressed Whether it is pressed or released.
+   */
+  protected onWorldPress(_state: XRControllerState, _pressed: boolean) {}
+
+  /**
+   * Called on every frame a thumbstick is pushed while its controller is not
+   * pointing at the user interface.
+   * @param _state The controller.
+   * @param _x How far the stick is pushed to the right, -1 to 1.
+   * @param _y How far the stick is pulled back, -1 to 1.
+   * @param _delta Time since the last frame in seconds.
+   */
+  protected onThumbstick(
+    _state: XRControllerState,
+    _x: number,
+    _y: number,
+    _delta: number,
+  ) {}
+
+  /**
+   * Called on every frame to move the user.
+   * @param _delta Time since the last frame in seconds.
+   */
+  protected updateMovement(_delta: number) {}
+
+  /**
+   * Start following the controllers of the session.
+   */
+  private setupControllers() {
+    const xr: any &#x3D; this.renderer?.xr;
+    if (!xr?.getController || this.controllers.length &gt; 0) return;
+
+    for (const index of [0, 1]) {
+      const controller &#x3D; xr.getController(index);
+      if (!controller) continue;
+      const state: XRControllerState &#x3D; {
+        index,
+        controller,
+        pending: [],
+        ray: new Ray(),
+        hasRay: false,
+        press: null,
+        listeners: [],
+      };
+      const listen &#x3D; (type: string, listener: (event: any) &#x3D;&gt; void) &#x3D;&gt; {
+        controller.addEventListener(type, listener);
+        state.listeners.push({ type, listener });
+      };
+      // The pose of the controller is only updated right before a frame is
+      // rendered, which for a touch on a screen is after it is reported. So
+      // presses are queued and handled in the next update.
+      // A tap on a screen can also be over before the next update, and its
+      // input source gone with it. three.js updates the pose right before it
+      // reports the press, so the ray of the press is kept from here.
+      listen(&#x27;selectstart&#x27;, (event) &#x3D;&gt; {
+        if (event?.data) state.inputSource &#x3D; event.data;
+        const ray &#x3D; this.readRay(state) ? state.ray.clone() : undefined;
+        state.pending.push({ type: &#x27;down&#x27;, ray });
+      });
+      listen(&#x27;selectend&#x27;, () &#x3D;&gt; state.pending.push({ type: &#x27;up&#x27; }));
+      listen(&#x27;squeezestart&#x27;, () &#x3D;&gt; this.recenterUI());
+      listen(&#x27;connected&#x27;, (event) &#x3D;&gt; (state.inputSource &#x3D; event.data));
+      listen(&#x27;disconnected&#x27;, () &#x3D;&gt; (state.inputSource &#x3D; undefined));
+
+      this.getCameraGroup().add(controller);
+      this.controllers.push(state);
+    }
+  }
+
+  /**
+   * Stop following the controllers.
+   */
+  private teardownControllers() {
+    for (const state of this.controllers) {
+      if (state.press &#x3D;&#x3D;&#x3D; &#x27;world&#x27;) this.onWorldPress(state, false);
+      for (const { type, listener } of state.listeners) {
+        state.controller.removeEventListener(type, listener);
+      }
+      state.controller.removeFromParent?.();
+    }
+    this.controllers &#x3D; [];
+  }
+
+  /**
+   * Work out where the head of the user is. The XR camera itself only gets
+   * its place in the world when the frame is rendered, which is too late for
+   * what is positioned from it in the same frame.
+   */
+  private updateHeadPose() {
+    const view &#x3D; (this.renderer.xr.getCamera() as ArrayCamera)?.cameras?.[0];
+    if (!view) return;
+    const rig &#x3D; this.getCameraGroup();
+    rig.updateWorldMatrix(true, false);
+    this.headMatrixWorld.multiplyMatrices(rig.matrixWorld, view.matrix);
+    this.hasHeadPose &#x3D; true;
+  }
+
+  /**
+   * Make the ray of a touch on a handheld screen go from the eye through
+   * where the screen was touched. The ray starts at the touch, on the near
+   * plane of the view, but its direction cannot be relied on: the WebXR Viewer
+   * for iOS gives one which is off by up to a degree away from the middle of
+   * the screen, enough to press the row next to the one touched.
+   */
+  private aimFromEye(state: XRControllerState) {
+    if (state.inputSource?.targetRayMode !&#x3D;&#x3D; &#x27;screen&#x27; || !this.hasHeadPose) {
+      return;
+    }
+    const eye &#x3D; this.scratchVector.setFromMatrixPosition(this.headMatrixWorld);
+    const fromEye &#x3D; eye.subVectors(state.ray.origin, eye);
+    // A ray which starts at the eye itself says nothing about the touch
+    if (fromEye.lengthSq() &gt; 1e-12)
+      state.ray.direction.copy(fromEye.normalize());
+  }
+
+  /**
+   * Work out the pointing ray of a controller from its pose.
+   * @param state The controller.
+   * @returns Whether the controller has a pose, and so a ray.
+   */
+  private readRay(state: XRControllerState): boolean {
+    const controller &#x3D; state.controller;
+    // three.js hides a controller which has no pose
+    if (!controller.visible || !state.inputSource) return false;
+    controller.updateWorldMatrix(true, false);
+    state.ray.origin.setFromMatrixPosition(controller.matrixWorld);
+    state.ray.direction
+      .set(0, 0, -1)
+      .transformDirection(controller.matrixWorld);
+    this.aimFromEye(state);
+    state.hasRay &#x3D; true;
+    return true;
+  }
+
+  /**
+   * Point with a controller and handle its presses and its thumbstick.
+   */
+  private updateController(
+    state: XRControllerState,
+    delta: number,
+    ui: XRUIManager | undefined,
+  ) {
+    const hasPose &#x3D; this.readRay(state);
+    let hit: XRUIHit | null &#x3D; null;
+
+    if (hasPose) {
+      hit &#x3D; ui?.pointerMove(state.index, state.ray) ?? null;
+    }
+
+    while (state.pending.length &gt; 0) {
+      if (state.pending[0].type &#x3D;&#x3D;&#x3D; &#x27;down&#x27;) {
+        const ray &#x3D; state.pending[0].ray ?? (hasPose ? state.ray : undefined);
+        if (!ray) {
+          // Released again without ever having a pose: nothing to act on.
+          // Otherwise wait for the pose.
+          if (state.pending[1]?.type !&#x3D;&#x3D; &#x27;up&#x27;) break;
+          state.pending.splice(0, 2);
+          continue;
+        }
+        if (ui?.pointerDown(state.index, ray)) {
+          state.press &#x3D; &#x27;ui&#x27;;
+        } else if (this.pickObject?.(ray)) {
+          state.press &#x3D; &#x27;object&#x27;;
+        } else {
+          state.press &#x3D; &#x27;world&#x27;;
+          this.onWorldPress(state, true);
+        }
+      } else {
+        if (state.press &#x3D;&#x3D;&#x3D; &#x27;ui&#x27;) ui?.pointerUp(state.index);
+        if (state.press &#x3D;&#x3D;&#x3D; &#x27;world&#x27;) this.onWorldPress(state, false);
+        state.press &#x3D; null;
+      }
+      state.pending.shift();
+    }
+
+    // A pointer which is gone, like a finger lifted off the screen, must not
+    // leave a panel highlighted.
+    if (!hasPose &amp;&amp; !state.press) ui?.removePointer(state.index);
+    this.onControllerRay(state, hasPose ? hit : null);
+
+    const axes: number[] &#x3D; state.inputSource?.gamepad?.axes ?? [];
+    // The thumbstick comes after the touchpad in the standard mapping
+    const x &#x3D; axes.length &gt;&#x3D; 4 ? axes[2] : (axes[0] ?? 0);
+    const y &#x3D; axes.length &gt;&#x3D; 4 ? axes[3] : (axes[1] ?? 0);
+    if (
+      Math.abs(x) &lt; THUMBSTICK_DEADZONE &amp;&amp;
+      Math.abs(y) &lt; THUMBSTICK_DEADZONE
+    ) {
+      this.onThumbstick(state, 0, 0, delta);
+    } else if (hit) {
+      ui?.pointerScroll(state.index, y * THUMBSTICK_SCROLL_SPEED * delta);
+    } else {
+      this.onThumbstick(state, x, y, delta);
+    }
+  }
+}
+</code></pre>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'interface';
+            var COMPODOC_CURRENT_PAGE_URL = 'XRControllerState.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

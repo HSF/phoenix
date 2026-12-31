@@ -47,8 +47,12 @@ interface PointerState {
   cursor?: Mesh;
 }
 
-/** Height of the view in the units of the `hud` layout. */
-const HUD_HEIGHT = 1.3;
+/**
+ * Length of the longer side of the view in the units of the `hud` layout.
+ * Sizing by the longer side keeps the panels the same size on the screen
+ * when a phone is turned between upright and sideways.
+ */
+const HUD_SIZE = 1.3;
 /** Margin between the panels and the edge of the view in the `hud` layout. */
 const HUD_MARGIN = 0.03;
 /** Fewest buttons in a full row of the toolbar in the `hud` layout. */
@@ -432,10 +436,12 @@ export class XRUIManager {
     const halfWidth = (isOrthographic ? 1 : distance) / e[0];
     if (!(halfHeight > 0) || !(halfWidth > 0)) return;
 
-    // The panels are laid out in a view HUD_HEIGHT high, scaled to the real one
-    const scale = (2 * halfHeight) / HUD_HEIGHT;
+    // The panels are laid out in a view whose longer side is HUD_SIZE long,
+    // scaled to the real one. Going by the height alone would make them less
+    // than half as big on a phone turned sideways, too small to tap.
+    const scale = (2 * Math.max(halfHeight, halfWidth)) / HUD_SIZE;
     const hw = halfWidth / scale;
-    const hh = HUD_HEIGHT / 2;
+    const hh = halfHeight / scale;
     const availableWidth = 2 * hw - 2 * HUD_MARGIN;
 
     // A row has at least HUD_MIN_COLUMNS buttons, shrunk to fit where the
@@ -449,7 +455,7 @@ export class XRUIManager {
     toolbar.mesh.position.set(0, -hh + HUD_MARGIN + toolbarHeight / 2, 0);
     toolbar.mesh.rotation.set(0, 0, 0);
 
-    const availableHeight = HUD_HEIGHT - 3 * HUD_MARGIN - toolbarHeight;
+    const availableHeight = 2 * hh - 3 * HUD_MARGIN - toolbarHeight;
     const narrow = availableWidth < menu.width + info.width + HUD_MARGIN;
     if (narrow !== this.narrow) {
       this.narrow = narrow;

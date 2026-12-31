@@ -8,6 +8,7 @@ import {
 import {
   ActiveVariable,
   SceneManager,
+  saveFile,
   type KinematicsConfig,
   type KinematicsColumn,
   ATLAS_KINEMATICS,
@@ -83,6 +84,12 @@ export class KinematicsPanelOverlayComponent implements OnInit, OnDestroy {
         // Opening the panel refreshes the data, so skip it while it is closed.
         if (this.showKinematics) {
           this.refreshData();
+        }
+      }),
+      // Refresh the dimmed rows when a cut hides or shows tracks.
+      this.eventDisplay.listenToStateChange(() => {
+        if (this.showKinematics) {
+          this.updateCutRows();
         }
       }),
     );
@@ -161,18 +168,6 @@ export class KinematicsPanelOverlayComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const eventDataGroup = this.eventDisplay
-      .getThreeManager()
-      .getSceneManager()
-      .getScene()
-      .getObjectByName(SceneManager.EVENT_DATA_ID);
-
-    // Searching the scene for each row would be slow for large collections.
-    const visibility = new Map<string, boolean>();
-    eventDataGroup?.traverse((object) =>
-      visibility.set(object.uuid, object.visible),
-    );
-
     this.allRows = rawObjects.map((obj: any) => {
       const values: { [id: string]: number | string } = {};
       for (const col of this.config.columns) {
@@ -186,11 +181,31 @@ export class KinematicsPanelOverlayComponent implements OnInit, OnDestroy {
       return {
         uuid: obj.uuid,
         values,
-        isCut: obj.uuid ? !visibility.get(obj.uuid) : false,
+        isCut: false,
       };
     });
+    this.updateCutRows();
 
     this.applyFilterAndSort();
+  }
+
+  /** Mark the rows whose objects are hidden in the scene, keeping their order. */
+  private updateCutRows() {
+    const eventDataGroup = this.eventDisplay
+      .getThreeManager()
+      .getSceneManager()
+      .getScene()
+      .getObjectByName(SceneManager.EVENT_DATA_ID);
+
+    // Searching the scene for each row would be slow for large collections.
+    const visibility = new Map<string, boolean>();
+    eventDataGroup?.traverse((object) =>
+      visibility.set(object.uuid, object.visible),
+    );
+
+    for (const row of this.allRows) {
+      row.isCut = row.uuid ? !visibility.get(row.uuid) : false;
+    }
   }
 
   /** Toggle sort on a column. */
@@ -298,18 +313,7 @@ export class KinematicsPanelOverlayComponent implements OnInit, OnDestroy {
     const filename =
       this.selectedCollection.toLowerCase().replace(/\s+/g, '_') +
       '_kinematics.tsv';
-    const blob = new Blob([tsv], { type: 'text/tab-separated-values' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.style.display = 'none';
-    a.href = url;
-    a.download = filename;
-    a.click();
-    a.remove();
-    // The download is started asynchronously by the click above, so revoking
-    // synchronously here can cancel it. Release the URL on the next tick, once
-    // the browser has taken its own reference to the blob.
-    setTimeout(() => URL.revokeObjectURL(url));
+    saveFile(tsv, filename, 'text/tab-separated-values');
   }
 
   /** Format a value for display. */

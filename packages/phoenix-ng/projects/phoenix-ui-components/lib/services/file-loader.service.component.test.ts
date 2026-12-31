@@ -98,6 +98,45 @@ describe('FileLoaderService.loadEvent', () => {
   );
 });
 
+describe('FileLoaderService JiveXML loading', () => {
+  const originalFetch = global.fetch;
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+    jest.restoreAllMocks();
+  });
+
+  it.each([
+    ['truncated JiveXML', '<Event><Track>', true],
+    ['complete JiveXML', '<Event eventNumber="42"/>', false],
+  ])('handles %s', async (_label, xml, hasError) => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      text: async () => xml,
+    });
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    const render = jest.fn();
+    const eventDisplay = {
+      configuration: {},
+      buildEventDataFromJSON: render,
+    } as unknown as EventDisplayService;
+
+    await expect(
+      new FileLoaderService().loadEvent(
+        'https://example.org/event.xml',
+        eventDisplay,
+      ),
+    ).resolves.toBe(hasError);
+    if (hasError) {
+      expect(render).not.toHaveBeenCalled();
+    } else {
+      expect(render).toHaveBeenCalledWith(
+        expect.objectContaining({ eventNumber: '42' }),
+      );
+    }
+  });
+});
+
 describe('FileLoaderService.unzip', () => {
   const service = new FileLoaderService();
   const eventJSON = '{"event":{}}';

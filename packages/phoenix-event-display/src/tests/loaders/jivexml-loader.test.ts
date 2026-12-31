@@ -57,6 +57,50 @@ describe('JiveXMLLoader', () => {
       expect(forward.dparams[0]).toBeCloseTo(1.0);
       expect(forward.dparams[1]).toBeCloseTo(10.0);
     });
+
+    it('should normalize phi0 and keep it consistent with dparams', () => {
+      const phiValues = [
+        4 * Math.PI,
+        -4 * Math.PI,
+        3.5 * Math.PI,
+        -3.5 * Math.PI,
+        4.5,
+        -4.0,
+      ];
+      const count = phiValues.length;
+      const ones = Array(count).fill('1.0').join(' ');
+      const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">
+        <Track count="${count}" storeGateKey="WrappedPhiTracks">
+          <chi2>${ones}</chi2>
+          <numDoF>${Array(count).fill('3').join(' ')}</numDoF>
+          <pt>${Array(count).fill('10.0').join(' ')}</pt>
+          <d0>${Array(count).fill('0.1').join(' ')}</d0>
+          <z0>${ones}</z0>
+          <phi0>${phiValues.join(' ')}</phi0>
+          <cotTheta>${ones}</cotTheta>
+        </Track>
+      </Event>`;
+
+      const loader = new JiveXMLLoader();
+      loader.process(xml);
+      const tracks = loader.getEventData().Tracks.WrappedPhiTracks;
+
+      expect(tracks).toHaveLength(6);
+      expect(tracks[0].phi).toBeCloseTo(0);
+      expect(tracks[1].phi).toBeCloseTo(0);
+      expect(tracks[2].phi).toBeCloseTo(-Math.PI / 2);
+      expect(tracks[3].phi).toBeCloseTo(Math.PI / 2);
+      expect(tracks[4].phi).toBeCloseTo(4.5 - 2 * Math.PI);
+      expect(tracks[5].phi).toBeCloseTo(-4.0 + 2 * Math.PI);
+      expect(
+        tracks.every(
+          (track: { phi: number; dparams: number[] }) =>
+            track.phi >= -Math.PI &&
+            track.phi <= Math.PI &&
+            track.dparams[2] === track.phi,
+        ),
+      ).toBe(true);
+    });
   });
 
   describe('getMuons and getElectrons', () => {
@@ -149,7 +193,7 @@ describe('JiveXMLLoader', () => {
           <pt>10.0</pt>
           <d0>0.1</d0>
           <z0>1.0</z0>
-          <phi0>10.0</phi0>
+          <phi0>NaN</phi0>
           <cotTheta>1.0</cotTheta>
           <numPolyline>2</numPolyline>
           <polylineX>5.0 1.0</polylineX>
@@ -169,6 +213,25 @@ describe('JiveXMLLoader', () => {
         '1 tracks had "Hits not sorted" and were marked as bad.',
       );
       logSpy.mockRestore();
+    });
+  });
+
+  describe('getCaloClusters', () => {
+    it('should keep the transverse energy of clusters as et', () => {
+      const xml = `<Event eventNumber="1" runNumber="1" lumiBlock="1" dateTime="2026-01-01">
+        <Cluster count="2" storeGateKey="SomeClusters">
+          <et>25.0 40.0</et>
+          <eta>0.5 -1.5</eta>
+          <phi>0.1 2.0</phi>
+        </Cluster>
+      </Event>`;
+
+      const loader = new JiveXMLLoader();
+      loader.process(xml);
+      const clusters = loader.getEventData().CaloClusters.SomeClusters;
+
+      expect(clusters.map((c) => c.et)).toEqual([25000, 40000]);
+      expect(clusters.map((c) => c.energy)).toEqual([25000, 40000]);
     });
   });
 
@@ -205,6 +268,33 @@ describe('JiveXMLLoader', () => {
       loader.process(xml);
       return loader.getEventData();
     };
+
+    it('keeps complete vertices when a coordinate array is too short', () => {
+      const loader = new JiveXMLLoader();
+      loader.process(`<Event eventNumber="1" runNumber="1">
+        <RVx count="2" storeGateKey="V">
+          <x>1 2</x><y>3 4</y><z>5</z>
+        </RVx>
+      </Event>`);
+
+      expect(loader.getEventData().Vertices.V).toEqual([
+        expect.objectContaining({ x: 10, y: 30, z: 50 }),
+      ]);
+    });
+
+    it('preserves track links after skipping a non-finite vertex', () => {
+      const loader = new JiveXMLLoader();
+      loader.process(`<Event eventNumber="1" runNumber="1">
+        <RVx count="2" storeGateKey="V">
+          <x>NaN 2</x><y>3 4</y><z>5 6</z>
+          <numTracks>1 1</numTracks><tracks>7 8</tracks>
+        </RVx>
+      </Event>`);
+
+      expect(loader.getEventData().Vertices.V).toEqual([
+        expect.objectContaining({ x: 20, y: 40, z: 60, linkedTracks: [8] }),
+      ]);
+    });
 
     it('should convert vertex positions from cm to mm', () => {
       const [vertex] = getEventData().Vertices.SomeVertices;
@@ -419,6 +509,78 @@ describe('JiveXMLLoader', () => {
 
       loader.process('');
       expect(loader.getEventData()).toBeUndefined();
+    });
+  });
+
+  describe('XML parse errors', () => {
+    const tracks = `<Track count="2" storeGateKey="SomeTracks">
+        <chi2>1.0 1.0</chi2>
+        <numDoF>3 3</numDoF>
+        <pt>10.0 20.0</pt>
+        <d0>0.1 0.1</d0>
+        <z0>1.0 1.0</z0>
+        <phi0>0.5 0.5</phi0>
+        <cotTheta>1.0 -1.0</cotTheta>
+      </Track>`;
+    const event = (content: string) =>
+      `<Event eventNumber="1" runNumber="2" lumiBlock="3" dateTime="2026-01-01">${content}</Event>`;
+    // The file is cut off in the middle of the jet collection
+    const truncated = event(tracks).replace(
+      '</Event>',
+      '<Jet count="1" storeGateKey="Jets"><et>',
+    );
+
+    const getEventData = (xml: string) => {
+      const loader = new JiveXMLLoader();
+      loader.process(xml);
+      return loader.getEventData();
+    };
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should return undefined for a truncated file', () => {
+      expect(getEventData(truncated)).toBeUndefined();
+    });
+
+    it('should return undefined when the parser keeps the part read before the error', () => {
+      // Chrome keeps the elements read before the error and adds a parsererror
+      // element from the XHTML namespace to the root element.
+      const partial = new DOMParser().parseFromString(
+        event(tracks),
+        'text/xml',
+      );
+      const parserError = partial.createElementNS(
+        'http://www.w3.org/1999/xhtml',
+        'parsererror',
+      );
+      parserError.textContent = 'Premature end of data in tag et';
+      partial.documentElement.prepend(parserError);
+      const parse = jest
+        .spyOn(DOMParser.prototype, 'parseFromString')
+        .mockReturnValue(partial);
+
+      expect(getEventData(truncated)).toBeUndefined();
+      expect(parse).toHaveBeenCalledWith(truncated, 'text/xml');
+    });
+
+    it('should still load a complete file', () => {
+      const eventData = getEventData(event(tracks));
+
+      expect(eventData.eventNumber).toBe('1');
+      expect(eventData.Tracks.SomeTracks).toHaveLength(2);
+    });
+
+    it('should load an event without tracks', () => {
+      const eventData = getEventData(
+        event(
+          tracks.replace('count="2"', 'count="0"').replace(/>[^<]+</g, '><'),
+        ),
+      );
+
+      expect(eventData.eventNumber).toBe('1');
+      expect(eventData.Tracks.SomeTracks).toEqual([]);
     });
   });
 

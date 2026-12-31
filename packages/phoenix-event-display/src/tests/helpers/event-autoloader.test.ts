@@ -50,22 +50,26 @@ describe('EventAutoloader', () => {
   it.each([
     {
       url: 'https://example.com/event.json?v=2',
+      resolvedUrl: 'https://example.com/event.json?v=2',
       body: '{"event":1}',
       expected: { event: 1 },
     },
     {
       url: '/events/event.xml#section',
+      resolvedUrl: 'https://example.com/events/event.xml#section',
       body: '<Event/>',
       expected: { __jivexml__: '<Event/>' },
     },
     {
       url: 'event.json?name=other.xml#preview.zip',
+      resolvedUrl:
+        'https://example.com/api/event.json?name=other.xml#preview.zip',
       body: '{"event":2}',
       expected: { event: 2 },
     },
   ])(
     'uses the file path to detect the event type for $url',
-    async ({ url, body, expected }) => {
+    async ({ url, resolvedUrl, body, expected }) => {
       const onEvent = jest.fn();
       const onError = jest.fn();
       global.fetch = jest
@@ -86,12 +90,45 @@ describe('EventAutoloader', () => {
       await jest.advanceTimersByTimeAsync(0);
       autoloader.stop();
 
-      expect(global.fetch).toHaveBeenNthCalledWith(2, url);
+      expect(global.fetch).toHaveBeenNthCalledWith(2, resolvedUrl);
       expect(onError).not.toHaveBeenCalled();
       expect(onEvent).toHaveBeenCalledTimes(1);
       expect(onEvent).toHaveBeenCalledWith(expected);
     },
   );
+
+  it('resolves relative REST links against the final response URL after a redirect', async () => {
+    const onEvent = jest.fn();
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        url: 'https://stream.example.com/run/latest',
+        json: async () => ({ url: './event.json' }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        text: async () => '{"Event1":{}}',
+      });
+    global.fetch = fetchMock;
+    const autoloader = new EventAutoloader({
+      source: {
+        type: 'rest-endpoint',
+        url: 'https://example.com/api/latest',
+      },
+      onEvent,
+    });
+
+    autoloader.start();
+    await jest.advanceTimersByTimeAsync(0);
+    autoloader.stop();
+
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      'https://stream.example.com/run/event.json',
+    );
+    expect(onEvent).toHaveBeenCalledWith({ Event1: {} });
+  });
 
   it('should parse apache-listing HTML and fetch unseen .json and .xml files', async () => {
     const onEvent = jest.fn();
@@ -168,6 +205,69 @@ describe('EventAutoloader', () => {
     expect(onError.mock.calls[0][0].message).toContain('503');
   });
 
+  it('should resolve root-relative, relative, and absolute links in apache-listing (DOMParser and regex)', async () => {
+    const listingHtml = `
+      <html><body>
+        <a href="/events/root-rel.json">root-rel.json</a>
+        <a href="bare.json">bare.json</a>
+        <a href="https://cdn.example.com/abs.xml">abs.xml</a>
+      </body></html>
+    `;
+
+    const runWithListing = async () => {
+      const requested: string[] = [];
+      const onEvent = jest.fn();
+      global.fetch = jest.fn().mockImplementation(async (url: string) => {
+        requested.push(url);
+        if (url === 'https://example.com/events/') {
+          return { ok: true, text: async () => listingHtml };
+        }
+        if (url.endsWith('.json')) {
+          return { ok: true, text: async () => JSON.stringify({ url }) };
+        }
+        if (url.endsWith('.xml')) {
+          return { ok: true, text: async () => '<Event/>' };
+        }
+        return { ok: false, status: 404 };
+      });
+
+      const autoloader = new EventAutoloader({
+        source: {
+          type: 'apache-listing',
+          url: 'https://example.com/events/',
+        },
+        onEvent,
+      });
+
+      await (autoloader as any).poll();
+      return { requested, onEvent };
+    };
+
+    const domResult = await runWithListing();
+    expect(domResult.requested).toEqual([
+      'https://example.com/events/',
+      'https://example.com/events/root-rel.json',
+      'https://example.com/events/bare.json',
+      'https://cdn.example.com/abs.xml',
+    ]);
+    expect(domResult.onEvent).toHaveBeenCalledTimes(3);
+
+    const originalDOMParser = global.DOMParser;
+    try {
+      (global as any).DOMParser = undefined;
+      const regexResult = await runWithListing();
+      expect(regexResult.requested).toEqual([
+        'https://example.com/events/',
+        'https://example.com/events/root-rel.json',
+        'https://example.com/events/bare.json',
+        'https://cdn.example.com/abs.xml',
+      ]);
+      expect(regexResult.onEvent).toHaveBeenCalledTimes(3);
+    } finally {
+      global.DOMParser = originalDOMParser;
+    }
+  });
+
   it('should not emit an event from a poll still in flight when stopped', async () => {
     const onEvent = jest.fn();
     let respond: (value: any) => void = () => {};
@@ -224,7 +324,10 @@ describe('EventAutoloader', () => {
     );
   });
 
-  it('should not emit events from a poll started before a restart', async () => {
+  it.each([
+    { data: { stale: true } },
+    { url: 'https://example.com/stale.json' },
+  ])('should ignore %j without rescheduling after a restart', async (stale) => {
     const onEvent = jest.fn();
     const responses: ((value: any) => void)[] = [];
     global.fetch = jest.fn().mockImplementation(
@@ -235,7 +338,11 @@ describe('EventAutoloader', () => {
     );
 
     const autoloader = new EventAutoloader({
-      source: { type: 'rest-endpoint', url: 'https://example.com/api/latest' },
+      source: {
+        type: 'rest-endpoint',
+        url: 'https://example.com/api/latest',
+        intervalMs: 1000,
+      },
       onEvent,
     });
 
@@ -243,17 +350,24 @@ describe('EventAutoloader', () => {
     autoloader.stop();
     autoloader.start();
 
-    // The stale request from the first start() completes after the restart
-    responses[0]({ ok: true, json: async () => ({ data: { stale: true } }) });
-    responses[1]({ ok: true, json: async () => ({ data: { fresh: true } }) });
-    await Promise.resolve();
-    await Promise.resolve();
-    await Promise.resolve();
+    responses[0]({ ok: true, json: async () => stale });
+    await jest.advanceTimersByTimeAsync(5000);
+    expect(onEvent).not.toHaveBeenCalled();
+    expect(global.fetch).toHaveBeenCalledTimes(2);
 
+    responses[1]({ ok: true, json: async () => ({ data: { fresh: true } }) });
+    await jest.advanceTimersByTimeAsync(0);
     expect(onEvent).toHaveBeenCalledTimes(1);
     expect(onEvent).toHaveBeenCalledWith({ fresh: true });
+
+    await jest.advanceTimersByTimeAsync(1000);
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+
     autoloader.stop();
+    await jest.advanceTimersByTimeAsync(5000);
+    expect(global.fetch).toHaveBeenCalledTimes(3);
   });
+
   it('should load a file again after a restart if stopped while fetching it', async () => {
     const onEvent = jest.fn();
     let respondToFile: (value: any) => void = () => {};
@@ -286,6 +400,73 @@ describe('EventAutoloader', () => {
     respondToFile({ ok: true, text: async () => '{"event":1}' });
     await jest.advanceTimersByTimeAsync(0);
     expect(onEvent).toHaveBeenCalledWith({ event: 1 });
+    autoloader.stop();
+  });
+
+  it('should not schedule overlapping polls while a slow response is in flight', async () => {
+    const onEvent = jest.fn();
+    const responses: ((value: any) => void)[] = [];
+    global.fetch = jest.fn().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          responses.push(resolve);
+        }),
+    );
+
+    const autoloader = new EventAutoloader({
+      source: {
+        type: 'rest-endpoint',
+        url: 'https://example.com/api/latest',
+        intervalMs: 1000,
+      },
+      onEvent,
+    });
+
+    autoloader.start();
+    await jest.advanceTimersByTimeAsync(5000);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+
+    responses[0]({ ok: true, json: async () => ({ data: { id: 1 } }) });
+    await jest.advanceTimersByTimeAsync(0);
+    expect(onEvent).toHaveBeenCalledWith({ id: 1 });
+
+    await jest.advanceTimersByTimeAsync(999);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+
+    await jest.advanceTimersByTimeAsync(1);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    autoloader.stop();
+  });
+
+  it('should continue scheduling polls after a failed poll', async () => {
+    const onEvent = jest.fn();
+    const onError = jest.fn();
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 503 })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ data: { id: 2 } }),
+      });
+
+    const autoloader = new EventAutoloader({
+      source: {
+        type: 'rest-endpoint',
+        url: 'https://example.com/api/latest',
+        intervalMs: 1000,
+      },
+      onEvent,
+      onError,
+    });
+
+    autoloader.start();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError.mock.calls[0][0].message).toContain('503');
+
+    await jest.advanceTimersByTimeAsync(1000);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(onEvent).toHaveBeenCalledWith({ id: 2 });
     autoloader.stop();
   });
 
@@ -356,6 +537,59 @@ describe('EventAutoloader', () => {
       expect(onEvent).not.toHaveBeenCalled();
       expect(onError).toHaveBeenCalledTimes(1);
       expect(onError.mock.calls[0][0].message).toContain('event.json.zip');
+    });
+  });
+
+  describe('SSE', () => {
+    const originalEventSource = global.EventSource;
+    let stream: { onmessage: ((event: any) => void) | null; close: jest.Mock };
+
+    beforeEach(() => {
+      stream = { onmessage: null, close: jest.fn() };
+      global.EventSource = jest.fn().mockImplementation(() => stream) as any;
+    });
+
+    afterEach(() => {
+      global.EventSource = originalEventSource;
+    });
+
+    it('should report invalid JSON as an SSE parse error without calling onEvent', () => {
+      const onEvent = jest.fn();
+      const onError = jest.fn();
+      const autoloader = new EventAutoloader({
+        source: { type: 'sse', url: 'https://example.com/events' },
+        onEvent,
+        onError,
+      });
+
+      autoloader.start();
+      stream.onmessage?.({ data: '{invalid json' });
+      autoloader.stop();
+
+      expect(onEvent).not.toHaveBeenCalled();
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(onError.mock.calls[0][0].message).toMatch(/^SSE parse error: /);
+    });
+
+    it('should preserve the original error when onEvent throws on valid JSON', () => {
+      const callbackError = new Error('renderer failed');
+      const onEvent = jest.fn().mockImplementation(() => {
+        throw callbackError;
+      });
+      const onError = jest.fn();
+      const autoloader = new EventAutoloader({
+        source: { type: 'sse', url: 'https://example.com/events' },
+        onEvent,
+        onError,
+      });
+
+      autoloader.start();
+      stream.onmessage?.({ data: '{"event":1}' });
+      autoloader.stop();
+
+      expect(onEvent).toHaveBeenCalledWith({ event: 1 });
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(onError.mock.calls[0][0]).toBe(callbackError);
     });
   });
 });

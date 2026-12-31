@@ -33,7 +33,8 @@ export class HomeComponent implements AfterViewInit {
       this.versionLink = commit ? `${REPO_URL}/commit/${commit}` : REPO_URL;
     }
 
-    this.eventDisplay.getThreeManager().stopAnimationLoop();
+    // Stop the event display which was left and free its memory
+    this.eventDisplay.cleanup();
   }
 
   ngAfterViewInit() {

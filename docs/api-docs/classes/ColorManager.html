@@ -183,6 +183,10 @@
                                     <span class="modifier">Public</span>
                                 <a href="#colorTracksByVertex" >colorTracksByVertex</a>
                             </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#findObjectsGroup" >findObjectsGroup</a>
+                            </li>
                         </ul>
                     </td>
                 </tr>
@@ -206,7 +210,7 @@
                 </tr>
                         <tr>
                             <td class="col-md-4">
-                                <div class="io-line">Defined in <a href="" data-line="16" class="link-to-prism">src/managers/three-manager/color-manager.ts:16</a></div>
+                                <div class="io-line">Defined in <a href="" data-line="19" class="link-to-prism">src/managers/three-manager/color-manager.ts:19</a></div>
                             </td>
                         </tr>
 
@@ -279,8 +283,8 @@
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="72"
-                                    class="link-to-prism">src/managers/three-manager/color-manager.ts:72</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="91"
+                                    class="link-to-prism">src/managers/three-manager/color-manager.ts:91</a></div>
                         </td>
                     </tr>
 
@@ -371,8 +375,8 @@
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="91"
-                                    class="link-to-prism">src/managers/three-manager/color-manager.ts:91</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="110"
+                                    class="link-to-prism">src/managers/three-manager/color-manager.ts:110</a></div>
                         </td>
                     </tr>
 
@@ -445,8 +449,8 @@
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="50"
-                                    class="link-to-prism">src/managers/three-manager/color-manager.ts:50</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="66"
+                                    class="link-to-prism">src/managers/three-manager/color-manager.ts:66</a></div>
                         </td>
                     </tr>
 
@@ -454,6 +458,8 @@
             <tr>
                 <td class="col-md-4">
                         <div class="io-description"><p>Color objects by a color computed from each object&#39;s parameters.
+The color is computed once per object of the group, and applied to all of
+its parts (e.g. both the tube and the line of a track).
 <code>undefined</code> to leave the object&#39;s color unchanged.</p>
 </div>
 
@@ -537,8 +543,8 @@
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="29"
-                                    class="link-to-prism">src/managers/three-manager/color-manager.ts:29</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="43"
+                                    class="link-to-prism">src/managers/three-manager/color-manager.ts:43</a></div>
                         </td>
                     </tr>
 
@@ -645,8 +651,8 @@
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="117"
-                                    class="link-to-prism">src/managers/three-manager/color-manager.ts:117</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="142"
+                                    class="link-to-prism">src/managers/three-manager/color-manager.ts:142</a></div>
                         </td>
                     </tr>
 
@@ -701,6 +707,83 @@
             </tr>
         </tbody>
     </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="findObjectsGroup"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>findObjectsGroup</b></span>
+                        <a href="#findObjectsGroup"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>findObjectsGroup(name: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="31"
+                                    class="link-to-prism">src/managers/three-manager/color-manager.ts:31</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Find a group of objects by its name, with event data collections first.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>name</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Name of the group.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>    <code>Object3D | undefined</code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>The group, or <code>undefined</code> if it is not in the scene.</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
 </section>
 
 
@@ -713,6 +796,7 @@
     <div class="tab-pane fade  tab-source-code" id="source">
         <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import {
   Color,
+  InstancedMesh,
   MeshPhongMaterial,
   Mesh,
   Object3D,
@@ -722,6 +806,8 @@
   type ShaderMaterial,
 } from &#x27;three&#x27;;
 import { SceneManager } from &#x27;./scene-manager&#x27;;
+import { normalizeVertexLinks } from &#x27;../../helpers/vertex-utils&#x27;;
+import { findCollection } from &#x27;../../helpers/event-data-collection&#x27;;
 
 /**
  * Color manager for three.js functions related to coloring of objects.
@@ -734,6 +820,17 @@ export class ColorManager {
   constructor(private sceneManager: SceneManager) {}
 
   /**
+   * Find a group of objects by its name, with event data collections first.
+   * @param name Name of the group.
+   * @returns The group, or &#x60;undefined&#x60; if it is not in the scene.
+   */
+  private findObjectsGroup(name: string): Object3D | undefined {
+    const scene &#x3D; this.sceneManager.getScene();
+    const eventData &#x3D; scene.getObjectByName(SceneManager.EVENT_DATA_ID);
+    return findCollection(eventData, name) ?? scene.getObjectByName(name);
+  }
+
+  /**
    * Color objects by a property&#x27;s value or range.
    * @param color Color to set for the object.
    * @param objectsGroup Name of the object(s) group to color.
@@ -744,7 +841,7 @@ export class ColorManager {
     objectsGroup: string,
     customCheck: (objectUserData: any) &#x3D;&gt; boolean,
   ) {
-    const objects &#x3D; this.sceneManager.getScene().getObjectByName(objectsGroup);
+    const objects &#x3D; this.findObjectsGroup(objectsGroup);
     if (objects) {
       objects.traverse((object: any) &#x3D;&gt; {
         if (object.material?.color &amp;&amp; customCheck(object.userData)) {
@@ -756,6 +853,8 @@ export class ColorManager {
 
   /**
    * Color objects by a color computed from each object&#x27;s parameters.
+   * The color is computed once per object of the group, and applied to all of
+   * its parts (e.g. both the tube and the line of a track).
    * @param objectsGroup Name of the object(s) group to color.
    * @param getColor Function computing the color from object params, or
    * &#x60;undefined&#x60; to leave the object&#x27;s color unchanged.
@@ -764,16 +863,19 @@ export class ColorManager {
     objectsGroup: string,
     getColor: (objectUserData: any) &#x3D;&gt; Color | string | undefined,
   ) {
-    const objects &#x3D; this.sceneManager.getScene().getObjectByName(objectsGroup);
-    if (objects) {
-      objects.traverse((object: any) &#x3D;&gt; {
-        if (object.material?.color) {
-          const color &#x3D; getColor(object.userData);
-          if (color !&#x3D;&#x3D; undefined) {
-            object.material.color.set(color);
-          }
-        }
-      });
+    const objects &#x3D; this.findObjectsGroup(objectsGroup);
+    for (const object of objects?.children ?? []) {
+      if (hasInstanceColors(object)) {
+        // The parameters of each cell are kept in the order of the instances.
+        const instanceData &#x3D; object.userData._instanceData;
+        setInstanceColors(object, (i) &#x3D;&gt; getColor(instanceData?.[i]));
+        continue;
+      }
+
+      const color &#x3D; getColor(object.userData);
+      if (color !&#x3D;&#x3D; undefined) {
+        object.traverse((part) &#x3D;&gt; setColorForObject(part, color));
+      }
     }
   }
 
@@ -786,7 +888,7 @@ export class ColorManager {
     const eventData &#x3D; this.sceneManager
       .getScene()
       .getObjectByName(SceneManager.EVENT_DATA_ID);
-    const collection &#x3D; eventData?.getObjectByName(collectionName);
+    const collection &#x3D; findCollection(eventData, collectionName);
 
     if (collection) {
       for (const child of Object.values(collection.children)) {
@@ -808,13 +910,19 @@ export class ColorManager {
     const scene &#x3D; this.sceneManager.getScene();
     if (scene) {
       const eventData &#x3D; scene.getObjectByName(SceneManager.EVENT_DATA_ID);
-      const collection &#x3D; eventData?.getObjectByName(collectionName);
+      const collection &#x3D; findCollection(eventData, collectionName);
 
       if (collection) {
+        // One random color per object, so that the parts an object is drawn
+        // with - the tube and the line of a track - are not given one each.
         for (const child of Object.values(collection.children)) {
+          const randomColor &#x3D; Math.floor(Math.random() * 0xffffff);
           child.traverse((object) &#x3D;&gt; {
-            const randomColor &#x3D; Math.floor(Math.random() * 0xffffff);
-            setColorForObject(object, randomColor);
+            if (hasInstanceColors(object)) {
+              setInstanceColors(object, () &#x3D;&gt; Math.random() * 0xffffff);
+            } else {
+              setColorForObject(object, randomColor);
+            }
           });
         }
       }
@@ -841,7 +949,7 @@ export class ColorManager {
       }
     });
 
-    const trackCollection &#x3D; scene.getObjectByName(collectionName);
+    const trackCollection &#x3D; this.findObjectsGroup(collectionName);
     // Tracks can be dropped on load, so prefer matching by the original index
     // stored in userData over the position in the collection.
     const tracksByIndex &#x3D; new Map&lt;number, Object3D&gt;();
@@ -853,16 +961,20 @@ export class ColorManager {
 
     let coloredTracks &#x3D; 0;
     vertexObjects.forEach((vertexObject, vertexIndex) &#x3D;&gt; {
-      const { linkedTrackCollection, linkedTracks } &#x3D; vertexObject.userData;
-      if (
-        !trackCollection ||
-        !linkedTrackCollection?.includes(collectionName) ||
-        !linkedTracks
-      ) {
+      const { linkedTrackCollection, linkedTracks } &#x3D; normalizeVertexLinks(
+        vertexObject.userData,
+      );
+      if (!trackCollection || !linkedTrackCollection || !linkedTracks) {
         return;
       }
 
       const collectionIndex &#x3D; linkedTrackCollection.indexOf(collectionName);
+      if (collectionIndex &#x3D;&#x3D;&#x3D; -1) {
+        return;
+      }
+
+      const tracksToColor &#x3D; linkedTracks[collectionIndex] ?? [];
+
       // Use explicit vertex color if set in event data, otherwise the current
       // material color (e.g. set by the user via the UI), otherwise deterministic
       // distinct color per vertex (golden ratio hue steps).
@@ -876,7 +988,7 @@ export class ColorManager {
         new Color().setHSL((vertexIndex * 0.618034) % 1, 0.9, 0.55);
 
       setColorForObject(vertexObject, vertexColor);
-      linkedTracks[collectionIndex].forEach((trackIndex: number) &#x3D;&gt; {
+      tracksToColor.forEach((trackIndex: number) &#x3D;&gt; {
         const track &#x3D;
           tracksByIndex.get(trackIndex) ?? trackCollection.children[trackIndex];
         track?.traverse((trackObject) &#x3D;&gt; {
@@ -908,7 +1020,9 @@ export function getObjectColor(
 
   object.traverse((child) &#x3D;&gt; {
     if (!objectColor) {
-      objectColor &#x3D; getMaterialsColors(child)[0]?.clone();
+      objectColor &#x3D; hasInstanceColors(child)
+        ? getFirstInstanceColor(child)
+        : getMaterialsColors(child)[0]?.clone();
     }
   });
 
@@ -953,11 +1067,61 @@ function getMaterialsColors(object: Object3D&lt;Object3DEventMap&gt;): Color[] {
 }
 
 /**
+ * Check if an object is an instanced mesh with a color for each instance.
+ * These are multiplied with the material color when drawn, so the material
+ * has to stay white and only the instance colors can be changed.
+ * @param object Object to check.
+ * @returns Whether the object has instance colors.
+ */
+function hasInstanceColors(object: Object3D): object is InstancedMesh {
+  return object instanceof InstancedMesh &amp;&amp; object.instanceColor !&#x3D;&#x3D; null;
+}
+
+/**
+ * Get the color of the first instance of an instanced mesh.
+ * @param mesh Instanced mesh with instance colors.
+ * @returns Color of the first instance, or &#x60;undefined&#x60; if there is none.
+ */
+function getFirstInstanceColor(mesh: InstancedMesh): Color | undefined {
+  if (mesh.count &#x3D;&#x3D;&#x3D; 0) {
+    return undefined;
+  }
+  const color &#x3D; new Color();
+  mesh.getColorAt(0, color);
+  return color;
+}
+
+/**
+ * Set the colors of the instances of an instanced mesh.
+ * @param mesh Instanced mesh with instance colors.
+ * @param getColor Function which returns the color for the index of an
+ * instance, or &#x60;undefined&#x60; to leave its color unchanged.
+ */
+function setInstanceColors(
+  mesh: InstancedMesh,
+  getColor: (index: number) &#x3D;&gt; any,
+) {
+  const color &#x3D; new Color();
+  for (let i &#x3D; 0; i &lt; mesh.count; i++) {
+    const instanceColor &#x3D; getColor(i);
+    if (instanceColor !&#x3D;&#x3D; undefined) {
+      mesh.setColorAt(i, color.set(instanceColor));
+    }
+  }
+  mesh.instanceColor!.needsUpdate &#x3D; true;
+}
+
+/**
  * Change colour of object.
  * @param object Object to be update
  * @param color Color to set for the object.
  */
 function setColorForObject(object: Object3D&lt;Object3DEventMap&gt;, color: any) {
+  if (hasInstanceColors(object)) {
+    setInstanceColors(object, () &#x3D;&gt; color);
+    return;
+  }
+
   for (const materialColor of getMaterialsColors(object)) {
     materialColor.set(color);
   }

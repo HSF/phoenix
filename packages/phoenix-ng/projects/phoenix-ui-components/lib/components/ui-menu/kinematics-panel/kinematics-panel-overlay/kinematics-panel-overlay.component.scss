@@ -78,7 +78,8 @@
     width: 4rem;
     padding: 2px 6px;
     font-size: 0.75rem;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid
+      color-mix(in srgb, var(--phoenix-text-color) 12%, transparent);
     border-radius: 4px;
     background: var(--phoenix-background-color-tertiary);
     color: var(--phoenix-text-color-secondary);
@@ -115,7 +116,8 @@
     font-weight: 600;
     white-space: nowrap;
     text-align: left;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid
+      color-mix(in srgb, var(--phoenix-text-color) 8%, transparent);
 
     &.sortable {
       cursor: pointer;
@@ -149,7 +151,7 @@
     transition: background 0.12s ease;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.04);
+      background: color-mix(in srgb, var(--phoenix-text-color) 4%, transparent);
     }
 
     &.active-object {
@@ -174,7 +176,7 @@
     font-variant-numeric: tabular-nums;
 
     &.col-index {
-      color: rgba(255, 255, 255, 0.4);
+      color: color-mix(in srgb, var(--phoenix-text-color) 40%, transparent);
       width: 2.5rem;
       text-align: right;
       padding-right: 0.4rem;

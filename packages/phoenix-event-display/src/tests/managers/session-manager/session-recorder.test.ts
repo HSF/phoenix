@@ -31,6 +31,20 @@ function makeHost(): {
 }
 
 describe('SessionRecorder', () => {
+  it('keeps the initial state as it was when the recording started', () => {
+    const { host } = makeHost();
+    const config = { color: '#ff0000' };
+    host.getStateSnapshot = () => ({ configs: [config] });
+    const rec = new SessionRecorder(host);
+    rec.start();
+    // The menu changes its config objects in place
+    config.color = '#00ff00';
+
+    expect(rec.stop().initialState).toEqual({
+      configs: [{ color: '#ff0000' }],
+    });
+  });
+
   it('records events and returns a v1 session on stop', () => {
     const { host, emit } = makeHost();
     const rec = new SessionRecorder(host);

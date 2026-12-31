@@ -589,7 +589,12 @@ export function getDefaultObjectTypeConfigs(): ObjectTypeConfig[] {
       cuts: [
         new Cut(&#x27;phi&#x27;, -pi, pi, 0.01),
         new Cut(&#x27;eta&#x27;, -5.0, 5.0, 0.1),
+        // A jet&#x27;s magnitude can be given as &#x27;energy&#x27;, &#x27;et&#x27; or &#x27;pt&#x27;. Only the
+        // cuts whose field is in the collection are shown, so each file gets a
+        // cut for the magnitude it provides.
         new Cut(&#x27;energy&#x27;, 0, 600000, 100),
+        new Cut(&#x27;et&#x27;, 0, 600000, 100),
+        new Cut(&#x27;pt&#x27;, 0, 600000, 100),
       ],
       scaleConfig: {
         key: &#x27;jetsScale&#x27;,
@@ -671,7 +676,9 @@ export function getDefaultObjectTypeConfigs(): ObjectTypeConfig[] {
       },
     },
     // Compound types — getObject is set to null here; PhoenixLoader
-    // binds its own getCompoundTrack / getCompoundCluster at runtime
+    // binds its own getCompoundTrack / getCompoundCluster at runtime.
+    // Their transverse momentum can be given as &#x27;pT&#x27; or &#x27;pt&#x27;. Only the cut whose
+    // field is in the collection is shown.
     {
       typeName: &#x27;Muons&#x27;,
       getObject: null,
@@ -680,6 +687,7 @@ export function getDefaultObjectTypeConfigs(): ObjectTypeConfig[] {
         new Cut(&#x27;eta&#x27;, -4, 4, 0.1),
         new Cut(&#x27;energy&#x27;, 0, 10000),
         new Cut(&#x27;pT&#x27;, 0, 50000),
+        new Cut(&#x27;pt&#x27;, 0, 50000),
       ],
     },
     {
@@ -690,6 +698,7 @@ export function getDefaultObjectTypeConfigs(): ObjectTypeConfig[] {
         new Cut(&#x27;eta&#x27;, -4, 4, 0.1),
         new Cut(&#x27;energy&#x27;, 0, 10000),
         new Cut(&#x27;pT&#x27;, 0, 50000),
+        new Cut(&#x27;pt&#x27;, 0, 50000),
       ],
     },
     {
@@ -700,6 +709,7 @@ export function getDefaultObjectTypeConfigs(): ObjectTypeConfig[] {
         new Cut(&#x27;eta&#x27;, -4, 4, 0.1),
         new Cut(&#x27;energy&#x27;, 0, 10000),
         new Cut(&#x27;pT&#x27;, 0, 50000),
+        new Cut(&#x27;pt&#x27;, 0, 50000),
       ],
     },
     {

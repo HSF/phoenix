@@ -39,6 +39,25 @@ describe('Cut', () => {
     expect(model.maxValue).toBe(1);
   });
 
+  it.each([
+    [false, false],
+    [false, true],
+    [true, false],
+    [true, true],
+  ])('should reset slider enable flags to %s and %s', (min, max) => {
+    const cut = new Cut('pt', 0, 100, 1, min, max);
+    const slider = cut.getConfigRangeSlider(() => {});
+    slider.enableMin = !min;
+    slider.enableMax = !max;
+    slider.setEnableMin(!min);
+    slider.setEnableMax(!max);
+
+    cut.reset();
+
+    expect(slider.enableMin).toBe(min);
+    expect(slider.enableMax).toBe(max);
+  });
+
   describe('clone', () => {
     it('should return a Cut instance with the same properties', () => {
       const original = new Cut('pT', 0, 50000, 0.1, true, false);

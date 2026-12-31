@@ -11,6 +11,7 @@ import { SceneManager } from '../three-manager/scene-manager';
 import { StateManager } from '../../managers/state-manager';
 import { loadFile, saveFile } from '../../helpers/file';
 import { isEditableTarget } from '../../helpers/keyboard';
+import { findCollection } from '../../helpers/event-data-collection';
 import { DatGUIMenuUI } from './dat-gui-ui';
 import { PhoenixMenuUI } from './phoenix-menu/phoenix-menu-ui';
 import {
@@ -259,11 +260,13 @@ export class UIManager {
       return;
     }
 
-    const collection = this.three
-      .getSceneManager()
-      ?.getScene()
-      ?.getObjectByName(SceneManager.EVENT_DATA_ID)
-      ?.getObjectByName(collectionName);
+    const collection = findCollection(
+      this.three
+        .getSceneManager()
+        ?.getScene()
+        ?.getObjectByName(SceneManager.EVENT_DATA_ID),
+      collectionName,
+    );
     if (!collection) {
       return;
     }
@@ -678,9 +681,16 @@ export class UIManager {
           console.error('Could not parse labels file - invalid JSON.', error);
           return;
         }
+        const labelKeys = (map: unknown): string[] => {
+          if (map === null || typeof map !== 'object') {
+            console.warn('Skipping invalid label map:', map);
+            return [];
+          }
+          return Object.keys(map);
+        };
         // This contains the names of the labels, but not their colours.
-        for (const eventDataType of Object.keys(labelsObject)) {
-          for (const collection of Object.keys(labelsObject[eventDataType])) {
+        for (const eventDataType of labelKeys(labelsObject)) {
+          for (const collection of labelKeys(labelsObject[eventDataType])) {
             const collectionObject = eventDataLoader.getCollection(
               collection,
               eventDataType,
@@ -693,7 +703,7 @@ export class UIManager {
               );
               continue;
             }
-            for (const labelIndex of Object.keys(
+            for (const labelIndex of labelKeys(
               labelsObject[eventDataType][collection],
             )) {
               const label = labelsObject[eventDataType][collection][labelIndex];
@@ -784,12 +794,15 @@ export class UIManager {
   }
 
   /**
-   * Cleanup event listeners before re-initialization.
+   * Cleanup event listeners and menus before re-initialization.
    */
   public cleanup() {
     if (this.keydownHandler) {
       document.removeEventListener('keydown', this.keydownHandler);
       this.keydownHandler = null;
     }
+    // The options in the menus hold on to the objects they change
+    this.clearUI();
+    this.uiMenus = [];
   }
 }

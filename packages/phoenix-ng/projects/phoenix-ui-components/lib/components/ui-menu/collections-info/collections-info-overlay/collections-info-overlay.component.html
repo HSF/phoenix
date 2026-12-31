@@ -7,48 +7,51 @@
   accordionId="right-dock"
 >
   <!-- Using ngIf to remove it from DOM since this panel requires heavy computing -->
-  <div *ngIf="showObjectsInfo" class="collectionsInfo m-2">
-    <div
-      class="collectionSelector mb-2 d-flex align-items-center"
-      *ngIf="collections != null"
-    >
-      <div class="d-flex align-items-center">
-        <span>Choose a collection: </span>
-        <div class="eventSelector">
-          <label for="event">Event</label>
-          <select
-            id="collection"
-            name="collection"
-            [ngModel]="selectedCollection"
-            (ngModelChange)="changeCollection($event)"
-          >
-            <option value="" disabled hidden>Choose Collection</option>
-            <optgroup *ngFor="let group of collections" [label]="group.type">
-              <option
-                *ngFor="let collection of group.collections"
-                [value]="collection"
-              >
-                {{ collection }}
-              </option>
-            </optgroup>
-          </select>
-        </div>
-        <mat-checkbox
-          *ngIf="showingCollection"
-          (change)="toggleInvisible($event.checked)"
+  <div *ngIf="showObjectsInfo" class="collectionsInfo">
+    <div class="collectionSelector" *ngIf="collections != null">
+      <div class="eventSelector">
+        <label for="collection">Collection</label>
+        <select
+          id="collection"
+          name="collection"
+          [ngModel]="selectedCollection"
+          (ngModelChange)="changeCollection($event)"
         >
-          Hide Invisible Objects
-        </mat-checkbox>
-        <span *ngIf="showingCollection" class="ms-2 row-count">
-          Showing {{ visibleRowCount }} of {{ totalRowCount }}
-        </span>
+          <option value="" disabled hidden>Choose a collection</option>
+          <optgroup *ngFor="let group of collections" [label]="group.type">
+            <option
+              *ngFor="let collection of group.collections"
+              [value]="collection"
+            >
+              {{ collection }}
+            </option>
+          </optgroup>
+        </select>
       </div>
+      <mat-checkbox
+        *ngIf="showingCollection"
+        (change)="toggleInvisible($event.checked)"
+      >
+        Hide invisible objects
+      </mat-checkbox>
+      <input
+        *ngIf="showingCollection"
+        type="search"
+        class="search-box"
+        placeholder="Search..."
+        aria-label="Search collection rows"
+        [value]="searchQuery"
+        (input)="searchQuery = $event.target.value"
+      />
+      <span *ngIf="showingCollection" class="row-count">
+        Showing {{ visibleRowCount }} of {{ totalRowCount }}
+      </span>
     </div>
 
-    <div class="boxBody table-responsive">
+    <div class="boxBody">
       <table
         id="collectionTable"
-        class="table table-borderless table-sm"
+        class="table table-borderless table-sm mb-0"
         *ngIf="showingCollection"
       >
         <thead>
@@ -91,15 +94,13 @@
               'active-object':
                 activeObject && activeObject.value === object.uuid,
               'is-cut': object.isCut,
-              'd-none': object.isCut && hideInvisible,
+              'd-none':
+                (object.isCut && hideInvisible) || !matchesSearch(object),
             }"
           >
             <td data-label="No.">#{{ i }}</td>
             <td data-label="Selection">
-              <div
-                *ngIf="object.uuid"
-                class="row justify-content-center icon-wrapper"
-              >
+              <div *ngIf="object.uuid" class="selection-buttons icon-wrapper">
                 <button
                   class="object-select btn-blank"
                   matTooltip="Move camera to object"
@@ -121,33 +122,56 @@
               </div>
             </td>
             <td data-label="Label">
-              <div class="row m-0 add-label">
-                <div class="col-10 p-0">
-                  <input
-                    class="form-control form-control-sm"
-                    type="text"
-                    value="{{ object.labelText }}"
-                    [id]="'label' + i"
-                  />
-                </div>
-                <div class="col-2 p-0 pl-2 text-center icon-wrapper">
-                  <button
-                    class="object-select btn-blank"
-                    matTooltip="Add, update or remove object label"
-                    (click)="addLabel(i, object.uuid)"
-                  >
-                    <svg>
-                      <use href="assets/icons/update.svg#update"></use>
-                    </svg>
-                  </button>
-                </div>
+              <div class="add-label">
+                <input
+                  type="text"
+                  aria-label="Object label"
+                  value="{{ object.labelText }}"
+                  [id]="'label' + i"
+                />
+                <button
+                  class="object-select btn-blank"
+                  matTooltip="Add, update or remove object label"
+                  (click)="addLabel(i, object.uuid)"
+                >
+                  <svg>
+                    <use href="assets/icons/update.svg#update"></use>
+                  </svg>
+                </button>
               </div>
             </td>
             <td
               *ngFor="let column of collectionColumns"
               [attr.data-label]="getPrettySymbol(column)"
             >
-              {{ formatValue(object[column]) }}
+              <ng-container
+                *ngIf="isLongValue(object[column]); else shortValue"
+              >
+                <button
+                  type="button"
+                  class="btn-blank long-value-toggle"
+                  [attr.aria-expanded]="isExpanded(object, column)"
+                  [matTooltip]="
+                    isExpanded(object, column) ? 'Collapse' : 'Show all'
+                  "
+                  (click)="toggleExpanded(object, column)"
+                >
+                  {{ isExpanded(object, column) ? '&#9662;' : '&#9656;' }}
+                  {{ summarizeValue(object[column]) }}
+                </button>
+                <ol
+                  *ngIf="isExpanded(object, column)"
+                  class="long-value-list"
+                  start="0"
+                >
+                  <li *ngFor="let item of object[column]">
+                    {{ formatValue(item) }}
+                  </li>
+                </ol>
+              </ng-container>
+              <ng-template #shortValue>
+                {{ formatValue(object[column]) }}
+              </ng-template>
             </td>
           </tr>
         </tbody>

@@ -1123,7 +1123,14 @@ export class ATLASESDLoader extends PhoenixLoader {
     }
     if (index < 0) index = 0;
 
-    const met: any = { etx: mpxArr[index], ety: mpyArr[index] };
+    const met: any = {
+      etx: mpxArr[index],
+      ety: mpyArr[index],
+      // The components are MeV and the line is drawn in millimetres, so
+      // without a scale a 40 GeV MET is drawn 40 m long. 0.001 draws a MET
+      // of X GeV as X mm, the length JiveXML and PHYSLITE draw it at.
+      displayScale: 0.001,
+    };
     if (names) met.name = names[index];
     if (sumetArr) met.sumet = sumetArr[index];
 

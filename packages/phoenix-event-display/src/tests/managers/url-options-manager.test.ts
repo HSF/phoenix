@@ -297,6 +297,65 @@ describe('URLOptionsManager', () => {
     });
   });
 
+  describe('when the view is left before everything is loaded', () => {
+    const originalUrl = window.location.href;
+    let view: AbortController;
+    let display: any;
+
+    beforeEach(() => {
+      view = new AbortController();
+      const loadingManager = {
+        addLoadableItem: jest.fn(),
+        itemLoaded: jest.fn(),
+        addLoadListenerWithCheck: jest.fn(),
+      };
+      const infoLogger = { add: jest.fn() };
+      display = {
+        loadingManager,
+        infoLogger,
+        getLoadingManager: () => loadingManager,
+        getInfoLogger: () => infoLogger,
+      };
+      // A request which only ends when it is cancelled
+      window.fetch = jest.fn(
+        (_url, { signal }) =>
+          new Promise<any>((_resolve, reject) => {
+            signal.addEventListener('abort', () =>
+              reject(new DOMException('Aborted', 'AbortError')),
+            );
+          }),
+      );
+    });
+
+    afterEach(() => {
+      window.history.replaceState(window.history.state, '', originalUrl);
+    });
+
+    it.each([
+      ['a JiveXML event', '/atlas?file=event.xml&type=jivexml'],
+      ['JSON events', '/atlas?file=events.json&type=json'],
+      ['zipped events', '/atlas?file=events.zip'],
+      ['the configuration', '/atlas?config=config.json'],
+    ])('should cancel loading %s without a trace', async (_, url) => {
+      window.history.replaceState(window.history.state, '', url);
+      const unhandled = jest.fn();
+      process.on('unhandledRejection', unhandled);
+
+      new URLOptionsManager(display, {}, view.signal).applyOptions();
+      expect(window.fetch).toHaveBeenCalledTimes(1);
+      expect(display.loadingManager.addLoadableItem).toHaveBeenCalledTimes(1);
+      view.abort();
+      await new Promise((resolve) => setTimeout(resolve));
+
+      // The next view may be waiting for an item with the same ID
+      expect(display.loadingManager.itemLoaded).not.toHaveBeenCalled();
+      expect(display.infoLogger.add).not.toHaveBeenCalled();
+      expect(window.fetch).toHaveBeenCalledTimes(1);
+      expect(unhandled).not.toHaveBeenCalled();
+      process.off('unhandledRejection', unhandled);
+    });
+  });
+
   describe('handleZipFileEvents', () => {
     /** Build a manager whose event display records what it is handed. */
     const setUpManager = () => {
@@ -340,6 +399,7 @@ describe('URLOptionsManager', () => {
           }),
       };
       window.fetch = jest.fn().mockResolvedValue({
+        ok: true,
         arrayBuffer: async () => new ArrayBuffer(8),
       }) as any;
       const manager: any = new URLOptionsManager(display, configuration);
@@ -466,6 +526,19 @@ describe('URLOptionsManager', () => {
         expect(manager.handleZipFileEvents).toHaveBeenCalledWith(
           `https://example.com/${fileName}`,
         );
+        expect(manager.handleJSONEvent).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each(['events.zip?v=2&run=1', 'events.phnxzip#run'])(
+      'infers the archive type without changing the URL for %s',
+      (fileName) => {
+        const url = `https://example.com/${fileName}`;
+        const manager = setUpManager(`?file=${encodeURIComponent(url)}`);
+
+        manager.applyEventOptions('default.json', 'json');
+
+        expect(manager.handleZipFileEvents).toHaveBeenCalledWith(url);
         expect(manager.handleJSONEvent).not.toHaveBeenCalled();
       },
     );
@@ -673,6 +746,49 @@ describe('URLOptionsManager', () => {
       );
       expect(errorSpy).toHaveBeenCalled();
       expect(itemLoaded).toHaveBeenCalledWith('url_config');
+    });
+  });
+
+  describe('HTTP response checks for JSON and zip event loading', () => {
+    it('throws on non-ok response in handleJSONEvent', async () => {
+      const parsePhoenixEvents = jest.fn();
+      const json = jest.fn();
+      window.fetch = jest.fn().mockResolvedValue({
+        ok: false,
+        status: 404,
+        statusText: 'Not Found',
+        json,
+      }) as any;
+      const manager: any = new URLOptionsManager(
+        { parsePhoenixEvents } as any,
+        { ...configuration },
+      );
+
+      await expect(
+        manager.handleJSONEvent('https://example.com/missing.json'),
+      ).rejects.toThrow('404');
+      expect(json).not.toHaveBeenCalled();
+      expect(parsePhoenixEvents).not.toHaveBeenCalled();
+    });
+
+    it('throws on non-ok response in handleZipFileEvents', async () => {
+      const parseZipEventData = jest.fn();
+      const arrayBuffer = jest.fn();
+      window.fetch = jest.fn().mockResolvedValue({
+        ok: false,
+        status: 500,
+        statusText: 'Internal Server Error',
+        arrayBuffer,
+      }) as any;
+      const manager: any = new URLOptionsManager({ parseZipEventData } as any, {
+        ...configuration,
+      });
+
+      await expect(
+        manager.handleZipFileEvents('https://example.com/missing.zip'),
+      ).rejects.toThrow('500');
+      expect(arrayBuffer).not.toHaveBeenCalled();
+      expect(parseZipEventData).not.toHaveBeenCalled();
     });
   });
 });

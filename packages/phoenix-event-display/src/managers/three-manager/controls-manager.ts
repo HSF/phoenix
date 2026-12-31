@@ -628,7 +628,7 @@ export class ControlsManager {
 
   /**
    * Zoom all the cameras by a specific zoom factor.
-   * The factor may either be greater or smaller.
+   * The factor may either be smaller (zoom in) or greater (zoom out) than 1.
    * @param zoomFactor The factor to zoom by.
    * @param zoomTime The time it takes for a zoom animation to complete.
    */
@@ -637,10 +637,10 @@ export class ControlsManager {
     const target = this.mainControls.target.clone();
 
     if (mainCamera instanceof OrthographicCamera) {
-      mainCamera.left /= zoomFactor;
-      mainCamera.right /= zoomFactor;
-      mainCamera.top /= zoomFactor;
-      mainCamera.bottom /= zoomFactor;
+      mainCamera.left *= zoomFactor;
+      mainCamera.right *= zoomFactor;
+      mainCamera.top *= zoomFactor;
+      mainCamera.bottom *= zoomFactor;
       mainCamera.updateProjectionMatrix();
     } else if (mainCamera instanceof PerspectiveCamera) {
       const direction = new Vector3().subVectors(mainCamera.position, target);

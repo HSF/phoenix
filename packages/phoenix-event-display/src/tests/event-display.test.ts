@@ -4,6 +4,10 @@
 import JSZip from 'jszip';
 import { build } from 'jsroot/geom';
 import { openFile } from 'jsroot';
+import { Blob as NodeBlob, Buffer } from 'node:buffer';
+import { DecompressionStream as NodeDecompressionStream } from 'node:stream/web';
+import { TextDecoder as NodeTextDecoder } from 'node:util';
+import { gzipSync } from 'node:zlib';
 import { Group, Object3D } from 'three';
 import { EventDisplay } from '../event-display';
 import { LoadingManager } from '../managers/loading-manager';
@@ -156,7 +160,32 @@ describe('EventDisplay', () => {
     let eventDisplay: any;
     let onLoad: jest.Mock;
 
+    /** What fetch gives for a server response or a blob URL with this body. */
+    const response = (body: string | Uint8Array, status = 200) => {
+      const bytes = new Uint8Array(Buffer.from(body));
+      return {
+        ok: status >= 200 && status < 300,
+        status,
+        statusText: status === 200 ? 'OK' : 'Not Found',
+        arrayBuffer: async () => bytes.buffer,
+      };
+    };
+
+    // jsdom has no fetch or TextDecoder.
+    const originalFetch = (globalThis as any).fetch;
+    const originalTextDecoder = (globalThis as any).TextDecoder;
+
+    beforeAll(() => {
+      (globalThis as any).TextDecoder = NodeTextDecoder;
+    });
+
+    afterAll(() => {
+      (globalThis as any).fetch = originalFetch;
+      (globalThis as any).TextDecoder = originalTextDecoder;
+    });
+
     beforeEach(() => {
+      (globalThis as any).fetch = jest.fn(async () => response('{}'));
       eventDisplay = Object.create(EventDisplay.prototype);
       eventDisplay.loadingManager = new LoadingManager();
       eventDisplay.loadingManager.reset();
@@ -238,6 +267,196 @@ describe('EventDisplay', () => {
         expect(onLoad).toHaveBeenCalledTimes(1);
       },
     );
+
+    describe('when the view is left before they are loaded', () => {
+      /** Settle what the left view was waiting for. */
+      let finish: {
+        resolve: (value?: any) => void;
+        reject: (e: Error) => void;
+      };
+      const wait = () =>
+        new Promise((resolve, reject) => (finish = { resolve, reject }));
+
+      beforeEach(() => {
+        Object.assign(eventDisplay, {
+          onEventsChange: [],
+          onDisplayedEventChange: [],
+          onStateChange: [],
+          eventBus: new Map(),
+          eventBusWildcard: new Set(),
+        });
+        eventDisplay.ui.cleanup = jest.fn();
+        eventDisplay.graphicsLibrary = {
+          cleanup: jest.fn(),
+          loadOBJGeometry: jest.fn(wait),
+          loadGLTFGeometry: jest.fn(wait),
+          loadJSONGeometry: jest.fn(wait),
+          parseGLTFGeometry: jest.fn(wait),
+        };
+        (globalThis as any).fetch = jest.fn(wait);
+        (openFile as jest.Mock).mockResolvedValue({ readObject: wait });
+        (build as jest.Mock).mockReturnValue({ toJSON: jest.fn() });
+      });
+
+      /** Start loading, leave the view, and load an item with the same ID. */
+      const leaveWhileLoading = async (method: string, args: any[]) => {
+        const loading = eventDisplay[method](...args);
+        await new Promise((resolve) => setTimeout(resolve));
+        const [id] = eventDisplay.loadingManager.toLoad;
+
+        eventDisplay.cleanup();
+        eventDisplay.loadingManager.addLoadableItem(id);
+        eventDisplay.loadingManager.addLoadListener(onLoad);
+        return loading;
+      };
+
+      const geometry = { object: new Object3D() };
+      it.each([
+        ['loadOBJGeometry', ['a.obj', 'A', 0, 'Detector', false], geometry],
+        ['loadGLTFGeometry', ['a.gltf', 'A'], [geometry]],
+        ['loadJSONGeometry', ['a.json', 'A'], geometry],
+        ['parseGLTFGeometry', [{ name: 'a.gltf' }], [geometry]],
+        ['loadRootJSONGeometry', ['a.json.gz', 'A'], response('{}')],
+        ['loadRootGeometry', ['a.root', 'geometry', 'A'], {}],
+      ])('should drop the result of %s', async (method, args, result) => {
+        const loading = leaveWhileLoading(method, args);
+        await new Promise((resolve) => setTimeout(resolve));
+        finish.resolve(result);
+        await loading;
+
+        expect(eventDisplay.ui.addGeometry).not.toHaveBeenCalled();
+        expect(eventDisplay.infoLogger.add).not.toHaveBeenCalled();
+        // The next view still waits for its own item.
+        expect(onLoad).not.toHaveBeenCalled();
+        expect(eventDisplay.loadingManager.isCurrentlyLoading()).toBe(true);
+      });
+
+      it('should cancel the download and not report it as an error', async () => {
+        const loading = leaveWhileLoading('loadGLTFGeometry', ['a.gltf', 'A']);
+        await new Promise((resolve) => setTimeout(resolve));
+        const { calls } = eventDisplay.graphicsLibrary.loadGLTFGeometry.mock;
+        expect(calls[0].at(-1).aborted).toBe(true);
+
+        finish.reject(new DOMException('Aborted', 'AbortError'));
+        await expect(loading).resolves.toBeUndefined();
+        expect(eventDisplay.infoLogger.add).not.toHaveBeenCalled();
+        expect(onLoad).not.toHaveBeenCalled();
+      });
+
+      it('should load the geometries of the next view', async () => {
+        eventDisplay.cleanup();
+        const loading = eventDisplay.loadGLTFGeometry('b.gltf', 'B');
+        finish.resolve([geometry]);
+        await loading;
+
+        expect(eventDisplay.ui.addGeometry).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('loadRootJSONGeometry', () => {
+      const geometry = { _typename: 'TGeoVolume', fName: 'world' };
+      const json = JSON.stringify(geometry);
+
+      /** Reads a stream to the end. Stands in for Response, which jsdom lacks. */
+      class StreamResponse {
+        constructor(private stream: ReadableStream<Uint8Array>) {}
+
+        async arrayBuffer() {
+          const chunks: Uint8Array[] = [];
+          const reader = this.stream.getReader();
+          for (let r = await reader.read(); !r.done; r = await reader.read()) {
+            chunks.push(r.value);
+          }
+          return new Uint8Array(Buffer.concat(chunks)).buffer;
+        }
+      }
+
+      // jsdom has no Blob.stream, DecompressionStream or Response.
+      const replaced = {
+        Blob: NodeBlob,
+        DecompressionStream: NodeDecompressionStream,
+        Response: StreamResponse,
+      };
+      const originals: { [key: string]: any } = {};
+
+      beforeAll(() => {
+        for (const [key, value] of Object.entries(replaced)) {
+          originals[key] = (globalThis as any)[key];
+          (globalThis as any)[key] = value;
+        }
+      });
+
+      afterAll(() => {
+        Object.assign(globalThis, originals);
+      });
+
+      beforeEach(() => {
+        (build as jest.Mock).mockReturnValue({ toJSON: () => 'built' });
+        eventDisplay.loadJSONGeometry = jest.fn();
+      });
+
+      /** Load a geometry whose URL answers with this body and status. */
+      const load = (body: string | Uint8Array, status?: number) => {
+        (globalThis as any).fetch = jest.fn(async () => response(body, status));
+        return eventDisplay.loadRootJSONGeometry('cms.json.gz', 'CMS');
+      };
+
+      it('should load a gzipped file', async () => {
+        await load(gzipSync(json));
+
+        expect(build).toHaveBeenCalledWith(geometry, { dflt_colors: true });
+        expect(eventDisplay.loadJSONGeometry).toHaveBeenCalledWith(
+          'built',
+          'CMS',
+          undefined,
+          undefined,
+          undefined,
+          true,
+        );
+        expect(onLoad).toHaveBeenCalledTimes(1);
+      });
+
+      it('should load a file that is not compressed', async () => {
+        await load(json);
+
+        expect(build).toHaveBeenCalledWith(geometry, { dflt_colors: true });
+        expect(eventDisplay.loadJSONGeometry).toHaveBeenCalledTimes(1);
+        // The download is cancelled when the view is left.
+        const [url, options] = (globalThis as any).fetch.mock.calls[0];
+        expect(url).toBe('cms.json.gz');
+        expect(options.signal.aborted).toBe(false);
+        expect(onLoad).toHaveBeenCalledTimes(1);
+      });
+
+      it.each([
+        [
+          'a corrupt gzip file',
+          () => gzipSync(json).subarray(0, 20),
+          200,
+          'Could not decompress cms.json.gz: it is not a valid gzip file',
+        ],
+        [
+          'a response that is not JSON',
+          () => '<!doctype html>',
+          200,
+          undefined,
+        ],
+        ['a response that is not OK', () => 'Not Found', 404, undefined],
+      ])(
+        'should fail and finish loading for %s',
+        async (_label, body, status, message) => {
+          await expect(load(body(), status)).rejects.toThrow(message);
+
+          expect(eventDisplay.loadJSONGeometry).not.toHaveBeenCalled();
+          expect(eventDisplay.infoLogger.add).toHaveBeenCalledWith(
+            'Could not load CMS.',
+            'Error',
+          );
+          expect(onLoad).toHaveBeenCalledTimes(1);
+          expect(eventDisplay.loadingManager.isCurrentlyLoading()).toBe(false);
+        },
+      );
+    });
   });
 
   describe('getVisibleItems', () => {
@@ -355,6 +574,19 @@ describe('EventDisplay', () => {
           }),
         }),
       );
+    });
+
+    it('should drop the events if the view is left meanwhile', async () => {
+      const zip = new JSZip();
+      zip.file('test.json', '{"Event1": {"Tracks": {}}}');
+      const blob = await zip.generateAsync({ type: 'arraybuffer' });
+
+      const loading = eventDisplay.parseZipEventData(blob);
+      eventDisplay.viewLoading.abort();
+      await loading;
+
+      expect(eventDisplay.parsePhoenixEvents).not.toHaveBeenCalled();
+      expect(mockInfoLogger.add).not.toHaveBeenCalled();
     });
 
     it('should rethrow error and log when reading zip fails', async () => {
@@ -632,11 +864,10 @@ describe('EventDisplay', () => {
   });
 
   describe('parsePhoenixDisplay', () => {
-    it('should resolve geometry names to Object3D instances after parsing the scene', async () => {
+    it('should add the geometries of the parsed scene to the menu', async () => {
       const detectorGeom = new Object3D();
       detectorGeom.name = 'Detector > Barrel';
 
-      const geometriesGroup = new Group();
       const eventDisplay: any = Object.create(EventDisplay.prototype);
       eventDisplay.ui = {
         addEventDataFolder: jest.fn(),
@@ -647,11 +878,9 @@ describe('EventDisplay', () => {
       };
       eventDisplay.graphicsLibrary = {
         clearEventData: jest.fn(),
-        parsePhnxScene: jest.fn().mockImplementation(async () => {
-          geometriesGroup.add(detectorGeom);
-        }),
+        parsePhnxScene: jest.fn().mockResolvedValue([detectorGeom]),
         getSceneManager: jest.fn(() => ({
-          getGeometries: jest.fn(() => geometriesGroup),
+          getGeometries: jest.fn(() => new Group().add(detectorGeom)),
         })),
       };
       eventDisplay.loadingManager = {
@@ -662,7 +891,7 @@ describe('EventDisplay', () => {
       const phnxInput = JSON.stringify({
         sceneConfiguration: {
           eventData: { Tracks: ['TrackCollection'] },
-          geometries: ['Detector > Barrel', 'MissingGeometry'],
+          geometries: ['Detector > Barrel'],
         },
         scene: {},
       });

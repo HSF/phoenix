@@ -1,4 +1,5 @@
-import { httpRequest, settings as jsrootSettings, openFile } from 'jsroot';
+import type { Object3D } from 'three';
+import { parse, settings as jsrootSettings, openFile } from 'jsroot';
 import { build } from 'jsroot/geom';
 import { ActiveVariable } from './helpers/active-variable';
 import { InfoLogger } from './helpers/info-logger';
@@ -27,6 +28,7 @@ import {
   type SessionManagerHost,
 } from './managers/session-manager';
 import { loadEventsFromZip } from './helpers/zip';
+import { findCollection } from './helpers/event-data-collection';
 import { JiveXMLLoader } from './loaders/jivexml-loader';
 import {
   CommandRegistry,
@@ -88,6 +90,8 @@ export class EventDisplay {
   private isInitialized: boolean = false;
   /** Stored keydown handler for event navigation shortcuts. */
   private eventNavKeydownHandler: ((e: KeyboardEvent) => void) | null = null;
+  /** Cancels what is still loading for the current view (lazy initialized). */
+  private viewLoading: AbortController | null = null;
 
   /**
    * Create the Phoenix event display and intitialize all the elements.
@@ -131,7 +135,11 @@ export class EventDisplay {
     this.graphicsLibrary.setAnimationLoop(uiLoop);
 
     // Process and apply URL options
-    this.urlOptionsManager = new URLOptionsManager(this, configuration);
+    this.urlOptionsManager = new URLOptionsManager(
+      this,
+      configuration,
+      this.getLoadingSignal(),
+    );
     if (configuration.allowUrlOptions !== false) {
       this.urlOptionsManager.applyOptions();
     }
@@ -146,6 +154,9 @@ export class EventDisplay {
    * Cleanup event listeners and resources before re-initialization.
    */
   public cleanup() {
+    // Drop what is still loading, otherwise it would end up in the next view
+    this.viewLoading?.abort();
+    this.viewLoading = null;
     if (this.graphicsLibrary) {
       this.graphicsLibrary.cleanup();
     }
@@ -540,6 +551,7 @@ export class EventDisplay {
    * @param zipData File or ArrayBuffer containing the zip archive data.
    */
   public async parseZipEventData(zipData: File | ArrayBuffer) {
+    const signal = this.getLoadingSignal();
     try {
       const jiveloader =
         this.configuration?.eventDataLoader instanceof JiveXMLLoader
@@ -550,6 +562,9 @@ export class EventDisplay {
         jiveloader,
         this.getInfoLogger(),
       );
+      if (signal.aborted) {
+        return;
+      }
       if (Object.keys(eventsData).length > 0) {
         this.parsePhoenixEvents(eventsData);
       } else {
@@ -721,25 +736,46 @@ export class EventDisplay {
   // **********************
 
   /**
+   * Get the signal which is aborted when the current view is left. The event
+   * display is reused for the next view, so whatever is loaded for this one
+   * has to check it before it changes the scene, the menus or the state.
+   * @returns The signal for everything loaded for the current view.
+   */
+  private getLoadingSignal(): AbortSignal {
+    if (!this.viewLoading) {
+      this.viewLoading = new AbortController();
+    }
+    return this.viewLoading.signal;
+  }
+
+  /**
    * Track the loading of an item until it ends. An item which fails to load
    * also counts as loaded, otherwise the loading screen would never go away.
+   * An item which ends after its view was left is ignored.
    * @param id ID of the item for the loading manager.
    * @param name Name of the item to show in the info panel if it fails to load.
-   * @param load Function which loads the item.
+   * @param load Function which loads the item. It receives the signal which is
+   * aborted when the view is left.
    */
   private async trackLoading(
     id: string,
     name: string,
-    load: () => Promise<void>,
+    load: (signal: AbortSignal) => Promise<void>,
   ): Promise<void> {
+    const signal = this.getLoadingSignal();
     this.loadingManager.addLoadableItem(id);
     try {
-      await load();
+      await load(signal);
     } catch (error) {
+      if (signal.aborted) {
+        return;
+      }
       this.infoLogger.add(`Could not load ${name}.`, 'Error');
       throw error;
     } finally {
-      this.loadingManager.itemLoaded(id);
+      if (!signal.aborted) {
+        this.loadingManager.itemLoaded(id);
+      }
     }
   }
 
@@ -764,7 +800,7 @@ export class EventDisplay {
     initiallyVisible: boolean = true,
     setFlat: boolean = true,
   ): Promise<void> {
-    await this.trackLoading(`obj_geom_${name}`, name, async () => {
+    await this.trackLoading(`obj_geom_${name}`, name, async (signal) => {
       const { object } = await this.graphicsLibrary.loadOBJGeometry(
         filename,
         name,
@@ -773,9 +809,10 @@ export class EventDisplay {
         initiallyVisible,
         setFlat,
       );
+      if (signal.aborted) return;
       this.ui.addGeometry(object, menuNodeName);
+      this.infoLogger.add(name, 'Loaded OBJ geometry');
     });
-    this.infoLogger.add(name, 'Loaded OBJ geometry');
   }
 
   /**
@@ -827,9 +864,14 @@ export class EventDisplay {
       this.graphicsLibrary.clearEventData();
 
       this.loadingManager.addLoadableItem(`parse_phnx_${name}`);
-      await this.graphicsLibrary.parsePhnxScene(phoenixScene.scene);
+      const geometries = await this.graphicsLibrary.parsePhnxScene(
+        phoenixScene.scene,
+      );
       // Add to scene UI after parsePhnxScene populates scene objects
-      this.loadSceneConfiguration(phoenixScene.sceneConfiguration);
+      this.loadSceneConfiguration({
+        ...phoenixScene.sceneConfiguration,
+        geometries,
+      });
       this.loadingManager.itemLoaded(`parse_phnx_${name}`);
     }
   }
@@ -849,9 +891,10 @@ export class EventDisplay {
    */
   public async parseGLTFGeometry(file: File): Promise<void> {
     const name = file.name.split('/').pop();
-    await this.trackLoading(`parse_gltf_${name}`, name, async () => {
+    await this.trackLoading(`parse_gltf_${name}`, name, async (signal) => {
       const allGeometriesUIParameters =
         await this.graphicsLibrary.parseGLTFGeometry(file);
+      if (signal.aborted) return;
       for (const { object, menuNodeName } of allGeometriesUIParameters) {
         this.ui.addGeometry(object, menuNodeName);
       }
@@ -875,7 +918,7 @@ export class EventDisplay {
     scale: number = 1.0,
     initiallyVisible: boolean = true,
   ): Promise<void> {
-    await this.trackLoading(`gltf_geom_${name}`, name, async () => {
+    await this.trackLoading(`gltf_geom_${name}`, name, async (signal) => {
       const allGeometriesUIParameters =
         await this.graphicsLibrary.loadGLTFGeometry(
           url,
@@ -883,7 +926,9 @@ export class EventDisplay {
           menuNodeName,
           scale,
           initiallyVisible,
+          signal,
         );
+      if (signal.aborted) return;
       for (const { object, menuNodeName } of allGeometriesUIParameters) {
         this.ui.addGeometry(object, menuNodeName);
       }
@@ -908,7 +953,7 @@ export class EventDisplay {
     doubleSided?: boolean,
     initiallyVisible: boolean = true,
   ): Promise<void> {
-    await this.trackLoading(`json_geom_${name}`, name, async () => {
+    await this.trackLoading(`json_geom_${name}`, name, async (signal) => {
       const { object } = await this.graphicsLibrary.loadJSONGeometry(
         json,
         name,
@@ -916,9 +961,10 @@ export class EventDisplay {
         doubleSided,
         initiallyVisible,
       );
+      if (signal.aborted) return;
       this.ui.addGeometry(object, menuNodeName);
+      this.infoLogger.add(name, 'Loaded JSON geometry');
     });
-    this.infoLogger.add(name, 'Loaded JSON geometry');
   }
 
   /**
@@ -938,8 +984,9 @@ export class EventDisplay {
     doubleSided?: boolean,
     initiallyVisible: boolean = true,
   ) {
-    await this.trackLoading(`root_json_geom_${name}`, name, async () => {
-      const object = await httpRequest(url, 'object');
+    await this.trackLoading(`root_json_geom_${name}`, name, async (signal) => {
+      const object = await this.fetchRootJSON(url, signal);
+      if (signal.aborted) return;
       await this.loadJSONGeometry(
         build(object, { dflt_colors: true }).toJSON(),
         name,
@@ -949,6 +996,42 @@ export class EventDisplay {
         initiallyVisible,
       );
     });
+  }
+
+  /**
+   * Fetch a JSRoot JSON file, gzipped or not, and parse it.
+   * A browser only decompresses a gzipped file by itself when the server sends
+   * it with "Content-Encoding: gzip". A file opened from disk through a blob URL
+   * or a server that sends the raw .json.gz is decompressed here instead.
+   * @param url URL of the JSON file.
+   * @param signal Signal which cancels the download when the view is left.
+   * @returns The parsed JSRoot object.
+   */
+  private async fetchRootJSON(url: string, signal: AbortSignal): Promise<any> {
+    const response = await fetch(url, { signal });
+    if (!response.ok) {
+      throw new Error(
+        `Could not fetch ${url} (${response.status} ${response.statusText})`,
+      );
+    }
+
+    let data: ArrayBuffer = await response.arrayBuffer();
+    const bytes = new Uint8Array(data);
+    // Every gzip file starts with the bytes 1f 8b
+    if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+      const stream = new Blob([data])
+        .stream()
+        .pipeThrough(new DecompressionStream('gzip'));
+      try {
+        data = await new Response(stream).arrayBuffer();
+      } catch {
+        throw new Error(
+          `Could not decompress ${url}: it is not a valid gzip file`,
+        );
+      }
+    }
+
+    return parse(new TextDecoder().decode(data));
   }
 
   /**
@@ -970,12 +1053,13 @@ export class EventDisplay {
     doubleSided?: boolean,
     initiallyVisible: boolean = true,
   ) {
-    await this.trackLoading(`root_geom_${name}`, name, async () => {
+    await this.trackLoading(`root_geom_${name}`, name, async (signal) => {
       // See https://github.com/root-project/jsroot/blob/19ce116b68701ab45e0a092c673119bf97ede0c2/modules/core.mjs#L241.
       jsrootSettings.UseStamp = false;
 
       const file = await openFile(url);
       const obj = await file.readObject(objectName);
+      if (signal.aborted) return;
 
       await this.loadJSONGeometry(
         build(obj, { dflt_colors: true }).toJSON(),
@@ -998,7 +1082,7 @@ export class EventDisplay {
 
   /**
    * Zoom all the cameras by a specific zoom factor.
-   * The factor may either be greater (zoom in) or smaller (zoom out) than 1.
+   * The factor may either be smaller (zoom in) or greater (zoom out) than 1.
    * @param zoomFactor The factor to zoom by.
    * @param zoomTime The time it takes for a zoom animation to complete.
    */
@@ -1013,7 +1097,7 @@ export class EventDisplay {
    */
   private loadSceneConfiguration(sceneConfiguration: {
     eventData: { [key: string]: any };
-    geometries: any[];
+    geometries: Object3D[];
   }) {
     for (const objectType of Object.keys(sceneConfiguration.eventData)) {
       this.ui.addEventDataTypeFolder(objectType);
@@ -1024,13 +1108,20 @@ export class EventDisplay {
       }
     }
 
-    const geometries = this.graphicsLibrary.getSceneManager().getGeometries();
-    for (const geom of sceneConfiguration.geometries) {
-      const geomObject =
-        typeof geom === 'string' ? geometries?.getObjectByName(geom) : geom;
-      if (geomObject) {
-        this.ui.addGeometry(geomObject);
+    const { geometries } = sceneConfiguration;
+    const otherGeometries = this.graphicsLibrary
+      .getSceneManager()
+      .getGeometries()
+      .children.filter((geometry) => !geometries.includes(geometry));
+    for (const geometry of geometries) {
+      // Otherwise a part of a detector which is already shown is drawn twice
+      const replaced = otherGeometries.find(
+        ({ name }) => name === geometry.name,
+      );
+      if (replaced) {
+        this.ui.getPhoenixMenuUI()?.removeGeometry(replaced);
       }
+      this.ui.addGeometry(geometry);
     }
   }
 
@@ -1141,7 +1232,7 @@ export class EventDisplay {
       .getScene()
       .getObjectByName(SceneManager.EVENT_DATA_ID);
     if (!eventDataGroup || !eventDataGroup.visible) return false;
-    const collectionObject = eventDataGroup.getObjectByName(collectionName);
+    const collectionObject = findCollection(eventDataGroup, collectionName);
     if (!collectionObject) return false;
 
     let curr: any = collectionObject;
@@ -1180,11 +1271,13 @@ export class EventDisplay {
 
     // An item without an object in the scene counts as visible.
     const hiddenIds = new Set<string>();
-    this.getThreeManager()
-      ?.getSceneManager()
-      ?.getScene()
-      .getObjectByName(SceneManager.EVENT_DATA_ID)
-      ?.getObjectByName(collectionName)
+    findCollection(
+      this.getThreeManager()
+        ?.getSceneManager()
+        ?.getScene()
+        .getObjectByName(SceneManager.EVENT_DATA_ID),
+      collectionName,
+    )
       ?.children.filter((child) => !child.visible)
       .forEach((child) => {
         hiddenIds.add(child.uuid);

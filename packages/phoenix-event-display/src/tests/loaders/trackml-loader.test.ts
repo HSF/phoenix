@@ -57,6 +57,25 @@ describe('TrackmlLoader', () => {
     });
   });
 
+  it('skips hits with incomplete or non-finite coordinates before rendering', () => {
+    trackmlLoader.processHits(
+      [
+        'hit_id,x,y,z,volume_id,layer_id,module_id',
+        '1,0,1,2,8,2,1',
+        '2,3,,5,8,2,2',
+        '3,6,7',
+        '4,Infinity,8,9,8,2,3',
+        '5,10,11,12,8,2,4',
+      ].join('\n'),
+    );
+
+    const hits = trackmlLoader.getEventData('1000').Hits.Reconstructed;
+    expect(hits).toEqual([
+      [0, 1, 2],
+      [10, 11, 12],
+    ]);
+  });
+
   it('should handle sparse hit_ids without crashing', () => {
     const hits = [
       'hit_id,x,y,z,volume_id,layer_id,module_id',
@@ -115,6 +134,44 @@ describe('TrackmlLoader', () => {
           [40, 50, 60],
         ],
         mom: [4, 5, 6],
+      },
+    ]);
+  });
+
+  it('preserves large particle IDs and matches their truth hits separately', () => {
+    // These IDs round to the same JavaScript number.
+    const first = '450359962737049600';
+    const second = '450359962737049601';
+    trackmlLoader.processParticles(
+      [
+        'particle_id,vx,vy,vz,px,py,pz,q,nhits',
+        `${first},0,0,0,1,0,0,1,1`,
+        `${second},0,0,0,0,1,0,-1,1`,
+      ].join('\n'),
+    );
+    trackmlLoader.processTruth(
+      [
+        'hit_id,particle_id,tx,ty,tz,tpx,tpy,tpz,weight',
+        `1,${second},0,10,0,0,1,0,0.5`,
+        `2,${first},10,0,0,1,0,0,0.5`,
+      ].join('\n'),
+    );
+
+    const tracks = trackmlLoader.getEventData('1000').Tracks.Particles;
+    expect(tracks).toMatchObject([
+      {
+        particle_id: first,
+        pos: [
+          [0, 0, 0],
+          [10, 0, 0],
+        ],
+      },
+      {
+        particle_id: second,
+        pos: [
+          [0, 0, 0],
+          [0, 10, 0],
+        ],
       },
     ]);
   });

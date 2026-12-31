@@ -1,3 +1,236 @@
+// Shared sizes for this panel. They follow the proposed Phoenix design rules
+// (8px controls, 4px spacing steps, one control height) and fall back to
+// literal values where an app doesn't define the variables.
+$radius-sm: var(--phoenix-radius-sm, 6px);
+$radius-md: var(--phoenix-radius-md, 8px);
+$control-height: var(--phoenix-control-height, 28px);
+$gap: 0.5rem;
+
+.collectionsInfo {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.5rem 0.75rem 0;
+
+  .collectionSelector {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $gap;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--phoenix-background-color-tertiary);
+    color: var(--phoenix-text-color-secondary);
+
+    mat-checkbox {
+      white-space: nowrap;
+    }
+
+    .row-count {
+      margin-left: auto;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+  }
+}
+
+// One look for every control in the toolbar and the table: same height,
+// radius and border.
+.collectionSelector select,
+.collectionSelector .search-box,
+.add-label input {
+  height: $control-height;
+  padding: 0 0.5rem;
+  font-size: 12px;
+  color: var(--phoenix-text-color);
+  background-color: var(--phoenix-background-color);
+  border: 1px solid var(--phoenix-border);
+  border-radius: $radius-md;
+  box-shadow: none;
+  outline: none;
+
+  &:focus-visible {
+    border-color: var(--phoenix-accent);
+    box-shadow: 0 0 0 1px var(--phoenix-accent);
+  }
+}
+
+.collectionSelector .search-box {
+  width: 12rem;
+  min-width: 6rem;
+}
+
+.boxBody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+
+  p.emptyBox {
+    max-width: 21em;
+    margin: 0.5rem 0;
+  }
+
+  .add-label {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+
+    input {
+      width: 7rem;
+      height: 24px;
+      padding: 0 0.375rem;
+      border-radius: $radius-sm;
+    }
+  }
+}
+
+#collectionTable {
+  position: relative;
+  color: var(--phoenix-text-color-secondary);
+
+  th,
+  td {
+    padding: 0.25rem 0.625rem;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  thead tr th {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--phoenix-text-color);
+    background: var(--phoenix-background-color-secondary);
+    border-bottom: 1px solid var(--phoenix-background-color-tertiary);
+
+    .head-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+
+      .sort-options {
+        display: flex;
+        flex-direction: row;
+
+        .icon-wrapper {
+          display: flex;
+          width: 1rem;
+          height: 1rem;
+          padding: 0.2rem;
+          border-radius: $radius-sm;
+
+          &:hover {
+            background-color: var(--phoenix-options-icon-bg);
+          }
+
+          &.up {
+            transform: rotate(180deg);
+          }
+
+          svg {
+            width: 100%;
+            height: 100%;
+          }
+        }
+      }
+    }
+  }
+
+  tbody tr:nth-child(odd) {
+    background: color-mix(in srgb, var(--phoenix-text-color) 4%, transparent);
+  }
+
+  tr.is-cut {
+    opacity: 0.5;
+  }
+
+  tr.active-object {
+    color: var(--phoenix-background-color);
+    background: var(--phoenix-text-color);
+    box-shadow: 0 0 15px var(--phoenix-text-color);
+
+    div.icon-wrapper {
+      --phoenix-options-icon-path: var(--phoenix-background-color);
+      --phoenix-options-icon-bg: var(--phoenix-text-color-hover);
+    }
+
+    .add-label {
+      input {
+        --phoenix-text-color: var(--phoenix-background-color);
+        --phoenix-background-color: var(--phoenix-text-color-secondary);
+        --phoenix-border: var(--phoenix-background-color);
+      }
+    }
+  }
+
+  td {
+    .selection-buttons {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .long-value-toggle {
+      padding: 0;
+      color: inherit;
+      white-space: nowrap;
+      text-decoration: underline dotted;
+      cursor: pointer;
+    }
+
+    .long-value-list {
+      max-height: 8rem;
+      margin: 0.2rem 0 0;
+      padding: 0 0 0 2.2rem;
+      overflow-y: auto;
+      white-space: nowrap;
+
+      li {
+        padding-right: 0.5rem;
+      }
+    }
+
+    .object-select {
+      position: relative;
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      text-align: center;
+      background-color: var(--phoenix-options-icon-bg);
+      border-radius: $radius-md;
+      cursor: pointer;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background-color: var(--phoenix-background-color-tertiary);
+      }
+
+      svg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        padding: 0.35rem;
+        width: 100%;
+        height: 100%;
+        vertical-align: top;
+      }
+    }
+  }
+}
+
+.eventSelector {
+  display: flex;
+
+  label {
+    display: none;
+  }
+
+  select {
+    width: 13rem;
+    max-width: 100%;
+  }
+}
+
 @media screen and (max-width: 400px) {
   .collectionsInfo table,
   .collectionsInfo thead,
@@ -18,11 +251,13 @@
     margin: 0 0 1rem 0;
   }
 
-  .collectionsInfo td {
+  // `#collectionTable` so these win over the table's own cell padding above.
+  .collectionsInfo #collectionTable td {
     border: none;
     position: relative;
     padding-left: 50%;
     text-align: left;
+    white-space: normal;
   }
 
   .collectionsInfo td::before {
@@ -34,170 +269,5 @@
     white-space: nowrap;
     content: attr(data-label);
     font-weight: bold;
-  }
-}
-
-.collectionsInfo {
-  height: 95%;
-
-  .collectionSelector {
-    height: 15%;
-    min-height: 2rem;
-
-    span {
-      color: var(--phoenix-text-color-secondary);
-      margin-right: 1rem;
-    }
-
-    mat-checkbox {
-      margin-left: 1rem;
-    }
-
-    .row-count {
-      font-size: 0.85em;
-      opacity: 0.75;
-      white-space: nowrap;
-    }
-  }
-}
-
-.boxBody {
-  height: 85%;
-  overflow: scroll;
-
-  p.emptyBox {
-    max-width: 21em;
-  }
-
-  .add-label {
-    min-width: 8rem;
-
-    input {
-      padding: 0.1rem 0.3rem;
-      font-size: 0.75rem;
-    }
-  }
-}
-
-#collectionTable {
-  position: relative;
-  color: var(--phoenix-text-color-secondary);
-
-  thead tr th {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: var(--phoenix-background-color-secondary);
-
-    .head-wrapper {
-      display: flex;
-      align-items: center;
-
-      .sort-options {
-        display: flex;
-        flex-direction: row;
-
-        .icon-wrapper {
-          display: flex;
-          width: 1rem;
-          height: 1rem;
-          padding: 0.2rem;
-
-          &.up {
-            transform: rotate(180deg);
-          }
-
-          svg {
-            width: 100%;
-            height: 100%;
-          }
-        }
-      }
-    }
-  }
-
-  tr * {
-    padding-right: 1.2rem;
-
-    &:last-child {
-      padding-right: 0;
-    }
-  }
-
-  tr.is-cut {
-    opacity: 0.5;
-  }
-
-  tr.active-object {
-    color: var(--phoenix-background-color);
-    background: var(--phoenix-text-color);
-    box-shadow: 0 0 15px var(--phoenix-text-color);
-
-    div.icon-wrapper {
-      --phoenix-options-icon-path: var(--phoenix-background-color);
-      --phoenix-options-icon-bg: var(--phoenix-text-color-hover);
-    }
-
-    .add-label {
-      input {
-        --phoenix-text-color: var(--phoenix-background-color);
-        --phoenix-background-color-tertiary: var(
-          --phoenix-text-color-secondary
-        );
-        --phoenix-border: var(--phoenix-background-color);
-      }
-    }
-  }
-
-  td {
-    min-height: 20px;
-
-    .object-select {
-      position: relative;
-      width: 1.6rem;
-      height: 1.6rem;
-      margin-right: 0.4em;
-      text-align: center;
-      background-color: var(--phoenix-options-icon-bg);
-      border-radius: 10px;
-      cursor: pointer;
-
-      &:last-child {
-        margin-right: 0;
-      }
-
-      &:hover {
-        border: 1px solid var(--phoenix-options-icon-path);
-      }
-
-      svg {
-        position: absolute;
-        top: 0;
-        left: 0;
-        padding: 0.4rem;
-        width: 100%;
-        height: 100%;
-        vertical-align: top;
-      }
-    }
-  }
-}
-
-.eventSelector {
-  display: flex;
-
-  label {
-    display: none;
-    color: var(--phoenix-text-color-secondary);
-  }
-
-  select {
-    width: 9rem;
-    padding: 5px 10px;
-    font-size: 12px;
-    border: 1px solid rgba(88, 88, 88, 0.08);
-    box-shadow: var(--phoenix-icon-shadow);
-    background-color: var(--phoenix-background-color-tertiary);
-    color: var(--phoenix-text-color-secondary);
   }
 }

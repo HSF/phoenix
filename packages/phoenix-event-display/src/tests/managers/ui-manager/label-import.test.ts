@@ -20,6 +20,8 @@ jest.mock('three', () => {
     ...actual,
     WebGLRenderer: jest.fn().mockImplementation(() => ({
       domElement: document.createElement('canvas'),
+      setAnimationLoop: jest.fn(),
+      renderLists: { dispose: jest.fn() },
     })),
   };
 });
@@ -83,7 +85,7 @@ it('loads labels for existing targets when a saved label has no target in the cu
     );
     click('Save Labels');
     const savedLabels = jest.mocked(saveFile).mock.calls[0][0];
-    expect(JSON.parse(savedLabels)).toEqual({
+    expect(JSON.parse(savedLabels as string)).toEqual({
       Vertices: {
         first: { 1: 'Stale label' },
         second: { 0: 'Keep this label' },
@@ -91,7 +93,9 @@ it('loads labels for existing targets when a saved label has no target in the cu
     });
 
     display.loadEvent('current');
-    jest.mocked(loadFile).mockImplementation((read) => read(savedLabels));
+    jest
+      .mocked(loadFile)
+      .mockImplementation((read) => read(savedLabels as string));
     expect(() => click('Load Labels')).not.toThrow();
 
     const labelId = 'Vertices > second > 0';

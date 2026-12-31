@@ -45,6 +45,26 @@ describe('PrettySymbols', () => {
     expect(prettyParams['|p|']).toBe(10);
   });
 
+  it.each([0, NaN, Infinity, undefined])(
+    'keeps explicit momentum and charge when q/p is %p',
+    (qOverP) => {
+      const pretty = PrettySymbols.getPrettyParams({
+        dparams: [0, 1, 2, 3, qOverP],
+        momentum: 20,
+        charge: -1,
+      });
+      expect(pretty['|p|']).toBe(20);
+      expect(pretty['q']).toBe(-1);
+      expect(pretty['θ']).toBe(3);
+    },
+  );
+
+  it('omits derived momentum and charge when q/p is zero', () => {
+    const pretty = PrettySymbols.getPrettyParams({ dparams: [0, 1, 2, 3, 0] });
+    expect(pretty).not.toHaveProperty('|p|');
+    expect(pretty).not.toHaveProperty('q');
+  });
+
   it('should return pretty printed parameters of an object with dparams', () => {
     const params = {
       theta: 0,

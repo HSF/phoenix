@@ -41,6 +41,14 @@ export class JiveXMLLoader extends PhoenixLoader {
     const parser = new DOMParser();
     const xmlDoc = parser.parseFromString(this.data, 'text/xml');
 
+    // XML that is not well-formed, such as a truncated file, gets a parsererror
+    // element. Firefox replaces the whole document with it, but Chrome keeps
+    // what was read before the error, so a cut-off event would load with
+    // collections missing.
+    if (xmlDoc.getElementsByTagName('parsererror').length > 0) {
+      return undefined;
+    }
+
     // Handle multiple events later (if JiveXML even supports this?)
     const firstEvent = xmlDoc.getElementsByTagName('Event')[0];
     if (!firstEvent) {
@@ -272,6 +280,12 @@ export class JiveXMLLoader extends PhoenixLoader {
           numOfTracks,
         );
       for (let i = 0; i < numOfTracks; i++) {
+        const phi = phi0[i];
+        const normalizedPhi = Number.isFinite(phi)
+          ? ((((phi + Math.PI) % (2.0 * Math.PI)) + 2.0 * Math.PI) %
+              (2.0 * Math.PI)) -
+            Math.PI
+          : phi;
         let storeTrack = true; // Need to do this because we need to retrieve all info so counters don't go wrong.
         const debugTrack = false;
         const track = {
@@ -303,11 +317,11 @@ export class JiveXMLLoader extends PhoenixLoader {
         track.dparams = [
           d0[i] * 10.0, // JiveXML uses cm, like the polylines
           z0[i] * 10.0,
-          phi0[i],
+          normalizedPhi,
           theta,
           Math.sign(pT[i]) / momentum,
         ];
-        track.phi = phi0[i];
+        track.phi = normalizedPhi;
 
         // if (track.phi == 1.37786) {
         // if (i === 0) {
@@ -315,13 +329,6 @@ export class JiveXMLLoader extends PhoenixLoader {
         //   debugTrack = true;
         //   storeTrack = true;
         // }
-
-        // FIXME - should probably handle this better ... what if phi = 4PI for example?
-        if (track.phi > Math.PI) {
-          track.phi -= 2.0 * Math.PI;
-        } else if (track.phi < -Math.PI) {
-          track.phi += 2.0 * Math.PI;
-        }
 
         if (!CoordinateHelper.anglesAreSane(theta, track.phi)) {
           badTracks['Improper angles'] =
@@ -522,16 +529,31 @@ export class JiveXMLLoader extends PhoenixLoader {
     // Commenting out some variables we don't yet use.
     // const width = this.getNumberArrayFromHTML(sctClustersHTML, 'width');
     const x0 = this.getNumberArrayFromHTML(sctClustersHTML, 'x0');
-    // const x1 = this.getNumberArrayFromHTML(sctClustersHTML, 'x1');
+    const x1 = this.getNumberArrayFromHTML(sctClustersHTML, 'x1');
     const y0 = this.getNumberArrayFromHTML(sctClustersHTML, 'y0');
-    // const y1 = this.getNumberArrayFromHTML(sctClustersHTML, 'y1');
+    const y1 = this.getNumberArrayFromHTML(sctClustersHTML, 'y1');
     const z0 = this.getNumberArrayFromHTML(sctClustersHTML, 'z0');
-    // const z1 = this.getNumberArrayFromHTML(sctClustersHTML, 'z1');
+    const z1 = this.getNumberArrayFromHTML(sctClustersHTML, 'z1');
     eventData.Hits.SCT = [];
 
+    // A strip only measures one direction, so the particle may have crossed it
+    // anywhere between its two ends. Files without the second end get a point.
+    const hasBothEnds = [x1, y1, z1].every(
+      (coordinates) => coordinates.length === numOfSCTClusters,
+    );
+
     for (let i = 0; i < numOfSCTClusters; i++) {
-      const sct = { pos: [] as number[], id: 0, phiModule: 0, side: 0 };
+      const sct = {
+        pos: [] as number[],
+        type: hasBothEnds ? 'Line' : 'Point',
+        id: 0,
+        phiModule: 0,
+        side: 0,
+      };
       sct.pos = [x0[i] * 10.0, y0[i] * 10.0, z0[i] * 10.0];
+      if (hasBothEnds) {
+        sct.pos.push(x1[i] * 10.0, y1[i] * 10.0, z1[i] * 10.0);
+      }
       sct.id = id[i];
       sct.phiModule = phiModule[i];
       sct.side = side[i];
@@ -649,11 +671,32 @@ export class JiveXMLLoader extends PhoenixLoader {
     const id = this.getNumberArrayFromHTML(dcHTML, 'id');
     const identifier = this.getStringArrayFromHTML(dcHTML, 'identifier');
 
+    // Only for the wires of the TGCs
+    const shortWidth = this.getNumberArrayFromHTML(dcHTML, 'swidth');
+    const longWidth = this.getNumberArrayFromHTML(dcHTML, 'lwidth');
+
     eventData.Hits[name] = [];
 
     for (let i = 0; i < numOfDC; i++) {
+      const measuresPhi =
+        name === 'TGC' || name === 'CSC'
+          ? this.getMeasuresPhi(identifier[i])
+          : undefined;
+      if (name === 'TGC' && measuresPhi === '0') {
+        // The length of a group of wires is its size across the wires. The
+        // wires are as long as the chamber is wide.
+        length[i] = (shortWidth[i] + longWidth[i]) / 2 || length[i];
+      }
+
       const muonHit = {
-        pos: this.getMuonLinePositions(i, x, y, z, length),
+        pos: this.getMuonLinePositions(
+          i,
+          x,
+          y,
+          z,
+          length,
+          measuresPhi === '1' ? 'radius' : 'phi',
+        ),
         id: id[i],
         type: 'Line',
         identifier: identifier[i],
@@ -689,17 +732,34 @@ export class JiveXMLLoader extends PhoenixLoader {
 
     for (let i = 0; i < numOfDC; i++) {
       const rpcHit = {
-        pos: this.getMuonLinePositions(i, x, y, z, length),
+        pos: this.getMuonLinePositions(
+          i,
+          x,
+          y,
+          z,
+          length,
+          this.getMeasuresPhi(identifier[i]) === '1' ? 'z' : 'phi',
+        ),
         id: id[i],
         type: 'Line',
         identifier: identifier[i],
         width: width[i],
       };
 
-      //TODO - handle phi measurements
       eventData.Hits[name].push(rpcHit);
     }
   }
+
+  /**
+   * Get what an RPC, TGC or CSC hit measures. A strip which measures phi does
+   * not run along phi like the tubes, the wires and the other strips.
+   * @param identifier Identifier of the hit, which ends with measuresPhi/strip.
+   * @returns '1' if the hit measures phi and '0' if not.
+   */
+  private getMeasuresPhi(identifier?: string): string | undefined {
+    return identifier?.split('/').slice(-2)[0];
+  }
+
   /**
    * Get the end coordinates of a line, given its centre and its length.
    * @param i index of the current coordinate
@@ -707,6 +767,7 @@ export class JiveXMLLoader extends PhoenixLoader {
    * @param y Array of y coordinates
    * @param z Array of z coordinates
    * @param length Length of the line (i.e. strip or tube) that we need to draw
+   * @param along Coordinate which changes along the line
    */
   private getMuonLinePositions(
     i: number,
@@ -714,18 +775,21 @@ export class JiveXMLLoader extends PhoenixLoader {
     y: number[],
     z: number[],
     length: number[],
+    along: 'phi' | 'z' | 'radius',
   ) {
     const radius = Math.sqrt(x[i] * x[i] + y[i] * y[i]);
-    const scaling = length[i] / radius;
-    // didn't bother multiplying by 10 for radius and length, since they cancel in scaling
+    const direction = {
+      phi: [-y[i] / radius, x[i] / radius, 0],
+      z: [0, 0, 1],
+      radius: [x[i] / radius, y[i] / radius, 0],
+    }[along];
+    // From cm to mm, and half of the length on each side of the centre
+    const centre = [x[i] * 10, y[i] * 10, z[i] * 10];
+    const half = direction.map((value) => value * length[i] * 5);
     // 2 coords, beginning and end of line
     const pos = [
-      x[i] * 10.0 - y[i] * scaling * 5.0,
-      y[i] * 10.0 + x[i] * scaling * 5.0,
-      z[i] * 10.0,
-      x[i] * 10.0 + y[i] * scaling * 5.0,
-      y[i] * 10.0 - x[i] * scaling * 5.0,
-      z[i] * 10.0,
+      ...centre.map((value, j) => value + half[j]),
+      ...centre.map((value, j) => value - half[j]),
     ];
     return pos;
   }
@@ -777,11 +841,17 @@ export class JiveXMLLoader extends PhoenixLoader {
 
       const phi = this.getNumberArrayFromHTML(clusterColl, 'phi');
       const eta = this.getNumberArrayFromHTML(clusterColl, 'eta');
-      const energy = this.getNumberArrayFromHTML(clusterColl, 'et');
+      const et = this.getNumberArrayFromHTML(clusterColl, 'et');
 
       const temp = []; // Ugh
       for (let i = 0; i < numOfClusters; i++) {
-        temp.push({ phi: phi[i], eta: eta[i], energy: energy[i] * 1000.0 });
+        // JiveXML only has the transverse energy, which is also used to draw the cluster.
+        temp.push({
+          phi: phi[i],
+          eta: eta[i],
+          energy: et[i] * 1000.0,
+          et: et[i] * 1000.0,
+        });
       }
       const key = clusterColl.getAttribute('storeGateKey');
       if (key) eventData.CaloClusters[key] = temp;
@@ -926,7 +996,8 @@ export class JiveXMLLoader extends PhoenixLoader {
 
       const temp = [];
       let trackIndex = 0;
-      for (let i = 0; i < numOfObjects; i++) {
+      const count = Math.min(numOfObjects, x.length, y.length, z.length);
+      for (let i = 0; i < count; i++) {
         const maxIndex = trackIndex + (numTracks[i] || 0);
         const thisTrackIndices = [];
         for (; trackIndex < maxIndex; trackIndex++) {
@@ -936,10 +1007,17 @@ export class JiveXMLLoader extends PhoenixLoader {
           }
           thisTrackIndices.push(trackIndices[trackIndex]);
         }
+        // Consume this vertex's track indices even if its position is invalid.
+        const position = { x: x[i] * 10, y: y[i] * 10, z: z[i] * 10 };
+        if (
+          !Number.isFinite(position.x) ||
+          !Number.isFinite(position.y) ||
+          !Number.isFinite(position.z)
+        ) {
+          continue;
+        }
         temp.push({
-          x: x[i] * 10.0,
-          y: y[i] * 10.0,
-          z: z[i] * 10.0,
+          ...position,
           chi2: chi2[i],
           primVxCand: primVxCand[i],
           vertexType: vertexType[i],

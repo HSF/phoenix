@@ -37,6 +37,31 @@ describe('Zip Helper', () => {
     expect(events['Event2']).toBeDefined();
   });
 
+  it('recognizes mixed-case JSON extensions in nested archive entries', async () => {
+    const zip = new JSZip();
+    zip.file('run/EVENT.JSON', '{"First": {"eventNumber": 1}}');
+    zip.file('run/second.JsOn', '{"Second": {"eventNumber": 2}}');
+    zip.file('run/backup.json.bak', '{"Backup": {}}');
+    const archive = await zip.generateAsync({ type: 'arraybuffer' });
+
+    expect(await loadEventsFromZip(archive)).toEqual({
+      First: { eventNumber: 1 },
+      Second: { eventNumber: 2 },
+    });
+  });
+
+  it('skips JSON archive entries that are not event maps', async () => {
+    const zip = new JSZip();
+    zip.file('notes.json', '"text"');
+    zip.file('list.json', '[{"Tracks":{}}]');
+    zip.file('event.json', '{"Event1":{"Tracks":{}}}');
+    const archive = await zip.generateAsync({ type: 'arraybuffer' });
+
+    await expect(loadEventsFromZip(archive)).resolves.toEqual({
+      Event1: { Tracks: {} },
+    });
+  });
+
   it('preserves events when JSON files share a name', async () => {
     const zip = new JSZip();
     zip.file('first.json', JSON.stringify({ 'Event 1': { eventNumber: 101 } }));
@@ -90,6 +115,24 @@ describe('Zip Helper', () => {
     const events = await loadEventsFromZip(blob, mockJiveLoader as any);
     expect(mockJiveLoader.process).toHaveBeenCalledWith('<g></g>');
     expect(events['JiveXML_1.xml']).toEqual({ EventXML: {} });
+  });
+
+  it('should ignore non-XML files with a JiveXML filename prefix', async () => {
+    const zip = new JSZip();
+    zip.file('events/JiveXML_event.XML', '<Event/>');
+    zip.file('JiveXML_readme.txt', 'Not an XML file');
+    zip.file('JiveXML_manifest', 'No extension');
+    const archive = await zip.generateAsync({ type: 'arraybuffer' });
+    const mockJiveLoader = {
+      process: jest.fn(),
+      getEventData: jest.fn().mockReturnValue({ EventXML: {} }),
+    };
+
+    const events = await loadEventsFromZip(archive, mockJiveLoader as any);
+
+    expect(mockJiveLoader.process).toHaveBeenCalledTimes(1);
+    expect(mockJiveLoader.process).toHaveBeenCalledWith('<Event/>');
+    expect(events).toEqual({ 'events/JiveXML_event.XML': { EventXML: {} } });
   });
 
   it('should preserve JSON events and parse JiveXML metadata from a mixed zip', async () => {

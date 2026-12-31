@@ -13,6 +13,8 @@ describe('EventSelectorComponent', () => {
     listenToDisplayedEventChange: jest.fn(() => jest.fn()),
     getCurrentEventKey: jest.fn(() => null),
     loadEvent: jest.fn(),
+    nextEvent: jest.fn(),
+    previousEvent: jest.fn(),
   };
 
   beforeEach(() => {
@@ -77,5 +79,50 @@ describe('EventSelectorComponent', () => {
     fixture.detectChanges();
 
     expect(select.value).toBe('event3');
+  });
+
+  describe('previous and next navigation', () => {
+    const setEvents = (events: string[], current: string | null) => {
+      const onEventsChange = (
+        mockEventDisplayService.listenToLoadedEventsChange.mock.calls as any[]
+      ).at(-1)[0];
+      mockEventDisplayService.getCurrentEventKey.mockReturnValue(current);
+      onEventsChange(events);
+      fixture.detectChanges();
+    };
+
+    const buttons = (): HTMLButtonElement[] =>
+      Array.from(fixture.nativeElement.querySelectorAll('button.nav-button'));
+
+    it('should call the event display when previous and next are clicked', () => {
+      setEvents(['event1', 'event2'], 'event1');
+      const [prev, next] = buttons();
+
+      prev.click();
+      next.click();
+
+      expect(mockEventDisplayService.previousEvent).toHaveBeenCalledTimes(1);
+      expect(mockEventDisplayService.nextEvent).toHaveBeenCalledTimes(1);
+    });
+
+    it('should show the 1-based position of the displayed event', () => {
+      setEvents(['event1', 'event2', 'event3'], 'event2');
+
+      const counter: HTMLElement =
+        fixture.nativeElement.querySelector('.event-counter');
+      expect(counter.textContent?.replace(/\s+/g, ' ').trim()).toBe('2 / 3');
+    });
+
+    it('should disable the buttons when there is only one event', () => {
+      setEvents(['event1'], 'event1');
+
+      buttons().forEach((button) => expect(button.disabled).toBe(true));
+    });
+
+    it('should enable the buttons when there are several events', () => {
+      setEvents(['event1', 'event2'], 'event1');
+
+      buttons().forEach((button) => expect(button.disabled).toBe(false));
+    });
   });
 });

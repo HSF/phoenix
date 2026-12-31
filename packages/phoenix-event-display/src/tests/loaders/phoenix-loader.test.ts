@@ -332,6 +332,25 @@ describe('PhoenixLoader', () => {
       },
     );
 
+    it.each(['Muons', 'Electrons', 'Photons'])(
+      'should offer a pt cut for %s which provide pt',
+      (typeName) => {
+        const { sceneManager, cuts } = loadCollection(typeName);
+        const collection = sceneManager
+          .getEventData()
+          .getObjectByName('particles');
+
+        expect(cuts.map((cut) => cut.field)).not.toContain('pT');
+        cuts.find((cut) => cut.field === 'pt').minValue = 10000;
+        sceneManager.collectionFilter('particles', cuts);
+
+        expect(collection.children.map((object) => object.visible)).toEqual([
+          true,
+          false,
+        ]);
+      },
+    );
+
     it('should offer an energy range which covers the collection', () => {
       const { cuts } = loadCollection('Electrons');
 

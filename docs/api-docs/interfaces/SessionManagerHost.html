@@ -255,7 +255,7 @@ export class SessionManager {
     if (this.recorder?.isRecording) return;
     this.stopPlaybackIfAny();
     this.recorder &#x3D; new SessionRecorder(this.host);
-    this.recorder.start({ source });
+    this.recorder.start({ source, onAutoStop: () &#x3D;&gt; this.stopRecording() });
     this.state.update({ kind: &#x27;recording&#x27;, recorder: this.recorder });
   }
 
@@ -389,7 +389,7 @@ export class SessionManager {
   public loadFromJsonText(text: string): SessionV1 {
     try {
       const session &#x3D; decodeSessionFromJson(text);
-      this.attachPlayer(new SessionPlayer(this.host, session));
+      this.attachPlayer(new SessionPlayer(this.host, session), &#x27;paused&#x27;);
       return session;
     } catch (e) {
       this.state.update({ kind: &#x27;error&#x27;, message: errorMessage(e) });
@@ -479,10 +479,14 @@ export class SessionManager {
 
   /**
    * Replace any active player with a new one and wire its tick/complete
-   * callbacks into the reactive state. Transitions state to &#x27;playing&#x27;.
+   * callbacks into the reactive state.
    * @param player The player to attach.
+   * @param initialKind Initial state kind (&#x27;playing&#x27; by default).
    */
-  private attachPlayer(player: SessionPlayer): void {
+  private attachPlayer(
+    player: SessionPlayer,
+    initialKind: &#x27;playing&#x27; | &#x27;paused&#x27; &#x3D; &#x27;playing&#x27;,
+  ): void {
     this.stopPlaybackIfAny();
     this.player &#x3D; player;
     this.tickUnsub &#x3D; player.onTick((t) &#x3D;&gt; {
@@ -493,7 +497,7 @@ export class SessionManager {
     this.completeUnsub &#x3D; player.onComplete(() &#x3D;&gt; {
       this.state.update({ kind: &#x27;finished&#x27;, player });
     });
-    this.state.update({ kind: &#x27;playing&#x27;, player, currentTime: 0 });
+    this.state.update({ kind: initialKind, player, currentTime: 0 });
   }
 
   /** Stop and detach the active player and its callbacks, if any. */

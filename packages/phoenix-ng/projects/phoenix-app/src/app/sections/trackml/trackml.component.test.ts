@@ -5,15 +5,12 @@ import { EventDisplayService } from 'phoenix-ui-components';
 import { HttpClient } from '@angular/common/http';
 import { of } from 'rxjs/internal/observable/of';
 import { AppModule } from '../../app.module';
-import { Vector3 } from 'three';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 
 describe('TrackmlComponent', () => {
   let component: TrackmlComponent;
   let http: HttpClient;
   let fixture: ComponentFixture<TrackmlComponent>;
-
-  const origin = new Vector3(100, 200, 300);
 
   const mockEventDisplay = {
     init: jest.fn(),
@@ -48,7 +45,7 @@ describe('TrackmlComponent', () => {
     allowSelection: jest.fn().mockReturnThis(),
     getInfoLogger: jest.fn().mockReturnThis(),
     getInfoLoggerList: jest.fn().mockReturnThis(),
-    originChanged: of(origin),
+    originChanged: { onUpdate: jest.fn(() => jest.fn()) },
   };
 
   const mockStateManager = mockEventDisplay.getStateManager();

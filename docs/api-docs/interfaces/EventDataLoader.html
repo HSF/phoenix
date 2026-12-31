@@ -232,7 +232,7 @@
             </tr>
             <tr>
                 <td class="col-md-4">
-<code>addLabelToEventObject(label: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>, collection: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>, indexInCollection: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>)</code>
+<code>addLabelToEventObject(label: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>, collection: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>, indexInCollection: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, eventDataType?: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>)</code>
                 </td>
             </tr>
 
@@ -294,6 +294,18 @@
 
                                             <td>
                                                     No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>eventDataType</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    Yes
                                             </td>
 
 
@@ -430,7 +442,7 @@
             </tr>
             <tr>
                 <td class="col-md-4">
-<code>getCollection(collectionName: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>)</code>
+<code>getCollection(collectionName: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>, eventDataType?: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>)</code>
                 </td>
             </tr>
 
@@ -445,7 +457,7 @@
 
             <tr>
                 <td class="col-md-4">
-                        <div class="io-description"><p>Get all objects in a collection by name.</p>
+                        <div class="io-description"><p>Get all objects in a collection by name, optionally of one event data type.</p>
 </div>
 
                             <div class="io-description">
@@ -468,6 +480,18 @@
 
                                             <td>
                                                     No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>eventDataType</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    Yes
                                             </td>
 
 
@@ -653,8 +677,8 @@
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="41"
-                                    class="link-to-prism">src/loaders/event-data-loader.ts:41</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="42"
+                                    class="link-to-prism">src/loaders/event-data-loader.ts:42</a></div>
                         </td>
                     </tr>
 
@@ -704,8 +728,8 @@ export interface EventDataLoader {
   /** Get collection names grouped by object type. */
   getCollections(): { [key: string]: string[] };
 
-  /** Get all objects in a collection by name. */
-  getCollection(collectionName: string): any;
+  /** Get all objects in a collection by name, optionally of one event data type. */
+  getCollection(collectionName: string, eventDataType?: string): any;
 
   /** Get metadata for the current event. */
   getEventMetadata(): any[];
@@ -715,6 +739,7 @@ export interface EventDataLoader {
     label: string,
     collection: string,
     indexInCollection: number,
+    eventDataType?: string,
   ): string;
 
   /** Get the labels object. */

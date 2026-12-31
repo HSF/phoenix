@@ -6,9 +6,11 @@ import {
   BoxGeometry,
   Camera,
   Mesh,
+  MeshBasicMaterial,
   Object3D,
   PerspectiveCamera,
   Scene,
+  SphereGeometry,
   Vector3,
 } from 'three';
 import {
@@ -200,5 +202,109 @@ describe('AnimationsManager', () => {
       animationsManager.animatePreset(animationPreset, () => {});
       expect(animationsManager.getCameraTween).toHaveBeenCalled();
     });
+
+    it('should dispose temporary SphereGeometry in animateEventWithClipping', () => {
+      const disposeSpy = jest.spyOn(SphereGeometry.prototype, 'dispose');
+      const tweenGroup = new TweenGroup();
+      const manager = new AnimationsManager(
+        scene,
+        camera,
+        {
+          getMainRenderer: () => ({ localClippingEnabled: false }),
+          setLocalClippingEnabled: jest.fn(),
+        } as unknown as RendererManager,
+        tweenGroup,
+      );
+
+      manager.animateEventWithClipping(500);
+      expect(disposeSpy).toHaveBeenCalled();
+      disposeSpy.mockRestore();
+    });
+
+    it('should dispose particle geometry and material after collideParticles completes', () => {
+      const geomDisposeSpy = jest.spyOn(SphereGeometry.prototype, 'dispose');
+      const matDisposeSpy = jest.spyOn(MeshBasicMaterial.prototype, 'dispose');
+      const onEnd = jest.fn();
+      const tweenGroup = (animationsManager as any).tweenGroup as TweenGroup;
+
+      animationsManager.collideParticles(100, 10, 5000, undefined, onEnd);
+      tweenGroup.update(performance.now() + 10000);
+
+      expect(onEnd).toHaveBeenCalled();
+      expect(geomDisposeSpy).toHaveBeenCalled();
+      expect(matDisposeSpy).toHaveBeenCalled();
+      geomDisposeSpy.mockRestore();
+      matDisposeSpy.mockRestore();
+    });
   });
+
+  it('should restore the event when animations overlap', () => {
+    const tweenGroup = new TweenGroup();
+    const manager = new AnimationsManager(
+      scene,
+      camera,
+      rendererManager,
+      tweenGroup,
+    );
+    const eventData = new Object3D();
+    eventData.name = SceneManager.EVENT_DATA_ID;
+    const jet = new Mesh(new BoxGeometry());
+    jet.name = 'Jet';
+    const cluster = new Mesh(new BoxGeometry());
+    cluster.position.set(2900, 0, 0);
+    eventData.add(jet, cluster);
+    scene.add(eventData);
+
+    const onStart = jest.fn();
+    const onEnd = jest.fn();
+    const start = performance.now();
+
+    // Start a second animation while the first one is still running.
+    manager.animateEvent(1000);
+    tweenGroup.update(start + 200);
+    manager.animateEvent(1000, onEnd, onStart);
+    expect(onStart).toHaveBeenCalledTimes(1);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+
+    // Run the animation and its chained tween to the end.
+    tweenGroup.update(start + 5000);
+    tweenGroup.update(start + 10000);
+    expect(jet.scale.x).toBeCloseTo(1);
+    expect(cluster.visible).toBe(true);
+
+    // A new animation can start once the first one has ended.
+    manager.animateEvent(1000);
+    expect(cluster.visible).toBe(false);
+  });
+
+  it.each([true, false])(
+    'should restore labels with visibility %s after overlapping presets',
+    (visible) => {
+      const tweenGroup = new TweenGroup();
+      const manager = new AnimationsManager(
+        scene,
+        camera,
+        rendererManager,
+        tweenGroup,
+      );
+      const labelsGroup = new Object3D();
+      labelsGroup.name = SceneManager.LABELS_ID;
+      labelsGroup.visible = visible;
+      scene.add(labelsGroup);
+      const preset: AnimationPreset = {
+        name: 'Test preset',
+        positions: [{ position: [0, 0, 10], duration: 1000 }],
+      };
+      const start = performance.now();
+
+      // Start a second preset while the first one is still running.
+      manager.animatePreset(preset);
+      tweenGroup.update(start + 500);
+      manager.animatePreset(preset);
+      expect(labelsGroup.visible).toBe(false);
+
+      tweenGroup.update(start + 5000);
+      expect(labelsGroup.visible).toBe(visible);
+    },
+  );
 });

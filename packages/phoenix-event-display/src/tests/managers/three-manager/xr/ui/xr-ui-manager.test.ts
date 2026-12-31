@@ -292,6 +292,39 @@ describe('XRUIManager', () => {
       expect(toolbar.height).toBe(oneRow);
       expect(toolbar.mesh.scale.x).toBeLessThan(toolbar.width);
     });
+
+    it('should keep the toolbar as big on the screen when the phone is turned', () => {
+      ui.setToolbarActions(
+        [1, 2, 3, 4, 5, 6].map((n) => ({
+          id: `action-${n}`,
+          label: `Action ${n}`,
+          onClick: jest.fn(),
+        })),
+      );
+      // A screen of 900 by 1900 pixels, seen through a lens of a fixed focal
+      // length, so that only the field of view changes when it is turned
+      const focal = 1000;
+      const pixelsPerMetre = (width: number, height: number) => {
+        camera.aspect = width / height;
+        camera.fov = (2 * Math.atan(height / 2 / focal) * 180) / Math.PI;
+        place();
+        const toolbar = (ui as any).toolbar;
+        toolbar.mesh.updateWorldMatrix(true, false);
+        const top = new Vector3(0, 0.5, 0)
+          .applyMatrix4(toolbar.mesh.matrixWorld)
+          .project(camera);
+        const bottom = new Vector3(0, -0.5, 0)
+          .applyMatrix4(toolbar.mesh.matrixWorld)
+          .project(camera);
+        // Pixels on the screen for a metre of the panel, whatever its rows
+        return (((top.y - bottom.y) / 2) * height) / toolbar.height;
+      };
+
+      const upright = pixelsPerMetre(900, 1900);
+      const sideways = pixelsPerMetre(1900, 900);
+      camera.fov = 75;
+      expect(sideways).toBeGreaterThan(0.9 * upright);
+    });
   });
 
   describe('in kiosk mode', () => {
