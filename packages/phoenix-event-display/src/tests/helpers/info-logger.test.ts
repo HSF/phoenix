@@ -34,7 +34,6 @@ describe('InfoLogger', () => {
 
     const currentList = infoLogger.getInfoLoggerList();
 
-    expect(currentList[0]).toBe(lastEntry);
-    expect(currentList.length).toBe(3);
+    expect(currentList).toEqual([lastEntry, 'Test data 3']);
   });
 });

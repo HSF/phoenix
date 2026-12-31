@@ -13,7 +13,7 @@ export class InfoLogger {
    * @param label Label of the info log
    */
   add(data: string, label?: string) {
-    if (this.infoLoggerList.length > this.maxEntries) {
+    if (this.infoLoggerList.length >= this.maxEntries) {
       this.infoLoggerList.pop();
     }
     this.infoLoggerList.unshift(label ? label + ': ' + data : data);
