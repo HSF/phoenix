@@ -117,7 +117,7 @@ export interface CaloClusterParams {
 
 /** Parameters for a single calorimeter cell. */
 export interface CaloCellParams {
-  /** Cell energy. */
+  /** Cell energy in MeV. */
   energy: number;
   /** Azimuthal angle. */
   phi: number;

@@ -543,4 +543,68 @@ describe('Edm4hepJsonLoader', () => {
     mesh.computeBoundingSphere();
     expect(mesh.boundingSphere.radius).toBeLessThan(1);
   });
+
+  it('reports calorimeter cell energy in MeV', () => {
+    loader.setRawEventData({
+      event_1: {
+        YokeHits: {
+          collID: 5,
+          collType: 'edm4hep::SimCalorimeterHitCollection',
+          collection: [
+            { position: { x: 2000, y: 0, z: 0 }, energy: 0.5 },
+            { position: { x: 2010, y: 0, z: 0 }, energy: 3.2 },
+          ],
+        },
+      },
+    });
+
+    loader.processEventData();
+    const cells = loader.getEventData()['event_1'].CaloCells['YokeHits'];
+
+    // edm4hep writes the energy in GeV, like the clusters and jets above.
+    expect(cells.map((cell) => cell.energy)).toEqual([500, 3200]);
+  });
+
+  it('reports a cell and a cluster of the same energy in the same unit', () => {
+    loader.setRawEventData({
+      event_1: {
+        YokeHits: {
+          collID: 5,
+          collType: 'edm4hep::SimCalorimeterHitCollection',
+          collection: [{ position: { x: 2000, y: 0, z: 0 }, energy: 0.5 }],
+        },
+        Clusters: {
+          collID: 1,
+          collType: 'edm4hep::ClusterCollection',
+          collection: [{ energy: 0.5, position: { x: 1000, y: 0, z: 0 } }],
+        },
+      },
+    });
+
+    loader.processEventData();
+    const event = loader.getEventData()['event_1'];
+    const cell = event.CaloCells['YokeHits'][0];
+    const cluster = event.CaloClusters['Clusters'][0];
+
+    expect(cell.energy).toBe(500);
+    expect(cluster.energy).toBe(500);
+  });
+
+  it('keeps the cell opacity scale it had when the energy was in GeV', () => {
+    loader.setRawEventData({
+      event_1: {
+        YokeHits: {
+          collID: 5,
+          collType: 'edm4hep::SimCalorimeterHitCollection',
+          collection: [{ position: { x: 2000, y: 0, z: 0 }, energy: 0.5 }],
+        },
+      },
+    });
+
+    loader.processEventData();
+    const cell = loader.getEventData()['event_1'].CaloCells['YokeHits'][0];
+
+    // 0.2 + (0.5 - 0.001) * 0.65 / (1 - 0.001) before the conversion.
+    expect(cell.opacity).toBeCloseTo(0.5247, 4);
+  });
 });
