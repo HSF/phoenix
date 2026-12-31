@@ -155,6 +155,14 @@ export class ControlsManager {
   private setMainControls(controls: OrbitControls) {
     if (this.mainControls && this.mainControls !== controls) {
       controls.autoRotate = this.mainControls.autoRotate;
+      // Keep hiding the tubes of tracks on zoom with the new controls
+      if (this.controlsChangeHandler) {
+        this.mainControls.removeEventListener(
+          'change',
+          this.controlsChangeHandler,
+        );
+        controls.addEventListener('change', this.controlsChangeHandler);
+      }
       this.mainControls.dispose?.();
     }
     this.mainControls = controls;
