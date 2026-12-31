@@ -26,15 +26,18 @@ const FUNCTIONAL_COLOR =
  * so callers can fall back to a sensible default of their own - see
  * `EVENT_DATA_TYPE_COLORS`.
  * @param value Colour to parse.
+ * @param target Optional reusable output for bulk rendering.
  * @returns The parsed colour, or `undefined` if it could not be parsed.
  */
-export function parseColor(value: any): Color | undefined {
+export function parseColor(value: any, target?: Color): Color | undefined {
   if (value instanceof Color) {
-    return value.clone();
+    return target ? target.copy(value) : value.clone();
   }
 
   if (typeof value === 'number') {
-    return Number.isFinite(value) ? new Color(value) : undefined;
+    return Number.isFinite(value)
+      ? (target ?? new Color()).setHex(value)
+      : undefined;
   }
 
   if (typeof value !== 'string') {
@@ -45,7 +48,7 @@ export function parseColor(value: any): Color | undefined {
 
   const hexColor = HEX_COLOR.exec(trimmedValue);
   if (hexColor) {
-    return new Color(`#${hexColor[1]}`);
+    return (target ?? new Color()).setStyle(`#${hexColor[1]}`);
   }
 
   const lowerValue = trimmedValue.toLowerCase();
@@ -59,7 +62,7 @@ export function parseColor(value: any): Color | undefined {
     FUNCTIONAL_COLOR.test(lowerValue) ||
     Object.prototype.hasOwnProperty.call(Color.NAMES, lowerValue)
   ) {
-    return new Color(lowerValue);
+    return (target ?? new Color()).setStyle(lowerValue);
   }
 
   return undefined;

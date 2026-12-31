@@ -755,7 +755,8 @@ export class PhoenixObjects {
 
     // material
     const material = new MeshPhongMaterial({
-      color: clusterParams.color ?? EVENT_DATA_TYPE_COLORS.CaloClusters,
+      color:
+        parseColor(clusterParams.color) ?? EVENT_DATA_TYPE_COLORS.CaloClusters,
       opacity: clusterParams.opacity ?? 1.0,
       transparent: (clusterParams.opacity ?? 1.0) == 1.0 ? false : true,
     });
@@ -895,12 +896,11 @@ export class PhoenixObjects {
       tempMatrix.compose(position, tempObj.quaternion, tempScale);
       mesh.setMatrixAt(i, tempMatrix);
 
-      // Three.js leaves the color unchanged for unrecognized color names.
-      tempColor.copy(EVENT_DATA_TYPE_COLORS.CaloClusters);
-      if (cell.color != null) {
-        tempColor.set(cell.color);
-      }
-      mesh.setColorAt(i, tempColor);
+      mesh.setColorAt(
+        i,
+        parseColor(cell.color, tempColor) ??
+          EVENT_DATA_TYPE_COLORS.CaloClusters,
+      );
 
       // Write back identifiers for filtering and collection lookups
       cell._instanceId = i;
