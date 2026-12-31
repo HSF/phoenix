@@ -11,6 +11,8 @@ import {
   ElementRef,
 } from '@angular/core';
 
+import { CdkDrag } from '@angular/cdk/drag-drop';
+
 import { EventDisplayService } from '../../../services/event-display.service';
 
 let maxZIndex = 100;
@@ -44,7 +46,10 @@ export class OverlayComponent implements OnInit, AfterViewInit, OnDestroy {
   set active(value: boolean) {
     this._active = value;
     if (value) {
-      setTimeout(() => this.bringToFront(), 0);
+      setTimeout(() => {
+        this.bringToFront();
+        this.keepOnScreen();
+      }, 0);
     }
   }
 
@@ -73,6 +78,9 @@ export class OverlayComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Handle for resizing the overlay. */
   @ViewChild('resizeHandleCorner') resizeHandleCorner: ElementRef;
 
+  /** Drag directive on the overlay card, used to move it back on screen. */
+  @ViewChild(CdkDrag) cardDrag?: CdkDrag;
+
   /** reference for the overlay. picked from ng-content */
   @ContentChild('overlayWindow') overlayWindow!: ElementRef<HTMLCanvasElement>;
 
@@ -83,6 +91,9 @@ export class OverlayComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** The resize currently being dragged, or `null` if there is none. */
   private resizeSession: ResizeSession | null = null;
+
+  /** Watches the card's size so it can be kept inside the window. */
+  private cardResizeObserver?: ResizeObserver;
 
   constructor(
     private eventDisplay: EventDisplayService,
@@ -113,6 +124,19 @@ export class OverlayComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit() {
     this.bringToFront();
+
+    // The card grows away from the corner it is anchored by (bottom/right for
+    // most panels) when its content gets bigger, e.g. when a wide collection is
+    // picked, and the window can shrink under it. Either can push the header
+    // past the edge of the window, leaving no way to drag the card back, so
+    // move it back inside whenever its size or the window's size changes.
+    this.ngZone.runOutsideAngular(() => {
+      if (typeof ResizeObserver !== 'undefined' && this.overlayCard) {
+        this.cardResizeObserver = new ResizeObserver(this.keepOnScreen);
+        this.cardResizeObserver.observe(this.overlayCard.nativeElement);
+      }
+      window.addEventListener('resize', this.keepOnScreen);
+    });
   }
 
   /**
@@ -120,7 +144,47 @@ export class OverlayComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   ngOnDestroy() {
     this.stopResize();
+    this.cardResizeObserver?.disconnect();
+    window.removeEventListener('resize', this.keepOnScreen);
   }
+
+  /**
+   * Move the overlay card so it lies inside the window.
+   *
+   * The top left corner, where the header is, wins when the card is bigger
+   * than the window, so the card can always be dragged and collapsed. Nothing
+   * is moved while the user is resizing the card, so the dragged corner stays
+   * under the cursor.
+   */
+  keepOnScreen = () => {
+    const card = this.overlayCard?.nativeElement as HTMLElement | undefined;
+    if (!card || !this.cardDrag || this.resizeSession || !this.active) {
+      return;
+    }
+    const rect = card.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) {
+      // Hidden, nothing to keep on screen.
+      return;
+    }
+
+    const shift = (start: number, end: number, size: number) => {
+      if (start < 0) {
+        return -start;
+      }
+      if (end > size) {
+        return Math.max(-start, size - end);
+      }
+      return 0;
+    };
+    const dx = shift(rect.left, rect.right, window.innerWidth);
+    const dy = shift(rect.top, rect.bottom, window.innerHeight);
+    if (dx === 0 && dy === 0) {
+      return;
+    }
+
+    const { x, y } = this.cardDrag.getFreeDragPosition();
+    this.cardDrag.setFreeDragPosition({ x: x + dx, y: y + dy });
+  };
 
   /**
    * Start resizing the overlay card.
@@ -262,6 +326,8 @@ export class OverlayComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     this.resizeSession = null;
+    // Resizing skips keeping the card on screen; catch up now that it is over.
+    this.keepOnScreen();
 
     document.removeEventListener('keydown', this.onResizeKeyDown);
 
