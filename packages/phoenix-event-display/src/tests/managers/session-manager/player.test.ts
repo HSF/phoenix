@@ -115,4 +115,69 @@ describe('SessionPlayer', () => {
     expect(player.speed).toBe(1);
     expect(player.session).toBe(session);
   });
+
+  it('replaying a finished session with t=0 events does not overwrite t=0 state', () => {
+    const calls: string[] = [];
+    const host: PlayerHost = {
+      emit: (n) => calls.push(`emit:${n}`),
+      applyStateSnapshot: () => calls.push('applyInitialState'),
+      applyCamera: () => {},
+    };
+    const session: SessionV1 = {
+      ...makeSession(),
+      events: [{ t: 0, name: 'init', payload: {} }],
+    };
+    const player = new SessionPlayer(host, session);
+
+    player.seek(1000);
+    expect(player.isFinished).toBe(true);
+    calls.length = 0;
+
+    player.play();
+    player.pause();
+    expect(calls).toEqual(['applyInitialState', 'emit:init']);
+  });
+
+  it('seek(0) after stop() reapplies initial state before t=0 events', () => {
+    const calls: string[] = [];
+    const host: PlayerHost = {
+      emit: (n) => calls.push(`emit:${n}`),
+      applyStateSnapshot: () => calls.push('applyInitialState'),
+      applyCamera: () => {},
+    };
+    const session: SessionV1 = {
+      ...makeSession(),
+      events: [{ t: 0, name: 'init', payload: {} }],
+    };
+    const player = new SessionPlayer(host, session);
+
+    player.seek(500);
+    player.stop();
+    calls.length = 0;
+
+    player.seek(0);
+    expect(calls).toEqual(['applyInitialState', 'emit:init']);
+  });
+
+  it('seek(0) followed by play() resets nextEventIndex so t=0 events re-emit', () => {
+    const calls: string[] = [];
+    const host: PlayerHost = {
+      emit: (n) => calls.push(`emit:${n}`),
+      applyStateSnapshot: () => calls.push('applyInitialState'),
+      applyCamera: () => {},
+    };
+    const session: SessionV1 = {
+      ...makeSession(),
+      events: [{ t: 0, name: 'init', payload: {} }],
+    };
+    const player = new SessionPlayer(host, session);
+
+    player.seek(0);
+    calls.length = 0;
+
+    player.play();
+    expect((player as any).nextEventIndex).toBe(0);
+    expect(calls).toEqual(['applyInitialState']);
+    player.pause();
+  });
 });

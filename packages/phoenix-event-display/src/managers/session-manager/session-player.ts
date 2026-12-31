@@ -118,9 +118,9 @@ export class SessionPlayer {
     if (this._isFinished) {
       this.seek(0);
       this._isFinished = false;
-    }
-    if (this._currentTime === 0) {
+    } else if (this._currentTime === 0) {
       this.applyInitialState();
+      this.nextEventIndex = 0;
     }
     this._isPlaying = true;
     this.startWall = Date.now();
@@ -157,9 +157,10 @@ export class SessionPlayer {
     const wasPlaying = this._isPlaying;
     if (wasPlaying) this.pause();
 
+    const seekingToStart = clamped === 0;
     const seekingFromStart = this._currentTime === 0 && clamped > 0;
     const seekingBackwards = clamped < this._currentTime;
-    if (seekingFromStart || seekingBackwards) {
+    if (seekingToStart || seekingFromStart || seekingBackwards) {
       this.applyInitialState();
       this._currentTime = 0;
       this.nextEventIndex = 0;
