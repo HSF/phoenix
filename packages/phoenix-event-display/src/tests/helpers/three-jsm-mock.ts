@@ -137,6 +137,9 @@ export class GLTFLoader {
   load(_url: string, onLoad?: any, _onProgress?: any, _onError?: any) {
     if (onLoad) onLoad({ scene: new Object3D(), scenes: [], animations: [] });
   }
+  setDRACOLoader(_dracoLoader: DRACOLoader) {
+    return this;
+  }
 }
 
 export class DRACOLoader {

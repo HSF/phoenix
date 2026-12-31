@@ -223,6 +223,14 @@
                                 <a href="#getEventData" >getEventData</a>
                             </li>
                             <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#orderAlongPath" >orderAlongPath</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#parseParticleId" >parseParticleId</a>
+                            </li>
+                            <li>
                                     <span class="modifier">Public</span>
                                 <a href="#processHits" >processHits</a>
                             </li>
@@ -468,7 +476,7 @@
                         </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:37</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:38</a></code>
 </div>
                         </td>
                     </tr>
@@ -508,7 +516,7 @@
                         </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:33</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:34</a></code>
 </div>
                         </td>
                     </tr>
@@ -553,7 +561,7 @@
                         </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:43</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:44</a></code>
 </div>
                         </td>
                     </tr>
@@ -593,7 +601,7 @@
                         </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:39</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:40</a></code>
 </div>
                         </td>
                     </tr>
@@ -633,7 +641,7 @@
                         </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:41</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:42</a></code>
 </div>
                         </td>
                     </tr>
@@ -673,7 +681,7 @@
                         </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:35</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:36</a></code>
 </div>
                         </td>
                     </tr>
@@ -716,8 +724,8 @@
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="101"
-                                    class="link-to-prism">src/loaders/trackml-loader.ts:101</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="140"
+                                    class="link-to-prism">src/loaders/trackml-loader.ts:140</a></div>
                         </td>
                     </tr>
 
@@ -761,6 +769,157 @@
                             </div>
                         <div class="io-description">
                             <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >any</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="orderAlongPath"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>orderAlongPath</b></span>
+                        <a href="#orderAlongPath"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>orderAlongPath(points: number[][])</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="114"
+                                    class="link-to-prism">src/loaders/trackml-loader.ts:114</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Order track points along the particle&#39;s path. Truth hits are listed by
+hit_id, which follows the detector volumes rather than the trajectory.
+Starting at the vertex, repeatedly take the nearest remaining point, which
+also follows low momentum tracks that curl back towards the vertex.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>points</td>
+                                            <td>
+                                                        <code>number[][]</code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Track points, with the vertex first.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>    <code>[][]</code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>The points in order along the path.</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="parseParticleId"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>parseParticleId</b></span>
+                        <a href="#parseParticleId"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>parseParticleId(value: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="46"
+                                    class="link-to-prism">src/loaders/trackml-loader.ts:46</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Keep numeric IDs where possible without rounding distinct 64-bit IDs together.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>value</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>    <code>number | string</code>
 
                         </div>
                             <div class="io-description">
@@ -868,8 +1027,8 @@
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="48"
-                                    class="link-to-prism">src/loaders/trackml-loader.ts:48</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="55"
+                                    class="link-to-prism">src/loaders/trackml-loader.ts:55</a></div>
                         </td>
                     </tr>
 
@@ -944,8 +1103,8 @@
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="76"
-                                    class="link-to-prism">src/loaders/trackml-loader.ts:76</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="84"
+                                    class="link-to-prism">src/loaders/trackml-loader.ts:84</a></div>
                         </td>
                     </tr>
 
@@ -1026,7 +1185,7 @@
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:357</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:373</a></code>
 </div>
                         </td>
                     </tr>
@@ -1174,7 +1333,7 @@
             <tr>
                 <td class="col-md-4">
                         <span class="modifier-icon icon ion-ios-reset"></span>
-                    <code>addLabelToEventObject(label: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>, collection: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>, indexInCollection: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>)</code>
+                    <code>addLabelToEventObject(label: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>, collection: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>, indexInCollection: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>, eventDataType?: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>)</code>
                 </td>
             </tr>
 
@@ -1187,7 +1346,7 @@
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:576</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:595</a></code>
 </div>
                         </td>
                     </tr>
@@ -1259,6 +1418,22 @@
 
                                             </td>
                                         </tr>
+                                        <tr>
+                                                <td>eventDataType</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    Yes
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Optional event data type to restrict lookup.</p>
+
+                                            </td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -1302,7 +1477,7 @@
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:236</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:247</a></code>
 </div>
                         </td>
                     </tr>
@@ -1478,7 +1653,7 @@
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:613</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:635</a></code>
 </div>
                         </td>
                     </tr>
@@ -1593,7 +1768,7 @@
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:61</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:62</a></code>
 </div>
                         </td>
                     </tr>
@@ -1711,7 +1886,7 @@ the different objects to the graphics library and the UI controls.</p>
             <tr>
                 <td class="col-md-4">
                         <span class="modifier-icon icon ion-ios-reset"></span>
-                    <code>getCollection(collectionName: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>)</code>
+                    <code>getCollection(collectionName: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>, eventDataType?: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>)</code>
                 </td>
             </tr>
 
@@ -1724,7 +1899,7 @@ the different objects to the graphics library and the UI controls.</p>
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:134</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:136</a></code>
 </div>
                         </td>
                     </tr>
@@ -1761,6 +1936,22 @@ the different objects to the graphics library and the UI controls.</p>
 
                                             <td>
                                                     <p>Name of the collection to get.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>eventDataType</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    Yes
+                                            </td>
+
+
+                                            <td>
+                                                    <p>Optional event data type to restrict lookup.</p>
 
                                             </td>
                                         </tr>
@@ -1807,7 +1998,7 @@ the different objects to the graphics library and the UI controls.</p>
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:113</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:114</a></code>
 </div>
                         </td>
                     </tr>
@@ -1858,7 +2049,7 @@ the different objects to the graphics library and the UI controls.</p>
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:321</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:332</a></code>
 </div>
                         </td>
                     </tr>
@@ -1959,7 +2150,7 @@ non-track collections which have no color by options.</p>
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:424</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:440</a></code>
 </div>
                         </td>
                     </tr>
@@ -2097,7 +2288,7 @@ FIXME. This is currently here and not in PhoenixObjects because we need to handl
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:414</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:430</a></code>
 </div>
                         </td>
                     </tr>
@@ -2192,7 +2383,7 @@ FIXME. This is currently here and not in PhoenixObjects because we need to handl
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:408</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:424</a></code>
 </div>
                         </td>
                     </tr>
@@ -2285,7 +2476,7 @@ FIXME. This is currently here and not in PhoenixObjects because we need to handl
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:522</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:540</a></code>
 </div>
                         </td>
                     </tr>
@@ -2336,7 +2527,7 @@ FIXME. This is currently here and not in PhoenixObjects because we need to handl
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:97</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:98</a></code>
 </div>
                         </td>
                     </tr>
@@ -2419,7 +2610,7 @@ FIXME. This is currently here and not in PhoenixObjects because we need to handl
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:602</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:624</a></code>
 </div>
                         </td>
                     </tr>
@@ -2470,7 +2661,7 @@ FIXME. This is currently here and not in PhoenixObjects because we need to handl
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:394</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:410</a></code>
 </div>
                         </td>
                     </tr>
@@ -2553,7 +2744,7 @@ FIXME. This is currently here and not in PhoenixObjects because we need to handl
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:156</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:162</a></code>
 </div>
                         </td>
                     </tr>
@@ -2601,7 +2792,7 @@ to add experiment-specific types or modify defaults.</p>
                     </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:164</a></code>
+                                <div class="io-line">Defined in         <code><a href="../classes/PhoenixLoader.html#source" target="_self" >PhoenixLoader:170</a></code>
 </div>
                         </td>
                     </tr>
@@ -2699,6 +2890,7 @@ export class TrackmlLoader extends PhoenixLoader {
     let values;
     // format is: hit_id,x,y,z,volume_id,layer_id,module_id
     for (let line &#x3D; 1; line &lt; data.length; line++) {
+      if (!data[line].trim()) continue;
       values &#x3D; data[line].split(&#x27;,&#x27;);
       this.hitData[values[0]] &#x3D; [
         parseFloat(values[1]),
@@ -2706,6 +2898,12 @@ export class TrackmlLoader extends PhoenixLoader {
         parseFloat(values[3]),
       ];
     }
+  }
+
+  /** Keep numeric IDs where possible without rounding distinct 64-bit IDs together. */
+  private parseParticleId(value: string): number | string {
+    const id &#x3D; parseInt(value, 10);
+    return Number.isSafeInteger(id) ? id : value?.trim();
   }
 
   /**
@@ -2719,9 +2917,10 @@ export class TrackmlLoader extends PhoenixLoader {
     let values;
     // format is: particle_id,vx,vy,vz,px,py,pz,q,nhits
     for (let line &#x3D; 1; line &lt; data.length; line++) {
+      if (!data[line].trim()) continue;
       values &#x3D; data[line].split(&#x27;,&#x27;);
       this.particleData.push({
-        particle_id: parseInt(values[0]),
+        particle_id: this.parseParticleId(values[0]),
         vertex_pos: [
           parseFloat(values[1]),
           parseFloat(values[2]),
@@ -2747,6 +2946,7 @@ export class TrackmlLoader extends PhoenixLoader {
     let values;
     // format is: hit_id,particle_id,tx,ty,tz,tpx,tpy,tpz,weight
     for (let line &#x3D; 1; line &lt; data.length; line++) {
+      if (!data[line].trim()) continue;
       values &#x3D; data[line].split(&#x27;,&#x27;);
       this.truthData[values[0]] &#x3D; [
         values[1],
@@ -2759,6 +2959,36 @@ export class TrackmlLoader extends PhoenixLoader {
         values[8],
       ];
     }
+  }
+
+  /**
+   * Order track points along the particle&#x27;s path. Truth hits are listed by
+   * hit_id, which follows the detector volumes rather than the trajectory.
+   * Starting at the vertex, repeatedly take the nearest remaining point, which
+   * also follows low momentum tracks that curl back towards the vertex.
+   * @param points Track points, with the vertex first.
+   * @returns The points in order along the path.
+   */
+  private orderAlongPath(points: number[][]): number[][] {
+    const [vertex, ...remaining] &#x3D; points;
+    const ordered &#x3D; [vertex];
+    const distanceSq &#x3D; (a: number[], b: number[]) &#x3D;&gt;
+      (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+
+    while (remaining.length) {
+      const last &#x3D; ordered[ordered.length - 1];
+      let nearest &#x3D; 0;
+      for (let i &#x3D; 1; i &lt; remaining.length; i++) {
+        if (
+          distanceSq(last, remaining[i]) &lt; distanceSq(last, remaining[nearest])
+        ) {
+          nearest &#x3D; i;
+        }
+      }
+      ordered.push(...remaining.splice(nearest, 1));
+    }
+
+    return ordered;
   }
 
   /**
@@ -2775,18 +3005,18 @@ export class TrackmlLoader extends PhoenixLoader {
 
     if (this.hitData) {
       eventData.Hits.Reconstructed &#x3D; [] as any[];
-      let mod &#x3D; Math.round(this.hitData.length / 5000);
+      // Use Object.values to skip sparse/undefined slots when hit_id values are non-contiguous.
+      const hitsList &#x3D; Object.values(this.hitData) as number[][];
+      let mod &#x3D; Math.round(hitsList.length / 5000);
       if (mod &lt; 1) {
         mod &#x3D; 1;
       }
-      let count &#x3D; 0;
-      for (let i &#x3D; 1; i &lt; this.hitData.length; i++) {
+      for (let i &#x3D; 0; i &lt; hitsList.length; i++) {
         if (i % mod) {
           continue;
         }
-        eventData.Hits.Reconstructed[count++] &#x3D; [
-          [this.hitData[i][0], this.hitData[i][1], this.hitData[i][2]],
-        ];
+        const hit &#x3D; hitsList[i];
+        eventData.Hits.Reconstructed.push([hit[0], hit[1], hit[2]]);
       }
     }
     console.log(
@@ -2795,42 +3025,49 @@ export class TrackmlLoader extends PhoenixLoader {
     );
 
     if (this.truthData) {
+      const particleById &#x3D; new Map&lt;number | string, any&gt;();
       if (this.particleData) {
         for (let i &#x3D; 0; i &lt; this.particleData.length; i++) {
           // Add the relevant data from particle, such as first hit position - we&#x27;ll add the particle_id because we need it later.
-          eventData.Tracks.Particles[i] &#x3D; {
+          const particleEntry &#x3D; {
             particle_id: this.particleData[i].particle_id,
             pos: [this.particleData[i].vertex_pos],
             mom: this.particleData[i].mom,
           };
-          // console.log(&#x27;Just added: &#x27;, event_data.Tracks.Particles[i-1]);
+          eventData.Tracks.Particles[i] &#x3D; particleEntry;
+          particleById.set(particleEntry.particle_id, particleEntry);
         }
       }
-      let hitId;
-      let particleId;
-      const stepSize &#x3D; parseInt(String(this.truthData.length / 10));
-      for (let i &#x3D; 1; i &lt; this.truthData.length; i++) {
-        // Now add the truth data - i.e. add the truth hits which match a particle to the particle (unsorted for the moment)
-        hitId &#x3D; i;
-        particleId &#x3D; parseInt(this.truthData[i][0]);
-        for (let j &#x3D; 0; j &lt; eventData.Tracks.Particles.length; j++) {
-          // console.log(event_data.Tracks.Particles[j]);
-          if (eventData.Tracks.Particles[j].particle_id &#x3D;&#x3D;&#x3D; particleId) {
-            // Found matching particle - add the truth hit position to the particles positions
-            eventData.Tracks.Particles[j].pos.push([
-              parseFloat(this.truthData[i][1]),
-              parseFloat(this.truthData[i][2]),
-              parseFloat(this.truthData[i][3]),
-            ]);
-          }
+
+      // truthData is keyed by hit_id, so iterate over Object.values instead of .length (undefined on plain objects).
+      const truthEntries &#x3D; Object.values(this.truthData) as string[][];
+      const stepSize &#x3D; Math.max(1, Math.floor(truthEntries.length / 10));
+      const infoEl &#x3D;
+        typeof document !&#x3D;&#x3D; &#x27;undefined&#x27;
+          ? document.getElementById(&#x27;info&#x27;)
+          : null;
+
+      for (let i &#x3D; 0; i &lt; truthEntries.length; i++) {
+        const entry &#x3D; truthEntries[i];
+        const particleId &#x3D; this.parseParticleId(entry[0]);
+        const particle &#x3D; particleById.get(particleId);
+        if (particle) {
+          // Found matching particle - add the truth hit position to the particle&#x27;s positions
+          particle.pos.push([
+            parseFloat(entry[1]),
+            parseFloat(entry[2]),
+            parseFloat(entry[3]),
+          ]);
         }
-        if (i % stepSize &#x3D;&#x3D;&#x3D; 0) {
-          document.getElementById(&#x27;info&#x27;)!.innerHTML &#x3D;
-            &#x27;Processed &#x27; +
-            (100 * i) / this.truthData.length +
-            &#x27;% of event data.&#x27;;
+        if (infoEl &amp;&amp; i % stepSize &#x3D;&#x3D;&#x3D; 0) {
+          infoEl.innerHTML &#x3D;
+            &#x27;Processed &#x27; + (100 * i) / truthEntries.length + &#x27;% of event data.&#x27;;
         }
       }
+    }
+
+    for (const particle of eventData.Tracks.Particles) {
+      particle.pos &#x3D; this.orderAlongPath(particle.pos);
     }
 
     let numParticleStubs &#x3D; 0;

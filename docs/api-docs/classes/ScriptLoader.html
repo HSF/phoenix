@@ -375,6 +375,10 @@ export class ScriptLoader {
             resolve();
             loadingManager.itemLoaded(&#x27;single_script&#x27;);
           });
+          scriptExists[0].addEventListener(&#x27;error&#x27;, () &#x3D;&gt; {
+            reject();
+            loadingManager.itemLoaded(&#x27;single_script&#x27;);
+          });
         }
       }
     });

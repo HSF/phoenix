@@ -21,6 +21,7 @@ import {
   CatmullRomCurve3,
   TubeGeometry,
   MeshToonMaterial,
+  MeshStandardMaterial,
   Line,
   InstancedMesh,
   Matrix4,
@@ -32,6 +33,7 @@ import { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 import { Cut } from '../../lib/models/cut.model';
 import { CoordinateHelper } from '../../helpers/coordinate-helper';
 import { RKHelper } from '../../helpers/rk-helper';
+import { findCollection } from '../../helpers/event-data-collection';
 import HelvetikerFont from './fonts/helvetiker_regular.typeface.json';
 
 /** Visibility of an object: its `visible` flag and its layers. */
@@ -60,6 +62,11 @@ export class SceneManager {
   private ignoreList: string[];
   /** An axes helper for visualizing the x, y and z-axis. */
   private axis: Object3D;
+  /** Transparency of the geometry materials before they were wireframed. */
+  private beforeWireframe = new WeakMap<
+    Material,
+    { transparent: boolean; opacity: number }
+  >();
   /** Labels for the x, y and z-axis. */
   private axisLabels: Object3D;
   /** Eta/phi grid */
@@ -185,20 +192,24 @@ export class SceneManager {
   public setGeometryOpacity(object: Mesh, value: number) {
     if (object && (value === 0 || value)) {
       object.traverse((child) => {
-        const mesh = child as Mesh;
-        if (mesh?.['material']) {
-          if (Array.isArray(mesh.material)) {
-            mesh.material.forEach((material) => {
-              material.transparent = true;
-              material.opacity = value;
-            });
-          } else {
-            mesh.material.transparent = true;
-            mesh.material.opacity = value;
-          }
+        for (const material of this.getMaterials(child)) {
+          material.transparent = true;
+          material.opacity = value;
+          // Keep this opacity when the wireframe is turned off
+          this.beforeWireframe.delete(material);
         }
       });
     }
+  }
+
+  /**
+   * Get the materials of an object.
+   * @param object Object to get the materials of.
+   * @returns All materials of the object, or none if it has no material.
+   */
+  private getMaterials(object: Object3D): Material[] {
+    const material = (object as Mesh).material;
+    return material ? [material].flat() : [];
   }
 
   /**
@@ -213,6 +224,7 @@ export class SceneManager {
           if (
             child.material instanceof MeshPhongMaterial ||
             child.material instanceof MeshBasicMaterial ||
+            child.material instanceof MeshStandardMaterial ||
             child.material instanceof LineBasicMaterial
           ) {
             (child.material.color as Color).set(value);
@@ -425,7 +437,7 @@ export class SceneManager {
       return;
     }
 
-    const collection = eventData.getObjectByName(collectionName);
+    const collection = findCollection(eventData, collectionName);
     if (collection) {
       for (const child of Object.values(collection.children)) {
         // InstancedMesh: filter by scaling hidden instances to zero
@@ -469,7 +481,10 @@ export class SceneManager {
     if (!parent) {
       return;
     }
-    const collection = parent.getObjectByName(name);
+    const collection =
+      parentName === SceneManager.EVENT_DATA_ID
+        ? findCollection(parent, name)
+        : parent.getObjectByName(name);
     if (collection) {
       for (const child of Object.values(collection.children)) {
         child.visible = visible;
@@ -515,7 +530,7 @@ export class SceneManager {
   ) {
     const eventData = this.getEventData();
     if (!eventData) return;
-    const collection = eventData.getObjectByName(collectionName) as Group;
+    const collection = findCollection(eventData, collectionName) as Group;
     if (!collection) return;
 
     for (const child of Object.values(collection.children)) {
@@ -586,7 +601,7 @@ export class SceneManager {
     if (!Number.isFinite(scale) || scale <= 0) {
       return;
     }
-    const collection = this.getEventData()?.getObjectByName(collectionName);
+    const collection = findCollection(this.getEventData(), collectionName);
     if (!collection) return;
 
     for (const trackGroup of collection.children) {
@@ -666,7 +681,18 @@ export class SceneManager {
       this.disposeObject3D(eventData);
       this.scene.remove(eventData);
     }
-    this.getEventData();
+    // The group is scaled down in VR and AR, and the next event has to be too
+    this.getEventData().scale.copy(eventData.scale);
+  }
+
+  /**
+   * Dispose everything in the scene, including the geometries of the detector.
+   * The renderer is reused for the next view and would keep them otherwise.
+   */
+  public cleanup() {
+    this.clearEventData();
+    this.disposeObject3D(this.scene);
+    this.scene.clear();
   }
 
   /**
@@ -1090,21 +1116,27 @@ export class SceneManager {
   }
 
   /**
-   * Wireframe geometries and decrease their opacity.
+   * Wireframe geometries and decrease their opacity. Turning it off gives them
+   * back the transparency they had before.
    * @param value A boolean to specify if geometries are to be wireframed or not.
    */
   public wireframeGeometries(value: boolean) {
-    const allGeoms = this.getGeometries();
-    allGeoms.traverse((object: any) => {
-      if (object.material) {
-        object.material.wireframe = value;
+    this.getGeometries().traverse((object) => {
+      for (const material of this.getMaterials(object)) {
+        (material as MeshBasicMaterial).wireframe = value;
+        const before = this.beforeWireframe.get(material);
         if (value) {
-          object.material.transparent = true;
-          object.material.opacity = 0.1;
-        } else {
-          // Rolling back transparency because depthTest doesn't work with it
-          object.material.transparent = false;
-          object.material.opacity = 1;
+          if (!before) {
+            const { transparent, opacity } = material;
+            this.beforeWireframe.set(material, { transparent, opacity });
+          }
+          material.transparent = true;
+          material.opacity = 0.1;
+        } else if (before) {
+          Object.assign(material, before);
+          // three.js drew it differently while it was transparent
+          material.needsUpdate = true;
+          this.beforeWireframe.delete(material);
         }
       }
     });

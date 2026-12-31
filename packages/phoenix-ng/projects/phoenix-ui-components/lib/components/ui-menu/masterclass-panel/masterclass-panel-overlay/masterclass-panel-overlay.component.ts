@@ -1,5 +1,6 @@
 import { Component, Input, type OnDestroy, type OnInit } from '@angular/core';
 import {
+  saveFile,
   type TaggedParticle,
   type ParticleTagDef,
   type MasterclassConfig,
@@ -246,18 +247,7 @@ export class MasterclassPanelOverlayComponent implements OnInit, OnDestroy {
       lines.push(`${r.eventType}\t${this.massGeV(r.mass)}`);
     }
 
-    const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.style.display = 'none';
-    a.href = url;
-    a.download = 'Invariant_Masses.txt';
-    a.click();
-    a.remove();
-    // The download is started asynchronously by the click above, so revoking
-    // synchronously here can cancel it. Release the URL on the next tick, once
-    // the browser has taken its own reference to the blob.
-    setTimeout(() => URL.revokeObjectURL(url));
+    saveFile(lines.join('\n'), 'Invariant_Masses.txt', 'text/plain');
   }
 
   // ── Helpers ─────────────────────────────────────────────

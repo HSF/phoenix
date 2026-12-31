@@ -28,13 +28,13 @@ It was selected for Google Summer of Code support in 2019, 2020 and 2021.
 
 ### Use the library in a web app
 
-In an existing Angular app, install the library from the project root.
+Install the library in your web app. Angular is optional.
 
 ```sh
 npm install phoenix-event-display
 ```
 
-Add `<div id="eventDisplay"></div>` to your component template. Put the import at the top of the component file and run the remaining lines in `ngAfterViewInit()` to display a single jet.
+Add `<div id="eventDisplay"></div>` to your HTML. Run this module after the element exists to display a single jet.
 
 ```js
 import { EventDisplay, PhoenixLoader } from 'phoenix-event-display';
@@ -54,7 +54,16 @@ To load your own events, replace the example object with data in the [event data
 
 ### Docker
 
-The `9inpachi/phoenix` image on Docker Hub predates the current release. See the [Docker smoke test](./.github/workflows/smoke_test.yml) for how to build and run an image from this repository.
+The repository's [Dockerfile](./Dockerfile) builds the web app and serves it with nginx on port 80. To build and run it from the repository root:
+
+```sh
+docker build -t phoenix-app .
+docker run -d -p 8080:80 phoenix-app
+```
+
+Then open [http://localhost:8080](http://localhost:8080). The CI [smoke test](./.github/workflows/smoke_test.yml) builds and runs the image the same way on every pull request.
+
+A prebuilt [`9inpachi/phoenix`](https://hub.docker.com/r/9inpachi/phoenix) image exists on Docker Hub, but it is not currently rebuilt for each release and predates the current one, so build from source if you need the latest version.
 
 ## Documentation
 
@@ -170,8 +179,18 @@ rm -rf packages/phoenix-ng/.angular/cache
 
 ## Presentations and publications
 
-* Phoenix was presented at the 2020 [HSF/WLCG virtual workshop](https://indico.cern.ch/event/941278/contributions/4084836/) and the presentation can be watched on [YouTube](https://www.youtube.com/watch?v=aFvlf9TpyEc&t=347s)
-* Phoenix was shown at CHEP 2021 ([abstract](https://www.epj-conferences.org/articles/epjconf/pdf/2021/05/epjconf_chep2021_01007.pdf)).
+### About Phoenix
+
+* [The TypeScript-based event display framework Phoenix](https://indico.cern.ch/event/1655190/), WLCG/HSF Workshop 2026, 4 November 2026.
+* [The Phoenix Event Display](https://indico.cern.ch/event/1369601/contributions/5867781/), WLCG/HSF Workshop 2024, 14 May 2024 ([slides](https://indico.cern.ch/event/1369601/contributions/5867781/attachments/2855936/4994961/Phoenix%20HSF.pdf)).
+* [The Phoenix event display framework](https://indico.cern.ch/event/948465/contributions/4323946/), vCHEP 2021, May 2021 ([slides](https://indico.cern.ch/event/948465/contributions/4323946/attachments/2247723/3813232/Phoenix%20vCHEP2021.pdf), [proceedings](https://doi.org/10.1051/epjconf/202125101007): EPJ Web Conf. 251, 01007 (2021)).
+* [Phoenix Event Display](https://indico.cern.ch/event/941278/contributions/4084836/), HSF/WLCG Virtual Workshop, 24 November 2020 ([recording](https://www.youtube.com/watch?v=aFvlf9TpyEc&t=347s)).
+
+### From experiments using Phoenix
+
+* [Development of the JUNO-TAO event display based on PHOENIX](https://indico.cern.ch/event/1471803/contributions/6968319/), CHEP 2026 poster, May 2026.
+* [Detector and event visualization software for CEPC](https://indico.cern.ch/event/1488410/contributions/6562882/), ACAT 2025 poster, and the paper [An event visualization software based on Phoenix for the CEPC experiment](https://arxiv.org/abs/2509.17118).
+* [New Web Based Event Data and Geometry Visualization for LHCb](https://indico.cern.ch/event/855454/contributions/4598428/), ACAT 2021 poster.
 
 ## Experiments using Phoenix
 

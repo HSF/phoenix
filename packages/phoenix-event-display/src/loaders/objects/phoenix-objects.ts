@@ -107,6 +107,31 @@ export class PhoenixObjects {
   }
 
   /**
+   * Remove invalid positions before deciding if a track needs extrapolation.
+   * @param track Track to prepare for rendering.
+   * @returns The usable track positions.
+   */
+  private static prepareTrackPositions(track: any): number[][] | undefined {
+    const isUsable = (position: number[]) =>
+      position.every((value) => isFinite(value));
+    let positions = track.pos?.filter(isUsable);
+
+    if (!(positions?.length > 2)) {
+      if (track.dparams) {
+        const extrapolated =
+          RKHelper.extrapolateTrackPositions(track).filter(isUsable);
+        if (extrapolated.length >= 2) {
+          positions = extrapolated;
+        }
+      }
+      track.extended = true;
+    }
+
+    track.pos = positions;
+    return positions;
+  }
+
+  /**
    * Get tracks as three.js obejct.
    * @param tracks Tracks params to construct tacks from.
    * @returns The object containing tracks.
@@ -116,28 +141,15 @@ export class PhoenixObjects {
     const tracksMaterial = new TracksMaterial({ linewidth: 2 });
 
     for (const track of tracks) {
-      if (!(track.pos?.length > 2)) {
-        if (track.dparams) {
-          track.pos = RKHelper.extrapolateTrackPositions(track);
-        }
-        track.extended = true;
-      }
-
-      // Filter out positions with NaN from RK extrapolation
-      if (track.pos) {
-        track.pos = track.pos.filter((p: number[]) =>
-          p.every((v: number) => isFinite(v)),
-        );
-      }
-
-      if (!track.pos || track.pos.length < 2) {
+      const positions = PhoenixObjects.prepareTrackPositions(track);
+      if (!positions || positions.length < 2) {
         continue;
       }
 
       // For cuts etc we currently need to have the cut parameters on the track
       PhoenixObjects.calculateTrackParams(track);
 
-      const points = track.pos.map(
+      const points = positions.map(
         (p: (number | undefined)[]) => new Vector3(p[0], p[1], p[2]),
       );
       const curve = new CatmullRomCurve3(points);
@@ -166,19 +178,7 @@ export class PhoenixObjects {
    * @returns Track object.
    */
   public static getTrack(trackParams: any): Object3D {
-    // Track with too few points are extrapolated with RungeKutta
-    if (!(trackParams.pos?.length > 2)) {
-      if (trackParams.dparams) {
-        trackParams.pos = RKHelper.extrapolateTrackPositions(trackParams);
-      }
-      trackParams.extended = true;
-    }
-
-    // Filter out any positions containing NaN from RK extrapolation
-    const positions = trackParams.pos?.filter((p: number[]) =>
-      p.every((v: number) => isFinite(v)),
-    );
-    trackParams.pos = positions;
+    const positions = PhoenixObjects.prepareTrackPositions(trackParams);
     const trackObject = new Group();
 
     // Check again, in case there was an issue with the extrapolation.
@@ -260,9 +260,13 @@ export class PhoenixObjects {
       ? jetParams.theta
       : CoordinateHelper.etaToTheta(eta);
     // Jet magnitude parameter can be 'energy', 'et' or 'pt' (first one given is used)
+    // An explicit zero takes precedence over lower-priority magnitudes.
+    // A loader that reports energies in MeV can pass a displayScale to keep
+    // the cone the size it had when the same energy was in a smaller unit.
     const length =
-      (jetParams.energy ? jetParams.energy : jetParams.et || jetParams.pt) *
-      0.2;
+      (jetParams.energy ?? jetParams.et ?? jetParams.pt ?? 0) *
+      0.2 *
+      (jetParams.displayScale ?? 1);
 
     // Add displacement of the origin of the jet
     // If x is given else jet is at origin
@@ -295,13 +299,18 @@ export class PhoenixObjects {
     const quaternion = new Quaternion();
     quaternion.setFromUnitVectors(v1, v2);
 
-    const geometry = new CylinderGeometry(width, 10, length, 50, 50, false);
+    // CylinderGeometry divides by height when computing normals.
+    const geometry =
+      length === 0
+        ? new BufferGeometry()
+        : new CylinderGeometry(width, 10, length, 50, 50, false);
 
     // Fresnel shader: edges facing away from camera are more opaque,
     // interior facing camera is transparent. This conveys that jets are
     // regions of energy deposition (particle showers), not solid objects,
     // while keeping overlapping jets visually distinguishable.
-    const jetColor = new Color(jetParams.color ?? EVENT_DATA_TYPE_COLORS.Jets);
+    const jetColor =
+      parseColor(jetParams.color) ?? EVENT_DATA_TYPE_COLORS.Jets.clone();
     const material = new ShaderMaterial({
       vertexShader: `
         varying vec3 vNormal;
@@ -746,7 +755,8 @@ export class PhoenixObjects {
 
     // material
     const material = new MeshPhongMaterial({
-      color: clusterParams.color ?? EVENT_DATA_TYPE_COLORS.CaloClusters,
+      color:
+        parseColor(clusterParams.color) ?? EVENT_DATA_TYPE_COLORS.CaloClusters,
       opacity: clusterParams.opacity ?? 1.0,
       transparent: (clusterParams.opacity ?? 1.0) == 1.0 ? false : true,
     });
@@ -886,9 +896,11 @@ export class PhoenixObjects {
       tempMatrix.compose(position, tempObj.quaternion, tempScale);
       mesh.setMatrixAt(i, tempMatrix);
 
-      // Per-instance color
-      tempColor.set(cell.color ?? EVENT_DATA_TYPE_COLORS.CaloClusters);
-      mesh.setColorAt(i, tempColor);
+      mesh.setColorAt(
+        i,
+        parseColor(cell.color, tempColor) ??
+          EVENT_DATA_TYPE_COLORS.CaloClusters,
+      );
 
       // Write back identifiers for filtering and collection lookups
       cell._instanceId = i;

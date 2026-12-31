@@ -1,0 +1,862 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>Phoenix API Docs</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">Phoenix API Docs</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content interface">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Interfaces</li>
+  <li class="breadcrumb-item"
+  >
+  XRToolbarAction</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" 
+                class="nav-link"
+                class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" 
+                class="nav-link"
+                
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+        <p class="comment">
+            <h3>File</h3>
+        </p>
+        <p class="comment">
+            <code>src/managers/three-manager/xr/ui/xr-toolbar-panel.ts</code>
+        </p>
+
+
+            <p class="comment">
+                <h3>Description</h3>
+            </p>
+            <p class="comment">
+                <p>A button of the XR toolbar.</p>
+
+            </p>
+
+
+        <section data-compodoc="block-index">
+            <h3 id="index">Index</h3>
+            <table class="table table-sm table-bordered index-table">
+                <tbody>
+                    <tr>
+                        <td class="col-md-4">
+                            <h6><b>Properties</b></h6>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                            <ul class="index-list">
+                                <li>
+                                        <a href="#id" 
+>
+                                            id
+                                        </a>
+                                </li>
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#isActive" 
+>
+                                            isActive
+                                        </a>
+                                </li>
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#isVisible" 
+>
+                                            isVisible
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#label" 
+>
+                                            label
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#onClick" 
+>
+                                            onClick
+                                        </a>
+                                </li>
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#showInKiosk" 
+>
+                                            showInKiosk
+                                        </a>
+                                </li>
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#showWhenCollapsed" 
+>
+                                            showWhenCollapsed
+                                        </a>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+
+
+            <section data-compodoc="block-properties">
+                <h3 id="inputs">Properties</h3>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="id"></a>
+                                        <span class="name "><b>id</b>
+                                            <a href="#id">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>id:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Unique ID of the action, to replace or remove it.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="isActive"></a>
+                                        <span class="name "><b>isActive</b>
+                                            <a href="#isActive">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>isActive:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Whether the button is drawn as switched on.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="isVisible"></a>
+                                        <span class="name "><b>isVisible</b>
+                                            <a href="#isVisible">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>isVisible:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Whether the button is shown. Shown if not given.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="label"></a>
+                                        <span class="name "><b>label</b>
+                                            <a href="#label">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>label:     <code>string | unknown</code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>    <code>string | unknown</code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Text of the button, or a function returning it if it changes.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="onClick"></a>
+                                        <span class="name "><b>onClick</b>
+                                            <a href="#onClick">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>onClick:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Called when the button is pressed.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="showInKiosk"></a>
+                                        <span class="name "><b>showInKiosk</b>
+                                            <a href="#showInKiosk">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>showInKiosk:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Whether the button is among those on the ground in kiosk mode.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="showWhenCollapsed"></a>
+                                        <span class="name "><b>showWhenCollapsed</b>
+                                            <a href="#showWhenCollapsed">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>showWhenCollapsed:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Whether the button stays when the toolbar is collapsed.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+            </section>
+    </div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import { XRCanvasPanel, XR_PANEL_THEME as THEME } from &#x27;./xr-canvas-panel&#x27;;
+
+/** A button of the XR toolbar. */
+export interface XRToolbarAction {
+  /** Unique ID of the action, to replace or remove it. */
+  id: string;
+  /** Text of the button, or a function returning it if it changes. */
+  label: string | (() &#x3D;&gt; string);
+  /** Called when the button is pressed. */
+  onClick: () &#x3D;&gt; void;
+  /** Whether the button is drawn as switched on. */
+  isActive?: () &#x3D;&gt; boolean;
+  /** Whether the button is shown. Shown if not given. */
+  isVisible?: () &#x3D;&gt; boolean;
+  /** Whether the button stays when the toolbar is collapsed. */
+  showWhenCollapsed?: boolean;
+  /** Whether the button is among those on the ground in kiosk mode. */
+  showInKiosk?: boolean;
+}
+
+/** Width of a button in pixels. */
+const BUTTON_WIDTH &#x3D; 176;
+/** Height of a button in pixels. */
+const BUTTON_HEIGHT &#x3D; 92;
+/** Gap between buttons. */
+const GAP &#x3D; 12;
+/** Padding around the buttons. */
+const PAD &#x3D; 18;
+/** Height of the status line above the buttons. */
+const STATUS_HEIGHT &#x3D; 50;
+/** Milliseconds between checks for changes of the buttons. */
+const CHANGE_CHECK_INTERVAL &#x3D; 250;
+
+/**
+ * The toolbar of the XR user interface: a grid of buttons, with a line of
+ * status text above. It plays the role the bar at the bottom of the web page
+ * has there.
+ */
+export class XRToolbarPanel extends XRCanvasPanel {
+  /** Width of a button with its gap, in metres, for laying out the toolbar. */
+  public static readonly BUTTON_PITCH &#x3D;
+    (BUTTON_WIDTH + GAP) / XRCanvasPanel.PIXELS_PER_METRE;
+
+  /** Actions of the toolbar. */
+  private actions: XRToolbarAction[] &#x3D; [];
+  /** Function returning the status text. */
+  private status?: () &#x3D;&gt; string;
+  /** Most buttons in a row. */
+  private maxColumns &#x3D; 8;
+  /** Whether only the buttons which stay when collapsed are shown. */
+  private collapsed &#x3D; false;
+  /** Fingerprint of what the last repaint showed. */
+  private paintedSignature &#x3D; &#x27;&#x27;;
+  /** Time of the last check for changes. */
+  private lastChangeCheck &#x3D; 0;
+
+  /**
+   * Create the toolbar panel.
+   * @param canvas Canvas to draw on. Created if not given.
+   */
+  constructor(canvas?: HTMLCanvasElement) {
+    super(BUTTON_WIDTH + 2 * PAD, BUTTON_HEIGHT + 2 * PAD, canvas);
+  }
+
+  /**
+   * Set the buttons of the toolbar.
+   * @param actions Actions, in the order of their buttons.
+   */
+  public setActions(actions: XRToolbarAction[]) {
+    this.actions &#x3D; actions;
+    this.layout();
+  }
+
+  /**
+   * Set the status text shown above the buttons.
+   * @param status Function returning the text. Nothing is shown for an empty text.
+   */
+  public setStatus(status?: () &#x3D;&gt; string) {
+    this.status &#x3D; status;
+    this.layout();
+  }
+
+  /**
+   * Set how many buttons fit in a row.
+   * @param maxColumns Most buttons in a row.
+   */
+  public setMaxColumns(maxColumns: number) {
+    maxColumns &#x3D; Math.max(1, Math.floor(maxColumns));
+    if (maxColumns &#x3D;&#x3D;&#x3D; this.maxColumns) return;
+    this.maxColumns &#x3D; maxColumns;
+    this.layout();
+  }
+
+  /**
+   * Collapse the toolbar to the buttons marked to stay, without the status
+   * text, so that it covers as little of the view as possible.
+   * @param collapsed Whether to collapse the toolbar.
+   */
+  public setCollapsed(collapsed: boolean) {
+    if (collapsed &#x3D;&#x3D;&#x3D; this.collapsed) return;
+    this.collapsed &#x3D; collapsed;
+    this.layout();
+  }
+
+  /**
+   * Whether the toolbar is collapsed.
+   * @returns Whether the toolbar is collapsed.
+   */
+  public isCollapsed(): boolean {
+    return this.collapsed;
+  }
+
+  /**
+   * Repaint the panel if it needs to be, which includes the buttons having
+   * changed their text or state.
+   * @param time Current time in milliseconds.
+   * @returns Whether the panel was repainted.
+   * @override
+   */
+  public update(time: number &#x3D; 0): boolean {
+    if (
+      this.visible &amp;&amp;
+      Math.abs(time - this.lastChangeCheck) &gt;&#x3D; CHANGE_CHECK_INTERVAL
+    ) {
+      this.lastChangeCheck &#x3D; time;
+      if (this.signature() !&#x3D;&#x3D; this.paintedSignature) this.layout();
+    }
+    return super.update(time);
+  }
+
+  /**
+   * Draw the toolbar.
+   * @override
+   */
+  protected paint() {
+    this.paintedSignature &#x3D; this.signature();
+    const ctx &#x3D; this.ctx;
+    if (!ctx) return;
+
+    const width &#x3D; this.canvas.width;
+    const height &#x3D; this.canvas.height;
+    const actions &#x3D; this.visibleActions();
+    const columns &#x3D; this.columns(actions.length);
+    const status &#x3D; this.statusText();
+
+    ctx.fillStyle &#x3D; THEME.background;
+    this.roundRect(0, 0, width, height, 26);
+    ctx.fill();
+    ctx.strokeStyle &#x3D; THEME.border;
+    ctx.lineWidth &#x3D; 3;
+    this.roundRect(1.5, 1.5, width - 3, height - 3, 25);
+    ctx.stroke();
+
+    ctx.textBaseline &#x3D; &#x27;middle&#x27;;
+    ctx.textAlign &#x3D; &#x27;center&#x27;;
+    let top &#x3D; PAD;
+    if (status) {
+      this.setFont(24);
+      ctx.fillStyle &#x3D; THEME.textDim;
+      ctx.fillText(
+        this.fitText(status, width - 2 * PAD),
+        width / 2,
+        PAD + STATUS_HEIGHT / 2 - 6,
+      );
+      top +&#x3D; STATUS_HEIGHT;
+    }
+
+    actions.forEach((action, index) &#x3D;&gt; {
+      const rect &#x3D; {
+        x: PAD + (index % columns) * (BUTTON_WIDTH + GAP),
+        y: top + Math.floor(index / columns) * (BUTTON_HEIGHT + GAP),
+        w: BUTTON_WIDTH,
+        h: BUTTON_HEIGHT,
+      };
+      const active &#x3D; action.isActive?.() ?? false;
+      ctx.fillStyle &#x3D; this.isHovered(rect)
+        ? THEME.rowHover
+        : active
+          ? &#x27;rgba(63, 155, 255, 0.18)&#x27;
+          : THEME.row;
+      this.roundRect(rect.x, rect.y, rect.w, rect.h, 14);
+      ctx.fill();
+      ctx.strokeStyle &#x3D; active ? THEME.accent : THEME.border;
+      ctx.lineWidth &#x3D; active ? 4 : 2;
+      ctx.stroke();
+
+      // Up to two lines of text, split at a line break
+      const lines &#x3D; this.labelOf(action).split(&#x27;\n&#x27;).slice(0, 2);
+      this.setFont(26, true);
+      ctx.fillStyle &#x3D; THEME.text;
+      lines.forEach((line, lineIndex) &#x3D;&gt; {
+        const offset &#x3D; (lineIndex - (lines.length - 1) / 2) * 32;
+        ctx.fillText(
+          this.fitText(line, rect.w - 16),
+          rect.x + rect.w / 2,
+          rect.y + rect.h / 2 + offset,
+        );
+      });
+
+      this.addRegion({
+        ...rect,
+        onClick: () &#x3D;&gt; {
+          action.onClick();
+          this.invalidate();
+        },
+      });
+    });
+  }
+
+  /** Size the panel to its buttons. */
+  private layout() {
+    const count &#x3D; this.visibleActions().length;
+    const columns &#x3D; this.columns(count);
+    const rows &#x3D; Math.max(1, Math.ceil(count / columns));
+    const status &#x3D; this.statusText() ? STATUS_HEIGHT : 0;
+    this.setCanvasSize(
+      2 * PAD + columns * BUTTON_WIDTH + (columns - 1) * GAP,
+      2 * PAD + status + rows * BUTTON_HEIGHT + (rows - 1) * GAP,
+    );
+    this.invalidate();
+  }
+
+  /** The actions whose buttons are shown. */
+  private visibleActions(): XRToolbarAction[] {
+    return this.actions.filter(
+      (action) &#x3D;&gt;
+        (action.isVisible?.() ?? true) &amp;&amp;
+        (!this.collapsed || action.showWhenCollapsed),
+    );
+  }
+
+  /** The status text which is shown, empty for none. */
+  private statusText(): string {
+    return this.collapsed ? &#x27;&#x27; : (this.status?.() ?? &#x27;&#x27;);
+  }
+
+  /** Number of columns for a number of buttons. */
+  private columns(count: number): number {
+    return Math.max(1, Math.min(this.maxColumns, count));
+  }
+
+  /** Text of the button of an action. */
+  private labelOf(action: XRToolbarAction): string {
+    return typeof action.label &#x3D;&#x3D;&#x3D; &#x27;function&#x27; ? action.label() : action.label;
+  }
+
+  /** Fingerprint of everything the toolbar displays, to notice changes. */
+  private signature(): string {
+    return [
+      this.statusText(),
+      this.maxColumns,
+      ...this.visibleActions().map(
+        (action) &#x3D;&gt;
+          &#x60;${action.id}:${this.labelOf(action)}:${action.isActive?.() ?? false}&#x60;,
+      ),
+    ].join(&#x27;|&#x27;);
+  }
+}
+</code></pre>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'interface';
+            var COMPODOC_CURRENT_PAGE_URL = 'XRToolbarAction.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

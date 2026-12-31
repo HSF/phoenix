@@ -35,6 +35,13 @@ export interface AnimationPreset {
  * Manager for managing animation related operations using three.js and tween.js.
  */
 export class AnimationsManager {
+  /** Whether the event data is currently being animated by `animateEvent`. */
+  private isAnimatingEvent: boolean = false;
+  /** Number of preset animations that are currently running. */
+  private runningPresets: number = 0;
+  /** Whether labels were visible before the running presets hid them. */
+  private labelsVisibleBeforePreset: boolean = true;
+
   /**
    * Constructor for the animation manager.
    * @param scene Three.js scene containing all the objects and event data.
@@ -49,6 +56,14 @@ export class AnimationsManager {
   ) {
     this.animateEvent = this.animateEvent.bind(this);
     this.animateEventWithClipping = this.animateEventWithClipping.bind(this);
+  }
+
+  /**
+   * Set the camera to animate, as switching the view replaces the main camera.
+   * @param camera Currently active camera.
+   */
+  public setCamera(camera: Camera) {
+    this.activeCamera = camera;
   }
 
   /**
@@ -153,10 +168,20 @@ export class AnimationsManager {
     onEnd?: () => void,
     onAnimationStart?: () => void,
   ) {
+    // The animation hides the event data and restores it at the end. Starting
+    // again before that would save the hidden state as the one to restore.
+    // The callbacks still run, as callers use them to undo their own changes.
+    if (this.isAnimatingEvent) {
+      onAnimationStart?.();
+      onEnd?.();
+      return;
+    }
+
     const eventData = this.scene.getObjectByName(SceneManager.EVENT_DATA_ID);
     if (!eventData) {
       return;
     }
+    this.isAnimatingEvent = true;
 
     // 🔥 Hide labels at the start of the animation, remembering whether they
     // were on so a toggled-off labels group is not switched back on at the end.
@@ -342,6 +367,7 @@ export class AnimationsManager {
       const labelsGroup = this.scene.getObjectByName(SceneManager.LABELS_ID);
       if (labelsGroup) labelsGroup.visible = labelsWereVisible;
 
+      this.isAnimatingEvent = false;
       onEnd?.();
     });
   }
@@ -382,6 +408,7 @@ export class AnimationsManager {
       vertex.fromBufferAttribute(position as BufferAttribute, i);
       animationClipPlanes.push(new Plane(vertex.clone(), 0));
     }
+    sphere.dispose();
 
     // Save the previous clipping setting of the renderer
     const prevLocalClipping =
@@ -499,6 +526,8 @@ export class AnimationsManager {
 
     particleTweens[0].onComplete(() => {
       this.scene.remove(holder);
+      particleGeometry.dispose();
+      particleMaterial.dispose();
       onEnd?.();
     });
   }
@@ -595,8 +624,13 @@ export class AnimationsManager {
     const { positions, animateEventAfterInterval, collisionDuration } =
       animationPreset;
 
-    // 🔥 Hide labels at the start of the preset animation
+    // 🔥 Hide labels at the start of the preset animation. Only the first of
+    // several overlapping presets sees the visibility the user has chosen.
     const labelsGroup = this.scene.getObjectByName(SceneManager.LABELS_ID);
+    if (this.runningPresets === 0) {
+      this.labelsVisibleBeforePreset = labelsGroup?.visible ?? true;
+    }
+    this.runningPresets++;
     if (labelsGroup) labelsGroup.visible = false;
 
     if (animateEventAfterInterval && collisionDuration) {
@@ -623,10 +657,13 @@ export class AnimationsManager {
       previousTween = tween;
     });
 
-    // 🔥 When animation finishes, show labels again
+    // 🔥 When the last running preset finishes, restore the labels
     previousTween.onComplete(() => {
+      this.runningPresets--;
       const labelsGroup = this.scene.getObjectByName(SceneManager.LABELS_ID);
-      if (labelsGroup) labelsGroup.visible = true;
+      if (labelsGroup && this.runningPresets === 0) {
+        labelsGroup.visible = this.labelsVisibleBeforePreset;
+      }
 
       onEnd?.(); // Call original callback
     });

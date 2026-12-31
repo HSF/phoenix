@@ -533,8 +533,10 @@ export class AnimationsManager {
       return;
     }
 
-    // 🔥 Hide labels at the start of the animation
+    // 🔥 Hide labels at the start of the animation, remembering whether they
+    // were on so a toggled-off labels group is not switched back on at the end.
     const labelsGroup &#x3D; this.scene.getObjectByName(SceneManager.LABELS_ID);
+    const labelsWereVisible &#x3D; labelsGroup?.visible ?? true;
     if (labelsGroup) labelsGroup.visible &#x3D; false;
 
     const extraAnimationSphereDuration &#x3D; tweenDuration * 0.25;
@@ -544,6 +546,7 @@ export class AnimationsManager {
     const objectsToAnimateWithSphere: {
       eventObject: Object3D;
       position: any;
+      wasVisible: boolean;
     }[] &#x3D; [];
 
     const allTweens &#x3D; [];
@@ -608,9 +611,11 @@ export class AnimationsManager {
             (updatedScale: { x: number; y: number; z: number }) &#x3D;&gt; {
               const previousScale &#x3D; eventObject.scale.x;
               eventObject.scale.setScalar(updatedScale.x);
-              eventObject.position
-                .divideScalar(previousScale)
-                .multiplyScalar(updatedScale.x);
+              if (previousScale !&#x3D;&#x3D; 0) {
+                eventObject.position
+                  .divideScalar(previousScale)
+                  .multiplyScalar(updatedScale.x);
+              }
             },
           );
           allTweens.push(scaleTween);
@@ -621,9 +626,18 @@ export class AnimationsManager {
             new Vector3(0, 0, 0),
           );
 
+          if (!hasPosition &amp;&amp; !eventObject.geometry?.boundingSphere) {
+            eventObject.geometry?.computeBoundingSphere?.();
+          }
           let position &#x3D; hasPosition
             ? eventObject.position
-            : eventObject.geometry.boundingSphere.center;
+            : (eventObject.geometry?.boundingSphere?.center ??
+              eventObject.position);
+
+          // Remember whether the object was visible before the animation
+          // hid it. Objects filtered out by a cut are already invisible, and
+          // must stay that way once the animation reveals the rest.
+          const wasVisible &#x3D; eventObject.visible;
 
           if (eventObject.name &#x3D;&#x3D;&#x3D; &#x27;Hit&#x27;) {
             position &#x3D; Array.from(
@@ -638,6 +652,7 @@ export class AnimationsManager {
           objectsToAnimateWithSphere.push({
             eventObject: eventObject,
             position: position,
+            wasVisible: wasVisible,
           });
         }
       }
@@ -669,7 +684,7 @@ export class AnimationsManager {
             geometry.computeBoundingSphere();
           }
         } else if (updateAnimationSphere.containsPoint(obj.position)) {
-          obj.eventObject.visible &#x3D; true;
+          obj.eventObject.visible &#x3D; obj.wasVisible;
         }
       });
     };
@@ -698,9 +713,9 @@ export class AnimationsManager {
     animationSphereTweenClone.onComplete(() &#x3D;&gt; {
       onAnimationSphereUpdate(new Sphere(new Vector3(), Infinity));
 
-      // 🔥 Show labels again when the animation ends
+      // 🔥 Restore labels to their pre-animation state when the animation ends
       const labelsGroup &#x3D; this.scene.getObjectByName(SceneManager.LABELS_ID);
-      if (labelsGroup) labelsGroup.visible &#x3D; true;
+      if (labelsGroup) labelsGroup.visible &#x3D; labelsWereVisible;
 
       onEnd?.();
     });
@@ -724,8 +739,10 @@ export class AnimationsManager {
       return;
     }
 
-    // 🔥 Hide labels at the start of the animation
+    // 🔥 Hide labels at the start of the animation, remembering whether they
+    // were on so a toggled-off labels group is not switched back on at the end.
     const labelsGroup &#x3D; this.scene.getObjectByName(SceneManager.LABELS_ID);
+    const labelsWereVisible &#x3D; labelsGroup?.visible ?? true;
     if (labelsGroup) labelsGroup.visible &#x3D; false;
 
     // Sphere to get spherical set of clipping planes from
@@ -787,6 +804,9 @@ export class AnimationsManager {
         }
       });
 
+      // 🔥 Restore labels to their pre-animation state when the animation ends
+      if (labelsGroup) labelsGroup.visible &#x3D; labelsWereVisible;
+
       onEnd?.();
     });
   }
@@ -821,7 +841,12 @@ export class AnimationsManager {
 
     const particles &#x3D; [particle1, particle2];
 
-    this.scene.add(...particles);
+    // The event data is scaled down in XR, and the particles have to be too
+    const holder &#x3D; new Group();
+    const eventData &#x3D; this.scene.getObjectByName(SceneManager.EVENT_DATA_ID);
+    if (eventData) holder.scale.copy(eventData.scale);
+    holder.add(...particles);
+    this.scene.add(holder);
 
     const particleTweens &#x3D; [];
 
@@ -848,7 +873,7 @@ export class AnimationsManager {
     }
 
     particleTweens[0].onComplete(() &#x3D;&gt; {
-      this.scene.remove(...particles);
+      this.scene.remove(holder);
       onEnd?.();
     });
   }

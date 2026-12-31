@@ -38,6 +38,8 @@ export class ImportManager {
 
   /** Cached GLTFLoader instance */
   private gltfLoader?: GLTFLoader;
+  /** Cached DRACOLoader instance */
+  private dracoLoader?: DRACOLoader;
   /** Cached OBJLoader instance */
   private objLoader?: OBJLoader;
   /** Cached ObjectLoader instance */
@@ -66,14 +68,23 @@ export class ImportManager {
   private getGLTFLoader(): GLTFLoader {
     if (!this.gltfLoader) {
       this.gltfLoader = new GLTFLoader();
-      const dracoLoader = new DRACOLoader();
+      this.dracoLoader = new DRACOLoader();
       // Optimization Note: Consider hosting these files locally in production
-      dracoLoader.setDecoderPath(
+      this.dracoLoader.setDecoderPath(
         `https://cdn.jsdelivr.net/npm/three@0.${REVISION}.0/examples/jsm/libs/draco/`,
       );
-      this.gltfLoader.setDRACOLoader(dracoLoader);
+      this.gltfLoader.setDRACOLoader(this.dracoLoader);
     }
     return this.gltfLoader;
+  }
+
+  /**
+   * Stop the workers which decode compressed geometries.
+   */
+  public cleanup() {
+    this.dracoLoader?.dispose();
+    this.dracoLoader = undefined;
+    this.gltfLoader = undefined;
   }
 
   /**
@@ -247,6 +258,17 @@ export class ImportManager {
         sceneString,
         '',
         (gltf) => {
+          // GLTFLoader changes names: it removes characters like spaces and
+          // numbers repeated names. The menu needs the names as they were saved.
+          const { associations, json } = gltf.parser;
+          gltf.scene.traverse((object) => {
+            const nodeIndex = associations.get(object)?.nodes;
+            const savedName = json.nodes?.[nodeIndex]?.name;
+            if (savedName) {
+              object.name = savedName;
+            }
+          });
+
           const eventData = gltf.scene.getObjectByName(this.EVENT_DATA_ID);
           const geometries = gltf.scene.getObjectByName(this.GEOMETRIES_ID);
           resolve({ eventData, geometries });
@@ -323,6 +345,7 @@ export class ImportManager {
    * @param menuNodeName Path to the node in Phoenix menu to add the geometry to. Use `>` as a separator.
    * @param scale Scale of the geometry.
    * @param initiallyVisible Whether the geometry is initially visible or not.
+   * @param signal Signal to cancel the download.
    * @returns Promise for loading the geometry.
    */
   public async loadGLTFGeometry(
@@ -331,8 +354,9 @@ export class ImportManager {
     menuNodeName: string,
     scale: number,
     initiallyVisible: boolean,
+    signal?: AbortSignal,
   ): Promise<GeometryUIParameters[]> {
-    const response = await fetch(sceneUrl);
+    const response = await fetch(sceneUrl, { signal });
     if (!response.ok) throw new Error(`Failed to fetch ${sceneUrl}`);
 
     const data = await response.arrayBuffer();
@@ -413,6 +437,8 @@ export class ImportManager {
               scene.name,
               menuNodeName,
             );
+            // With several scenes each is named after itself, not the file
+            const ownName = gltf.scenes.length > 1 ? sceneName : undefined;
 
             const materials: Record<
               string,
@@ -492,11 +518,19 @@ export class ImportManager {
               }
             }
 
-            this.processGeometry(scene, name ?? sceneName?.name, scale, true);
+            this.processGeometry(
+              scene,
+              ownName?.name ?? name ?? sceneName?.name,
+              scale,
+              true,
+            );
 
             allGeometries.push({
               object: scene,
-              menuNodeName: menuNodeName ?? sceneName?.menuNodeName,
+              menuNodeName:
+                ownName?.menuNodeName ??
+                menuNodeName ??
+                sceneName?.menuNodeName,
             });
           }
           resolve(allGeometries);

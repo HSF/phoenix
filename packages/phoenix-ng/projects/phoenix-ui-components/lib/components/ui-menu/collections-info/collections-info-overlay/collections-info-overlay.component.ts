@@ -31,6 +31,7 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
     'index',
   ];
   hideInvisible: boolean;
+  searchQuery: string = '';
   collections: { type: string; collections: string[] }[];
   selectedCollection = '';
   showingCollection: any;
@@ -54,6 +55,12 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
 
   /** Index of each shown row's object in its collection, kept when the table is sorted. */
   private collectionIndices = new WeakMap<object, number>();
+
+  /** Cells whose long list is shown in full, by row and column. */
+  private expandedCells = new WeakMap<object, Set<string>>();
+
+  /** Lists whose formatted text is longer than this are collapsed. */
+  static readonly MAX_INLINE_LENGTH = 40;
 
   constructor(
     private elementRef: ElementRef,
@@ -104,6 +111,7 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
 
   changeCollection(selectedCollection: string) {
     this.selectedCollection = selectedCollection;
+    this.searchQuery = '';
 
     this.showingCollection = (
       this.eventDisplay.getCollection(selectedCollection) ?? []
@@ -133,6 +141,23 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
     for (const row of this.showingCollection) {
       row.isCut = this.isObjectCut(row, sceneObjects.get(row.uuid));
     }
+  }
+
+  /**
+   * Returns true if the given row matches the current search query across displayed columns.
+   */
+  matchesSearch(object: any): boolean {
+    const query = this.searchQuery.trim().toLowerCase();
+    if (!query) {
+      return true;
+    }
+    return (this.collectionColumns ?? []).some((column) => {
+      const value = object[column];
+      return (
+        value != null &&
+        String(this.formatValue(value)).toLowerCase().includes(query)
+      );
+    });
   }
 
   /**
@@ -228,6 +253,47 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
       return `[${parts.map((v) => this.formatValue(v)).join(', ')}]`;
     }
     return String(value);
+  }
+
+  /**
+   * Whether a value is a list too long to show inline, such as a track's
+   * `pos` (all its points). These are collapsed to a summary by default
+   * so that one column does not push the rows far apart.
+   */
+  isLongValue(value: any): boolean {
+    return (
+      Array.isArray(value) &&
+      value.length > 1 &&
+      this.formatValue(value).length >
+        CollectionsInfoOverlayComponent.MAX_INLINE_LENGTH
+    );
+  }
+
+  /** Short description of a long list, e.g. "37 points" or "120 values". */
+  summarizeValue(value: any[]): string {
+    const isPoints = value.every(
+      (item) =>
+        Array.isArray(item) ||
+        (item && typeof item === 'object' && typeof item.x === 'number'),
+    );
+    const noun = isPoints ? 'point' : 'value';
+    return `${value.length} ${noun}${value.length === 1 ? '' : 's'}`;
+  }
+
+  isExpanded(row: object, column: string): boolean {
+    return this.expandedCells.get(row)?.has(column) ?? false;
+  }
+
+  /** Show or hide the full list in one cell. */
+  toggleExpanded(row: object, column: string) {
+    let columns = this.expandedCells.get(row);
+    if (!columns) {
+      columns = new Set<string>();
+      this.expandedCells.set(row, columns);
+    }
+    if (!columns.delete(column)) {
+      columns.add(column);
+    }
   }
 
   addLabel(index: number, uuid: string) {

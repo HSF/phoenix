@@ -3,7 +3,6 @@ import { Vector3 } from 'three';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { EventDisplayService } from '../../../../services/event-display.service';
-import { Subscription } from 'rxjs';
 
 @Component({
   standalone: false,
@@ -13,8 +12,7 @@ import { Subscription } from 'rxjs';
 })
 export class CartesianGridConfigComponent implements OnInit {
   cartesianPos = new Vector3();
-  originChangedSub: Subscription = null;
-  stopShiftingSub: Subscription = null;
+  private unsubscribeShift?: () => void;
   showCartesianGrid: boolean;
   gridConfig: {
     showXY: boolean;
@@ -54,46 +52,22 @@ export class CartesianGridConfigComponent implements OnInit {
   shiftCartesianGridByPointer() {
     this.shiftGrid = true;
     this.eventDisplay.getUIManager().shiftCartesianGridByPointer();
-    // Drop any subscriptions from a previous shift before starting a new one.
-    this.clearShiftSubscriptions();
-    this.originChangedSub = this.eventDisplay
-      .getThreeManager()
-      .originChanged.subscribe((intersect) => {
-        this.translateGrid(intersect);
-      });
-    // `stopShifting` may emit synchronously during `subscribe`, in which case
-    // the handler runs before `stopShiftingSub` has been assigned. Track that
-    // with a flag so the teardown still happens (and never dereferences null).
-    let stoppedDuringSubscribe = false;
-    this.stopShiftingSub = this.eventDisplay
-      .getThreeManager()
-      .stopShifting.subscribe((stop) => {
-        if (!stop) {
-          return;
-        }
-        if (this.stopShiftingSub) {
-          this.clearShiftSubscriptions();
-        } else {
-          stoppedDuringSubscribe = true;
-        }
-      });
-    if (stoppedDuringSubscribe) {
-      this.clearShiftSubscriptions();
-    }
-    // The dialog closes here, but the clicks that move the grid come after, so
-    // these subscriptions must outlive the component. They end when
-    // `stopShifting` emits: on a right click, or when a new shift starts.
+    this.unsubscribeShift?.();
+    const three = this.eventDisplay.getThreeManager();
+    const unsubscribeOrigin = three.originChanged.onUpdate((position) =>
+      this.translateGrid(position),
+    );
+    const unsubscribeStop = three.stopShifting.onUpdate((stop) => {
+      if (stop) this.unsubscribeShift?.();
+    });
+    this.unsubscribeShift = () => {
+      unsubscribeOrigin();
+      unsubscribeStop();
+      this.unsubscribeShift = undefined;
+    };
+    // The dialog closes before the first scene click. Keep listening until
+    // a right click or a new shift ends this session.
     this.onClose();
-  }
-
-  /**
-   * Unsubscribe from the grid-shifting subscriptions, if any are active.
-   */
-  private clearShiftSubscriptions() {
-    this.originChangedSub?.unsubscribe();
-    this.originChangedSub = null;
-    this.stopShiftingSub?.unsubscribe();
-    this.stopShiftingSub = null;
   }
 
   shiftCartesianGridByValues(position: Vector3) {

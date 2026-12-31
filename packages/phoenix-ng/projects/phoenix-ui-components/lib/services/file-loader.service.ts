@@ -76,6 +76,9 @@ export class FileLoaderService {
 
     jiveXMLLoader.process(eventData);
     const processedEventData = jiveXMLLoader.getEventData();
+    if (!processedEventData) {
+      throw new Error('Could not parse JiveXML event file.');
+    }
     eventDisplay.buildEventDataFromJSON(processedEventData);
   }
 

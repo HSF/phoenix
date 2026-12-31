@@ -85,7 +85,7 @@ describe('ExportManager', () => {
       'phoenix-scene.phnx',
       'text/plain',
     );
-    const saved = JSON.parse(jest.mocked(saveFile).mock.calls[0][0]);
+    const saved = JSON.parse(jest.mocked(saveFile).mock.calls[0][0] as string);
     expect(saved.sceneConfiguration).toEqual({
       eventData: { Jets: ['JetCollection'] },
       geometries: ['Barrel'],

@@ -230,6 +230,7 @@
 import { build } from &#x27;jsroot/geom&#x27;;
 import { ActiveVariable } from &#x27;./helpers/active-variable&#x27;;
 import { InfoLogger } from &#x27;./helpers/info-logger&#x27;;
+import { isEditableTarget } from &#x27;./helpers/keyboard&#x27;;
 import { getLabelTitle } from &#x27;./helpers/labels&#x27;;
 import type { Configuration } from &#x27;./lib/types/configuration&#x27;;
 import { PhoenixLoader } from &#x27;./loaders/phoenix-loader&#x27;;
@@ -253,6 +254,14 @@ import {
   SessionManager,
   type SessionManagerHost,
 } from &#x27;./managers/session-manager&#x27;;
+import { loadEventsFromZip } from &#x27;./helpers/zip&#x27;;
+import { findCollection } from &#x27;./helpers/event-data-collection&#x27;;
+import { JiveXMLLoader } from &#x27;./loaders/jivexml-loader&#x27;;
+import {
+  CommandRegistry,
+  registerDefaultCommands,
+  type CommandHost,
+} from &#x27;./managers/command-registry&#x27;;
 
 declare global {
   /**
@@ -287,6 +296,8 @@ export class EventDisplay {
     new Set();
   /** Session recorder/player coordinator for #883 (lazy initialized). */
   private sessionManager: SessionManager | null &#x3D; null;
+  /** Command registry (#942), lazily initialized. */
+  private commandRegistry: CommandRegistry | null &#x3D; null;
   /** Stored keydown handler for session recording shortcut. */
   private sessionRecordKeydownHandler: ((e: KeyboardEvent) &#x3D;&gt; void) | null &#x3D;
     null;
@@ -306,6 +317,8 @@ export class EventDisplay {
   private isInitialized: boolean &#x3D; false;
   /** Stored keydown handler for event navigation shortcuts. */
   private eventNavKeydownHandler: ((e: KeyboardEvent) &#x3D;&gt; void) | null &#x3D; null;
+  /** Cancels what is still loading for the current view (lazy initialized). */
+  private viewLoading: AbortController | null &#x3D; null;
 
   /**
    * Create the Phoenix event display and intitialize all the elements.
@@ -339,6 +352,8 @@ export class EventDisplay {
     this.ui.init(configuration);
     // Set up for the state manager
     this.getStateManager().setEventDisplay(this);
+    // Set up the user interface shown inside the scene in VR and AR
+    this.setupXRUI(configuration);
 
     // Animate loop
     const uiLoop &#x3D; () &#x3D;&gt; {
@@ -347,7 +362,11 @@ export class EventDisplay {
     this.graphicsLibrary.setAnimationLoop(uiLoop);
 
     // Process and apply URL options
-    this.urlOptionsManager &#x3D; new URLOptionsManager(this, configuration);
+    this.urlOptionsManager &#x3D; new URLOptionsManager(
+      this,
+      configuration,
+      this.getLoadingSignal(),
+    );
     if (configuration.allowUrlOptions !&#x3D;&#x3D; false) {
       this.urlOptionsManager.applyOptions();
     }
@@ -362,6 +381,9 @@ export class EventDisplay {
    * Cleanup event listeners and resources before re-initialization.
    */
   public cleanup() {
+    // Drop what is still loading, otherwise it would end up in the next view
+    this.viewLoading?.abort();
+    this.viewLoading &#x3D; null;
     if (this.graphicsLibrary) {
       this.graphicsLibrary.cleanup();
     }
@@ -404,7 +426,7 @@ export class EventDisplay {
    * Standard event names:
    * - &#x60;&#x27;particle-tagged&#x27;&#x60;: Fired when a particle is tagged in the masterclass panel.
    * - &#x60;&#x27;particle-untagged&#x27;&#x60;: Fired when a tagged particle is removed.
-   * - &#x60;&#x27;result-recorded&#x27;&#x60;: Fired when an invariant mass result is recorded.
+   * - &#x60;&#x27;result-recorded&#x27;&#x60;: Fired when an invariant mass result is recorded (payload &#x60;mass&#x60; in GeV).
    *
    * @param eventName The event name to listen for.
    * @param callback Callback invoked with event-specific data.
@@ -518,12 +540,92 @@ export class EventDisplay {
   }
 
   /**
+   * Get the CommandRegistry (#942): named, schema-described actions over the
+   * Phoenix API. Lazily instantiated and populated with the default set.
+   * @returns The CommandRegistry singleton for this EventDisplay.
+   */
+  public getCommandRegistry(): CommandRegistry {
+    if (!this.commandRegistry) {
+      this.commandRegistry &#x3D; new CommandRegistry(this.buildCommandHost());
+      registerDefaultCommands(this.commandRegistry);
+    }
+    return this.commandRegistry;
+  }
+
+  /**
+   * Build the host adapter that bridges command handlers to the live
+   * EventDisplay (managers, bus, object resolution).
+   * @returns The command host adapter.
+   */
+  private buildCommandHost(): CommandHost {
+    return {
+      eventDisplay: this,
+      ui: this.getUIManager(),
+      three: this.getThreeManager(),
+      state: this.getStateManager(),
+      emit: (name, data) &#x3D;&gt; this.emit(name, data),
+      resolveObject: (collection, index) &#x3D;&gt; {
+        const objects &#x3D; this.getCollection(collection);
+        const object &#x3D; objects?.[index];
+        return object?.uuid ? { uuid: object.uuid } : undefined;
+      },
+      listGeometryParts: () &#x3D;&gt; this.getGeometryPartNames(),
+    };
+  }
+
+  /**
+   * Names of the detector-geometry parts currently in the scene.
+   *
+   * Read live rather than configured, because every experiment has a different
+   * detector: ATLAS, CMS, LHCb and TrackML share no part names. Two things
+   * depend on it. The &#x60;part&#x60; argument of the geometry command advertises these
+   * as its allowed values, which is what lets an agent reading the tool schema
+   * pick a real one instead of guessing; and the command refuses a name that is
+   * not in this list, rather than reporting success for something it did not
+   * do. Both were inert while this returned an empty list.
+   *
+   * Only the top two levels are returned: those are the parts a person names
+   * (&quot;the calorimeter&quot;, &quot;the pixel detector&quot;), while deeper nodes are internal
+   * subdivisions. The result is capped so a large detector tree cannot bloat
+   * the tool schema sent to a model.
+   * @returns Part names, outermost first, without duplicates.
+   */
+  public getGeometryPartNames(): string[] {
+    const names &#x3D; new Set&lt;string&gt;();
+    try {
+      const geometries &#x3D; this.getThreeManager()
+        ?.getSceneManager?.()
+        ?.getGeometries?.() as { children?: any[] } | undefined;
+      for (const child of geometries?.children ?? []) {
+        if (child?.name) names.add(child.name);
+        for (const grandChild of child?.children ?? []) {
+          if (grandChild?.name) names.add(grandChild.name);
+        }
+        if (names.size &gt;&#x3D; 120) break;
+      }
+    } catch {
+      // The scene may not exist yet (called before geometry loads). An empty
+      // list leaves the argument unconstrained, which is the safe direction.
+    }
+    return [...names].slice(0, 120);
+  }
+
+  /**
    * Initialize XR.
    * @param xrSessionType Type of the XR session. Either AR or VR.
    * @param onSessionEnded Callback when the XR session ends.
+   * @param onSessionError Callback when the XR session fails to start.
    */
-  public initXR(xrSessionType: XRSessionType, onSessionEnded?: () &#x3D;&gt; void) {
-    this.graphicsLibrary.initXRSession(xrSessionType, onSessionEnded);
+  public initXR(
+    xrSessionType: XRSessionType,
+    onSessionEnded?: () &#x3D;&gt; void,
+    onSessionError?: (error: any) &#x3D;&gt; void,
+  ) {
+    this.graphicsLibrary.initXRSession(
+      xrSessionType,
+      onSessionEnded,
+      onSessionError,
+    );
   }
 
   /**
@@ -532,6 +634,124 @@ export class EventDisplay {
    */
   public endXR(xrSessionType: XRSessionType) {
     this.graphicsLibrary.endXRSession(xrSessionType);
+  }
+
+  /**
+   * Get the user interface shown inside the scene in VR and AR, for instance
+   * to add buttons to its toolbar.
+   * @returns The XR user interface.
+   */
+  public getXRUIManager() {
+    return this.graphicsLibrary.getXRUIManager();
+  }
+
+  /**
+   * Show the XR user interface in the normal view, to try it out without an
+   * XR device. It is fixed to the screen and used with the mouse or by touch.
+   * @param enabled Whether to show the XR user interface.
+   */
+  public setXRUIPreview(enabled: boolean) {
+    this.graphicsLibrary.setXRUIPreview(enabled);
+  }
+
+  /**
+   * Whether the XR user interface is shown in the normal view.
+   * @returns Whether the preview of the XR user interface is on.
+   */
+  public isXRUIPreview(): boolean {
+    return this.graphicsLibrary.isXRUIPreview();
+  }
+
+  /**
+   * Give the XR user interface the Phoenix menu and the buttons of its
+   * toolbar, which stand in for the bar at the bottom of the web page.
+   * @param configuration Configuration of the event display.
+   */
+  private setupXRUI(configuration: Configuration) {
+    const three &#x3D; this.graphicsLibrary;
+    const xrUI &#x3D; three.getXRUIManager();
+    const hasSeveralEvents &#x3D; () &#x3D;&gt;
+      Object.keys(this.eventsData ?? {}).length &gt; 1;
+    let animating &#x3D; false;
+
+    xrUI.setMenuRoot(configuration.phoenixMenuRoot);
+    xrUI.onStateChange &#x3D; () &#x3D;&gt; this.triggerStateChange();
+    xrUI.setStatus(() &#x3D;&gt; this.currentEventKey ?? &#x27;&#x27;);
+    xrUI.setToolbarActions([
+      {
+        id: &#x27;previous-event&#x27;,
+        label: &#x27;Previous\nevent&#x27;,
+        onClick: () &#x3D;&gt; this.previousEvent(),
+        isVisible: hasSeveralEvents,
+      },
+      {
+        id: &#x27;next-event&#x27;,
+        label: &#x27;Next\nevent&#x27;,
+        onClick: () &#x3D;&gt; this.nextEvent(),
+        isVisible: hasSeveralEvents,
+      },
+      {
+        id: &#x27;menu&#x27;,
+        label: &#x27;Menu&#x27;,
+        onClick: () &#x3D;&gt; xrUI.setMenuVisible(),
+        isActive: () &#x3D;&gt; xrUI.isMenuVisible(),
+        isVisible: () &#x3D;&gt; !!configuration.phoenixMenuRoot,
+      },
+      {
+        id: &#x27;animate&#x27;,
+        label: &#x27;Animate\nevent&#x27;,
+        onClick: () &#x3D;&gt; {
+          // Without event data the animation would never report its end
+          if (animating || !three.getSceneManager().getEventData()) return;
+          animating &#x3D; true;
+          this.animateEventWithCollision(10000, () &#x3D;&gt; (animating &#x3D; false));
+        },
+        isActive: () &#x3D;&gt; animating,
+        showInKiosk: true,
+      },
+      {
+        id: &#x27;scale&#x27;,
+        label: () &#x3D;&gt; &#x60;Size:\n${three.getXRScaleName() ?? &#x27;&#x27;}&#x60;,
+        onClick: () &#x3D;&gt; three.nextXRScale(),
+        isVisible: () &#x3D;&gt; three.getXRScaleName() !&#x3D;&#x3D; undefined,
+      },
+      {
+        id: &#x27;recenter&#x27;,
+        label: &#x27;Recenter\npanels&#x27;,
+        onClick: () &#x3D;&gt; three.recenterXRUI(),
+        isVisible: () &#x3D;&gt; three.isXRActive() &amp;&amp; xrUI.getLayout() &#x3D;&#x3D;&#x3D; &#x27;world&#x27;,
+      },
+      {
+        id: &#x27;exit&#x27;,
+        label: &#x27;Exit&#x27;,
+        onClick: () &#x3D;&gt; three.exitXR(),
+        // Also on a handheld screen: without the web page on top of the
+        // session, nothing else in the application ends it
+        isVisible: () &#x3D;&gt; three.isXRActive(),
+      },
+      {
+        // Only a few big buttons on the ground next to the detector
+        id: &#x27;kiosk&#x27;,
+        label: &#x27;Kiosk\nmode&#x27;,
+        onClick: () &#x3D;&gt; xrUI.setKiosk(true),
+      },
+      {
+        // A handheld screen can have the panels fixed to it or in the world
+        id: &#x27;layout&#x27;,
+        label: () &#x3D;&gt; &#x60;${xrUI.getLayout() &#x3D;&#x3D;&#x3D; &#x27;hud&#x27; ? &#x27;2D&#x27; : &#x27;3D&#x27;}\nmenu&#x60;,
+        onClick: () &#x3D;&gt; three.switchXRUILayout(),
+        isVisible: () &#x3D;&gt; three.isXRHandheld(),
+      },
+      {
+        // Fixed to the view, the toolbar is in the way of what is behind it
+        id: &#x27;collapse&#x27;,
+        label: () &#x3D;&gt;
+          xrUI.isToolbarCollapsed() ? &#x27;Show\ntoolbar&#x27; : &#x27;Hide\ntoolbar&#x27;,
+        onClick: () &#x3D;&gt; xrUI.setToolbarCollapsed(),
+        isVisible: () &#x3D;&gt; xrUI.getLayout() &#x3D;&#x3D;&#x3D; &#x27;hud&#x27;,
+        showWhenCollapsed: true,
+      },
+    ]);
   }
 
   /**
@@ -551,6 +771,40 @@ export class EventDisplay {
     this.onEventsChange.forEach((callback) &#x3D;&gt; callback(eventKeys));
 
     return eventKeys;
+  }
+
+  /**
+   * Load and parse events from a zip file or ArrayBuffer containing JSON or JiveXML event files.
+   * @param zipData File or ArrayBuffer containing the zip archive data.
+   */
+  public async parseZipEventData(zipData: File | ArrayBuffer) {
+    const signal &#x3D; this.getLoadingSignal();
+    try {
+      const jiveloader &#x3D;
+        this.configuration?.eventDataLoader instanceof JiveXMLLoader
+          ? (this.configuration.eventDataLoader as JiveXMLLoader)
+          : new JiveXMLLoader();
+      const eventsData &#x3D; await loadEventsFromZip(
+        zipData,
+        jiveloader,
+        this.getInfoLogger(),
+      );
+      if (signal.aborted) {
+        return;
+      }
+      if (Object.keys(eventsData).length &gt; 0) {
+        this.parsePhoenixEvents(eventsData);
+      } else {
+        this.getInfoLogger().add(
+          &#x27;No valid event files found in zip archive.&#x27;,
+          &#x27;Warning&#x27;,
+        );
+      }
+    } catch (error) {
+      console.error(&#x27;Error while reading zip event data:&#x27;, error);
+      this.getInfoLogger().add(&#x27;Could not read zip event file.&#x27;, &#x27;Error&#x27;);
+      throw error;
+    }
   }
 
   /**
@@ -578,6 +832,9 @@ export class EventDisplay {
     this.onDisplayedEventChange.forEach((callback) &#x3D;&gt; callback(eventData));
     // Reload the event data state in Phoenix menu
     this.ui.loadEventFolderPhoenixMenuState();
+    // A fixed overlay only draws again when asked to, so show the new event,
+    // once the menu state and cuts have been applied to it
+    this.graphicsLibrary.refreshFixedOverlay();
     this.triggerStateChange();
   }
 
@@ -706,6 +963,50 @@ export class EventDisplay {
   // **********************
 
   /**
+   * Get the signal which is aborted when the current view is left. The event
+   * display is reused for the next view, so whatever is loaded for this one
+   * has to check it before it changes the scene, the menus or the state.
+   * @returns The signal for everything loaded for the current view.
+   */
+  private getLoadingSignal(): AbortSignal {
+    if (!this.viewLoading) {
+      this.viewLoading &#x3D; new AbortController();
+    }
+    return this.viewLoading.signal;
+  }
+
+  /**
+   * Track the loading of an item until it ends. An item which fails to load
+   * also counts as loaded, otherwise the loading screen would never go away.
+   * An item which ends after its view was left is ignored.
+   * @param id ID of the item for the loading manager.
+   * @param name Name of the item to show in the info panel if it fails to load.
+   * @param load Function which loads the item. It receives the signal which is
+   * aborted when the view is left.
+   */
+  private async trackLoading(
+    id: string,
+    name: string,
+    load: (signal: AbortSignal) &#x3D;&gt; Promise&lt;void&gt;,
+  ): Promise&lt;void&gt; {
+    const signal &#x3D; this.getLoadingSignal();
+    this.loadingManager.addLoadableItem(id);
+    try {
+      await load(signal);
+    } catch (error) {
+      if (signal.aborted) {
+        return;
+      }
+      this.infoLogger.add(&#x60;Could not load ${name}.&#x60;, &#x27;Error&#x27;);
+      throw error;
+    } finally {
+      if (!signal.aborted) {
+        this.loadingManager.itemLoaded(id);
+      }
+    }
+  }
+
+  /**
    * Loads an OBJ (.obj) geometry from the given filename
    * and adds it to the dat.GUI menu.
    * @param filename Path to the geometry.
@@ -726,20 +1027,19 @@ export class EventDisplay {
     initiallyVisible: boolean &#x3D; true,
     setFlat: boolean &#x3D; true,
   ): Promise&lt;void&gt; {
-    this.loadingManager.addLoadableItem(&#x60;obj_geom_${name}&#x60;);
-
-    const { object } &#x3D; await this.graphicsLibrary.loadOBJGeometry(
-      filename,
-      name,
-      color,
-      doubleSided,
-      initiallyVisible,
-      setFlat,
-    );
-    this.ui.addGeometry(object, menuNodeName);
-
-    this.loadingManager.itemLoaded(&#x60;obj_geom_${name}&#x60;);
-    this.infoLogger.add(name, &#x27;Loaded OBJ geometry&#x27;);
+    await this.trackLoading(&#x60;obj_geom_${name}&#x60;, name, async (signal) &#x3D;&gt; {
+      const { object } &#x3D; await this.graphicsLibrary.loadOBJGeometry(
+        filename,
+        name,
+        color,
+        doubleSided,
+        initiallyVisible,
+        setFlat,
+      );
+      if (signal.aborted) return;
+      this.ui.addGeometry(object, menuNodeName);
+      this.infoLogger.add(name, &#x27;Loaded OBJ geometry&#x27;);
+    });
   }
 
   /**
@@ -789,11 +1089,11 @@ export class EventDisplay {
       this.ui.addLabelsFolder();
       // Clearing existing event data
       this.graphicsLibrary.clearEventData();
-      // Add to scene
-      this.loadSceneConfiguration(phoenixScene.sceneConfiguration);
 
       this.loadingManager.addLoadableItem(&#x60;parse_phnx_${name}&#x60;);
       await this.graphicsLibrary.parsePhnxScene(phoenixScene.scene);
+      // Add to scene UI after parsePhnxScene populates scene objects
+      this.loadSceneConfiguration(phoenixScene.sceneConfiguration);
       this.loadingManager.itemLoaded(&#x60;parse_phnx_${name}&#x60;);
     }
   }
@@ -813,15 +1113,14 @@ export class EventDisplay {
    */
   public async parseGLTFGeometry(file: File): Promise&lt;void&gt; {
     const name &#x3D; file.name.split(&#x27;/&#x27;).pop();
-    this.loadingManager.addLoadableItem(&#x60;parse_gltf_${name}&#x60;);
-
-    const allGeometriesUIParameters &#x3D;
-      await this.graphicsLibrary.parseGLTFGeometry(file);
-    for (const { object, menuNodeName } of allGeometriesUIParameters) {
-      this.ui.addGeometry(object, menuNodeName);
-    }
-
-    this.loadingManager.itemLoaded(&#x60;parse_gltf_${name}&#x60;);
+    await this.trackLoading(&#x60;parse_gltf_${name}&#x60;, name, async (signal) &#x3D;&gt; {
+      const allGeometriesUIParameters &#x3D;
+        await this.graphicsLibrary.parseGLTFGeometry(file);
+      if (signal.aborted) return;
+      for (const { object, menuNodeName } of allGeometriesUIParameters) {
+        this.ui.addGeometry(object, menuNodeName);
+      }
+    });
   }
 
   /**
@@ -841,21 +1140,21 @@ export class EventDisplay {
     scale: number &#x3D; 1.0,
     initiallyVisible: boolean &#x3D; true,
   ): Promise&lt;void&gt; {
-    this.loadingManager.addLoadableItem(&#x60;gltf_geom_${name}&#x60;);
-
-    const allGeometriesUIParameters &#x3D;
-      await this.graphicsLibrary.loadGLTFGeometry(
-        url,
-        name,
-        menuNodeName,
-        scale,
-        initiallyVisible,
-      );
-    for (const { object, menuNodeName } of allGeometriesUIParameters) {
-      this.ui.addGeometry(object, menuNodeName);
-    }
-
-    this.loadingManager.itemLoaded(&#x60;gltf_geom_${name}&#x60;);
+    await this.trackLoading(&#x60;gltf_geom_${name}&#x60;, name, async (signal) &#x3D;&gt; {
+      const allGeometriesUIParameters &#x3D;
+        await this.graphicsLibrary.loadGLTFGeometry(
+          url,
+          name,
+          menuNodeName,
+          scale,
+          initiallyVisible,
+          signal,
+        );
+      if (signal.aborted) return;
+      for (const { object, menuNodeName } of allGeometriesUIParameters) {
+        this.ui.addGeometry(object, menuNodeName);
+      }
+    });
   }
 
   /**
@@ -876,19 +1175,18 @@ export class EventDisplay {
     doubleSided?: boolean,
     initiallyVisible: boolean &#x3D; true,
   ): Promise&lt;void&gt; {
-    this.loadingManager.addLoadableItem(&#x60;json_geom_${name}&#x60;);
-
-    const { object } &#x3D; await this.graphicsLibrary.loadJSONGeometry(
-      json,
-      name,
-      scale,
-      doubleSided,
-      initiallyVisible,
-    );
-    this.ui.addGeometry(object, menuNodeName);
-
-    this.loadingManager.itemLoaded(&#x60;json_geom_${name}&#x60;);
-    this.infoLogger.add(name, &#x27;Loaded JSON geometry&#x27;);
+    await this.trackLoading(&#x60;json_geom_${name}&#x60;, name, async (signal) &#x3D;&gt; {
+      const { object } &#x3D; await this.graphicsLibrary.loadJSONGeometry(
+        json,
+        name,
+        scale,
+        doubleSided,
+        initiallyVisible,
+      );
+      if (signal.aborted) return;
+      this.ui.addGeometry(object, menuNodeName);
+      this.infoLogger.add(name, &#x27;Loaded JSON geometry&#x27;);
+    });
   }
 
   /**
@@ -908,19 +1206,18 @@ export class EventDisplay {
     doubleSided?: boolean,
     initiallyVisible: boolean &#x3D; true,
   ) {
-    this.loadingManager.addLoadableItem(&#x27;root_json_geom&#x27;);
-
-    const object &#x3D; await httpRequest(url, &#x27;object&#x27;);
-    await this.loadJSONGeometry(
-      build(object, { dflt_colors: true }).toJSON(),
-      name,
-      menuNodeName,
-      scale,
-      doubleSided,
-      initiallyVisible,
-    );
-
-    this.loadingManager.itemLoaded(&#x27;root_json_geom&#x27;);
+    await this.trackLoading(&#x60;root_json_geom_${name}&#x60;, name, async (signal) &#x3D;&gt; {
+      const object &#x3D; await httpRequest(url, &#x27;object&#x27;);
+      if (signal.aborted) return;
+      await this.loadJSONGeometry(
+        build(object, { dflt_colors: true }).toJSON(),
+        name,
+        menuNodeName,
+        scale,
+        doubleSided,
+        initiallyVisible,
+      );
+    });
   }
 
   /**
@@ -942,23 +1239,23 @@ export class EventDisplay {
     doubleSided?: boolean,
     initiallyVisible: boolean &#x3D; true,
   ) {
-    this.loadingManager.addLoadableItem(&#x27;root_geom&#x27;);
-    // See https://github.com/root-project/jsroot/blob/19ce116b68701ab45e0a092c673119bf97ede0c2/modules/core.mjs#L241.
-    jsrootSettings.UseStamp &#x3D; false;
+    await this.trackLoading(&#x60;root_geom_${name}&#x60;, name, async (signal) &#x3D;&gt; {
+      // See https://github.com/root-project/jsroot/blob/19ce116b68701ab45e0a092c673119bf97ede0c2/modules/core.mjs#L241.
+      jsrootSettings.UseStamp &#x3D; false;
 
-    const file &#x3D; await openFile(url);
-    const obj &#x3D; await file.readObject(objectName);
+      const file &#x3D; await openFile(url);
+      const obj &#x3D; await file.readObject(objectName);
+      if (signal.aborted) return;
 
-    await this.loadJSONGeometry(
-      build(obj, { dflt_colors: true }).toJSON(),
-      name,
-      menuNodeName,
-      scale,
-      doubleSided,
-      initiallyVisible,
-    );
-
-    this.loadingManager.itemLoaded(&#x27;root_geom&#x27;);
+      await this.loadJSONGeometry(
+        build(obj, { dflt_colors: true }).toJSON(),
+        name,
+        menuNodeName,
+        scale,
+        doubleSided,
+        initiallyVisible,
+      );
+    });
   }
 
   /**
@@ -997,8 +1294,13 @@ export class EventDisplay {
       }
     }
 
+    const geometries &#x3D; this.graphicsLibrary.getSceneManager().getGeometries();
     for (const geom of sceneConfiguration.geometries) {
-      this.ui.addGeometry(geom, &#x27;#ffffff&#x27;);
+      const geomObject &#x3D;
+        typeof geom &#x3D;&#x3D;&#x3D; &#x27;string&#x27; ? geometries?.getObjectByName(geom) : geom;
+      if (geomObject) {
+        this.ui.addGeometry(geomObject);
+      }
     }
   }
 
@@ -1109,7 +1411,7 @@ export class EventDisplay {
       .getScene()
       .getObjectByName(SceneManager.EVENT_DATA_ID);
     if (!eventDataGroup || !eventDataGroup.visible) return false;
-    const collectionObject &#x3D; eventDataGroup.getObjectByName(collectionName);
+    const collectionObject &#x3D; findCollection(eventDataGroup, collectionName);
     if (!collectionObject) return false;
 
     let curr: any &#x3D; collectionObject;
@@ -1127,52 +1429,61 @@ export class EventDisplay {
    * @returns Whether the item is visible.
    */
   public isItemVisible(collectionName: string, item: any): boolean {
-    if (!item) return false;
-    if (!this.isCollectionVisible(collectionName)) {
-      return false;
-    }
-    // Check 3D object visibility if object with item.uuid exists in scene
-    const sceneManager &#x3D; this.getThreeManager()?.getSceneManager();
-    if (sceneManager &amp;&amp; item.uuid) {
-      const eventDataGroup &#x3D; sceneManager
-        .getScene()
-        .getObjectByName(SceneManager.EVENT_DATA_ID);
-      const collectionObject &#x3D; eventDataGroup?.getObjectByName(collectionName);
-      if (collectionObject) {
-        const obj &#x3D;
-          collectionObject.getObjectByName(item.uuid) ||
-          collectionObject.children.find(
-            (child: any) &#x3D;&gt;
-              child.userData?.uuid &#x3D;&#x3D;&#x3D; item.uuid || child.uuid &#x3D;&#x3D;&#x3D; item.uuid,
-          );
-        if (obj &amp;&amp; obj.visible &#x3D;&#x3D;&#x3D; false) {
-          return false;
-        }
-      }
+    return this.getVisibleItems(collectionName, [item]).length &gt; 0;
+  }
+
+  /**
+   * Get the event data items of a collection which are visible in the 3D scene
+   * (and pass cuts). To check many items, this is much faster than calling
+   * &#x60;isItemVisible&#x60; for each of them, as it goes through the scene only once.
+   * @param collectionName Name of the collection.
+   * @param items The event data items to check. Defaults to the whole collection.
+   * @returns The visible items.
+   */
+  public getVisibleItems(
+    collectionName: string,
+    items: any[] &#x3D; this.getCollection(collectionName),
+  ): any[] {
+    if (!Array.isArray(items) || !this.isCollectionVisible(collectionName)) {
+      return [];
     }
 
-    // Check active cuts for this collection
-    const cutsMap &#x3D; this.getUIManager()
-      ?.getPhoenixMenuUI()
-      ?.getCollectionCuts();
-    const cuts &#x3D; cutsMap?.[collectionName];
-    if (cuts &amp;&amp; cuts.length &gt; 0) {
-      for (const cut of cuts) {
-        let val &#x3D; item[cut.field];
-        if (val &#x3D;&#x3D;&#x3D; undefined &amp;&amp; cut.field &#x3D;&#x3D;&#x3D; &#x27;pT&#x27;) {
-          if (item.dparams &amp;&amp; item.dparams.length &gt;&#x3D; 5) {
+    // An item without an object in the scene counts as visible.
+    const hiddenIds &#x3D; new Set&lt;string&gt;();
+    findCollection(
+      this.getThreeManager()
+        ?.getSceneManager()
+        ?.getScene()
+        .getObjectByName(SceneManager.EVENT_DATA_ID),
+      collectionName,
+    )
+      ?.children.filter((child) &#x3D;&gt; !child.visible)
+      .forEach((child) &#x3D;&gt; {
+        hiddenIds.add(child.uuid);
+        hiddenIds.add(child.userData?.uuid);
+      });
+
+    const cuts &#x3D;
+      this.getUIManager()?.getPhoenixMenuUI()?.getCollectionCuts()?.[
+        collectionName
+      ] ?? [];
+
+    return items.filter(
+      (item) &#x3D;&gt;
+        item &amp;&amp;
+        !(item.uuid &amp;&amp; hiddenIds.has(item.uuid)) &amp;&amp;
+        cuts.every((cut) &#x3D;&gt; {
+          let val &#x3D; item[cut.field];
+          if (
+            val &#x3D;&#x3D;&#x3D; undefined &amp;&amp;
+            cut.field &#x3D;&#x3D;&#x3D; &#x27;pT&#x27; &amp;&amp;
+            item.dparams?.length &gt;&#x3D; 5
+          ) {
             val &#x3D; Math.abs(1 / item.dparams[4]) * Math.sin(item.dparams[3]);
           }
-        }
-        if (val !&#x3D;&#x3D; undefined &amp;&amp; val !&#x3D;&#x3D; null) {
-          if (!cut.cutPassed(val)) {
-            return false;
-          }
-        }
-      }
-    }
-
-    return true;
+          return val &#x3D;&#x3D;&#x3D; undefined || val &#x3D;&#x3D;&#x3D; null || cut.cutPassed(val);
+        }),
+    );
   }
 
   /**
@@ -1327,12 +1638,13 @@ export class EventDisplay {
 
     // Shift+ArrowRight &#x3D; next event, Shift+ArrowLeft &#x3D; previous event
     this.eventNavKeydownHandler &#x3D; (e: KeyboardEvent) &#x3D;&gt; {
-      const target &#x3D; e.target as HTMLElement;
-      const isTyping &#x3D; [&#x27;input&#x27;, &#x27;textarea&#x27;, &#x27;select&#x27;].includes(
-        target?.tagName.toLowerCase(),
-      );
-      const hasFocusableContent &#x3D; target?.hasAttribute(&#x27;tabindex&#x27;);
-      if (isTyping || hasFocusableContent || !e.shiftKey) return;
+      if (
+        !e.shiftKey ||
+        isEditableTarget(e.target) ||
+        (e.target instanceof Element &amp;&amp; e.target.hasAttribute(&#x27;tabindex&#x27;))
+      ) {
+        return;
+      }
 
       if (e.code &#x3D;&#x3D;&#x3D; &#x27;ArrowRight&#x27;) {
         e.preventDefault();
@@ -1351,13 +1663,8 @@ export class EventDisplay {
 
     // Shift+S &#x3D; toggle session recording
     this.sessionRecordKeydownHandler &#x3D; (e: KeyboardEvent) &#x3D;&gt; {
-      const target &#x3D; e.target as HTMLElement;
-      const isTyping &#x3D; [&#x27;input&#x27;, &#x27;textarea&#x27;, &#x27;select&#x27;].includes(
-        target?.tagName.toLowerCase(),
-      );
-      if (isTyping) return;
       if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.code !&#x3D;&#x3D; &#x27;KeyS&#x27;) return;
+      if (e.code !&#x3D;&#x3D; &#x27;KeyS&#x27; || isEditableTarget(e.target)) return;
 
       e.preventDefault();
       this.getSessionManager().toggleRecording();

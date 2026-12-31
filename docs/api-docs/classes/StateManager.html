@@ -688,8 +688,8 @@ Returns an empty object if no cuts are active or UI is unavailable.</p>
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="287"
-                                    class="link-to-prism">src/managers/state-manager.ts:287</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="330"
+                                    class="link-to-prism">src/managers/state-manager.ts:330</a></div>
                         </td>
                     </tr>
 
@@ -731,8 +731,8 @@ Returns an empty object if no cuts are active or UI is unavailable.</p>
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="271"
-                                    class="link-to-prism">src/managers/state-manager.ts:271</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="314"
+                                    class="link-to-prism">src/managers/state-manager.ts:314</a></div>
                         </td>
                     </tr>
 
@@ -892,8 +892,8 @@ Now includes active cut state so Save State preserves filters.</p>
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="310"
-                                    class="link-to-prism">src/managers/state-manager.ts:310</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="353"
+                                    class="link-to-prism">src/managers/state-manager.ts:353</a></div>
                         </td>
                     </tr>
 
@@ -926,15 +926,15 @@ Now includes active cut state so Save State preserves filters.</p>
             <tr>
                 <td class="col-md-4">
                         <span class="modifier-icon icon ion-ios-reset"></span>
-                    <code>restoreCutsFromJSON(cutsJSON: <a href="../interfaces/CutStateJSON.html" target="_self">CutStateJSON</a>)</code>
+                    <code>restoreCutsFromJSON(cutsJSON: <a href="../interfaces/CutStateJSON.html" target="_self">CutStateJSON</a>, menuRestored: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank">boolean</a>)</code>
                 </td>
             </tr>
 
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="229"
-                                    class="link-to-prism">src/managers/state-manager.ts:229</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="242"
+                                    class="link-to-prism">src/managers/state-manager.ts:242</a></div>
                         </td>
                     </tr>
 
@@ -942,7 +942,11 @@ Now includes active cut state so Save State preserves filters.</p>
             <tr>
                 <td class="col-md-4">
                         <div class="io-description"><p>Deserialize cut state from a saved JSON file, register the cuts back
-into PhoenixMenuUI, and re-apply them to the currently loaded event.</p>
+into PhoenixMenuUI, and re-apply them to the currently loaded event.
+Cuts already registered for this event keep their fitted bounds, as the
+saved bounds belong to the event the state was saved on; only handles the
+user moved are restored.
+restores moved handles even in states written before bounds were persisted.</p>
 </div>
 
                             <div class="io-description">
@@ -954,6 +958,7 @@ into PhoenixMenuUI, and re-apply them to the currently loaded event.</p>
                                             <td>Name</td>
                                                 <td>Type</td>
                                             <td>Optional</td>
+                                                <td>Default value</td>
                                                 <td>Description</td>
                                         </tr>
                                     </thead>
@@ -968,9 +973,31 @@ into PhoenixMenuUI, and re-apply them to the currently loaded event.</p>
                                                     No
                                             </td>
 
+                                            <td>
+                                            </td>
 
                                             <td>
                                                     <p>The cuts section of a loaded state JSON file.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>menuRestored</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+                                            <td>
+                                                    <code>false</code>
+                                            </td>
+
+                                            <td>
+                                                    <p>Whether the menu state was applied first, which
+restores moved handles even in states written before bounds were persisted.</p>
 
                                             </td>
                                         </tr>
@@ -1047,8 +1074,8 @@ into PhoenixMenuUI, and re-apply them to the currently loaded event.</p>
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="295"
-                                    class="link-to-prism">src/managers/state-manager.ts:295</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="338"
+                                    class="link-to-prism">src/managers/state-manager.ts:338</a></div>
                         </td>
                     </tr>
 
@@ -1121,8 +1148,8 @@ into PhoenixMenuUI, and re-apply them to the currently loaded event.</p>
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="255"
-                                    class="link-to-prism">src/managers/state-manager.ts:255</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="298"
+                                    class="link-to-prism">src/managers/state-manager.ts:298</a></div>
                         </td>
                     </tr>
 
@@ -1195,8 +1222,8 @@ into PhoenixMenuUI, and re-apply them to the currently loaded event.</p>
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="303"
-                                    class="link-to-prism">src/managers/state-manager.ts:303</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="346"
+                                    class="link-to-prism">src/managers/state-manager.ts:346</a></div>
                         </td>
                     </tr>
 
@@ -1269,8 +1296,8 @@ into PhoenixMenuUI, and re-apply them to the currently loaded event.</p>
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="279"
-                                    class="link-to-prism">src/managers/state-manager.ts:279</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="322"
+                                    class="link-to-prism">src/managers/state-manager.ts:322</a></div>
                         </td>
                     </tr>
 
@@ -1417,8 +1444,8 @@ into PhoenixMenuUI, and re-apply them to the currently loaded event.</p>
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="263"
-                                    class="link-to-prism">src/managers/state-manager.ts:263</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="306"
+                                    class="link-to-prism">src/managers/state-manager.ts:306</a></div>
                         </td>
                     </tr>
 
@@ -1679,37 +1706,53 @@ export class StateManager {
       const startAngle &#x3D; jsonData[&#x27;eventDisplay&#x27;]?.[&#x27;startClippingAngle&#x27;];
       const openingAngle &#x3D; jsonData[&#x27;eventDisplay&#x27;]?.[&#x27;openingClippingAngle&#x27;];
 
-      if (startAngle || openingAngle) {
+      if (startAngle !&#x3D; null || openingAngle !&#x3D; null) {
         this.setClippingEnabled(true);
         this.eventDisplay.getUIManager().setClipping(true);
 
-        if (startAngle) {
+        if (startAngle !&#x3D; null) {
           this.eventDisplay
             .getUIManager()
             .rotateStartAngleClipping(
               jsonData[&#x27;eventDisplay&#x27;][&#x27;startClippingAngle&#x27;],
             );
         }
-        if (openingAngle) {
+        if (openingAngle !&#x3D; null) {
           this.eventDisplay
             .getUIManager()
             .rotateOpeningAngleClipping(
               jsonData[&#x27;eventDisplay&#x27;][&#x27;openingClippingAngle&#x27;],
             );
         }
+      } else if (startAngle &#x3D;&#x3D;&#x3D; null || openingAngle &#x3D;&#x3D;&#x3D; null) {
+        // getStateAsJSON() writes null angles when clipping is off. A state
+        // without the angles at all (undefined) leaves clipping as it is.
+        this.setClippingEnabled(false);
+        this.eventDisplay.getUIManager().setClipping(false);
       }
     }
     // Restore cut state if present in the saved JSON
     if (jsonData[&#x27;cuts&#x27;]) {
-      this.restoreCutsFromJSON(jsonData[&#x27;cuts&#x27;] as CutStateJSON);
+      this.restoreCutsFromJSON(
+        jsonData[&#x27;cuts&#x27;] as CutStateJSON,
+        Boolean(jsonData[&#x27;phoenixMenu&#x27;] &amp;&amp; this.phoenixMenuRoot),
+      );
     }
   }
   /**
    * Deserialize cut state from a saved JSON file, register the cuts back
    * into PhoenixMenuUI, and re-apply them to the currently loaded event.
+   * Cuts already registered for this event keep their fitted bounds, as the
+   * saved bounds belong to the event the state was saved on; only handles the
+   * user moved are restored.
    * @param cutsJSON The cuts section of a loaded state JSON file.
+   * @param menuRestored Whether the menu state was applied first, which
+   * restores moved handles even in states written before bounds were persisted.
    */
-  private restoreCutsFromJSON(cutsJSON: CutStateJSON): void {
+  private restoreCutsFromJSON(
+    cutsJSON: CutStateJSON,
+    menuRestored: boolean &#x3D; false,
+  ): void {
     const phoenixMenuUI &#x3D; this.eventDisplay
       ?.getUIManager()
       ?.getPhoenixMenuUI?.();
@@ -1721,10 +1764,37 @@ export class StateManager {
       return;
     }
 
+    const currentCuts &#x3D; phoenixMenuUI.getCollectionCuts?.() ?? {};
+
     for (const [collectionName, cutJSONArray] of Object.entries(cutsJSON)) {
       if (Array.isArray(cutJSONArray) &amp;&amp; cutJSONArray.length &gt; 0) {
-        const cuts &#x3D; cutJSONArray.map((c) &#x3D;&gt; Cut.fromJSON(c));
-        phoenixMenuUI.setCollectionCuts(collectionName, cuts);
+        const collectionCuts &#x3D; currentCuts[collectionName] ?? [];
+        const cuts &#x3D; cutJSONArray.map((cutJSON) &#x3D;&gt; {
+          const currentCut &#x3D; collectionCuts.find(
+            (cut) &#x3D;&gt; cut.field &#x3D;&#x3D;&#x3D; cutJSON.field,
+          );
+          if (!currentCut) {
+            return Cut.fromJSON(cutJSON);
+          }
+          currentCut.applySavedState(cutJSON, !menuRestored);
+          return currentCut;
+        });
+        // Only active cuts are saved, so a cut missing from the state was off.
+        // Keep it registered, or the next save would no longer include it.
+        for (const cut of collectionCuts) {
+          if (cuts.includes(cut)) {
+            continue;
+          }
+          cut.enableMinCut(false);
+          cut.enableMaxCut(false);
+          if (cut.configRangeSlider) {
+            cut.configRangeSlider.enableMin &#x3D; false;
+            cut.configRangeSlider.enableMax &#x3D; false;
+          }
+        }
+        phoenixMenuUI.setCollectionCuts(collectionName, [
+          ...new Set([...collectionCuts, ...cuts]),
+        ]);
       }
     }
 

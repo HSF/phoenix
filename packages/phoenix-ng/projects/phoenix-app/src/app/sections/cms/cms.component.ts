@@ -69,6 +69,13 @@ export class CMSComponent implements OnInit, OnDestroy {
         const allEventsData = cmsLoader.getAllEventsData(allEvents);
         this.eventDisplay.parsePhoenixEvents(allEventsData);
       },
+      undefined,
+      () => {
+        if (this.isDestroyed) return;
+        this.eventDisplay
+          .getInfoLogger()
+          .add('Could not load the CMS event data.', 'Error');
+      },
     );
 
     this.eventDisplay.getLoadingManager().addProgressListener((progress) => {

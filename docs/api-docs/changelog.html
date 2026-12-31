@@ -101,6 +101,290 @@
 <h1>Change Log</h1>
 <p>All notable changes to this project will be documented in this file.
 See <a href="https://conventionalcommits.org">Conventional Commits</a> for commit guidelines.</p>
+<h2><a href="https://github.com/HSF/phoenix/compare/v4.2.3...v4.2.4-alpha.0">4.2.4-alpha.0</a> (2026-12-30)</h2>
+<h3>Bug Fixes</h3>
+<ul>
+<li><p><strong>event-display:</strong> account for canvas offset in SelectionManager raycasting (<a href="https://github.com/HSF/phoenix/issues/1273">#1273</a>) (<a href="https://github.com/HSF/phoenix/issues/1278">#1278</a>) (<a href="https://github.com/HSF/phoenix/commit/74f9a2ad402103c5af6c02d6427533f32c396efb">74f9a2a</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> add each JSROOT point as a separate hit (<a href="https://github.com/HSF/phoenix/issues/1168">#1168</a>) (<a href="https://github.com/HSF/phoenix/commit/4dba057b5a65356dc19b8c45e7d27648fb5c9f1b">4dba057</a>), closes <a href="https://github.com/HSF/phoenix/issues/1167">#1167</a></p>
+</li>
+<li><p><strong>event-display:</strong> align tracks color buffer count and enable buffer reuse (<a href="https://github.com/HSF/phoenix/issues/1076">#1076</a>) (<a href="https://github.com/HSF/phoenix/commit/d1b257795c9dcad52de6747568096b5b8242dd25">d1b2577</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> apply custom color to line and circular hits and clean up getHits (<a href="https://github.com/HSF/phoenix/issues/1061">#1061</a>) (<a href="https://github.com/HSF/phoenix/commit/e46c6d710ba0d1b5cb5105cbaa2f837e96a61076">e46c6d7</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> apply cuts to muons, electrons and photons (<a href="https://github.com/HSF/phoenix/issues/1389">#1389</a>) (<a href="https://github.com/HSF/phoenix/commit/aeae2a0ecf98fae4bbf890999a6143ae64e1bbac">aeae2a0</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> await onXRSessionStarted in XRManager (<a href="https://github.com/HSF/phoenix/issues/1269">#1269</a>) (<a href="https://github.com/HSF/phoenix/issues/1276">#1276</a>) (<a href="https://github.com/HSF/phoenix/commit/586b4b84114f41bac52b662b838a95ef4e4c1785">586b4b8</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> bring event data back when it is switched on after an event change (<a href="https://github.com/HSF/phoenix/issues/1300">#1300</a>) (<a href="https://github.com/HSF/phoenix/commit/7df6c6f0a66661971e64dad08e848cce5ce35163">7df6c6f</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> check EventInfoAuxDyn branches exist in PHYSLITELoader (<a href="https://github.com/HSF/phoenix/issues/1224">#1224</a>) (<a href="https://github.com/HSF/phoenix/issues/1228">#1228</a>) (<a href="https://github.com/HSF/phoenix/commit/835397e158086592c47728b0328c6f2dc1259be0">835397e</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> clean up DOM input and handle cancel in loadFile (<a href="https://github.com/HSF/phoenix/issues/1079">#1079</a>) (<a href="https://github.com/HSF/phoenix/commit/34454faf37198056ffe6d2d532a61520debc545b">34454fa</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> color each object once when coloring at random (<a href="https://github.com/HSF/phoenix/issues/1117">#1117</a>) (<a href="https://github.com/HSF/phoenix/commit/d6a29acc57e06f3fa81d824e7d73f55528e5253c">d6a29ac</a>), closes <a href="https://github.com/HSF/phoenix/issues/1112">#1112</a></p>
+</li>
+<li><p><strong>event-display:</strong> computed the color of each calorimeter cell (<a href="https://github.com/HSF/phoenix/commit/08e601bb662821528057e5ebc89f7b068f91ed7c">08e601b</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> convert JiveXML calorimeter cell energies to MeV (<a href="https://github.com/HSF/phoenix/issues/1158">#1158</a>) (<a href="https://github.com/HSF/phoenix/commit/e9b3a209206d80bec5b195d33c6dcf58a7f6b6ad">e9b3a20</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> convert JiveXML electron, muon and photon energies to MeV (<a href="https://github.com/HSF/phoenix/issues/1154">#1154</a>) (<a href="https://github.com/HSF/phoenix/commit/eb162c07a9dc548e63c71f1b69747d73600f89dc">eb162c0</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> convert JiveXML MET to MeV and keep the drawn line the same length (<a href="https://github.com/HSF/phoenix/issues/1162">#1162</a>) (<a href="https://github.com/HSF/phoenix/commit/c198dd98ccfc9f67bd744665b9831668255c5867">c198dd9</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> convert JiveXML track d0 and z0 from cm to mm (<a href="https://github.com/HSF/phoenix/issues/1107">#1107</a>) (<a href="https://github.com/HSF/phoenix/commit/8e365c057b88f884c2eb4d06f1a75a2962edba2f">8e365c0</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> convert jivexml vertex positions from cm to mm (<a href="https://github.com/HSF/phoenix/issues/1067">#1067</a>) (<a href="https://github.com/HSF/phoenix/commit/cfff19d4293f3f302fb33bcecf5b49929b225eab">cfff19d</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> correct edm4hep cluster energy units (<a href="https://github.com/HSF/phoenix/issues/1308">#1308</a>) (<a href="https://github.com/HSF/phoenix/commit/cf73ab3433f2433394020c7fca2fb9233545120e">cf73ab3</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> correct edm4hep missing energy units (<a href="https://github.com/HSF/phoenix/commit/845d1f2d7c5cf6dc6e0af597297530ffa26dd636">845d1f2</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> create axes in SceneManager.setAxis and guard axisLabels (<a href="https://github.com/HSF/phoenix/issues/1101">#1101</a>) (<a href="https://github.com/HSF/phoenix/commit/1c869d28832f607b72431b3646cddd5efc0f2426">1c869d2</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> create the 3D distance canvas on first use (<a href="https://github.com/HSF/phoenix/issues/1111">#1111</a>) (<a href="https://github.com/HSF/phoenix/commit/c03cb02cc1e4d7d0a24e02b5adc68de21565c24f">c03cb02</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> derive a track&#39;s d0 with the sign used in dparams (<a href="https://github.com/HSF/phoenix/issues/1325">#1325</a>) (<a href="https://github.com/HSF/phoenix/commit/a20652741c37a55f76c0b3343cbe53206c8aa132">a206527</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> disable clipping when loading a state saved with clipping off (<a href="https://github.com/HSF/phoenix/issues/1397">#1397</a>) (<a href="https://github.com/HSF/phoenix/commit/4610017f306e397f4442699097e0d2970570e47c">4610017</a>), closes <a href="https://github.com/HSF/phoenix/issues/1149">#1149</a></p>
+</li>
+<li><p><strong>event-display:</strong> dispose replaced OrbitControls in ControlsManager (<a href="https://github.com/HSF/phoenix/issues/1099">#1099</a>) (<a href="https://github.com/HSF/phoenix/commit/859f61f2c62d50be9e9b04fa17bd537b55df0286">859f61f</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> drew calorimeter cells in the chosen color (<a href="https://github.com/HSF/phoenix/commit/0ee6f67f5796a2bc3edd8fb290b141d323b00188">0ee6f67</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> end extrapolated tracks on the extrapolation limit (<a href="https://github.com/HSF/phoenix/issues/1326">#1326</a>) (<a href="https://github.com/HSF/phoenix/commit/14e1630c136bd58179c53b8dd137665f9c3a353b">14e1630</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> end track extensions on the requested radius (<a href="https://github.com/HSF/phoenix/issues/1060">#1060</a>) (<a href="https://github.com/HSF/phoenix/commit/03a05c38eb526b20e348b3d2b4bc46ea389ad134">03a05c3</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> evaluate cuts for 0 values in SceneManager.collectionFilter (<a href="https://github.com/HSF/phoenix/issues/1139">#1139</a>) (<a href="https://github.com/HSF/phoenix/issues/1140">#1140</a>) (<a href="https://github.com/HSF/phoenix/commit/cb5fd7afa0c6aa0a708e5481965d5d5d8e1f2a79">cb5fd7a</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> extend tracks all the way to the chosen radius (<a href="https://github.com/HSF/phoenix/issues/1406">#1406</a>) (<a href="https://github.com/HSF/phoenix/commit/af5325c034b0a7d3b5791e394847d2ded02795a5">af5325c</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> extract EDM4hep track metadata (<a href="https://github.com/HSF/phoenix/issues/1075">#1075</a>) (<a href="https://github.com/HSF/phoenix/commit/8768370b379ef59ffe7fae1fbc60f6e46bb43261">8768370</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> extrapolate tracks with zero q/p as straight lines (<a href="https://github.com/HSF/phoenix/issues/1073">#1073</a>) (<a href="https://github.com/HSF/phoenix/commit/2f9c44ae24fec345b128d2826eca5d544b8844ee">2f9c44a</a>), closes <a href="https://github.com/HSF/phoenix/issues/1060">#1060</a></p>
+</li>
+<li><p><strong>event-display:</strong> fall back when PHYSLITE event/run number is missing (<a href="https://github.com/HSF/phoenix/issues/1225">#1225</a>) (<a href="https://github.com/HSF/phoenix/issues/1227">#1227</a>) (<a href="https://github.com/HSF/phoenix/commit/ebdbc86567191e0e0204804a802be915ba0fe811">ebdbc86</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> find collections that have the same name as their type (<a href="https://github.com/HSF/phoenix/issues/1404">#1404</a>) (<a href="https://github.com/HSF/phoenix/commit/d994a8bc4bdfdd505797f6136f41e8cb29ede4d1">d994a8b</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> finish loading when a geometry fails to load (<a href="https://github.com/HSF/phoenix/issues/1223">#1223</a>) (<a href="https://github.com/HSF/phoenix/commit/d1323d7f19cc087b503e86c75cb50a84ce30f397">d1323d7</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> fit a collection&#39;s cut ranges to the values they are applied to (<a href="https://github.com/HSF/phoenix/commit/91d1156181b3a352905a68669d3b7d14714007f2">91d1156</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> fix TrackML truth-hit matching and sparse hitData handling (<a href="https://github.com/HSF/phoenix/issues/1096">#1096</a>) (<a href="https://github.com/HSF/phoenix/commit/383d1c6412dd8c3437425ca1b608ac9062649a0e">383d1c6</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> free the memory of an experiment when it is left (<a href="https://github.com/HSF/phoenix/issues/1401">#1401</a>) (<a href="https://github.com/HSF/phoenix/commit/a73dfc7b36bd6a5f17562b1027dfbdc2aaf16c3b">a73dfc7</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> give JiveXML muons and electrons the right charge (<a href="https://github.com/HSF/phoenix/issues/1142">#1142</a>) (<a href="https://github.com/HSF/phoenix/commit/f78d191b6c87e3a1ebc722d6c88a09f4f54bc660">f78d191</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> give single edm4hep calo hits a finite cell size (<a href="https://github.com/HSF/phoenix/issues/1070">#1070</a>) (<a href="https://github.com/HSF/phoenix/commit/791609c68fc42fbb00fd2f9a34db544c44c94f1d">791609c</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> guard against deleting last child in PhoenixMenuNode.removeChild (<a href="https://github.com/HSF/phoenix/issues/1052">#1052</a>) (<a href="https://github.com/HSF/phoenix/commit/e75226224511a1c33bdd6f798dc730ee4bd85ecc">e752262</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> guard Detector folder creation on !this.geomFolder in PhoenixMenuUI (<a href="https://github.com/HSF/phoenix/issues/1151">#1151</a>) (<a href="https://github.com/HSF/phoenix/issues/1152">#1152</a>) (<a href="https://github.com/HSF/phoenix/commit/f79a2577f18fe872e625f05edff32e6ebde9463a">f79a257</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> guard empty and pos-less inputs in getPlanarCaloCells (<a href="https://github.com/HSF/phoenix/issues/1215">#1215</a>) (<a href="https://github.com/HSF/phoenix/commit/1c5fc9d0ce8b42eeb9347531af4f1ce315400999">1c5fc9d</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> guard empty EventHeaderCollection in Edm4hepJsonLoader (<a href="https://github.com/HSF/phoenix/issues/1220">#1220</a>) (<a href="https://github.com/HSF/phoenix/issues/1231">#1231</a>) (<a href="https://github.com/HSF/phoenix/commit/596f295734dded14a5dbc11679917d91ef9bcd63">596f295</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> guard missing links and indices in Edm4hepJsonLoader.assignPID (<a href="https://github.com/HSF/phoenix/issues/1221">#1221</a>) (<a href="https://github.com/HSF/phoenix/issues/1230">#1230</a>) (<a href="https://github.com/HSF/phoenix/commit/7c068b98b1205eea1ae3a8670fb94d574f89bafb">7c068b9</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> guard null geometry.boundingSphere in AnimationsManager (<a href="https://github.com/HSF/phoenix/issues/1261">#1261</a>) (<a href="https://github.com/HSF/phoenix/issues/1265">#1265</a>) (<a href="https://github.com/HSF/phoenix/commit/1648060118f66c095a9626e7908f7ba75526713c">1648060</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> guard polar boundaries in fourMomentumFromTrack (<a href="https://github.com/HSF/phoenix/commit/ec393b7e25a8eaed0a95451da30bf1c3632f6f10">ec393b7</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> guard undefined xrCamera in VRManager.moveInDirection (<a href="https://github.com/HSF/phoenix/issues/1270">#1270</a>) (<a href="https://github.com/HSF/phoenix/issues/1277">#1277</a>) (<a href="https://github.com/HSF/phoenix/commit/0b870586d8cf344242572154a0db855a1e34426c">0b87058</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> guard zero momentum in Edm4hepJsonLoader.getMissingEnergy (<a href="https://github.com/HSF/phoenix/issues/1222">#1222</a>) (<a href="https://github.com/HSF/phoenix/issues/1229">#1229</a>) (<a href="https://github.com/HSF/phoenix/commit/64d155d11e4091acd687f6689f52cd96bf9f075a">64d155d</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> guard zero previousScale in AnimationsManager jet tween (<a href="https://github.com/HSF/phoenix/issues/1263">#1263</a>) (<a href="https://github.com/HSF/phoenix/issues/1264">#1264</a>) (<a href="https://github.com/HSF/phoenix/commit/edc8cd12dac8823a3f67c8089effaf8466a39954">edc8cd1</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> guard zero-dimension canvas in ControlsManager (<a href="https://github.com/HSF/phoenix/issues/1219">#1219</a>) (<a href="https://github.com/HSF/phoenix/commit/bfe6dd8dc1b31a3ab0f18abff5604370ad66d081">bfe6dd8</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> handle 0 values and bounds in CMSLoader.getObjectCollections cuts (<a href="https://github.com/HSF/phoenix/issues/1180">#1180</a>) (<a href="https://github.com/HSF/phoenix/issues/1185">#1185</a>) (<a href="https://github.com/HSF/phoenix/commit/e1a240c10e7798ba59814f1d793fee02e51a5678">e1a240c</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> handle empty objects, errors, and state in JSRootEventLoader (<a href="https://github.com/HSF/phoenix/issues/1213">#1213</a>) (<a href="https://github.com/HSF/phoenix/commit/0a48d63e4c1c4a9cacc85dc853f57a9d3cb2e42b">0a48d63</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> handle error on pending duplicate script in ScriptLoader (<a href="https://github.com/HSF/phoenix/issues/1258">#1258</a>) (<a href="https://github.com/HSF/phoenix/issues/1268">#1268</a>) (<a href="https://github.com/HSF/phoenix/commit/b9446b5e2515822b347642f905a61c0fde9754b1">b9446b5</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> handle errors in URLOptionsManager.loadConfig (<a href="https://github.com/HSF/phoenix/issues/1360">#1360</a>) (<a href="https://github.com/HSF/phoenix/issues/1381">#1381</a>) (<a href="https://github.com/HSF/phoenix/commit/033a3e71c2fac92fc6b0fa64f9fea53f8fd783ff">033a3e7</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> handle JiveXML whitespace, empty tags, and missing Event (<a href="https://github.com/HSF/phoenix/issues/1210">#1210</a>) (<a href="https://github.com/HSF/phoenix/commit/0abbe25c5b30201822b9e0ef18a03cf7cf3f3219">0abbe25</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> highlight tracks selected from the panels (<a href="https://github.com/HSF/phoenix/commit/8984e457a686c5ae719e146535b17c64aa894978">8984e45</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> ignore loaded items that are not waiting to load (<a href="https://github.com/HSF/phoenix/issues/1303">#1303</a>) (<a href="https://github.com/HSF/phoenix/commit/9dc5c6ae561f9c50fbfec8bf68de2e9cd6e867b8">9dc5c6a</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> ignore query strings and fragments when detecting event file types (<a href="https://github.com/HSF/phoenix/issues/1314">#1314</a>) (<a href="https://github.com/HSF/phoenix/commit/74bbbbe11612cf1d78f250660eac43bfd6a3a4d1">74bbbbe</a>), closes <a href="https://github.com/HSF/phoenix/issues/1312">HSF/phoenix#1312</a></p>
+</li>
+<li><p><strong>event-display:</strong> include energy and 4-element plane in JiveXMLLoader.getFCALCaloCells (<a href="https://github.com/HSF/phoenix/issues/1183">#1183</a>) (<a href="https://github.com/HSF/phoenix/issues/1189">#1189</a>) (<a href="https://github.com/HSF/phoenix/commit/5e14a0bea11a68ac928573e5a71bf60e7c1d3025">5e14a0b</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> index tracks by associated ti in CMSLoader.getTracks (<a href="https://github.com/HSF/phoenix/issues/1179">#1179</a>) (<a href="https://github.com/HSF/phoenix/issues/1184">#1184</a>) (<a href="https://github.com/HSF/phoenix/commit/3e864475deff8d6460857fc87378cfd0524a7e35">3e86447</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> initialize badTracks counters in JiveXMLLoader.getTracks (<a href="https://github.com/HSF/phoenix/issues/1182">#1182</a>) (<a href="https://github.com/HSF/phoenix/issues/1188">#1188</a>) (<a href="https://github.com/HSF/phoenix/commit/3eb9163a1f477045b1f496247a4f8970f43980b0">3eb9163</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> iterate hit points by 1 in JSRootEventLoader.getHit (<a href="https://github.com/HSF/phoenix/issues/1133">#1133</a>) (<a href="https://github.com/HSF/phoenix/issues/1134">#1134</a>) (<a href="https://github.com/HSF/phoenix/commit/703fdbb270d4e0b7914f0dd09cd6b5e38c59d6fc">703fdbb</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> keep a cut&#39;s default range over clone and save/load (<a href="https://github.com/HSF/phoenix/issues/1037">#1037</a>) (<a href="https://github.com/HSF/phoenix/commit/9ae143076153fed1708fd6e17f863fa2afae572e">9ae1430</a>), closes <a href="https://github.com/HSF/phoenix/issues/1036">#1036</a></p>
+</li>
+<li><p><strong>event-display:</strong> keep a track&#39;s default chi2 and dof when JiveXML omits them (<a href="https://github.com/HSF/phoenix/issues/1128">#1128</a>) (<a href="https://github.com/HSF/phoenix/commit/61250585771c90c25c2ef5e66d25c52a9320d72e">6125058</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> keep cuts missing from a loaded state registered (<a href="https://github.com/HSF/phoenix/issues/1205">#1205</a>) (<a href="https://github.com/HSF/phoenix/commit/044b8bc41c1d290fffff36f2538216d5c4398864">044b8bc</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> keep jivexml backward track theta and charge (<a href="https://github.com/HSF/phoenix/issues/1041">#1041</a>) (<a href="https://github.com/HSF/phoenix/commit/09d26105a5ebc00f5b82916c21798c87ee008702">09d2610</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> keep notifying listeners after self-unsubscription (<a href="https://github.com/HSF/phoenix/issues/1315">#1315</a>) (<a href="https://github.com/HSF/phoenix/commit/e59f016445c18915b6db435b1e5a0d436968d8dc">e59f016</a>), closes <a href="https://github.com/HSF/phoenix/issues/1313">HSF/phoenix#1313</a></p>
+</li>
+<li><p><strong>event-display:</strong> keep slider bounds fitted to the loaded event (<a href="https://github.com/HSF/phoenix/commit/9cf6cce4b957253b76953fc8f6bf9f4b73488d65">9cf6cce</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> keep the camera still during pauses in session replays (<a href="https://github.com/HSF/phoenix/issues/1373">#1373</a>) (<a href="https://github.com/HSF/phoenix/commit/0659669afebc93932fa59910982cc447a06c9901">0659669</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> keep the clipping state in step with Shift+C (<a href="https://github.com/HSF/phoenix/issues/1284">#1284</a>) (<a href="https://github.com/HSF/phoenix/commit/0bc075635d734a4ede4cb3e4ec7495276f9d6f9b">0bc0756</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> keep the cut controls on the current event&#39;s cuts (<a href="https://github.com/HSF/phoenix/issues/1387">#1387</a>) (<a href="https://github.com/HSF/phoenix/commit/b221d6263f896d2a58f2ba31d6d69070166a4605">b221d62</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> keep the theme state so Shift+T toggles both ways (<a href="https://github.com/HSF/phoenix/issues/1115">#1115</a>) (<a href="https://github.com/HSF/phoenix/commit/fb84272a45d3a0fe2e644fd3880562aec94266db">fb84272</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> kept values equal to the lower bound of a cut (<a href="https://github.com/HSF/phoenix/issues/1105">#1105</a>) (<a href="https://github.com/HSF/phoenix/commit/1b0b2620944490d3e36512416333d99f03bf6624">1b0b262</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> load a JiveXML file from the URL with any event loader (<a href="https://github.com/HSF/phoenix/issues/1288">#1288</a>) (<a href="https://github.com/HSF/phoenix/commit/3de4c7858bd19d4fddb38ceb91e61cbb309b3093">3de4c78</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> load a zip file from the URL without a type (<a href="https://github.com/HSF/phoenix/issues/1090">#1090</a>) (<a href="https://github.com/HSF/phoenix/commit/f12908e38211b2c04e9e340ee60fc395b5fadaef">f12908e</a>), closes <a href="https://github.com/HSF/phoenix/issues/1040">#1040</a></p>
+</li>
+<li><p><strong>event-display:</strong> load the last point of ROOT tracks (<a href="https://github.com/HSF/phoenix/issues/1290">#1290</a>) (<a href="https://github.com/HSF/phoenix/commit/0a57c66d14e67dde786dc180b529a13a7b902924">0a57c66</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> offer a pt cut for muons, photons and electrons (<a href="https://github.com/HSF/phoenix/issues/1448">#1448</a>) (<a href="https://github.com/HSF/phoenix/commit/d8f36d9b7578926406235051a1fb9e12820dfbaa">d8f36d9</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> offer et and pt cuts for jets (<a href="https://github.com/HSF/phoenix/issues/1080">#1080</a>) (<a href="https://github.com/HSF/phoenix/commit/b9d68ddbcc58bdb255ffc282668661374b82a132">b9d68dd</a>), closes <a href="https://github.com/HSF/phoenix/issues/350">#350</a></p>
+</li>
+<li><p><strong>event-display:</strong> offer the recording when a session hits its limit (<a href="https://github.com/HSF/phoenix/issues/1348">#1348</a>) (<a href="https://github.com/HSF/phoenix/commit/32da323bc436d0179b6acce0d025599450104f46">32da323</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> only load the requested event from an ig archive (<a href="https://github.com/HSF/phoenix/issues/1206">#1206</a>) (<a href="https://github.com/HSF/phoenix/commit/63a7b5eb771d9dc1747762553fc7f74fb606bd98">63a7b5e</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> order TrackML track points along the particle path (<a href="https://github.com/HSF/phoenix/issues/1301">#1301</a>) (<a href="https://github.com/HSF/phoenix/commit/1e77cffae5dee1145437c5c479d851b9ead7c314">1e77cff</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> place edm4hep track states at their impact parameters (<a href="https://github.com/HSF/phoenix/issues/1078">#1078</a>) (<a href="https://github.com/HSF/phoenix/commit/8026f6e48b8a4a98fb3e642e2f46acd107262c71">8026f6e</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> preserve direction for negative-z calo positions (<a href="https://github.com/HSF/phoenix/issues/1085">#1085</a>) (<a href="https://github.com/HSF/phoenix/commit/e3fbc7eb212dbd758130eb8c832d35571ff1315c">e3fbc7e</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> preserve duplicate zip event names (<a href="https://github.com/HSF/phoenix/issues/1350">#1350</a>) (<a href="https://github.com/HSF/phoenix/commit/fc1425cbb3684b8a211a7ec2a76cd2ba41feca1e">fc1425c</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> preserve large TrackML particle IDs (<a href="https://github.com/HSF/phoenix/issues/1439">#1439</a>) (<a href="https://github.com/HSF/phoenix/commit/a6d7b3d7dc906b3efedf694d564ae67bbc3ec91d">a6d7b3d</a>), closes <a href="https://github.com/HSF/phoenix/issues/1438">#1438</a></p>
+</li>
+<li><p><strong>event-display:</strong> preserve literal &#39;+&#39; in URL view state Base64 payloads (<a href="https://github.com/HSF/phoenix/issues/1295">#1295</a>) (<a href="https://github.com/HSF/phoenix/commit/a311e144009185c78ceeb4ee116ce73648cfb114">a311e14</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> preserve negative-z direction in PhoenixObjects.getCaloPosition (<a href="https://github.com/HSF/phoenix/issues/1135">#1135</a>) (<a href="https://github.com/HSF/phoenix/issues/1136">#1136</a>) (<a href="https://github.com/HSF/phoenix/commit/41a1272408501ced2c86a7c11abb95aef185626a">41a1272</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> preserve saved label target types (<a href="https://github.com/HSF/phoenix/issues/1069">#1069</a>) (<a href="https://github.com/HSF/phoenix/commit/62393d020025951a72e419937e8ff027deb7b929">62393d0</a>), closes <a href="https://github.com/HSF/phoenix/issues/1066">#1066</a></p>
+</li>
+<li><p><strong>event-display:</strong> preserve SELECTED state in EffectsManager.setHoverOutline (<a href="https://github.com/HSF/phoenix/issues/1259">#1259</a>) (<a href="https://github.com/HSF/phoenix/issues/1267">#1267</a>) (<a href="https://github.com/HSF/phoenix/commit/5fbaf9d594d33d51bce48386d2a5dea00bee9492">5fbaf9d</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> preserve text selection in contenteditable elements during event navigation (<a href="https://github.com/HSF/phoenix/issues/1322">#1322</a>) (<a href="https://github.com/HSF/phoenix/commit/5ebfc2b569c9b45f25dc6eb1a804fcec2df2adf9">5ebfc2b</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> preserve Vector3 instances in RungeKutta.propagate (<a href="https://github.com/HSF/phoenix/issues/1274">#1274</a>) (<a href="https://github.com/HSF/phoenix/issues/1279">#1279</a>) (<a href="https://github.com/HSF/phoenix/commit/648aac2a31d513cae6d3862f425c2558c5c575fb">648aac2</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> preserve zero values in calculateTrackParams (<a href="https://github.com/HSF/phoenix/issues/1053">#1053</a>) (<a href="https://github.com/HSF/phoenix/commit/d0465316fb9b178d42c27c862aa1de966f41af1d">d046531</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> re-apply collectionFilter when resetting cuts for instanced CaloCells (<a href="https://github.com/HSF/phoenix/commit/896ac869c7a3ff8bdd83db13e7ff5a19202cdf81">896ac86</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> read session replays from URL fragments (<a href="https://github.com/HSF/phoenix/commit/072c84b586d81338de6ed3f70538e7511853e8f4">072c84b</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> read the TILE cell collection in the JiveXML loader (<a href="https://github.com/HSF/phoenix/issues/1156">#1156</a>) (<a href="https://github.com/HSF/phoenix/commit/5521271bd1a5e426fc9f9d66b664fe478a862052">5521271</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> read zipped autoloader events with JSZip only (<a href="https://github.com/HSF/phoenix/issues/1091">#1091</a>) (<a href="https://github.com/HSF/phoenix/commit/9121e349b2f7f4fb289d42c8630080b795fe5832">9121e34</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> refresh a fixed overlay with the new event as a snapshot (<a href="https://github.com/HSF/phoenix/issues/1077">#1077</a>) (<a href="https://github.com/HSF/phoenix/commit/613bb29cc298a96d74ece99e46c690100fa61de1">613bb29</a>), closes <a href="https://github.com/HSF/phoenix/issues/468">#468</a> <a href="https://github.com/HSF/phoenix/issues/468">#468</a></p>
+</li>
+<li><p><strong>event-display:</strong> release resources when removing labels (<a href="https://github.com/HSF/phoenix/issues/1051">#1051</a>) (<a href="https://github.com/HSF/phoenix/commit/b2ae18218b6d63addbcb9b5c9abf253d00e450d2">b2ae182</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> relocate misplaced EventAutoloader files and fix syntax error (<a href="https://github.com/HSF/phoenix/issues/1064">#1064</a>) (<a href="https://github.com/HSF/phoenix/commit/4cf4a57d2cefde7d1f0b2981a0ecebc7db0fc0db">4cf4a57</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> remove extra array wrapper from TrackmlLoader Hits.Reconstructed (<a href="https://github.com/HSF/phoenix/issues/1181">#1181</a>) (<a href="https://github.com/HSF/phoenix/issues/1187">#1187</a>) (<a href="https://github.com/HSF/phoenix/commit/3d3641bd4b2e744bd64015ec7a4c1d1494881499">3d3641b</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> reset lastSample on SessionRecorder.start (<a href="https://github.com/HSF/phoenix/issues/1275">#1275</a>) (<a href="https://github.com/HSF/phoenix/issues/1280">#1280</a>) (<a href="https://github.com/HSF/phoenix/commit/056a21cd7a3921f69f75df233efa2b0d2d9d9bba">056a21c</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> resolve geometry names in EventDisplay.loadSceneConfiguration (<a href="https://github.com/HSF/phoenix/issues/1146">#1146</a>) (<a href="https://github.com/HSF/phoenix/issues/1147">#1147</a>) (<a href="https://github.com/HSF/phoenix/commit/278f6027b4bfce129d912aefbada88ac8faf5778">278f602</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> respect cms track endpoint directions (<a href="https://github.com/HSF/phoenix/issues/1309">#1309</a>) (<a href="https://github.com/HSF/phoenix/commit/87876a5e75b277427284dcb73dd08377d2ff82ca">87876a5</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> restore a clipping angle of 0 when loading a saved state (<a href="https://github.com/HSF/phoenix/issues/1144">#1144</a>) (<a href="https://github.com/HSF/phoenix/commit/d30382525781a9648ba5bc8b34a9b1b206fc6f38">d303825</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> restore cell color when disabling selection (<a href="https://github.com/HSF/phoenix/issues/1045">#1045</a>) (<a href="https://github.com/HSF/phoenix/commit/4fbd3790aa79573018ca3b4c29b9a22b9309b1f0">4fbd379</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> return extrapolated tracks in RKHelper.getTracksWithRungeKutta (<a href="https://github.com/HSF/phoenix/issues/1190">#1190</a>) (<a href="https://github.com/HSF/phoenix/issues/1200">#1200</a>) (<a href="https://github.com/HSF/phoenix/commit/eba102d487a4e74fb44717b400f6d2a301864aba">eba102d</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> scale EDM4hep IP d0/z0 to display units (<a href="https://github.com/HSF/phoenix/issues/1083">#1083</a>) (<a href="https://github.com/HSF/phoenix/commit/06166b9427ba08a5d8d2593652abaf45e04cc202">06166b9</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> scale the length of calo cells instead of moving them (<a href="https://github.com/HSF/phoenix/issues/1204">#1204</a>) (<a href="https://github.com/HSF/phoenix/commit/86e0772be3c409bf67b7163fe8044d6f98cb01f0">86e0772</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> set SessionManager state to paused on loadFromJsonText (<a href="https://github.com/HSF/phoenix/issues/1362">#1362</a>) (<a href="https://github.com/HSF/phoenix/issues/1379">#1379</a>) (<a href="https://github.com/HSF/phoenix/commit/b005a8a0df7f3504389ccca91c45bf9b6cf46698">b005a8a</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> set up VR controls only after the session starts (<a href="https://github.com/HSF/phoenix/issues/1304">#1304</a>) (<a href="https://github.com/HSF/phoenix/commit/688ac820731cf1af6a37de2b375e79fdaa1ce9ae">688ac82</a>), closes <a href="https://github.com/HSF/phoenix/issues/1121">#1121</a></p>
+</li>
+<li><p><strong>event-display:</strong> skip colorMenu.setValue when collectionColor is omitted (<a href="https://github.com/HSF/phoenix/issues/1363">#1363</a>) (<a href="https://github.com/HSF/phoenix/issues/1378">#1378</a>) (<a href="https://github.com/HSF/phoenix/commit/b56c67e2ae497103350453d75fdb7827289dc1ad">b56c67e</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> skip cube allocation for non-finite calo positions (<a href="https://github.com/HSF/phoenix/issues/1217">#1217</a>) (<a href="https://github.com/HSF/phoenix/commit/5882a67f9348c813372d73d2ecfbe091ae814ddb">5882a67</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> skip directory entries in readZipFile (<a href="https://github.com/HSF/phoenix/issues/1359">#1359</a>) (<a href="https://github.com/HSF/phoenix/issues/1382">#1382</a>) (<a href="https://github.com/HSF/phoenix/commit/7b76d5014d34f03ad8b687fedcb82631ab0f3daa">7b76d50</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> skip disposing fallback geometries in ImportManager (<a href="https://github.com/HSF/phoenix/issues/1260">#1260</a>) (<a href="https://github.com/HSF/phoenix/issues/1266">#1266</a>) (<a href="https://github.com/HSF/phoenix/commit/ed1153835ad64f10f7819822f031ea8c079a233c">ed11538</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> skip saved labels without a current target (<a href="https://github.com/HSF/phoenix/issues/1063">#1063</a>) (<a href="https://github.com/HSF/phoenix/commit/887133ed05c2d5a03af79352f112ea9f74cbbe32">887133e</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> start extrapolated tracks at their d0/z0 perigee (<a href="https://github.com/HSF/phoenix/issues/1106">#1106</a>) (<a href="https://github.com/HSF/phoenix/commit/1f2a2d315efa821a294a947d5da62ffcc669041b">1f2a2d3</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> stop animations overriding cut and label visibility (<a href="https://github.com/HSF/phoenix/issues/1038">#1038</a>) (<a href="https://github.com/HSF/phoenix/commit/278eddea2baa6d765e5b3a3a1c3200239b81fd25">278edde</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> stop emitting autoloader events after stop() (<a href="https://github.com/HSF/phoenix/issues/1087">#1087</a>) (<a href="https://github.com/HSF/phoenix/commit/bddfc8abf287ca0fd1620c9009350e28955e0a3a">bddfc8a</a>), closes <a href="https://github.com/HSF/phoenix/issues/1086">#1086</a></p>
+</li>
+<li><p><strong>event-display:</strong> stop loading an experiment when it is left (<a href="https://github.com/HSF/phoenix/issues/1399">#1399</a>) (<a href="https://github.com/HSF/phoenix/commit/e4a41334fcb392fd2b0d680e788038a73edd8fea">e4a4133</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> support 1D linkedTracks in colorTracksByVertex (<a href="https://github.com/HSF/phoenix/issues/1074">#1074</a>) (<a href="https://github.com/HSF/phoenix/commit/c4aaeb93b22c3b0e279f68ce717c50edd5b75006">c4aaeb9</a>)</p>
+</li>
+<li><p><strong>event-display:</strong> use valid colors for edm4hep overlay and secondary hits (<a href="https://github.com/HSF/phoenix/issues/1068">#1068</a>) (<a href="https://github.com/HSF/phoenix/commit/df9692b34849a53b36f9a9c717661a273ba3708e">df9692b</a>)</p>
+</li>
+<li><p>give a track&#39;s tube and line the same color in collectionColorRandom (<a href="https://github.com/HSF/phoenix/issues/1132">#1132</a>) (<a href="https://github.com/HSF/phoenix/commit/31d00df609fbe30f85f94380714e7e9a1d4b64a3">31d00df</a>), closes <a href="https://github.com/HSF/phoenix/issues/1112">#1112</a></p>
+</li>
+<li><p><strong>loaders:</strong> convert EDM4hep jet energies to MeV (<a href="https://github.com/HSF/phoenix/issues/1445">#1445</a>) (<a href="https://github.com/HSF/phoenix/commit/54c68ab2d0dbf02d5c5838f5bc420cf4e065adef">54c68ab</a>), closes <a href="https://github.com/HSF/phoenix/issues/1443">#1443</a></p>
+</li>
+<li><p><strong>loaders:</strong> handle missing tracker hits and fallback to track states in edm4hep loader (<a href="https://github.com/HSF/phoenix/issues/1029">#1029</a>) (<a href="https://github.com/HSF/phoenix/commit/3fdcac28219f16b6a41fc8751c796e621362bf2c">3fdcac2</a>)</p>
+</li>
+<li><p><strong>masterclass:</strong> emit result-recorded mass in GeV (<a href="https://github.com/HSF/phoenix/issues/1042">#1042</a>) (<a href="https://github.com/HSF/phoenix/issues/1043">#1043</a>) (<a href="https://github.com/HSF/phoenix/commit/c77058731e2a98458111dc20bf9484aee2d25b9c">c770587</a>)</p>
+</li>
+<li><p><strong>ui-components:</strong> accept zero detector opacity (<a href="https://github.com/HSF/phoenix/issues/1145">#1145</a>) (<a href="https://github.com/HSF/phoenix/commit/8b92021fdb28bac9dfa0cc6cbf549a4b7580c276">8b92021</a>), closes <a href="https://github.com/HSF/phoenix/issues/1141">#1141</a></p>
+</li>
+<li><p><strong>ui-components:</strong> keep shifting the grid by pointer after the dialog closes (<a href="https://github.com/HSF/phoenix/issues/1114">#1114</a>) (<a href="https://github.com/HSF/phoenix/commit/edb0a128d2f01c5fae64b04d627c82fa83c82e77">edb0a12</a>), closes <a href="https://github.com/HSF/phoenix/issues/1113">#1113</a></p>
+</li>
+<li><p><strong>ui-components:</strong> show an error when the AR session fails to start (<a href="https://github.com/HSF/phoenix/commit/40dd7e31588fac1c38e64b084765a3f4a013284a">40dd7e3</a>), closes <a href="https://github.com/HSF/phoenix/issues/418">#418</a></p>
+</li>
+<li><p><strong>ui-components:</strong> show an error when the VR session fails to start (<a href="https://github.com/HSF/phoenix/issues/1121">#1121</a>) (<a href="https://github.com/HSF/phoenix/commit/371241b7415d77799db33feedd38946172824f01">371241b</a>), closes <a href="https://github.com/HSF/phoenix/issues/1110">#1110</a> <a href="https://github.com/HSF/phoenix/issues/418">#418</a></p>
+</li>
+<li><p>refactor(event-display)!: remove dependency on @angular/core (#1435) (<a href="https://github.com/HSF/phoenix/commit/71b73b7404eb53a9a31a424dd5c548e564bfeffc">71b73b7</a>), closes <a href="https://github.com/HSF/phoenix/issues/1435">#1435</a> <a href="https://github.com/HSF/phoenix/issues/1386">#1386</a></p>
+</li>
+</ul>
+<h3>Features</h3>
+<ul>
+<li>add a command API for Phoenix with a palette, an Ask box, and an agent bridge (<a href="https://github.com/HSF/phoenix/issues/942">#942</a>) (<a href="https://github.com/HSF/phoenix/issues/1039">#1039</a>) (<a href="https://github.com/HSF/phoenix/commit/4ff17a0cb0f7804bcd57fae2105ebb9758303be4">4ff17a0</a>), closes <a href="https://github.com/HSF/phoenix/issues/826">#826</a></li>
+<li>add a user interface for VR and AR (<a href="https://github.com/HSF/phoenix/issues/1346">#1346</a>) (<a href="https://github.com/HSF/phoenix/commit/76211fd75be920ef2f5636401ed5ad30473d851a">76211fd</a>)</li>
+<li><strong>event-display:</strong> add a line width scale option to track collections (<a href="https://github.com/HSF/phoenix/issues/1072">#1072</a>) (<a href="https://github.com/HSF/phoenix/commit/9722ada3ba1a6d1eef5d1f6f02fa20094020787f">9722ada</a>), closes <a href="https://github.com/HSF/phoenix/issues/1071">#1071</a> <a href="https://github.com/HSF/phoenix/issues/666">#666</a></li>
+<li><strong>event-display:</strong> add per-cut reset button in PhoenixMenuUI (<a href="https://github.com/HSF/phoenix/issues/1239">#1239</a>) (<a href="https://github.com/HSF/phoenix/issues/1246">#1246</a>) (<a href="https://github.com/HSF/phoenix/commit/5d445224c9fd205261291e0e4cde6781fb079997">5d44522</a>)</li>
+<li><strong>event-display:</strong> allow excluding individual geometries from slicing (<a href="https://github.com/HSF/phoenix/issues/1055">#1055</a>) (<a href="https://github.com/HSF/phoenix/issues/1065">#1065</a>) (<a href="https://github.com/HSF/phoenix/commit/61920a2c038310007075ed1769c804964677ddd4">61920a2</a>)</li>
+<li><strong>event-display:</strong> allow restoring removed geometries from detector configuration (<a href="https://github.com/HSF/phoenix/issues/1058">#1058</a>) (<a href="https://github.com/HSF/phoenix/commit/b489cc3db8028d1e59998cbb58c8dd646d8291b2">b489cc3</a>)</li>
+<li><strong>event-display:</strong> include the overlay view in pictures (<a href="https://github.com/HSF/phoenix/issues/1082">#1082</a>) (<a href="https://github.com/HSF/phoenix/commit/841943b8173c7b12b61562bcb82d31e3408a7cd6">841943b</a>), closes <a href="https://github.com/HSF/phoenix/issues/539">#539</a></li>
+<li><strong>event-display:</strong> load zipped version of event data in a generic way (<a href="https://github.com/HSF/phoenix/issues/441">#441</a>) (<a href="https://github.com/HSF/phoenix/issues/1040">#1040</a>) (<a href="https://github.com/HSF/phoenix/commit/8e8761a53cb3fc38d709ad6cd46b99cb29182898">8e8761a</a>)</li>
+<li><strong>jets:</strong> accept pt as the jet magnitude (<a href="https://github.com/HSF/phoenix/issues/1047">#1047</a>) (<a href="https://github.com/HSF/phoenix/commit/236b3c4d584052662b1bf5d364eda12f79f50ca4">236b3c4</a>), closes <a href="https://github.com/HSF/phoenix/issues/350">#350</a></li>
+<li><strong>ui-components:</strong> select electrons and photons in the masterclass panel (<a href="https://github.com/HSF/phoenix/commit/26c02c147911bd1bd7ad661320fd8e34a5b5c309">26c02c1</a>)</li>
+</ul>
+<h3>Performance Improvements</h3>
+<ul>
+<li><strong>event-display:</strong> checked the visibility of a collection in one pass (<a href="https://github.com/HSF/phoenix/issues/1318">#1318</a>) (<a href="https://github.com/HSF/phoenix/commit/45dd19875aae50ffe7e3c4986f1366461512f7b3">45dd198</a>)</li>
+</ul>
+<h3>BREAKING CHANGES</h3>
+<ul>
+<li>ThreeManager.originChanged and stopShifting are now ActiveVariable
+instead of Angular EventEmitter. Use onUpdate()/update() instead of subscribe()/emit().</li>
+</ul>
 <h2><a href="https://github.com/HSF/phoenix/compare/v4.2.2...v4.2.3">4.2.3</a> (2026-09-12)</h2>
 <h3>Bug Fixes</h3>
 <ul>

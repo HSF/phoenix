@@ -59,10 +59,17 @@ export const loadEventsFromZip = async (
 
   // Parse JSON event data
   Object.keys(filesWithData)
-    .filter((fileName) => fileName.endsWith('.json'))
+    .filter((fileName) => fileName.toLowerCase().endsWith('.json'))
     .forEach((fileName) => {
       try {
         const events = JSON.parse(filesWithData[fileName]);
+        if (!events || typeof events !== 'object' || Array.isArray(events)) {
+          infoLogger?.add(
+            `Skipped ${fileName}: expected an event map.`,
+            'Warning',
+          );
+          return;
+        }
         for (const [name, event] of Object.entries(events)) {
           addEvent(name, event, fileName);
         }
@@ -73,9 +80,12 @@ export const loadEventsFromZip = async (
     });
 
   // Parse JiveXML event data if present
-  const xmlFiles = Object.keys(filesWithData).filter(
-    (fileName) => fileName.endsWith('.xml') || fileName.startsWith('JiveXML'),
-  );
+  const xmlFiles = Object.keys(filesWithData).filter((filePath) => {
+    const fileName = filePath.split('/').pop() ?? '';
+    const isJiveXML =
+      fileName.startsWith('JiveXML') && fileName.toLowerCase().endsWith('.xml');
+    return filePath.endsWith('.xml') || isJiveXML;
+  });
 
   if (xmlFiles.length > 0) {
     if (jiveXMLLoader) {

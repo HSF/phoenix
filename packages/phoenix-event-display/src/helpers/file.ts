@@ -1,15 +1,16 @@
 /**
  * Save and download file with the given data.
- * @param data String data to save in the file.
+ * @param data String data or Blob to save in the file.
  * @param fileName Name of the downloaded file.
  * @param contentType Content type of the file.
  */
 export const saveFile = (
-  data: string,
+  data: string | Blob,
   fileName: string,
   contentType: string = 'application/json',
 ) => {
-  const blob = new Blob([data], { type: contentType });
+  const blob =
+    data instanceof Blob ? data : new Blob([data], { type: contentType });
   const tempAnchor = document.createElement('a');
   tempAnchor.style.display = 'none';
   const objectUrl = URL.createObjectURL(blob);
@@ -60,8 +61,8 @@ export const loadFile = (
     }
     const reader = new FileReader();
     reader.onload = (e) => {
-      if (e.target && e.target.result) {
-        onFileRead?.(e.target.result.toString());
+      if (typeof e.target?.result === 'string') {
+        onFileRead?.(e.target.result);
       }
       cleanup();
     };

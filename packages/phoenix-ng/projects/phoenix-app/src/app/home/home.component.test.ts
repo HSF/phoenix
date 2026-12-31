@@ -8,8 +8,7 @@ describe('HomeComponent', () => {
   let fixture: ComponentFixture<HomeComponent>;
 
   const mockEventDisplay = {
-    getThreeManager: jest.fn().mockReturnThis(),
-    stopAnimationLoop: jest.fn().mockReturnThis(),
+    cleanup: jest.fn(),
     getUIManager: jest.fn().mockReturnThis(),
     detectColorScheme: jest.fn().mockReturnThis(),
   };
@@ -34,5 +33,9 @@ describe('HomeComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should free the event display which was left', () => {
+    expect(mockEventDisplay.cleanup).toHaveBeenCalled();
   });
 });

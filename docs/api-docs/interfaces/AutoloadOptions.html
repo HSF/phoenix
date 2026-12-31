@@ -1,0 +1,686 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>Phoenix API Docs</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">Phoenix API Docs</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content interface">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Interfaces</li>
+  <li class="breadcrumb-item"
+  >
+  AutoloadOptions</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" 
+                class="nav-link"
+                class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" 
+                class="nav-link"
+                
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+        <p class="comment">
+            <h3>File</h3>
+        </p>
+        <p class="comment">
+            <code>src/helpers/event-autoloader.ts</code>
+        </p>
+
+
+            <p class="comment">
+                <h3>Description</h3>
+            </p>
+            <p class="comment">
+                <p>Options for configuring an <a href="../classes/EventAutoloader.html">EventAutoloader</a>.</p>
+
+            </p>
+
+
+        <section data-compodoc="block-index">
+            <h3 id="index">Index</h3>
+            <table class="table table-sm table-bordered index-table">
+                <tbody>
+                    <tr>
+                        <td class="col-md-4">
+                            <h6><b>Properties</b></h6>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                            <ul class="index-list">
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#onError" 
+>
+                                            onError
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#onEvent" 
+>
+                                            onEvent
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#source" 
+>
+                                            source
+                                        </a>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+
+
+            <section data-compodoc="block-properties">
+                <h3 id="inputs">Properties</h3>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="onError"></a>
+                                        <span class="name "><b>onError</b>
+                                            <a href="#onError">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>onError:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Called when an error occurs. Does not stop the autoloader.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="onEvent"></a>
+                                        <span class="name "><b>onEvent</b>
+                                            <a href="#onEvent">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>onEvent:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Called with the raw event data object when a new event arrives.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="source"></a>
+                                        <span class="name "><b>source</b>
+                                            <a href="#source">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>source:         <code><a href="../miscellaneous/typealiases.html#AutoloadSource" target="_self" >AutoloadSource</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="../miscellaneous/typealiases.html#AutoloadSource" target="_self" >AutoloadSource</a></code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Where to watch for new events and how to fetch them.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+            </section>
+    </div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">export type AutoloadSource &#x3D;
+  | { type: &#x27;apache-listing&#x27;; url: string; intervalMs?: number }
+  | { type: &#x27;rest-endpoint&#x27;; url: string; intervalMs?: number }
+  | { type: &#x27;sse&#x27;; url: string };
+
+/** Options for configuring an {@link EventAutoloader}. */
+export interface AutoloadOptions {
+  /** Where to watch for new events and how to fetch them. */
+  source: AutoloadSource;
+  /** Called with the raw event data object when a new event arrives. */
+  onEvent: (eventData: any) &#x3D;&gt; void;
+  /** Called when an error occurs. Does not stop the autoloader. */
+  onError?: (err: Error) &#x3D;&gt; void;
+}
+
+/**
+ * Experiment-agnostic event autoloader.
+ *
+ * Watches a directory or endpoint for new event files and calls &#x60;onEvent&#x60;
+ * whenever a new one arrives, leaving all rendering decisions to the caller.
+ *
+ * @example
+ * &#x60;&#x60;&#x60;ts
+ * const autoloader &#x3D; new EventAutoloader({
+ *   source: { type: &#x27;apache-listing&#x27;, url: &#x27;https://my-server/events/&#x27;, intervalMs: 5000 },
+ *   onEvent: (data) &#x3D;&gt; eventDisplay.buildEventDataFromJSON(data),
+ * });
+ * autoloader.start();
+ * // later:
+ * autoloader.stop();
+ * &#x60;&#x60;&#x60;
+ */
+export class EventAutoloader {
+  /** Options the autoloader was created with. */
+  private options: AutoloadOptions;
+  /** Handle of the polling interval, or &#x60;null&#x60; when not polling. */
+  private intervalId: ReturnType&lt;typeof setInterval&gt; | null &#x3D; null;
+  /** Open SSE connection, or &#x60;null&#x60; when not using an SSE source. */
+  private eventSource: EventSource | null &#x3D; null;
+  /** URLs of event files that have already been loaded, so they are not loaded twice. */
+  private seenFiles &#x3D; new Set&lt;string&gt;();
+  /** Whether the autoloader has been started and not yet stopped. */
+  private running &#x3D; false;
+  /**
+   * Incremented by {@link stop}, so a poll still in flight when the
+   * autoloader is stopped (or restarted) can tell its results are stale.
+   */
+  private generation &#x3D; 0;
+
+  /**
+   * Create an event autoloader. Call {@link start} to begin watching.
+   * @param options Source to watch and callbacks for new events and errors.
+   */
+  constructor(options: AutoloadOptions) {
+    this.options &#x3D; options;
+  }
+
+  /** Start watching for new events. Safe to call multiple times. */
+  start() {
+    if (this.running) return;
+    this.running &#x3D; true;
+
+    const { source } &#x3D; this.options;
+
+    if (source.type &#x3D;&#x3D;&#x3D; &#x27;sse&#x27;) {
+      this.startSSE(source.url);
+    } else {
+      const intervalMs &#x3D; (source as { intervalMs?: number }).intervalMs ?? 5000;
+      // Run once immediately, then on interval
+      this.poll();
+      this.intervalId &#x3D; setInterval(() &#x3D;&gt; this.poll(), intervalMs);
+    }
+  }
+
+  /** Stop watching. */
+  stop() {
+    this.running &#x3D; false;
+    this.generation++;
+    if (this.intervalId !&#x3D;&#x3D; null) {
+      clearInterval(this.intervalId);
+      this.intervalId &#x3D; null;
+    }
+    if (this.eventSource) {
+      this.eventSource.close();
+      this.eventSource &#x3D; null;
+    }
+  }
+
+  /** Whether the autoloader is currently active. */
+  get isRunning() {
+    return this.running;
+  }
+
+  /** Polls the configured source once and reports any error through &#x60;onError&#x60;. */
+  private async poll() {
+    const { source } &#x3D; this.options;
+    const generation &#x3D; this.generation;
+    try {
+      if (source.type &#x3D;&#x3D;&#x3D; &#x27;apache-listing&#x27;) {
+        await this.pollApacheListing(source.url, generation);
+      } else if (source.type &#x3D;&#x3D;&#x3D; &#x27;rest-endpoint&#x27;) {
+        await this.pollRestEndpoint(source.url, generation);
+      }
+    } catch (err: any) {
+      this.reportError(err, generation);
+    }
+  }
+
+  /**
+   * Whether work started in the given generation is still wanted, i.e. the
+   * autoloader has not been stopped since.
+   */
+  private isCurrent(generation: number) {
+    return generation &#x3D;&#x3D;&#x3D; this.generation;
+  }
+
+  /** Emits event data, unless the autoloader was stopped since the poll began. */
+  private emit(data: any, generation: number, fileUrl?: string) {
+    if (!this.isCurrent(generation)) {
+      // Not loaded after all, so a later start() can still load it.
+      if (fileUrl) this.seenFiles.delete(fileUrl);
+      return;
+    }
+    this.options.onEvent(data);
+  }
+
+  /** Reports an error, unless the autoloader was stopped since the poll began. */
+  private reportError(err: any, generation: number) {
+    if (!this.isCurrent(generation)) return;
+    this.options.onError?.(err instanceof Error ? err : new Error(String(err)));
+  }
+
+  /**
+   * Fetches an Apache/nginx directory listing page, extracts all linked
+   * .json and .xml files, and loads any that haven&#x27;t been seen yet.
+   * Compatible with the JSROOT file listing format at root.cern.ch/js/files/.
+   */
+  private async pollApacheListing(url: string, generation: number) {
+    const res &#x3D; await fetch(url);
+    if (!res.ok)
+      throw new Error(&#x60;Directory listing fetch failed: ${res.status}&#x60;);
+    const html &#x3D; await res.text();
+
+    const newFiles &#x3D; this.parseApacheListing(html, url);
+
+    for (const fileUrl of newFiles) {
+      if (!this.isCurrent(generation)) return;
+      if (this.seenFiles.has(fileUrl)) continue;
+      this.seenFiles.add(fileUrl);
+
+      try {
+        await this.fetchAndEmit(fileUrl, generation);
+      } catch (err: any) {
+        // Log it, but let the loop continue to the next file!
+        this.reportError(err, generation);
+      }
+    }
+  }
+
+  /**
+   * Parses an Apache/nginx autoindex HTML page and returns absolute URLs
+   * for all .json and .xml files listed.
+   */
+  private parseApacheListing(html: string, baseUrl: string): string[] {
+    const base &#x3D; baseUrl.endsWith(&#x27;/&#x27;) ? baseUrl : baseUrl + &#x27;/&#x27;;
+
+    if (typeof DOMParser !&#x3D;&#x3D; &#x27;undefined&#x27;) {
+      const parser &#x3D; new DOMParser();
+      const doc &#x3D; parser.parseFromString(html, &#x27;text/html&#x27;);
+      const anchors &#x3D; Array.from(doc.querySelectorAll(&#x27;a[href]&#x27;));
+
+      return anchors
+        .map((a) &#x3D;&gt; (a as HTMLAnchorElement).getAttribute(&#x27;href&#x27;) ?? &#x27;&#x27;)
+        .filter((href) &#x3D;&gt; /\.(json|xml)(\.zip)?$/.test(href))
+        .map((href) &#x3D;&gt; (href.startsWith(&#x27;http&#x27;) ? href : base + href));
+    }
+
+    const matches: string[] &#x3D; [];
+    const regex &#x3D; /href&#x3D;[&quot;&#x27;]([^&quot;&#x27;]+\.(?:json|xml)(?:\.zip)?)[&quot;&#x27;]/gi;
+    let match: RegExpExecArray | null;
+    while ((match &#x3D; regex.exec(html)) !&#x3D;&#x3D; null) {
+      const href &#x3D; match[1];
+      matches.push(href.startsWith(&#x27;http&#x27;) ? href : base + href);
+    }
+    return matches;
+  }
+
+  /**
+   * Polls a REST endpoint. Expects a response of:
+   * - &#x60;{ url: string }&#x60; — fetches and emits the file at that URL
+   * - &#x60;{ data: object }&#x60; — emits the data directly
+   * - &#x60;{ events: object }&#x60; — emits the events object directly (Phoenix format)
+   */
+  private async pollRestEndpoint(url: string, generation: number) {
+    const res &#x3D; await fetch(url);
+    if (!res.ok) throw new Error(&#x60;REST endpoint fetch failed: ${res.status}&#x60;);
+    const json &#x3D; await res.json();
+
+    if (json?.url) {
+      const fileUrl: string &#x3D; json.url;
+      if (this.seenFiles.has(fileUrl)) return;
+      this.seenFiles.add(fileUrl);
+      await this.fetchAndEmit(fileUrl, generation);
+    } else if (json?.data) {
+      this.emit(json.data, generation);
+    } else if (json?.events) {
+      this.emit(json.events, generation);
+    } else {
+      // Treat the whole response as event data
+      this.emit(json, generation);
+    }
+  }
+
+  /** Fetches a .json or .xml(.zip) file and emits its parsed content. */
+  private async fetchAndEmit(fileUrl: string, generation: number) {
+    const res &#x3D; await fetch(fileUrl);
+    if (!res.ok)
+      throw new Error(&#x60;Event file fetch failed (${fileUrl}): ${res.status}&#x60;);
+
+    // Ignore the query and fragment only when detecting the file type.
+    const [filePath] &#x3D; fileUrl.split(/[?#]/, 1);
+    const isZip &#x3D; filePath.endsWith(&#x27;.zip&#x27;);
+    const rawExt &#x3D; filePath
+      .replace(/\.zip$/, &#x27;&#x27;)
+      .split(&#x27;.&#x27;)
+      .pop();
+
+    let text: string;
+    if (isZip) {
+      const buf &#x3D; await res.arrayBuffer();
+      text &#x3D; await this.unzip(buf, fileUrl);
+    } else {
+      text &#x3D; await res.text();
+    }
+
+    if (rawExt &#x3D;&#x3D;&#x3D; &#x27;json&#x27;) {
+      this.emit(JSON.parse(text), generation, fileUrl);
+    } else if (rawExt &#x3D;&#x3D;&#x3D; &#x27;xml&#x27;) {
+      // Emit raw XML string — caller&#x27;s JiveXMLLoader handles parsing
+      this.emit({ __jivexml__: text }, generation, fileUrl);
+    }
+  }
+
+  /** Connects to an SSE endpoint and emits events as they arrive. */
+  private startSSE(url: string) {
+    this.eventSource &#x3D; new EventSource(url);
+
+    this.eventSource.onmessage &#x3D; (event) &#x3D;&gt; {
+      try {
+        const data &#x3D; JSON.parse(event.data);
+        this.options.onEvent(data);
+      } catch (err: any) {
+        this.options.onError?.(new Error(&#x60;SSE parse error: ${err?.message}&#x60;));
+      }
+    };
+
+    this.eventSource.onerror &#x3D; () &#x3D;&gt; {
+      this.options.onError?.(new Error(&#x27;SSE connection error&#x27;));
+    };
+  }
+
+  /**
+   * Returns the contents of the first file in a zip archive.
+   * @param buffer The zip archive.
+   * @param fileUrl URL the archive was fetched from, for error messages.
+   */
+  private async unzip(buffer: ArrayBuffer, fileUrl: string): Promise&lt;string&gt; {
+    // A zip archive is a container (headers, central directory) around its
+    // compressed entries, so it has to be read with a zip library rather than
+    // inflated as a whole with DecompressionStream.
+    const JSZip &#x3D; (await import(&#x27;jszip&#x27;)).default;
+    const zip &#x3D; await JSZip.loadAsync(buffer);
+    // Skip folder entries, e.g. &quot;events/&quot; in an archive of &quot;events/event.json&quot;
+    const firstFile &#x3D; Object.values(zip.files).find((entry) &#x3D;&gt; !entry.dir);
+    if (!firstFile) {
+      throw new Error(&#x60;Zip archive ${fileUrl} does not contain any file&#x60;);
+    }
+    return firstFile.async(&#x27;string&#x27;);
+  }
+}
+</code></pre>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'interface';
+            var COMPODOC_CURRENT_PAGE_URL = 'AutoloadOptions.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

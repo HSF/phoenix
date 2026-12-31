@@ -1,7 +1,7 @@
 import { Component, Input, type OnDestroy } from '@angular/core';
 import { type AnimationPreset, SceneManager } from 'phoenix-event-display';
 import { EventDisplayService } from '../../../services/event-display.service';
-import { Mesh } from 'three';
+import { type Material, Mesh } from 'three';
 import RecordRTC from 'recordrtc';
 import { MatDialog, type MatDialogRef } from '@angular/material/dialog';
 import { DownloadAnimationDialogComponent } from './download-animation-dialog/download-animation-dialog.component';
@@ -55,6 +55,9 @@ export const defaultAnimationPresets: {
   },
 };
 
+/** Opacity of the detector while an animation preset plays. */
+const PRESET_DETECTOR_OPACITY = 0.2;
+
 @Component({
   standalone: false,
   selector: 'app-animate-camera',
@@ -62,6 +65,12 @@ export const defaultAnimationPresets: {
   styleUrls: ['./animate-camera.component.scss'],
 })
 export class AnimateCameraComponent implements OnDestroy {
+  /** How the detector materials were before the playing preset. */
+  private detectorMaterials = new Map<
+    Material,
+    { opacity: number; transparent: boolean }
+  >();
+
   private _animationPresets = defaultAnimationPresets;
   @Input()
   set animationPresets(value: typeof defaultAnimationPresets) {
@@ -193,9 +202,9 @@ export class AnimateCameraComponent implements OnDestroy {
    * @returns Whether the animation was started.
    */
   animatePreset(preset: string, onEnd?: () => void): boolean {
-    this.setDetectorOpacity(0.2);
+    this.dimDetector();
     this.eventDisplay.animatePreset(this.animationPresets[preset], () => {
-      this.setDetectorOpacity(1);
+      this.restoreDetector();
       if (onEnd) onEnd();
     });
     return true;
@@ -218,12 +227,42 @@ export class AnimateCameraComponent implements OnDestroy {
     return true;
   }
 
-  private setDetectorOpacity(opacity: number) {
+  /** Make the detector see-through, remembering how its materials were. */
+  private dimDetector() {
     const sceneManager = this.eventDisplay.getThreeManager().getSceneManager();
     const geometriesGroup = sceneManager.getObjectByName(
       SceneManager.GEOMETRIES_ID,
     );
 
-    sceneManager.setGeometryOpacity(geometriesGroup as Mesh, opacity);
+    geometriesGroup?.traverse((object) => {
+      for (const material of [(object as Mesh).material ?? []].flat()) {
+        // A preset started while another one plays finds the detector already
+        // dimmed, so what was remembered first is kept.
+        if (!this.detectorMaterials.has(material)) {
+          const { opacity, transparent } = material;
+          this.detectorMaterials.set(material, { opacity, transparent });
+        }
+      }
+    });
+
+    sceneManager.setGeometryOpacity(
+      geometriesGroup as Mesh,
+      PRESET_DETECTOR_OPACITY,
+    );
+  }
+
+  /** Give the detector materials back the opacity they had before the preset. */
+  private restoreDetector() {
+    this.detectorMaterials.forEach(({ opacity, transparent }, material) => {
+      // Leave an opacity which was changed from the menu in the meantime.
+      if (material.opacity === PRESET_DETECTOR_OPACITY) {
+        material.opacity = opacity;
+        material.transparent = transparent;
+        // three.js draws see-through double-sided materials one side at a
+        // time, so the shader has to be built again for both sides.
+        material.needsUpdate = true;
+      }
+    });
+    this.detectorMaterials.clear();
   }
 }

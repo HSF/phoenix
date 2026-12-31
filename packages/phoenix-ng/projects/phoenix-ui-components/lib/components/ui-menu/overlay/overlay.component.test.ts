@@ -180,4 +180,96 @@ describe('OverlayComponent', () => {
       expect(card.style.width).toBe('');
     });
   });
+
+  describe('keeping the overlay on screen', () => {
+    let card: HTMLElement;
+    let position: { x: number; y: number };
+
+    const placeCard = (
+      left: number,
+      top: number,
+      width: number,
+      height: number,
+    ) => {
+      card.getBoundingClientRect = jest.fn().mockReturnValue({
+        left,
+        top,
+        width,
+        height,
+        right: left + width,
+        bottom: top + height,
+      } as DOMRect);
+    };
+
+    beforeEach(() => {
+      card = document.createElement('div');
+      component.overlayCard = new ElementRef(card);
+      position = { x: 0, y: 0 };
+      component.cardDrag = {
+        getFreeDragPosition: jest.fn(() => ({ ...position })),
+        setFreeDragPosition: jest.fn((value) => (position = value)),
+      } as any;
+      component.active = true;
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        value: 1000,
+      });
+      Object.defineProperty(window, 'innerHeight', {
+        configurable: true,
+        value: 800,
+      });
+    });
+
+    it('should move a card that grew past the top left back inside', () => {
+      placeCard(-500, -200, 900, 600);
+      component.keepOnScreen();
+
+      expect(position).toEqual({ x: 500, y: 200 });
+    });
+
+    it('should move a card that is past the bottom right back inside', () => {
+      placeCard(600, 500, 600, 400);
+      component.keepOnScreen();
+
+      expect(position).toEqual({ x: -200, y: -100 });
+    });
+
+    it('should keep the header on screen when the card is bigger than the window', () => {
+      placeCard(-300, -100, 1400, 1000);
+      component.keepOnScreen();
+
+      expect(position).toEqual({ x: 300, y: 100 });
+    });
+
+    it('should leave a card that is already on screen alone', () => {
+      placeCard(100, 100, 400, 300);
+      component.keepOnScreen();
+
+      expect(component.cardDrag.setFreeDragPosition).not.toHaveBeenCalled();
+    });
+
+    it('should leave a hidden card alone', () => {
+      placeCard(-500, -200, 0, 0);
+      component.keepOnScreen();
+
+      expect(component.cardDrag.setFreeDragPosition).not.toHaveBeenCalled();
+    });
+
+    it('should not move the card while it is being resized, only after', () => {
+      component.resizable = true;
+      component.resizeHandleCorner = new ElementRef(
+        document.createElement('span'),
+      );
+      placeCard(600, 500, 600, 400);
+
+      component.onResizeStart(pointerEvent('pointerdown', 1200, 900));
+      component.keepOnScreen();
+      expect(component.cardDrag.setFreeDragPosition).not.toHaveBeenCalled();
+
+      component.resizeHandleCorner.nativeElement.dispatchEvent(
+        pointerEvent('pointerup', 1200, 900),
+      );
+      expect(position).toEqual({ x: -200, y: -100 });
+    });
+  });
 });

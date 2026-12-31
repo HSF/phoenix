@@ -200,6 +200,14 @@ to JSON-safe values. Auto-stops on size or duration overflow.</p>
                             </li>
                             <li>
                                     <span class="modifier">Private</span>
+                                <a href="#lastSampleHeldUntil" >lastSampleHeldUntil</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#onAutoStop" >onAutoStop</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
                                 <a href="#source" >source</a>
                             </li>
                             <li>
@@ -222,6 +230,10 @@ to JSON-safe values. Auto-stops on size or duration overflow.</p>
                 <tr>
                     <td class="col-md-4">
                         <ul class="index-list">
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#autoStop" >autoStop</a>
+                            </li>
                             <li>
                                     <span class="modifier">Private</span>
                                 <a href="#captureEvent" >captureEvent</a>
@@ -284,7 +296,7 @@ to JSON-safe values. Auto-stops on size or duration overflow.</p>
                 </tr>
                         <tr>
                             <td class="col-md-4">
-                                <div class="io-line">Defined in <a href="" data-line="65" class="link-to-prism">src/managers/session-manager/session-recorder.ts:65</a></div>
+                                <div class="io-line">Defined in <a href="" data-line="71" class="link-to-prism">src/managers/session-manager/session-recorder.ts:71</a></div>
                             </td>
                         </tr>
 
@@ -359,7 +371,7 @@ to JSON-safe values. Auto-stops on size or duration overflow.</p>
                 </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in <a href="" data-line="63" class="link-to-prism">src/managers/session-manager/session-recorder.ts:63</a></div>
+                                <div class="io-line">Defined in <a href="" data-line="65" class="link-to-prism">src/managers/session-manager/session-recorder.ts:65</a></div>
                         </td>
                     </tr>
 
@@ -397,7 +409,7 @@ to JSON-safe values. Auto-stops on size or duration overflow.</p>
                 </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in <a href="" data-line="61" class="link-to-prism">src/managers/session-manager/session-recorder.ts:61</a></div>
+                                <div class="io-line">Defined in <a href="" data-line="63" class="link-to-prism">src/managers/session-manager/session-recorder.ts:63</a></div>
                         </td>
                     </tr>
 
@@ -435,7 +447,7 @@ to JSON-safe values. Auto-stops on size or duration overflow.</p>
                 </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in <a href="" data-line="57" class="link-to-prism">src/managers/session-manager/session-recorder.ts:57</a></div>
+                                <div class="io-line">Defined in <a href="" data-line="59" class="link-to-prism">src/managers/session-manager/session-recorder.ts:59</a></div>
                         </td>
                     </tr>
 
@@ -473,7 +485,7 @@ to JSON-safe values. Auto-stops on size or duration overflow.</p>
                 </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in <a href="" data-line="47" class="link-to-prism">src/managers/session-manager/session-recorder.ts:47</a></div>
+                                <div class="io-line">Defined in <a href="" data-line="49" class="link-to-prism">src/managers/session-manager/session-recorder.ts:49</a></div>
                         </td>
                     </tr>
 
@@ -511,7 +523,7 @@ to JSON-safe values. Auto-stops on size or duration overflow.</p>
                 </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in <a href="" data-line="53" class="link-to-prism">src/managers/session-manager/session-recorder.ts:53</a></div>
+                                <div class="io-line">Defined in <a href="" data-line="55" class="link-to-prism">src/managers/session-manager/session-recorder.ts:55</a></div>
                         </td>
                     </tr>
 
@@ -549,7 +561,7 @@ to JSON-safe values. Auto-stops on size or duration overflow.</p>
                 </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in <a href="" data-line="45" class="link-to-prism">src/managers/session-manager/session-recorder.ts:45</a></div>
+                                <div class="io-line">Defined in <a href="" data-line="47" class="link-to-prism">src/managers/session-manager/session-recorder.ts:47</a></div>
                         </td>
                     </tr>
 
@@ -587,7 +599,7 @@ to JSON-safe values. Auto-stops on size or duration overflow.</p>
                 </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in <a href="" data-line="49" class="link-to-prism">src/managers/session-manager/session-recorder.ts:49</a></div>
+                                <div class="io-line">Defined in <a href="" data-line="51" class="link-to-prism">src/managers/session-manager/session-recorder.ts:51</a></div>
                         </td>
                     </tr>
 
@@ -625,13 +637,84 @@ to JSON-safe values. Auto-stops on size or duration overflow.</p>
                 </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in <a href="" data-line="65" class="link-to-prism">src/managers/session-manager/session-recorder.ts:65</a></div>
+                                <div class="io-line">Defined in <a href="" data-line="67" class="link-to-prism">src/managers/session-manager/session-recorder.ts:67</a></div>
                         </td>
                     </tr>
 
             <tr>
                 <td class="col-md-4">
                     <div class="io-description"><p>Most recent camera sample, used to skip identical consecutive samples.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="lastSampleHeldUntil"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>lastSampleHeldUntil</b></span>
+                        <a href="#lastSampleHeldUntil"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>number | null</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>null</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="69" class="link-to-prism">src/managers/session-manager/session-recorder.ts:69</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>Time of the latest skipped sample, or null if the camera has just moved.</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onAutoStop"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>onAutoStop</b></span>
+                        <a href="#onAutoStop"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown | undefined</code>
+
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="71" class="link-to-prism">src/managers/session-manager/session-recorder.ts:71</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>Callback for when a cap stops the recording.</p>
 </div>
                 </td>
             </tr>
@@ -663,7 +746,7 @@ to JSON-safe values. Auto-stops on size or duration overflow.</p>
                 </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in <a href="" data-line="51" class="link-to-prism">src/managers/session-manager/session-recorder.ts:51</a></div>
+                                <div class="io-line">Defined in <a href="" data-line="53" class="link-to-prism">src/managers/session-manager/session-recorder.ts:53</a></div>
                         </td>
                     </tr>
 
@@ -701,7 +784,7 @@ to JSON-safe values. Auto-stops on size or duration overflow.</p>
                 </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in <a href="" data-line="55" class="link-to-prism">src/managers/session-manager/session-recorder.ts:55</a></div>
+                                <div class="io-line">Defined in <a href="" data-line="57" class="link-to-prism">src/managers/session-manager/session-recorder.ts:57</a></div>
                         </td>
                     </tr>
 
@@ -739,7 +822,7 @@ to JSON-safe values. Auto-stops on size or duration overflow.</p>
                 </tr>
                     <tr>
                         <td class="col-md-4">
-                                <div class="io-line">Defined in <a href="" data-line="59" class="link-to-prism">src/managers/session-manager/session-recorder.ts:59</a></div>
+                                <div class="io-line">Defined in <a href="" data-line="61" class="link-to-prism">src/managers/session-manager/session-recorder.ts:61</a></div>
                         </td>
                     </tr>
 
@@ -763,6 +846,82 @@ to JSON-safe values. Auto-stops on size or duration overflow.</p>
         <tbody>
             <tr>
                 <td class="col-md-4">
+                    <a name="autoStop"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>autoStop</b></span>
+                        <a href="#autoStop"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>autoStop(reason: "cap-events" | "cap-duration")</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="219"
+                                    class="link-to-prism">src/managers/session-manager/session-recorder.ts:219</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Stop the recording because a cap was reached and notify the owner.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>reason</td>
+                                            <td>
+                                                        <code>&quot;cap-events&quot; | &quot;cap-duration&quot;</code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The cap that was reached.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
                     <a name="captureEvent"></a>
                     <span class="name">
                             <span class="modifier">Private</span>
@@ -781,8 +940,8 @@ to JSON-safe values. Auto-stops on size or duration overflow.</p>
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="177"
-                                    class="link-to-prism">src/managers/session-manager/session-recorder.ts:177</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="192"
+                                    class="link-to-prism">src/managers/session-manager/session-recorder.ts:192</a></div>
                         </td>
                     </tr>
 
@@ -874,8 +1033,8 @@ size/duration caps, sanitize the payload to a JSON-safe value, and buffer it.</p
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="206"
-                                    class="link-to-prism">src/managers/session-manager/session-recorder.ts:206</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="229"
+                                    class="link-to-prism">src/managers/session-manager/session-recorder.ts:229</a></div>
                         </td>
                     </tr>
 
@@ -916,8 +1075,8 @@ previous sample. Silently ignores failures (e.g. no active camera yet).</p>
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="102"
-                                    class="link-to-prism">src/managers/session-manager/session-recorder.ts:102</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="108"
+                                    class="link-to-prism">src/managers/session-manager/session-recorder.ts:108</a></div>
                         </td>
                     </tr>
 
@@ -997,8 +1156,8 @@ event bus, and starts the camera sampler.</p>
 
                     <tr>
                         <td class="col-md-4">
-                            <div class="io-line">Defined in <a href="" data-line="136"
-                                    class="link-to-prism">src/managers/session-manager/session-recorder.ts:136</a></div>
+                            <div class="io-line">Defined in <a href="" data-line="151"
+                                    class="link-to-prism">src/managers/session-manager/session-recorder.ts:151</a></div>
                         </td>
                     </tr>
 
@@ -1043,7 +1202,7 @@ Safe to call when not recording (returns an empty session).</p>
                 </tr>
                             <tr>
                                 <td class="col-md-4">
-                                    <div class="io-line">Defined in <a href="" data-line="74" class="link-to-prism">src/managers/session-manager/session-recorder.ts:74</a></div>
+                                    <div class="io-line">Defined in <a href="" data-line="80" class="link-to-prism">src/managers/session-manager/session-recorder.ts:80</a></div>
                                 </td>
                             </tr>
                     <tr>
@@ -1076,7 +1235,7 @@ Safe to call when not recording (returns an empty session).</p>
                 </tr>
                             <tr>
                                 <td class="col-md-4">
-                                    <div class="io-line">Defined in <a href="" data-line="79" class="link-to-prism">src/managers/session-manager/session-recorder.ts:79</a></div>
+                                    <div class="io-line">Defined in <a href="" data-line="85" class="link-to-prism">src/managers/session-manager/session-recorder.ts:85</a></div>
                                 </td>
                             </tr>
                     <tr>
@@ -1109,7 +1268,7 @@ Safe to call when not recording (returns an empty session).</p>
                 </tr>
                             <tr>
                                 <td class="col-md-4">
-                                    <div class="io-line">Defined in <a href="" data-line="84" class="link-to-prism">src/managers/session-manager/session-recorder.ts:84</a></div>
+                                    <div class="io-line">Defined in <a href="" data-line="90" class="link-to-prism">src/managers/session-manager/session-recorder.ts:90</a></div>
                                 </td>
                             </tr>
                     <tr>
@@ -1142,7 +1301,7 @@ Safe to call when not recording (returns an empty session).</p>
                 </tr>
                             <tr>
                                 <td class="col-md-4">
-                                    <div class="io-line">Defined in <a href="" data-line="92" class="link-to-prism">src/managers/session-manager/session-recorder.ts:92</a></div>
+                                    <div class="io-line">Defined in <a href="" data-line="98" class="link-to-prism">src/managers/session-manager/session-recorder.ts:98</a></div>
                                 </td>
                             </tr>
                     <tr>
@@ -1200,6 +1359,8 @@ export interface RecorderStartOptions {
   source?: SessionSource;
   /** Override the camera sample interval. Tests use a shorter value. */
   cameraSampleIntervalMs?: number;
+  /** Called after the recorder stopped itself because a cap was reached. */
+  onAutoStop?: () &#x3D;&gt; void;
 }
 
 /**
@@ -1230,6 +1391,10 @@ export class SessionRecorder {
   private _autoStopReason: &#x27;cap-events&#x27; | &#x27;cap-duration&#x27; | null &#x3D; null;
   /** Most recent camera sample, used to skip identical consecutive samples. */
   private lastSample: CameraSample | null &#x3D; null;
+  /** Time of the latest skipped sample, or null if the camera has just moved. */
+  private lastSampleHeldUntil: number | null &#x3D; null;
+  /** Callback for when a cap stops the recording. */
+  private onAutoStop: (() &#x3D;&gt; void) | undefined;
 
   /**
    * Create a recorder bound to a host adapter.
@@ -1276,7 +1441,10 @@ export class SessionRecorder {
     this._autoStopReason &#x3D; null;
     this.events &#x3D; [];
     this.cameraSamples &#x3D; [];
+    this.lastSample &#x3D; null;
+    this.lastSampleHeldUntil &#x3D; null;
     this.source &#x3D; options.source ?? {};
+    this.onAutoStop &#x3D; options.onAutoStop;
     this.createdAt &#x3D; new Date().toISOString();
     this.startWallTime &#x3D; Date.now();
 
@@ -1292,7 +1460,13 @@ export class SessionRecorder {
 
     const interval &#x3D;
       options.cameraSampleIntervalMs ?? CAMERA_SAMPLE_INTERVAL_MS;
-    this.cameraIntervalId &#x3D; setInterval(() &#x3D;&gt; this.sampleCamera(), interval);
+    this.cameraIntervalId &#x3D; setInterval(() &#x3D;&gt; {
+      if (this.duration &gt; MAX_RECORDING_DURATION_MS) {
+        this.autoStop(&#x27;cap-duration&#x27;);
+      } else {
+        this.sampleCamera();
+      }
+    }, interval);
     this.sampleCamera();
   }
 
@@ -1347,13 +1521,11 @@ export class SessionRecorder {
 
     const elapsed &#x3D; Date.now() - this.startWallTime;
     if (elapsed &gt; MAX_RECORDING_DURATION_MS) {
-      this._autoStopReason &#x3D; &#x27;cap-duration&#x27;;
-      this.stop();
+      this.autoStop(&#x27;cap-duration&#x27;);
       return;
     }
     if (this.events.length &gt;&#x3D; MAX_EVENTS_PER_SESSION) {
-      this._autoStopReason &#x3D; &#x27;cap-events&#x27;;
-      this.stop();
+      this.autoStop(&#x27;cap-events&#x27;);
       return;
     }
 
@@ -1367,11 +1539,24 @@ export class SessionRecorder {
   }
 
   /**
+   * Stop the recording because a cap was reached and notify the owner.
+   * @param reason The cap that was reached.
+   */
+  private autoStop(reason: &#x27;cap-events&#x27; | &#x27;cap-duration&#x27;): void {
+    this._autoStopReason &#x3D; reason;
+    this.stop();
+    this.onAutoStop?.();
+  }
+
+  /**
    * Read the current camera state and buffer it unless it is identical to the
    * previous sample. Silently ignores failures (e.g. no active camera yet).
    */
   private sampleCamera(): void {
     if (!this._isRecording) return;
+    // A session longer than the cap is rejected when it is loaded
+    const elapsed &#x3D; this.duration;
+    if (elapsed &gt; MAX_RECORDING_DURATION_MS) return;
     let sample: {
       pos: [number, number, number];
       target: [number, number, number];
@@ -1392,15 +1577,26 @@ export class SessionRecorder {
         this.lastSample.target[0] &#x3D;&#x3D;&#x3D; sample.target[0] &amp;&amp;
         this.lastSample.target[1] &#x3D;&#x3D;&#x3D; sample.target[1] &amp;&amp;
         this.lastSample.target[2] &#x3D;&#x3D;&#x3D; sample.target[2];
-      if (samePos &amp;&amp; sameTarget) return;
+      if (samePos &amp;&amp; sameTarget) {
+        this.lastSampleHeldUntil &#x3D; elapsed;
+        return;
+      }
+      if (this.lastSampleHeldUntil !&#x3D;&#x3D; null) {
+        // Mark the end of the pause, so replay does not drift through it
+        this.cameraSamples.push({
+          ...this.lastSample,
+          t: this.lastSampleHeldUntil,
+        });
+      }
     }
     const next: CameraSample &#x3D; {
-      t: Date.now() - this.startWallTime,
+      t: elapsed,
       pos: sample.pos,
       target: sample.target,
     };
     this.cameraSamples.push(next);
     this.lastSample &#x3D; next;
+    this.lastSampleHeldUntil &#x3D; null;
   }
 }
 </code></pre>

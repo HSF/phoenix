@@ -148,15 +148,20 @@ $plot-height: clamp(150px, calc(40vh - 3.75rem), 280px);
 .btn-action {
   font-size: 0.7rem;
   padding: 0.2rem 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid
+    color-mix(in srgb, var(--phoenix-text-color) 8%, transparent);
   border-radius: 5px;
-  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, var(--phoenix-text-color) 4%, transparent);
   color: var(--phoenix-text-color-secondary);
   cursor: pointer;
   transition: all 0.15s;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.15);
+    background: color-mix(in srgb, var(--phoenix-text-color) 10%, transparent);
+    border-color: color-mix(
+      in srgb,
+      var(--phoenix-text-color) 15%,
+      transparent
+    );
   }
 }

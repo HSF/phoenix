@@ -9,7 +9,6 @@ import { MatCheckboxChange } from '@angular/material/checkbox';
 import { EventDisplayService } from '../../../services/event-display.service';
 import { MatDialog } from '@angular/material/dialog';
 import { CartesianGridConfigComponent } from './cartesian-grid-config/cartesian-grid-config.component';
-import { Subscription } from 'rxjs';
 import { Vector3 } from 'three';
 import { MatMenuTrigger } from '@angular/material/menu';
 
@@ -26,7 +25,9 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
   views: PresetView[];
   show3DPoints: boolean;
   origin: Vector3 = new Vector3(0, 0, 0);
-  sub: Subscription;
+  private unsubscribeOrigin?: () => void;
+  private initialCameraPos: Vector3 | null = null;
+  private initialCameraTarget: Vector3 | null = null;
 
   constructor(
     private eventDisplay: EventDisplayService,
@@ -35,11 +36,21 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.views = this.eventDisplay.getUIManager().getPresetViews();
-    this.sub = this.eventDisplay
+    this.unsubscribeOrigin = this.eventDisplay
       .getThreeManager()
-      .originChanged.subscribe((intersect) => {
+      .originChanged.onUpdate((intersect) => {
         this.origin = intersect;
       });
+    const controls = this.eventDisplay
+      .getThreeManager?.()
+      ?.getControlsManager?.()
+      ?.getMainControls?.();
+    if (controls?.object?.position) {
+      this.initialCameraPos = controls.object.position.clone();
+    }
+    if (controls?.target) {
+      this.initialCameraTarget = controls.target.clone();
+    }
   }
 
   openCartesianGridConfigDialog() {
@@ -91,9 +102,26 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
     this.eventDisplay.getUIManager().show3DDistance(change.checked);
   }
 
+  resetCamera() {
+    const controls = this.eventDisplay
+      .getThreeManager?.()
+      ?.getControlsManager?.()
+      ?.getMainControls?.();
+    if (!controls) {
+      return;
+    }
+    if (this.initialCameraPos) {
+      controls.object.position.copy(this.initialCameraPos);
+    }
+    if (this.initialCameraTarget) {
+      controls.target.copy(this.initialCameraTarget);
+    }
+    controls.update();
+  }
+
   ngOnDestroy(): void {
     // The component can be destroyed before ngOnInit has created the
     // subscription, so guard rather than dereferencing it unconditionally.
-    this.sub?.unsubscribe();
+    this.unsubscribeOrigin?.();
   }
 }

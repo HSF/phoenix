@@ -14,6 +14,7 @@ import { AnimateCameraComponent } from './animate-camera.component';
 import { EventDisplayService } from '../../../services/event-display.service';
 import { PhoenixUIModule } from '../../phoenix-ui.module';
 import { MatDialog } from '@angular/material/dialog';
+import { Group, Mesh, MeshPhongMaterial } from 'three';
 
 describe('AnimateCameraComponent', () => {
   let component: AnimateCameraComponent;
@@ -81,6 +82,78 @@ describe('AnimateCameraComponent', () => {
     jest.spyOn(mockEventDisplay, 'animateThroughEvent');
     component.animatePreset('test');
     expect(mockEventDisplay.animateThroughEvent).toHaveBeenCalled();
+  });
+
+  describe('detector opacity around a preset', () => {
+    let endPreset: (() => void)[];
+    let solid: MeshPhongMaterial;
+    let seeThrough: MeshPhongMaterial;
+    let detector: Group;
+
+    beforeEach(() => {
+      solid = new MeshPhongMaterial();
+      seeThrough = new MeshPhongMaterial({ opacity: 0.1, transparent: true });
+      detector = new Group();
+      detector.add(
+        new Mesh(undefined, solid),
+        // A part can also have several materials
+        new Mesh(undefined, [seeThrough, seeThrough.clone()]),
+      );
+
+      endPreset = [];
+      mockScene.getObjectByName.mockReturnValue(detector);
+      mockScene.setGeometryOpacity.mockImplementation(
+        (object: Group, opacity: number) =>
+          object.traverse((child) => {
+            for (const material of [(child as Mesh).material ?? []].flat()) {
+              material.transparent = true;
+              material.opacity = opacity;
+            }
+          }),
+      );
+      mockEventDisplay.animatePreset.mockImplementation((_preset, onEnd) =>
+        endPreset.push(onEnd),
+      );
+    });
+
+    afterEach(() => {
+      mockScene.getObjectByName.mockReset();
+      mockScene.setGeometryOpacity.mockReset();
+      mockEventDisplay.animatePreset.mockReset();
+    });
+
+    const expectOriginalMaterials = () => {
+      expect([solid.opacity, solid.transparent]).toEqual([1, false]);
+      expect([seeThrough.opacity, seeThrough.transparent]).toEqual([0.1, true]);
+    };
+
+    it('should give every part back its own opacity when the preset ends', () => {
+      component.playPreset('Cavern to ID');
+      expect([solid.opacity, seeThrough.opacity]).toEqual([0.2, 0.2]);
+      const { version } = solid;
+
+      endPreset[0]();
+      expectOriginalMaterials();
+      // The shader is built again, as `transparent` is part of it
+      expect(solid.version).toBeGreaterThan(version);
+    });
+
+    it('should not remember the dimmed detector when a preset is started twice', () => {
+      component.playPreset('Cavern to ID');
+      component.playPreset('Cavern to ID');
+
+      endPreset.forEach((end) => end());
+      expectOriginalMaterials();
+    });
+
+    it('should keep an opacity which was changed while the preset played', () => {
+      component.playPreset('Cavern to ID');
+      seeThrough.opacity = 0.7;
+
+      endPreset[0]();
+      expect([seeThrough.opacity, seeThrough.transparent]).toEqual([0.7, true]);
+      expect([solid.opacity, solid.transparent]).toEqual([1, false]);
+    });
   });
 
   describe('downloadAnimation while an animation is already running', () => {

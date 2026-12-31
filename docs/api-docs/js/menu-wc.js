@@ -93,6 +93,9 @@ customElements.define('compodoc-menu', class extends HTMLElement {
                                 <a href="classes/ColorOptions.html" data-type="entity-link" >ColorOptions</a>
                             </li>
                             <li class="link">
+                                <a href="classes/CommandRegistry.html" data-type="entity-link" >CommandRegistry</a>
+                            </li>
+                            <li class="link">
                                 <a href="classes/ControlsManager.html" data-type="entity-link" >ControlsManager</a>
                             </li>
                             <li class="link">
@@ -109,6 +112,9 @@ customElements.define('compodoc-menu', class extends HTMLElement {
                             </li>
                             <li class="link">
                                 <a href="classes/EffectsManager.html" data-type="entity-link" >EffectsManager</a>
+                            </li>
+                            <li class="link">
+                                <a href="classes/EventAutoloader.html" data-type="entity-link" >EventAutoloader</a>
                             </li>
                             <li class="link">
                                 <a href="classes/EventDisplay.html" data-type="entity-link" >EventDisplay</a>
@@ -148,6 +154,9 @@ customElements.define('compodoc-menu', class extends HTMLElement {
                             </li>
                             <li class="link">
                                 <a href="classes/PHYSLITELoader.html" data-type="entity-link" >PHYSLITELoader</a>
+                            </li>
+                            <li class="link">
+                                <a href="classes/PostMessageTransport.html" data-type="entity-link" >PostMessageTransport</a>
                             </li>
                             <li class="link">
                                 <a href="classes/PresetView.html" data-type="entity-link" >PresetView</a>
@@ -210,7 +219,25 @@ customElements.define('compodoc-menu', class extends HTMLElement {
                                 <a href="classes/VRManager.html" data-type="entity-link" >VRManager</a>
                             </li>
                             <li class="link">
+                                <a href="classes/XRCanvasPanel.html" data-type="entity-link" >XRCanvasPanel</a>
+                            </li>
+                            <li class="link">
+                                <a href="classes/XRInfoPanel.html" data-type="entity-link" >XRInfoPanel</a>
+                            </li>
+                            <li class="link">
                                 <a href="classes/XRManager.html" data-type="entity-link" >XRManager</a>
+                            </li>
+                            <li class="link">
+                                <a href="classes/XRMenuPanel.html" data-type="entity-link" >XRMenuPanel</a>
+                            </li>
+                            <li class="link">
+                                <a href="classes/XRToolbarPanel.html" data-type="entity-link" >XRToolbarPanel</a>
+                            </li>
+                            <li class="link">
+                                <a href="classes/XRUIDomPointer.html" data-type="entity-link" >XRUIDomPointer</a>
+                            </li>
+                            <li class="link">
+                                <a href="classes/XRUIManager.html" data-type="entity-link" >XRUIManager</a>
                             </li>
                         </ul>
                     </li>
@@ -223,19 +250,70 @@ customElements.define('compodoc-menu', class extends HTMLElement {
                         </div>
                         <ul class="links collapse " ${ isNormalMode ? ' id="interfaces-links"' : 'id="xs-interfaces-links"' }>
                             <li class="link">
+                                <a href="interfaces/AgentBridgeHandle.html" data-type="entity-link" >AgentBridgeHandle</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/AgentBridgeHost.html" data-type="entity-link" >AgentBridgeHost</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/AgentBridgeOptions.html" data-type="entity-link" >AgentBridgeOptions</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/AgentPeer.html" data-type="entity-link" >AgentPeer</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/AgentTransport.html" data-type="entity-link" >AgentTransport</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/AliasIndex.html" data-type="entity-link" >AliasIndex</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/Ambiguous.html" data-type="entity-link" >Ambiguous</a>
+                            </li>
+                            <li class="link">
                                 <a href="interfaces/AnimationPreset.html" data-type="entity-link" >AnimationPreset</a>
                             </li>
                             <li class="link">
                                 <a href="interfaces/ATLASESDLoaderOptions.html" data-type="entity-link" >ATLASESDLoaderOptions</a>
                             </li>
                             <li class="link">
+                                <a href="interfaces/AutoloadOptions.html" data-type="entity-link" >AutoloadOptions</a>
+                            </li>
+                            <li class="link">
                                 <a href="interfaces/CameraSample.html" data-type="entity-link" >CameraSample</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/Command.html" data-type="entity-link" >Command</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/CommandHost.html" data-type="entity-link" >CommandHost</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/CommandLookup.html" data-type="entity-link" >CommandLookup</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/CommandParamSchema.html" data-type="entity-link" >CommandParamSchema</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/CommandProperty.html" data-type="entity-link" >CommandProperty</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/CommandSuggestion.html" data-type="entity-link" >CommandSuggestion</a>
                             </li>
                             <li class="link">
                                 <a href="interfaces/CutJSON.html" data-type="entity-link" >CutJSON</a>
                             </li>
                             <li class="link">
                                 <a href="interfaces/CutStateJSON.html" data-type="entity-link" >CutStateJSON</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/DecodeSessionOptions.html" data-type="entity-link" >DecodeSessionOptions</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/DerivableCommand.html" data-type="entity-link" >DerivableCommand</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/EnumSourceHost.html" data-type="entity-link" >EnumSourceHost</a>
                             </li>
                             <li class="link">
                                 <a href="interfaces/ESDAuxClassDef.html" data-type="entity-link" >ESDAuxClassDef</a>
@@ -253,6 +331,12 @@ customElements.define('compodoc-menu', class extends HTMLElement {
                                 <a href="interfaces/EventSummary.html" data-type="entity-link" >EventSummary</a>
                             </li>
                             <li class="link">
+                                <a href="interfaces/FewShot.html" data-type="entity-link" >FewShot</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/FoundCue.html" data-type="entity-link" >FoundCue</a>
+                            </li>
+                            <li class="link">
                                 <a href="interfaces/FourMomentum.html" data-type="entity-link" >FourMomentum</a>
                             </li>
                             <li class="link">
@@ -262,13 +346,31 @@ customElements.define('compodoc-menu', class extends HTMLElement {
                                 <a href="interfaces/HistogramHint.html" data-type="entity-link" >HistogramHint</a>
                             </li>
                             <li class="link">
+                                <a href="interfaces/Intent.html" data-type="entity-link" >Intent</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/JsonRpcRequest.html" data-type="entity-link" >JsonRpcRequest</a>
+                            </li>
+                            <li class="link">
                                 <a href="interfaces/KinematicsColumn.html" data-type="entity-link" >KinematicsColumn</a>
                             </li>
                             <li class="link">
                                 <a href="interfaces/KinematicsConfig.html" data-type="entity-link" >KinematicsConfig</a>
                             </li>
                             <li class="link">
+                                <a href="interfaces/KnowledgeEntry.html" data-type="entity-link" >KnowledgeEntry</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/LiveNames.html" data-type="entity-link" >LiveNames</a>
+                            </li>
+                            <li class="link">
                                 <a href="interfaces/MasterclassConfig.html" data-type="entity-link" >MasterclassConfig</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/McpToolShape.html" data-type="entity-link" >McpToolShape</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/MessageSource.html" data-type="entity-link" >MessageSource</a>
                             </li>
                             <li class="link">
                                 <a href="interfaces/ObjectTypeConfig.html" data-type="entity-link" >ObjectTypeConfig</a>
@@ -286,10 +388,25 @@ customElements.define('compodoc-menu', class extends HTMLElement {
                                 <a href="interfaces/PlayerHost.html" data-type="entity-link" >PlayerHost</a>
                             </li>
                             <li class="link">
+                                <a href="interfaces/PointerState.html" data-type="entity-link" >PointerState</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/PolarityCues.html" data-type="entity-link" >PolarityCues</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/PostMessageTransportOptions.html" data-type="entity-link" >PostMessageTransportOptions</a>
+                            </li>
+                            <li class="link">
                                 <a href="interfaces/RecorderHost.html" data-type="entity-link" >RecorderHost</a>
                             </li>
                             <li class="link">
                                 <a href="interfaces/RecorderStartOptions.html" data-type="entity-link" >RecorderStartOptions</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/RemovedGeometry.html" data-type="entity-link" >RemovedGeometry</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/SelectedFacet.html" data-type="entity-link" >SelectedFacet</a>
                             </li>
                             <li class="link">
                                 <a href="interfaces/SessionEvent.html" data-type="entity-link" >SessionEvent</a>
@@ -307,7 +424,31 @@ customElements.define('compodoc-menu', class extends HTMLElement {
                                 <a href="interfaces/TaggedParticle.html" data-type="entity-link" >TaggedParticle</a>
                             </li>
                             <li class="link">
+                                <a href="interfaces/ValidationResult.html" data-type="entity-link" >ValidationResult</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/VRScalePreset.html" data-type="entity-link" >VRScalePreset</a>
+                            </li>
+                            <li class="link">
                                 <a href="interfaces/Window.html" data-type="entity-link" >Window</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/WindowLike.html" data-type="entity-link" >WindowLike</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/XRControllerState.html" data-type="entity-link" >XRControllerState</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/XRPanelRect.html" data-type="entity-link" >XRPanelRect</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/XRPanelRegion.html" data-type="entity-link" >XRPanelRegion</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/XRToolbarAction.html" data-type="entity-link" >XRToolbarAction</a>
+                            </li>
+                            <li class="link">
+                                <a href="interfaces/XRUIHit.html" data-type="entity-link" >XRUIHit</a>
                             </li>
                         </ul>
                     </li>

@@ -116,6 +116,34 @@ describe('event-summary helpers', () => {
       expect(summary.met).toBe(10);
     });
 
+    it.each([
+      ['null entry', null],
+      ['NaN etx', { etx: NaN, ety: 2 }],
+      ['infinite ety', { etx: 2, ety: Infinity }],
+    ])('should skip a MET collection with %s', (_description, entry) => {
+      const missingEnergy = { Invalid: [entry] };
+      expect(
+        summarizeEvent('with-valid-met', {
+          MissingEnergy: {
+            ...missingEnergy,
+            Valid: [{ etx: 3, ety: 4 }],
+          },
+        }).met,
+      ).toBe(5);
+      expect(
+        summarizeEvent('without-valid-met', { MissingEnergy: missingEnergy })
+          .met,
+      ).toBeNaN();
+    });
+
+    it('should use zero as a valid MET component', () => {
+      const summary = summarizeEvent('zero-met', {
+        MissingEnergy: { MET: [{ etx: 0, ety: 0 }] },
+      });
+
+      expect(summary.met).toBe(0);
+    });
+
     it('should report NaN when there is no usable missing energy', () => {
       expect(summarizeEvent('none', {}).met).toBeNaN();
       expect(

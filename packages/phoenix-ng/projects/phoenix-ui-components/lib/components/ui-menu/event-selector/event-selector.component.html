@@ -4,6 +4,16 @@
   matTooltip="Event selector"
   matTooltipPosition="above"
 >
+  <button
+    mat-icon-button
+    class="nav-button"
+    (click)="previousEvent()"
+    [disabled]="events.length < 2"
+    matTooltip="Previous event (Shift+ArrowLeft)"
+    aria-label="Previous event"
+  >
+    <mat-icon>chevron_left</mat-icon>
+  </button>
   <select name="event" (change)="changeEvent($event)">
     <option
       *ngFor="let event of events"
@@ -13,4 +23,17 @@
       {{ event }}
     </option>
   </select>
+  <button
+    mat-icon-button
+    class="nav-button"
+    (click)="nextEvent()"
+    [disabled]="events.length < 2"
+    matTooltip="Next event (Shift+ArrowRight)"
+    aria-label="Next event"
+  >
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+  <span class="event-counter" *ngIf="events.length > 0">
+    {{ eventPosition }} / {{ events.length }}
+  </span>
 </div>

@@ -451,15 +451,17 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
       const y = rawCell.position.y * 0.1;
       const z = rawCell.position.z * 0.1;
       const rho = Math.sqrt(Math.pow(x, 2) + Math.pow(y, 2));
+      // edm4hep writes cell energies in GeV, the event display works in MeV.
+      const energyMeV = rawCell.energy * 1000;
 
       cells.push({
         eta: rho === 0 ? 0 : Math.asinh(z / rho), // Check because '0 / 0 = NaN'
         phi: Math.atan2(y, x), // Safer equivalent to 'Math.acos(x / rho) * Math.sign(y)'
-        energy: rawCell.energy,
+        energy: energyMeV,
         radius: Math.sqrt(Math.pow(x, 2) + Math.pow(y, 2) + Math.pow(z, 2)),
         // z,
-        color: this.convHSLtoHEX(hue, rawCell.energy),
-        opacity: this.valToOpacity(rawCell.energy, 1e-3, 1),
+        color: this.convHSLtoHEX(hue, energyMeV),
+        opacity: this.valToOpacity(energyMeV, 1, 1000),
         side: side,
         length: side, // expecting cells in multiple layers
       });
@@ -509,17 +511,21 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
       const p = Math.sqrt(px * px + py * py + pz * pz);
       const pt = Math.sqrt(Math.pow(px, 2) + Math.pow(py, 2));
       const eta = pt === 0 ? 0 : Math.asinh(pz / pt);
+      // edm4hep writes energies in GeV, the event display works in MeV.
+      const energyMeV = rawJet.energy * 1000;
 
       jets.push({
         eta,
         phi: Math.atan2(py, px),
         theta: 2 * Math.atan(Math.exp(-eta)),
-        energy: rawJet.energy * 100,
-        et: p === 0 ? 0 : (rawJet.energy * pt) / p,
+        energy: energyMeV,
+        et: p === 0 ? 0 : (energyMeV * pt) / p,
+        // Keeps the drawn cone the size it had when the energy was in GeV.
+        displayScale: 0.1,
         // coneR: (overrides cone radius for visualization width)
-        origin_X: rawJet.referencePoint.x,
-        origin_Y: rawJet.referencePoint.y,
-        origin_Z: rawJet.referencePoint.z,
+        origin_X: rawJet.referencePoint.x * 0.1,
+        origin_Y: rawJet.referencePoint.y * 0.1,
+        origin_Z: rawJet.referencePoint.z * 0.1,
         // color: (overrides color for rendering)
       });
     });
@@ -594,7 +600,8 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
   /** Helper conversion of HSL to hexadecimal */
   private convHSLtoHEX(h: number, energy: number): string {
     const s = Math.floor(Math.random() * 101);
-    const l = this.valToLightness(energy, 1e-3, 1) / 100;
+    // Energy is in MeV, so the lightness scale is the GeV one times 1000.
+    const l = this.valToLightness(energy, 1, 1000) / 100;
 
     const a = (s * Math.min(l, 1 - l)) / 100;
 

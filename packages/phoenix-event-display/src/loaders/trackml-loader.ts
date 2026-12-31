@@ -34,12 +34,21 @@ export class TrackmlLoader extends PhoenixLoader {
     for (let line = 1; line < data.length; line++) {
       if (!data[line].trim()) continue;
       values = data[line].split(',');
-      this.hitData[values[0]] = [
+      const position = [
         parseFloat(values[1]),
         parseFloat(values[2]),
         parseFloat(values[3]),
       ];
+      if (position.every(Number.isFinite)) {
+        this.hitData[values[0]] = position;
+      }
     }
+  }
+
+  /** Keep numeric IDs where possible without rounding distinct 64-bit IDs together. */
+  private parseParticleId(value: string): number | string {
+    const id = parseInt(value, 10);
+    return Number.isSafeInteger(id) ? id : value?.trim();
   }
 
   /**
@@ -56,7 +65,7 @@ export class TrackmlLoader extends PhoenixLoader {
       if (!data[line].trim()) continue;
       values = data[line].split(',');
       this.particleData.push({
-        particle_id: parseInt(values[0]),
+        particle_id: this.parseParticleId(values[0]),
         vertex_pos: [
           parseFloat(values[1]),
           parseFloat(values[2]),
@@ -161,7 +170,7 @@ export class TrackmlLoader extends PhoenixLoader {
     );
 
     if (this.truthData) {
-      const particleById = new Map<number, any>();
+      const particleById = new Map<number | string, any>();
       if (this.particleData) {
         for (let i = 0; i < this.particleData.length; i++) {
           // Add the relevant data from particle, such as first hit position - we'll add the particle_id because we need it later.
@@ -185,7 +194,7 @@ export class TrackmlLoader extends PhoenixLoader {
 
       for (let i = 0; i < truthEntries.length; i++) {
         const entry = truthEntries[i];
-        const particleId = parseInt(entry[0], 10);
+        const particleId = this.parseParticleId(entry[0]);
         const particle = particleById.get(particleId);
         if (particle) {
           // Found matching particle - add the truth hit position to the particle's positions

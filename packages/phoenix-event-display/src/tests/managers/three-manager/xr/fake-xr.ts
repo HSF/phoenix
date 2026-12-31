@@ -33,6 +33,7 @@ export class FakeRenderer {
   grips = [new Group(), new Group()];
   xr = {
     setSession: jest.fn(),
+    setReferenceSpaceType: jest.fn(),
     getCamera: () => this.camera,
     getController: (index: number) => this.controllers[index],
     getControllerGrip: (index: number) => this.grips[index],

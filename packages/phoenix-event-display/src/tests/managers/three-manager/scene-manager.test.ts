@@ -19,6 +19,7 @@ import {
   Color,
   DirectionalLight,
   Group,
+  type Material,
   Mesh,
   MeshBasicMaterial,
   TubeGeometry,
@@ -58,6 +59,22 @@ describe('SceneManager', () => {
 
     expect(cleanScene).toBeInstanceOf(Scene);
     expect(cleanScene.children.length).toBe(0);
+  });
+
+  it('should dispose the detector and the event data on cleanup', () => {
+    const detector = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+    sceneManager.getGeometries().add(detector);
+    const track = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+    sceneManager.addEventDataTypeGroup('Tracks').add(track);
+    const disposed = [detector, track].flatMap(({ geometry, material }) => [
+      jest.spyOn(geometry, 'dispose'),
+      jest.spyOn(material, 'dispose'),
+    ]);
+
+    sceneManager.cleanup();
+
+    disposed.forEach((dispose) => expect(dispose).toHaveBeenCalled());
+    expect(sceneManager.getScene().children).toEqual([]);
   });
 
   it('should remove a label from the scene', () => {
@@ -442,6 +459,110 @@ describe('SceneManager', () => {
 
       expect(testObj.material.transparent).toBe(false);
       expect(testObj.material.opacity).toBe(1);
+    });
+
+    describe('wireframe and transparency', () => {
+      let geometries: Object3D;
+
+      beforeEach(() => {
+        geometries = sceneManager.getGeometries();
+      });
+
+      const addPart = <T extends Material | Material[]>(material: T) => {
+        const part = new Mesh(new BoxGeometry(1, 1, 1), material);
+        geometries.add(part);
+        return part;
+      };
+      const seeThrough = () =>
+        new MeshBasicMaterial({ transparent: true, opacity: 0.4 });
+      const state = ({
+        wireframe,
+        transparent,
+        opacity,
+      }: MeshBasicMaterial) => ({
+        wireframe,
+        transparent,
+        opacity,
+      });
+      const SOLID = { wireframe: false, transparent: false, opacity: 1 };
+      const SEE_THROUGH = { wireframe: false, transparent: true, opacity: 0.4 };
+      const WIREFRAME = { wireframe: true, transparent: true, opacity: 0.1 };
+
+      it('should give each part its own transparency back', () => {
+        const solid = addPart(new MeshBasicMaterial());
+        const glass = addPart(seeThrough());
+
+        sceneManager.wireframeGeometries(true);
+        expect([solid, glass].map((part) => state(part.material))).toEqual([
+          WIREFRAME,
+          WIREFRAME,
+        ]);
+
+        sceneManager.wireframeGeometries(false);
+        expect(state(solid.material)).toEqual(SOLID);
+        expect(state(glass.material)).toEqual(SEE_THROUGH);
+      });
+
+      it('should update the materials when it is turned off', () => {
+        const { material } = addPart(new MeshBasicMaterial());
+
+        sceneManager.wireframeGeometries(true);
+        const { version } = material;
+        sceneManager.wireframeGeometries(false);
+
+        expect(material.version).toBeGreaterThan(version);
+      });
+
+      it('should not change the transparency when it is turned off without being on', () => {
+        // Loading a saved state turns it off like this
+        const { material } = addPart(seeThrough());
+
+        sceneManager.wireframeGeometries(false);
+
+        expect(state(material)).toEqual(SEE_THROUGH);
+      });
+
+      it('should remember the transparency when it is turned on twice', () => {
+        const { material } = addPart(seeThrough());
+
+        sceneManager.wireframeGeometries(true);
+        sceneManager.wireframeGeometries(true);
+        sceneManager.wireframeGeometries(false);
+
+        expect(state(material)).toEqual(SEE_THROUGH);
+      });
+
+      it('should keep an opacity which was set while it is on', () => {
+        const { material } = addPart(new MeshBasicMaterial());
+
+        sceneManager.wireframeGeometries(true);
+        sceneManager.setGeometryOpacity(geometries as Mesh, 0.7);
+        expect(material.opacity).toBe(0.7);
+
+        sceneManager.wireframeGeometries(false);
+        expect(state(material)).toEqual({ ...SEE_THROUGH, opacity: 0.7 });
+      });
+
+      it('should wireframe parts with several or shared materials', () => {
+        const materials = [new MeshBasicMaterial(), seeThrough()];
+        addPart(materials);
+        addPart(materials[1]);
+
+        sceneManager.wireframeGeometries(true);
+        expect(materials.map(state)).toEqual([WIREFRAME, WIREFRAME]);
+
+        sceneManager.wireframeGeometries(false);
+        expect(materials.map(state)).toEqual([SOLID, SEE_THROUGH]);
+      });
+
+      it('should not change parts which were added while it is on', () => {
+        sceneManager.wireframeGeometries(true);
+        const { material } = addPart(seeThrough());
+
+        sceneManager.wireframeGeometries(false);
+
+        expect(state(material)).toEqual(SEE_THROUGH);
+      });
     });
 
     it('should scale Jets', () => {

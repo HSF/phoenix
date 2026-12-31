@@ -1,12 +1,15 @@
 import {
+  Color,
   CylinderGeometry,
   Line,
   LineBasicMaterial,
   LineSegments,
   Mesh,
+  MeshPhongMaterial,
   Object3D,
   Points,
   PointsMaterial,
+  ShaderMaterial,
   InstancedMesh,
   Matrix4,
   Vector3,
@@ -90,6 +93,56 @@ describe('PhoenixObjects', () => {
     expect(trackObject.children[1].name).toBe('Track');
 
     expect(trackParams).toMatchObject(trackObject.userData);
+  });
+
+  describe.each([
+    [
+      'single tracks',
+      (track: any) => PhoenixObjects.getTrack(track).children.length,
+    ],
+    [
+      'batched tracks',
+      (track: any) =>
+        (PhoenixObjects.getTracks([track]) as Mesh).geometry.getAttribute(
+          'position',
+        ).count,
+    ],
+  ])('when rendering %s with invalid positions', (_mode, countGeometry) => {
+    const positions = () => [
+      [0, 0, 0],
+      [NaN, 0, 0],
+      [2, Infinity, 0],
+    ];
+
+    it('extrapolates from helix parameters when too few usable positions remain', () => {
+      const track = {
+        pos: positions(),
+        dparams: [0, 0, 0, Math.PI / 2, 0.001],
+      };
+
+      expect(countGeometry(track)).toBeGreaterThan(0);
+    });
+
+    it('skips tracks with one usable point and no helix parameters', () => {
+      expect(countGeometry({ pos: positions() })).toBe(0);
+    });
+
+    it('keeps usable measured positions when extrapolation fails', () => {
+      const track = {
+        pos: [
+          [0, 0, 0],
+          [1, 0, 0],
+          [NaN, 0, 0],
+        ],
+        dparams: [0, 0, 0, Math.PI / 2, NaN],
+      };
+
+      expect(countGeometry(track)).toBeGreaterThan(0);
+      expect(track.pos).toEqual([
+        [0, 0, 0],
+        [1, 0, 0],
+      ]);
+    });
   });
 
   it('should dynamically calculate track parameters (dca, angle, d0, z0, phi, eta) from pos when missing', () => {
@@ -202,6 +255,43 @@ describe('PhoenixObjects', () => {
     expect(jetParams).toMatchObject(jetObject.userData);
   });
 
+  it.each(['ff0000', '#ff0000', '0xff0000'])(
+    'renders the hexadecimal jet color %s as red',
+    (color) => {
+      const jet = PhoenixObjects.getJet({
+        eta: 0,
+        phi: 0,
+        energy: 5000,
+        color,
+      }) as Mesh;
+      const material = jet.material as ShaderMaterial;
+      expect(material.uniforms.jetColor.value.getHexString()).toBe('ff0000');
+    },
+  );
+
+  it.each([
+    { energy: 0 },
+    { energy: 0, et: 10, pt: 20 },
+    { et: 0, pt: 20 },
+    { pt: 0 },
+    {},
+  ])('keeps a jet with no magnitude at its origin for %j', (magnitude) => {
+    const params = {
+      eta: 0,
+      phi: 0,
+      origin_X: 1,
+      origin_Y: 2,
+      origin_Z: 3,
+      ...magnitude,
+    };
+    const jet = PhoenixObjects.getJet(params) as Mesh;
+
+    expect(jet.position.toArray()).toEqual([1, 2, 3]);
+    expect(jet.geometry.getAttribute('position')?.count ?? 0).toBe(0);
+    expect(jet.userData).toMatchObject(magnitude);
+    expect(params).toHaveProperty('uuid', jet.uuid);
+  });
+
   it('should use pt to set the Jet length when energy and et are not given', () => {
     const jetObject = PhoenixObjects.getJet({
       eta: 1,
@@ -212,6 +302,31 @@ describe('PhoenixObjects', () => {
 
     const geometry = jetObject.geometry as CylinderGeometry;
     expect(geometry.parameters.height).toBeCloseTo(2, 4);
+  });
+
+  it('should draw a Jet at the size its displayScale asks for', () => {
+    const full = PhoenixObjects.getJet({
+      eta: 0,
+      phi: 0,
+      energy: 1000,
+    }) as Mesh;
+    const scaled = PhoenixObjects.getJet({
+      eta: 0,
+      phi: 0,
+      energy: 1000,
+      displayScale: 0.1,
+    }) as Mesh;
+
+    const fullGeometry = full.geometry as CylinderGeometry;
+    const scaledGeometry = scaled.geometry as CylinderGeometry;
+
+    expect(fullGeometry.parameters.height).toBeCloseTo(200, 4);
+    expect(scaledGeometry.parameters.height).toBeCloseTo(20, 4);
+    // The cone shrinks towards its origin instead of staying out at the old distance.
+    expect(scaled.position.length()).toBeCloseTo(
+      full.position.length() / 10,
+      4,
+    );
   });
 
   it('should create Hits of Line type from the given parameters and get it as an object', () => {
@@ -332,6 +447,28 @@ describe('PhoenixObjects', () => {
       );
     },
   );
+
+  it.each([
+    ['ff0000', 'ff0000'],
+    ['0xff0000', 'ff0000'],
+    ['#ff0000', 'ff0000'],
+    ['not-a-color', EVENT_DATA_TYPE_COLORS.CaloClusters.getHexString()],
+  ])('parses calorimeter color %s consistently', (color, expected) => {
+    const params = { energy: 10, eta: 0, phi: 0, color };
+    const cluster = PhoenixObjects.getCluster({ ...params }) as Mesh;
+    const cell = PhoenixObjects.getCaloCell({ ...params, uuid: '' }) as Mesh;
+    const cells = PhoenixObjects.getCaloCellsInstanced([
+      { ...params },
+    ]) as InstancedMesh;
+    const instanceColor = new Color();
+    cells.getColorAt(0, instanceColor);
+
+    expect([
+      (cluster.material as MeshPhongMaterial).color.getHexString(),
+      (cell.material as MeshPhongMaterial).color.getHexString(),
+      instanceColor.getHexString(),
+    ]).toEqual([expected, expected, expected]);
+  });
 
   it('should create a Cluster and get it as an object', () => {
     const clusterParams = {
@@ -457,6 +594,25 @@ describe('PhoenixObjects', () => {
     expect(obj).toBeInstanceOf(Object3D);
     expect(obj.name).toBe('PlanarCaloCell');
     expect(obj.type).toBe('Mesh');
+  });
+
+  it('uses the default color for invalid CaloCell colors regardless of the previous cell', () => {
+    const cell = { eta: 0, phi: 0, energy: 10 };
+    const mesh = PhoenixObjects.getCaloCellsInstanced([
+      { ...cell, color: 'red' },
+      { ...cell, color: 'not-a-color' },
+      { ...cell, color: 'blue' },
+      { ...cell, color: 'not-a-color' },
+      { ...cell },
+    ]) as InstancedMesh;
+
+    const color = new Color();
+    const fallback = EVENT_DATA_TYPE_COLORS.CaloClusters.getHex();
+    const expected = [0xff0000, fallback, 0x0000ff, fallback, fallback];
+    expected.forEach((value, index) => {
+      mesh.getColorAt(index, color);
+      expect(color.getHex()).toBe(value);
+    });
   });
 
   it('should create an InstancedMesh from CaloCells parameters', () => {

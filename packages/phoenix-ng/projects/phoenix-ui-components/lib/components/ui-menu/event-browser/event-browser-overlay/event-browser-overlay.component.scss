@@ -55,7 +55,11 @@
       cursor: pointer;
 
       &:hover {
-        background: rgba(255, 255, 255, 0.1);
+        background: color-mix(
+          in srgb,
+          var(--phoenix-text-color) 10%,
+          transparent
+        );
       }
     }
 
@@ -83,7 +87,7 @@
       margin-right: 0.3rem;
       font-size: 10px;
       color: var(--phoenix-text-color-secondary);
-      background: rgba(255, 255, 255, 0.08);
+      background: color-mix(in srgb, var(--phoenix-text-color) 8%, transparent);
       border-radius: 3px;
 
       .filter-remove {
@@ -179,7 +183,7 @@
     transition: background 0.1s;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.05);
+      background: color-mix(in srgb, var(--phoenix-text-color) 5%, transparent);
     }
 
     &.selected-event {
@@ -189,7 +193,7 @@
     }
 
     &.loaded-event:not(.selected-event) {
-      background: rgba(255, 255, 255, 0.03);
+      background: color-mix(in srgb, var(--phoenix-text-color) 3%, transparent);
 
       .event-label {
         font-weight: 600;
@@ -245,7 +249,8 @@
       display: inline-block;
       width: 10px;
       height: 10px;
-      border: 2px solid rgba(255, 255, 255, 0.2);
+      border: 2px solid
+        color-mix(in srgb, var(--phoenix-text-color) 20%, transparent);
       border-top-color: var(--phoenix-text-color-secondary);
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
