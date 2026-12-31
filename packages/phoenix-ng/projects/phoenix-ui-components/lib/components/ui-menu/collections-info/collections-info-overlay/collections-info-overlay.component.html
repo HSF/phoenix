@@ -15,7 +15,7 @@
       <div class="d-flex align-items-center">
         <span>Choose a collection: </span>
         <div class="eventSelector">
-          <label for="event">Event</label>
+          <label for="collection">Collection</label>
           <select
             id="collection"
             name="collection"
@@ -39,13 +39,13 @@
         >
           Hide Invisible Objects
         </mat-checkbox>
-        <span *ngIf="showingCollection" class="ms-2 row-count">
+        <span *ngIf="showingCollection" class="ml-2 row-count">
           Showing {{ visibleRowCount }} of {{ totalRowCount }}
         </span>
         <input
           *ngIf="showingCollection"
           type="search"
-          class="form-control form-control-sm ms-2"
+          class="form-control form-control-sm ml-2"
           placeholder="Search..."
           aria-label="Search collection rows"
           [value]="searchQuery"
