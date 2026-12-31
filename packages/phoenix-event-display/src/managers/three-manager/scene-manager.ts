@@ -672,7 +672,8 @@ export class SceneManager {
       this.disposeObject3D(eventData);
       this.scene.remove(eventData);
     }
-    this.getEventData();
+    // The group is scaled down in VR and AR, and the next event has to be too
+    this.getEventData().scale.copy(eventData.scale);
   }
 
   /**

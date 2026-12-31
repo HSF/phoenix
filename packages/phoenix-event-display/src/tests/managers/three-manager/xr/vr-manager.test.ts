@@ -45,6 +45,17 @@ describe('VRManager', () => {
     expect(camera.far).toBeLessThan(10000);
   });
 
+  it('should show the next event at the same size', () => {
+    const sceneManager = new SceneManager([]);
+    (sceneManager as any).scene = scene;
+    const firstEvent = eventData();
+
+    sceneManager.clearEventData();
+
+    expect(eventData()).not.toBe(firstEvent);
+    expect(eventData().scale.toArray()).toEqual([0.0001, 0.0001, 0.0001]);
+  });
+
   it('should step through the sizes and start over', () => {
     const names = VRManager.scalePresets.map((preset) => preset.name);
     const start = names.indexOf('Room');
