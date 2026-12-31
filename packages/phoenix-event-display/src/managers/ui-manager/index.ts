@@ -681,9 +681,16 @@ export class UIManager {
           console.error('Could not parse labels file - invalid JSON.', error);
           return;
         }
+        const labelKeys = (map: unknown): string[] => {
+          if (map === null || typeof map !== 'object') {
+            console.warn('Skipping invalid label map:', map);
+            return [];
+          }
+          return Object.keys(map);
+        };
         // This contains the names of the labels, but not their colours.
-        for (const eventDataType of Object.keys(labelsObject)) {
-          for (const collection of Object.keys(labelsObject[eventDataType])) {
+        for (const eventDataType of labelKeys(labelsObject)) {
+          for (const collection of labelKeys(labelsObject[eventDataType])) {
             const collectionObject = eventDataLoader.getCollection(
               collection,
               eventDataType,
@@ -696,7 +703,7 @@ export class UIManager {
               );
               continue;
             }
-            for (const labelIndex of Object.keys(
+            for (const labelIndex of labelKeys(
               labelsObject[eventDataType][collection],
             )) {
               const label = labelsObject[eventDataType][collection][labelIndex];
