@@ -192,4 +192,49 @@ describe('ImportManager', () => {
       jest.restoreAllMocks();
     });
   });
+
+  describe('glTF scene names', () => {
+    const load = async (sceneNames: string[], menuNodeName: string) => {
+      const scenes = sceneNames.map((sceneName) => {
+        const scene = new Group();
+        scene.name = sceneName;
+        return scene;
+      });
+      importManager['gltfLoader'] = {
+        parse: (_data: any, _path: string, onLoad: any) => onLoad({ scenes }),
+      } as any;
+      const geometries = await importManager['parseGLTFData'](
+        new ArrayBuffer(0),
+        '',
+        'detector',
+        menuNodeName,
+        1,
+        true,
+      );
+      return geometries.map((geometry) => [
+        geometry.object.name,
+        geometry.menuNodeName,
+      ]);
+    };
+
+    it('should name each of several scenes after itself', async () => {
+      await expect(load(['Inner_>_Pixel', 'Strip'], '')).resolves.toEqual([
+        ['Inner > Pixel', 'Inner'],
+        ['Strip', ''],
+      ]);
+    });
+
+    it('should keep the given menu folder above the scene folders', async () => {
+      await expect(load(['Inner_>_Pixel', ''], 'Geometry')).resolves.toEqual([
+        ['Geometry > Inner > Pixel', 'Geometry > Inner'],
+        ['detector', 'Geometry'],
+      ]);
+    });
+
+    it('should keep the given name for a single scene', async () => {
+      await expect(load(['Scene'], 'Geometry')).resolves.toEqual([
+        ['detector', 'Geometry'],
+      ]);
+    });
+  });
 });
