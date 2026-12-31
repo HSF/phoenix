@@ -58,9 +58,9 @@ describe('ARManager', () => {
     const session = { end: jest.fn() };
     await (manager as any).onXRSessionStarted(session);
 
-    expect(
-      document.body.style.getPropertyValue('background-color'),
-    ).toBe('transparent');
+    expect(document.body.style.getPropertyValue('background-color')).toBe(
+      'transparent',
+    );
     expect(scaleWorldSpy).toHaveBeenCalledWith(0.00001);
     expect(camera.near).toBe(0.01);
     expect(setReferenceSpaceType).toHaveBeenCalledWith('local');
