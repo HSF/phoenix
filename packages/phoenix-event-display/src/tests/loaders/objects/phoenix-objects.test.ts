@@ -94,6 +94,56 @@ describe('PhoenixObjects', () => {
     expect(trackParams).toMatchObject(trackObject.userData);
   });
 
+  describe.each([
+    [
+      'single tracks',
+      (track: any) => PhoenixObjects.getTrack(track).children.length,
+    ],
+    [
+      'batched tracks',
+      (track: any) =>
+        (PhoenixObjects.getTracks([track]) as Mesh).geometry.getAttribute(
+          'position',
+        ).count,
+    ],
+  ])('when rendering %s with invalid positions', (_mode, countGeometry) => {
+    const positions = () => [
+      [0, 0, 0],
+      [NaN, 0, 0],
+      [2, Infinity, 0],
+    ];
+
+    it('extrapolates from helix parameters when too few usable positions remain', () => {
+      const track = {
+        pos: positions(),
+        dparams: [0, 0, 0, Math.PI / 2, 0.001],
+      };
+
+      expect(countGeometry(track)).toBeGreaterThan(0);
+    });
+
+    it('skips tracks with one usable point and no helix parameters', () => {
+      expect(countGeometry({ pos: positions() })).toBe(0);
+    });
+
+    it('keeps usable measured positions when extrapolation fails', () => {
+      const track = {
+        pos: [
+          [0, 0, 0],
+          [1, 0, 0],
+          [NaN, 0, 0],
+        ],
+        dparams: [0, 0, 0, Math.PI / 2, NaN],
+      };
+
+      expect(countGeometry(track)).toBeGreaterThan(0);
+      expect(track.pos).toEqual([
+        [0, 0, 0],
+        [1, 0, 0],
+      ]);
+    });
+  });
+
   it('should dynamically calculate track parameters (dca, angle, d0, z0, phi, eta) from pos when missing', () => {
     const trackParams: any = {
       pos: [

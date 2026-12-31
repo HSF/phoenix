@@ -107,6 +107,31 @@ export class PhoenixObjects {
   }
 
   /**
+   * Remove invalid positions before deciding if a track needs extrapolation.
+   * @param track Track to prepare for rendering.
+   * @returns The usable track positions.
+   */
+  private static prepareTrackPositions(track: any): number[][] | undefined {
+    const isUsable = (position: number[]) =>
+      position.every((value) => isFinite(value));
+    let positions = track.pos?.filter(isUsable);
+
+    if (!(positions?.length > 2)) {
+      if (track.dparams) {
+        const extrapolated =
+          RKHelper.extrapolateTrackPositions(track).filter(isUsable);
+        if (extrapolated.length >= 2) {
+          positions = extrapolated;
+        }
+      }
+      track.extended = true;
+    }
+
+    track.pos = positions;
+    return positions;
+  }
+
+  /**
    * Get tracks as three.js obejct.
    * @param tracks Tracks params to construct tacks from.
    * @returns The object containing tracks.
@@ -116,28 +141,15 @@ export class PhoenixObjects {
     const tracksMaterial = new TracksMaterial({ linewidth: 2 });
 
     for (const track of tracks) {
-      if (!(track.pos?.length > 2)) {
-        if (track.dparams) {
-          track.pos = RKHelper.extrapolateTrackPositions(track);
-        }
-        track.extended = true;
-      }
-
-      // Filter out positions with NaN from RK extrapolation
-      if (track.pos) {
-        track.pos = track.pos.filter((p: number[]) =>
-          p.every((v: number) => isFinite(v)),
-        );
-      }
-
-      if (!track.pos || track.pos.length < 2) {
+      const positions = PhoenixObjects.prepareTrackPositions(track);
+      if (!positions || positions.length < 2) {
         continue;
       }
 
       // For cuts etc we currently need to have the cut parameters on the track
       PhoenixObjects.calculateTrackParams(track);
 
-      const points = track.pos.map(
+      const points = positions.map(
         (p: (number | undefined)[]) => new Vector3(p[0], p[1], p[2]),
       );
       const curve = new CatmullRomCurve3(points);
@@ -166,19 +178,7 @@ export class PhoenixObjects {
    * @returns Track object.
    */
   public static getTrack(trackParams: any): Object3D {
-    // Track with too few points are extrapolated with RungeKutta
-    if (!(trackParams.pos?.length > 2)) {
-      if (trackParams.dparams) {
-        trackParams.pos = RKHelper.extrapolateTrackPositions(trackParams);
-      }
-      trackParams.extended = true;
-    }
-
-    // Filter out any positions containing NaN from RK extrapolation
-    const positions = trackParams.pos?.filter((p: number[]) =>
-      p.every((v: number) => isFinite(v)),
-    );
-    trackParams.pos = positions;
+    const positions = PhoenixObjects.prepareTrackPositions(trackParams);
     const trackObject = new Group();
 
     // Check again, in case there was an issue with the extrapolation.
