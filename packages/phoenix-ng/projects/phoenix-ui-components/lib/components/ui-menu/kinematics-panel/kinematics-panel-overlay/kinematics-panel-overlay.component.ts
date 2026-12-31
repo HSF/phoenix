@@ -86,6 +86,12 @@ export class KinematicsPanelOverlayComponent implements OnInit, OnDestroy {
           this.refreshData();
         }
       }),
+      // Refresh the dimmed rows when a cut hides or shows tracks.
+      this.eventDisplay.listenToStateChange(() => {
+        if (this.showKinematics) {
+          this.updateCutRows();
+        }
+      }),
     );
 
     // Bidirectional selection — scroll to row when object hovered/selected in 3D.
@@ -162,18 +168,6 @@ export class KinematicsPanelOverlayComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const eventDataGroup = this.eventDisplay
-      .getThreeManager()
-      .getSceneManager()
-      .getScene()
-      .getObjectByName(SceneManager.EVENT_DATA_ID);
-
-    // Searching the scene for each row would be slow for large collections.
-    const visibility = new Map<string, boolean>();
-    eventDataGroup?.traverse((object) =>
-      visibility.set(object.uuid, object.visible),
-    );
-
     this.allRows = rawObjects.map((obj: any) => {
       const values: { [id: string]: number | string } = {};
       for (const col of this.config.columns) {
@@ -187,11 +181,31 @@ export class KinematicsPanelOverlayComponent implements OnInit, OnDestroy {
       return {
         uuid: obj.uuid,
         values,
-        isCut: obj.uuid ? !visibility.get(obj.uuid) : false,
+        isCut: false,
       };
     });
+    this.updateCutRows();
 
     this.applyFilterAndSort();
+  }
+
+  /** Mark the rows whose objects are hidden in the scene, keeping their order. */
+  private updateCutRows() {
+    const eventDataGroup = this.eventDisplay
+      .getThreeManager()
+      .getSceneManager()
+      .getScene()
+      .getObjectByName(SceneManager.EVENT_DATA_ID);
+
+    // Searching the scene for each row would be slow for large collections.
+    const visibility = new Map<string, boolean>();
+    eventDataGroup?.traverse((object) =>
+      visibility.set(object.uuid, object.visible),
+    );
+
+    for (const row of this.allRows) {
+      row.isCut = row.uuid ? !visibility.get(row.uuid) : false;
+    }
   }
 
   /** Toggle sort on a column. */
