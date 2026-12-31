@@ -62,6 +62,11 @@ export class SceneManager {
   private ignoreList: string[];
   /** An axes helper for visualizing the x, y and z-axis. */
   private axis: Object3D;
+  /** Transparency of the geometry materials before they were wireframed. */
+  private beforeWireframe = new WeakMap<
+    Material,
+    { transparent: boolean; opacity: number }
+  >();
   /** Labels for the x, y and z-axis. */
   private axisLabels: Object3D;
   /** Eta/phi grid */
@@ -187,20 +192,24 @@ export class SceneManager {
   public setGeometryOpacity(object: Mesh, value: number) {
     if (object && (value === 0 || value)) {
       object.traverse((child) => {
-        const mesh = child as Mesh;
-        if (mesh?.['material']) {
-          if (Array.isArray(mesh.material)) {
-            mesh.material.forEach((material) => {
-              material.transparent = true;
-              material.opacity = value;
-            });
-          } else {
-            mesh.material.transparent = true;
-            mesh.material.opacity = value;
-          }
+        for (const material of this.getMaterials(child)) {
+          material.transparent = true;
+          material.opacity = value;
+          // Keep this opacity when the wireframe is turned off
+          this.beforeWireframe.delete(material);
         }
       });
     }
+  }
+
+  /**
+   * Get the materials of an object.
+   * @param object Object to get the materials of.
+   * @returns All materials of the object, or none if it has no material.
+   */
+  private getMaterials(object: Object3D): Material[] {
+    const material = (object as Mesh).material;
+    return material ? [material].flat() : [];
   }
 
   /**
@@ -1106,21 +1115,27 @@ export class SceneManager {
   }
 
   /**
-   * Wireframe geometries and decrease their opacity.
+   * Wireframe geometries and decrease their opacity. Turning it off gives them
+   * back the transparency they had before.
    * @param value A boolean to specify if geometries are to be wireframed or not.
    */
   public wireframeGeometries(value: boolean) {
-    const allGeoms = this.getGeometries();
-    allGeoms.traverse((object: any) => {
-      if (object.material) {
-        object.material.wireframe = value;
+    this.getGeometries().traverse((object) => {
+      for (const material of this.getMaterials(object)) {
+        (material as MeshBasicMaterial).wireframe = value;
+        const before = this.beforeWireframe.get(material);
         if (value) {
-          object.material.transparent = true;
-          object.material.opacity = 0.1;
-        } else {
-          // Rolling back transparency because depthTest doesn't work with it
-          object.material.transparent = false;
-          object.material.opacity = 1;
+          if (!before) {
+            const { transparent, opacity } = material;
+            this.beforeWireframe.set(material, { transparent, opacity });
+          }
+          material.transparent = true;
+          material.opacity = 0.1;
+        } else if (before) {
+          Object.assign(material, before);
+          // three.js drew it differently while it was transparent
+          material.needsUpdate = true;
+          this.beforeWireframe.delete(material);
         }
       }
     });
