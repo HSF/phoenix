@@ -80,6 +80,14 @@ describe('AnimationsManager', () => {
     expect(labelsGroup.visible).toBe(true);
   });
 
+  it('calls onEnd once when a collision cannot start without event data', () => {
+    const onEnd = jest.fn();
+
+    animationsManager.animateEventWithCollision(500, onEnd);
+
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
   describe('It depends on the event data', () => {
     beforeEach(() => {
       const mockEventData = new Object3D();
