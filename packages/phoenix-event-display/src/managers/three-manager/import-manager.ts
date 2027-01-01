@@ -528,8 +528,8 @@ export class ImportManager {
             allGeometries.push({
               object: scene,
               menuNodeName:
-                ownName?.menuNodeName ??
-                menuNodeName ??
+                ownName?.menuNodeName ||
+                menuNodeName ||
                 sceneName?.menuNodeName,
             });
           }
