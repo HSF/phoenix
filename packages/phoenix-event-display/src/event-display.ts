@@ -677,7 +677,10 @@ export class EventDisplay {
    */
   public nextEvent() {
     if (!this.eventsData) return;
-    const keys = Object.keys(this.eventsData);
+    // loadEvent ignores an empty event, so stepping onto one would stick there
+    const keys = Object.keys(this.eventsData).filter(
+      (key) => this.eventsData[key],
+    );
     if (keys.length === 0) return;
     const currentIndex = this.currentEventKey
       ? keys.indexOf(this.currentEventKey)
@@ -692,7 +695,10 @@ export class EventDisplay {
    */
   public previousEvent() {
     if (!this.eventsData) return;
-    const keys = Object.keys(this.eventsData);
+    // loadEvent ignores an empty event, so stepping onto one would stick there
+    const keys = Object.keys(this.eventsData).filter(
+      (key) => this.eventsData[key],
+    );
     if (keys.length === 0) return;
     const currentIndex = this.currentEventKey
       ? keys.indexOf(this.currentEventKey)

@@ -962,6 +962,23 @@ describe('EventDisplay', () => {
       expect(eventDisplay.getCurrentEventKey()).toBeNull();
     });
 
+    it('should skip empty events in both directions', () => {
+      eventDisplay.parsePhoenixEvents({
+        Event1: { eventNumber: 1, runNumber: 1 },
+        Empty: null,
+        Event3: { eventNumber: 3, runNumber: 1 },
+      });
+
+      eventDisplay.nextEvent();
+      expect(eventDisplay.getCurrentEventKey()).toBe('Event3');
+      eventDisplay.nextEvent();
+      expect(eventDisplay.getCurrentEventKey()).toBe('Event1');
+      eventDisplay.previousEvent();
+      expect(eventDisplay.getCurrentEventKey()).toBe('Event3');
+      eventDisplay.previousEvent();
+      expect(eventDisplay.getCurrentEventKey()).toBe('Event1');
+    });
+
     it('should ignore loadEvent calls for keys not in eventsData', () => {
       eventDisplay.parsePhoenixEvents({
         Event1: { eventNumber: 1, runNumber: 1 },
