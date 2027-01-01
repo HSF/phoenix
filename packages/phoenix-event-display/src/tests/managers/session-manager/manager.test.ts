@@ -110,7 +110,7 @@ describe('SessionManager recording cap', () => {
     };
     // The camera never rests, so every sample is kept
     host.getCameraSample = () => ({
-      pos: [Date.now(), 0, 0],
+      pos: [performance.now(), 0, 0],
       target: [0, 0, 0],
     });
     sm = new SessionManager(host);
@@ -120,11 +120,14 @@ describe('SessionManager recording cap', () => {
 
   afterEach(() => {
     sm.cleanup();
+    jest.restoreAllMocks();
     jest.useRealTimers();
   });
 
   it('offers the recorded session when an event arrives after the cap', () => {
-    jest.setSystemTime(Date.now() + MAX_RECORDING_DURATION_MS + 1);
+    jest
+      .spyOn(performance, 'now')
+      .mockReturnValue(MAX_RECORDING_DURATION_MS + 1);
     emitOnBus('late', {});
 
     const state = sm.state.value;
@@ -144,7 +147,9 @@ describe('SessionManager recording cap', () => {
   });
 
   it('records a session that can be loaded again when stopped after the cap', () => {
-    jest.setSystemTime(Date.now() + MAX_RECORDING_DURATION_MS + 1);
+    jest
+      .spyOn(performance, 'now')
+      .mockReturnValue(MAX_RECORDING_DURATION_MS + 1);
     const session = sm.stopRecording();
 
     expect(() =>

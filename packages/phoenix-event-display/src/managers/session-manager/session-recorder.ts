@@ -53,8 +53,8 @@ export class SessionRecorder {
   private source: SessionSource = {};
   /** ISO timestamp of when recording started. */
   private createdAt = '';
-  /** Wall-clock start time in milliseconds, used to compute event offsets. */
-  private startWallTime = 0;
+  /** Monotonic start time in milliseconds, used to compute recording offsets. */
+  private startTime = 0;
   /** Handle for the camera sampling interval, or null when not recording. */
   private cameraIntervalId: ReturnType<typeof setInterval> | null = null;
   /** Unsubscribe function for the wildcard event-bus subscription. */
@@ -81,9 +81,11 @@ export class SessionRecorder {
     return this._isRecording;
   }
 
-  /** Wall-clock milliseconds since the recording started. Zero if not recording. */
+  /** Elapsed milliseconds since the recording started. Zero if not recording. */
   public get duration(): number {
-    return this._isRecording ? Date.now() - this.startWallTime : 0;
+    return this._isRecording
+      ? Math.floor(performance.now() - this.startTime)
+      : 0;
   }
 
   /** Number of event-bus emissions captured so far. */
@@ -120,7 +122,7 @@ export class SessionRecorder {
     this.source = options.source ?? {};
     this.onAutoStop = options.onAutoStop;
     this.createdAt = new Date().toISOString();
-    this.startWallTime = Date.now();
+    this.startTime = performance.now();
 
     try {
       // A copy, as the menu goes on changing the objects in the snapshot
@@ -196,7 +198,7 @@ export class SessionRecorder {
     if (!this._isRecording) return;
     if (data && typeof data === 'object' && data[REPLAY_PAYLOAD_MARKER]) return;
 
-    const elapsed = Date.now() - this.startWallTime;
+    const elapsed = this.duration;
     if (elapsed > MAX_RECORDING_DURATION_MS) {
       this.autoStop('cap-duration');
       return;

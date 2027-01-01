@@ -139,6 +139,33 @@ describe('SessionRecorder', () => {
     jest.useRealTimers();
   });
 
+  it('keeps elapsed recording time when the system clock moves backward', () => {
+    const created = new Date('2026-01-01T12:00:00Z');
+    jest.useFakeTimers({ now: created });
+    const { host, emit, setSample } = makeHost();
+    const rec = new SessionRecorder(host);
+    try {
+      rec.start({ cameraSampleIntervalMs: 100 });
+      jest.advanceTimersByTime(100);
+      emit('first', {});
+      jest.setSystemTime(new Date('2026-01-01T11:59:00Z'));
+      setSample({ pos: [10, 0, 0], target: [0, 0, 0] });
+      jest.advanceTimersByTime(100);
+      emit('second', {});
+
+      expect(rec.duration).toBe(200);
+      const session = rec.stop();
+      expect(session.createdAt).toBe(created.toISOString());
+      expect(session.events.map((event) => event.t)).toEqual([100, 200]);
+      expect(session.cameraSamples.map((sample) => sample.t)).toEqual([
+        0, 100, 200,
+      ]);
+    } finally {
+      rec.stop();
+      jest.useRealTimers();
+    }
+  });
+
   it('auto-stops when the event cap is exceeded', () => {
     const { host, emit } = makeHost();
     const rec = new SessionRecorder(host);
