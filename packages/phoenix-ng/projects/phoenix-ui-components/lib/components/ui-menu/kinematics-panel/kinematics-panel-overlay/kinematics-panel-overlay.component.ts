@@ -12,6 +12,8 @@ import {
   type KinematicsConfig,
   type KinematicsColumn,
   ATLAS_KINEMATICS,
+  pairKinematics,
+  type PairKinematics,
 } from 'phoenix-event-display';
 import { EventDisplayService } from '../../../../services/event-display.service';
 
@@ -20,6 +22,8 @@ interface KinematicsRow {
   uuid: string;
   values: { [columnId: string]: number | string };
   isCut: boolean;
+  /** Object data, used for the pair calculations. */
+  data?: any;
 }
 
 @Component({
@@ -63,6 +67,11 @@ export class KinematicsPanelOverlayComponent implements OnInit, OnDestroy {
   filterValue: number = 0;
   /** Resolved filter column definition. */
   filterCol: KinematicsColumn | undefined;
+
+  /** Uuids of the rows picked for the pair calculation. */
+  pairUuids: string[] = [];
+  /** Observables of the pair, set only when exactly two rows are picked. */
+  pair: PairKinematics | null = null;
 
   private unsubscribes: (() => void)[] = [];
 
@@ -155,6 +164,7 @@ export class KinematicsPanelOverlayComponent implements OnInit, OnDestroy {
       this.selectedCollection = '';
       this.allRows = [];
       this.rows = [];
+      this.clearPair();
     }
   }
 
@@ -165,6 +175,7 @@ export class KinematicsPanelOverlayComponent implements OnInit, OnDestroy {
     if (!rawObjects || !Array.isArray(rawObjects)) {
       this.allRows = [];
       this.rows = [];
+      this.clearPair();
       return;
     }
 
@@ -182,9 +193,15 @@ export class KinematicsPanelOverlayComponent implements OnInit, OnDestroy {
         uuid: obj.uuid,
         values,
         isCut: false,
+        data: obj,
       };
     });
     this.updateCutRows();
+
+    // Drop picks which are not in the loaded objects (e.g. after a new event)
+    const uuids = new Set(this.allRows.map((row) => row.uuid));
+    this.pairUuids = this.pairUuids.filter((uuid) => uuids.has(uuid));
+    this.updatePair();
 
     this.applyFilterAndSort();
   }
@@ -251,6 +268,39 @@ export class KinematicsPanelOverlayComponent implements OnInit, OnDestroy {
         return String(va).localeCompare(String(vb)) * dir;
       });
     }
+  }
+
+  /** Pick or unpick a row for the pair calculation. */
+  togglePair(uuid: string) {
+    this.pairUuids = this.pairUuids.includes(uuid)
+      ? this.pairUuids.filter((picked) => picked !== uuid)
+      : [...this.pairUuids, uuid];
+    this.updatePair();
+  }
+
+  /** Unpick all rows. */
+  clearPair() {
+    this.pairUuids = [];
+    this.pair = null;
+  }
+
+  private updatePair() {
+    const picked = this.pairUuids.map((uuid) =>
+      this.allRows.find((row) => row.uuid === uuid),
+    );
+    this.pair =
+      picked.length === 2
+        ? pairKinematics(
+            picked[0]?.data,
+            picked[1]?.data,
+            this.config.pairParticleMass,
+          )
+        : null;
+  }
+
+  /** Format a pair observable, with a dash if it is unknown. */
+  formatPair(value: number | null, scale = 1): string {
+    return value === null ? '\u2014' : (value / scale).toFixed(2);
   }
 
   /** Highlight a track in 3D and update active object. */

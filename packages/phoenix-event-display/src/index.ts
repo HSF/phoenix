@@ -45,6 +45,7 @@ export * from './helpers/event-summary';
 export * from './helpers/eta-phi-config';
 export * from './helpers/kinematics-config';
 export * from './helpers/invariant-mass';
+export * from './helpers/pair-kinematics';
 export * from './helpers/file';
 
 // Loaders

@@ -95,6 +95,25 @@
   }
 }
 
+.pair-bar {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.3rem 0.75rem;
+  color: var(--phoenix-text-color-secondary);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+
+  button {
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    background: var(--phoenix-options-icon-bg);
+    color: var(--phoenix-text-color-secondary);
+  }
+}
+
 .table-container {
   flex: 1;
   overflow: auto;
@@ -184,8 +203,19 @@
     }
 
     &.col-action {
-      width: 2rem;
+      width: 3.5rem;
       padding: 0.2rem;
+      white-space: nowrap;
+
+      input {
+        margin-right: 0.4rem;
+        vertical-align: middle;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        vertical-align: middle;
+      }
     }
 
     &.col-data {
