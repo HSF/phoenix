@@ -224,4 +224,48 @@ describe('ShareLinkDialogComponent', () => {
       expect(received.get('config')).toBe('display.json');
     }
   });
+
+  it('should track per-button copy timers and clear all on ngOnDestroy', () => {
+    jest.useFakeTimers();
+    openDialog();
+    const originalExecCommand = (document as any).execCommand;
+    (document as any).execCommand = jest.fn();
+    const shareButton = document.createElement('button');
+    shareButton.innerText = 'COPY';
+    const embedButton = document.createElement('button');
+    embedButton.innerText = 'COPY';
+
+    try {
+      // Independent timers for two different buttons
+      component.copyText('https://example.com/share', shareButton);
+      expect(shareButton.innerText).toBe('COPIED');
+
+      jest.advanceTimersByTime(1000);
+      component.copyText('<iframe />', embedButton);
+      expect(embedButton.innerText).toBe('COPIED');
+
+      // At 2000ms, shareButton resets while embedButton is still COPIED
+      jest.advanceTimersByTime(1000);
+      expect(shareButton.innerText).toBe('COPY');
+      expect(embedButton.innerText).toBe('COPIED');
+
+      // At 3000ms, embedButton also resets
+      jest.advanceTimersByTime(1000);
+      expect(embedButton.innerText).toBe('COPY');
+
+      // Repeated call on same button resets its timer, and destroy clears it
+      component.copyText('https://example.com/1', shareButton);
+      jest.advanceTimersByTime(1500);
+      component.copyText('https://example.com/2', shareButton);
+      jest.advanceTimersByTime(1000);
+      expect(shareButton.innerText).toBe('COPIED');
+
+      component.ngOnDestroy();
+      jest.advanceTimersByTime(2000);
+      expect(shareButton.innerText).toBe('COPIED');
+    } finally {
+      (document as any).execCommand = originalExecCommand;
+      jest.useRealTimers();
+    }
+  });
 });
