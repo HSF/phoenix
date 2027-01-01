@@ -68,6 +68,8 @@ export class SelectionManager {
   // Multi-selection system
   /** Set of currently selected (sticky) objects */
   private selectedObjects: Set<Mesh> = new Set();
+  /** Observable copy of the currently selected (sticky) objects. */
+  private selectedObjectsObservable = new ActiveVariable<Mesh[]>([]);
   /** Currently hovered object (for outline preview) */
   private hoveredObject: Mesh | null = null;
 
@@ -520,6 +522,7 @@ export class SelectionManager {
     this.effectsManager.clearAllSelections();
     this.effectsManager.setHoverOutline(null);
     this.selectedObjects.clear();
+    this.publishSelectedObjects();
     this.hoveredObject = null;
     this.effectsManager.setAntialiasing(this.preSelectionAntialias);
   }
@@ -699,6 +702,7 @@ export class SelectionManager {
       } else {
         this.selectedObjects.delete(intersectedObject);
       }
+      this.publishSelectedObjects();
 
       // Log the selection/deselection (no info panel update)
       this.logSelectionAction(intersectedObject, isNowSelected);
@@ -707,6 +711,7 @@ export class SelectionManager {
       if (this.selectedObjects.size > 0) {
         this.effectsManager.clearAllSelections();
         this.selectedObjects.clear();
+        this.publishSelectedObjects();
 
         // Log that selections were cleared
         this.infoLogger.add('All selections cleared', 'Selection');
@@ -1060,6 +1065,7 @@ export class SelectionManager {
       // Use the modern selection system instead of legacy outline
       this.effectsManager.selectObject(object);
       this.selectedObjects.add(object);
+      this.publishSelectedObjects();
       // Note: No info panel update - info panel is now hover-only
       this.logSelectionAction(object, true);
     } else if (
@@ -1078,6 +1084,7 @@ export class SelectionManager {
     this.clearInstanceHighlight();
     this.effectsManager.clearAllSelections();
     this.selectedObjects.clear();
+    this.publishSelectedObjects();
     this.effectsManager.setAntialiasing(this.preSelectionAntialias);
 
     // Note: No info panel clearing - info panel is now hover-controlled
@@ -1154,6 +1161,21 @@ export class SelectionManager {
   }
 
   /**
+   * Get an observable list of the currently selected objects.
+   * @returns Active variable updated with a copy of the selected objects.
+   */
+  public getSelectedObjectsObservable(): ActiveVariable<Mesh[]> {
+    return this.selectedObjectsObservable;
+  }
+
+  /**
+   * Publish a snapshot of the selected objects to observers.
+   */
+  private publishSelectedObjects(): void {
+    this.selectedObjectsObservable.update(Array.from(this.selectedObjects));
+  }
+
+  /**
    * Get the currently hovered object (if any).
    * @returns The hovered mesh object or null
    */
@@ -1182,6 +1204,7 @@ export class SelectionManager {
 
     this.effectsManager.selectObject(object);
     this.selectedObjects.add(object);
+    this.publishSelectedObjects();
     this.logSelectionAction(object, true);
     return true;
   }
@@ -1198,6 +1221,7 @@ export class SelectionManager {
 
     this.effectsManager.deselectObject(object);
     this.selectedObjects.delete(object);
+    this.publishSelectedObjects();
     this.logSelectionAction(object, false);
     return true;
   }
@@ -1230,6 +1254,9 @@ export class SelectionManager {
       this.effectsManager.clearAllSelections();
     }
     this.selectedObjects.clear();
+    if (hadSelections) {
+      this.publishSelectedObjects();
+    }
 
     // Reset internal tracking to prevent stale references to disposed meshes
     this.hoveredObject = null;
@@ -1319,7 +1346,10 @@ export class SelectionManager {
       this.effectsManager.clearAllSelections();
       this.effectsManager.setHoverOutline(null);
     }
-    this.selectedObjects.clear();
+    if (this.selectedObjects.size > 0) {
+      this.selectedObjects.clear();
+      this.publishSelectedObjects();
+    }
     this.clearInstanceHighlight();
     this.hoveredObject = null;
 
