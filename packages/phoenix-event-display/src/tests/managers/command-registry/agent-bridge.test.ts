@@ -469,6 +469,7 @@ describe('AgentBridge: surviving a view re-initialisation', () => {
       ui: { cleanup: jest.fn() },
       stateManager: { resetForViewTransition: jest.fn() },
       nextEvent: jest.fn(),
+      eventsData: { evt1: {} },
     });
     return ed;
   }
