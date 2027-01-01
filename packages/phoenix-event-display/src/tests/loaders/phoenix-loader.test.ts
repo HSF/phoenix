@@ -357,4 +357,38 @@ describe('PhoenixLoader', () => {
       expect(cuts.find((cut) => cut.field === 'energy').maxValue).toBe(45000);
     });
   });
+
+  describe('PlanarCaloCells collections', () => {
+    const cell = { pos: [0, 0], cellSize: 10, energy: 5 };
+    const planar = { ECal: { plane: [0, 0, 1, 100], cells: [cell] } };
+
+    it('should give the cells as the collection and label one', () => {
+      phoenixLoader['eventData'] = { PlanarCaloCells: planar } as any;
+
+      expect(phoenixLoader.getCollection('ECal')).toEqual([cell]);
+      expect(phoenixLoader.getCollection('ECal', 'PlanarCaloCells')).toEqual([
+        cell,
+      ]);
+      expect(phoenixLoader.addLabelToEventObject('a', 'ECal', 0)).toBe(
+        'PlanarCaloCells > ECal > 0',
+      );
+    });
+
+    it('should skip an empty collection while loading', () => {
+      const infoLogger = new InfoLogger();
+      const threeManager = new ThreeManager(infoLogger);
+      jest
+        .spyOn(threeManager, 'addEventDataTypeGroup')
+        .mockReturnValue(new Group());
+
+      expect(() =>
+        phoenixLoader.buildEventData(
+          { PlanarCaloCells: { ...planar, HCal: null } } as any,
+          threeManager,
+          new UIManager(threeManager),
+          infoLogger,
+        ),
+      ).not.toThrow();
+    });
+  });
 });

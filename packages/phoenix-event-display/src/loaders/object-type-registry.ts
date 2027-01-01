@@ -125,6 +125,7 @@ export function getDefaultObjectTypeConfigs(): ObjectTypeConfig[] {
         const collections: { [key: string]: any } = {};
         for (const collectionName in data) {
           const collection = data[collectionName];
+          if (!collection?.cells) continue;
           const plane = collection['plane'];
           const unitVector = new Vector3(...plane.slice(0, 3)).normalize();
           collection['cells'].forEach(
