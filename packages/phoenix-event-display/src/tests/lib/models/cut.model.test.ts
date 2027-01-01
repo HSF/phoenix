@@ -139,6 +139,22 @@ describe('Cut', () => {
     });
   });
 
+  it('keeps the full slider range when first shown after restoring a cut', () => {
+    const cut = new Cut('pt', 0, 100);
+    cut.minValue = 20;
+    cut.maxValue = 80;
+    const restored = Cut.fromJSON(cut.toJSON());
+    const slider = restored.getConfigRangeSlider(jest.fn());
+    expect(slider).toMatchObject({
+      min: 0,
+      max: 100,
+      value: 20,
+      highValue: 80,
+    });
+    restored.reset();
+    expect(slider).toMatchObject({ value: 0, highValue: 100 });
+  });
+
   describe('fromJSON', () => {
     it('should reconstruct a Cut with all matching field values', () => {
       const cut = Cut.fromJSON({

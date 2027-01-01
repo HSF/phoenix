@@ -284,8 +284,8 @@ export class Cut {
       this.configRangeSlider = {
         type: 'rangeSlider',
         label: PrettySymbols.getPrettySymbol(this.field),
-        min: this.minValue,
-        max: this.maxValue,
+        min: this.defaultMinValue,
+        max: this.defaultMaxValue,
         step: this.step,
         value: this.minValue,
         highValue: this.maxValue,
