@@ -1,5 +1,6 @@
 import type { OnDestroy, OnInit } from '@angular/core';
 import type { Overlay } from '@angular/cdk/overlay';
+import type { EventDisplayService } from '../../services/event-display.service';
 import type { OverlayCascadeService } from '../../services/overlay-cascade.service';
 import { CollectionsInfoComponent } from './collections-info/collections-info.component';
 import { EtaPhiPanelComponent } from './eta-phi-panel/eta-phi-panel.component';
@@ -17,11 +18,19 @@ type OverlayComponent = OnInit & OnDestroy;
  * must dispose the OverlayRef it creates, or its host and pane elements stay
  * in the overlay container after the component is destroyed.
  */
+const mockEventDisplay = {
+  getCollections: jest.fn(() => ({})),
+  listenToDisplayedEventChange: jest.fn(() => jest.fn()),
+} as unknown as EventDisplayService;
+
 const components: [
   string,
   (overlay: Overlay, cascade: OverlayCascadeService) => OverlayComponent,
 ][] = [
-  ['CollectionsInfoComponent', (o) => new CollectionsInfoComponent(o)],
+  [
+    'CollectionsInfoComponent',
+    (o) => new CollectionsInfoComponent(o, mockEventDisplay),
+  ],
   ['EtaPhiPanelComponent', (o, c) => new EtaPhiPanelComponent(o, c)],
   ['EventBrowserComponent', (o) => new EventBrowserComponent(o)],
   ['GeometryBrowserComponent', (o) => new GeometryBrowserComponent(o)],
