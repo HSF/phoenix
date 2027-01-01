@@ -42,6 +42,36 @@
       </button>
     </span>
   </div>
+  <div mat-menu-item class="preset-row" (click)="$event.stopPropagation()">
+    <span class="preset-name">
+      Keyframes ({{ recordedKeyframes.length }})
+    </span>
+    <span class="preset-actions">
+      <button
+        mat-icon-button
+        (click)="captureKeyframe()"
+        matTooltip="Capture current camera position"
+      >
+        <mat-icon>add_a_photo</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        [disabled]="recordedKeyframes.length === 0"
+        (click)="playRecordedKeyframes(); menuTrigger.closeMenu()"
+        matTooltip="Play recorded keyframes"
+      >
+        <mat-icon>play_arrow</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        [disabled]="recordedKeyframes.length === 0"
+        (click)="clearKeyframes()"
+        matTooltip="Clear recorded keyframes"
+      >
+        <mat-icon>delete</mat-icon>
+      </button>
+    </span>
+  </div>
 </mat-menu>
 
 <app-menu-toggle

@@ -81,6 +81,7 @@ export class AnimateCameraComponent implements OnDestroy {
     return this._animationPresets;
   }
   animationPresetsKeys = Object.keys(this._animationPresets);
+  recordedKeyframes: { position: number[]; duration: number }[] = [];
   isAnimating = false;
   private progressIntervalId: ReturnType<typeof setInterval> | null = null;
   private activeRecorder: RecordRTC | null = null;
@@ -122,6 +123,44 @@ export class AnimateCameraComponent implements OnDestroy {
 
   playAnimateCamera() {
     this.animateCamera();
+  }
+
+  /** Capture the current camera position as a keyframe for a custom flythrough. */
+  captureKeyframe(duration: number = 1500) {
+    const camera = this.eventDisplay
+      .getThreeManager()
+      .getControlsManager?.()
+      ?.getMainCamera?.();
+    if (!camera?.position) {
+      return;
+    }
+    const { x, y, z } = camera.position;
+    this.recordedKeyframes.push({ position: [x, y, z], duration });
+  }
+
+  /** Remove all recorded custom camera keyframes. */
+  clearKeyframes() {
+    this.recordedKeyframes = [];
+  }
+
+  /** Play the recorded custom camera keyframes as an animation preset. */
+  playRecordedKeyframes(onEnd?: () => void): boolean {
+    if (this.recordedKeyframes.length === 0) {
+      return false;
+    }
+    const preset: AnimationPreset = {
+      name: 'Custom Keyframes',
+      positions: this.recordedKeyframes.map((kf) => ({
+        position: [...kf.position],
+        duration: kf.duration,
+      })),
+    };
+    this.dimDetector();
+    this.eventDisplay.animatePreset(preset, () => {
+      this.restoreDetector();
+      if (onEnd) onEnd();
+    });
+    return true;
   }
 
   downloadAnimation(preset?: string) {

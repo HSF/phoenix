@@ -227,4 +227,41 @@ describe('AnimateCameraComponent', () => {
       jest.useRealTimers();
     });
   });
+
+  describe('custom camera keyframe recorder', () => {
+    it('captures, plays, and clears custom camera keyframes', () => {
+      const pos = { x: 10, y: 20, z: 30 };
+      (mockEventDisplay as any).getControlsManager = jest
+        .fn()
+        .mockReturnValue({
+          getMainCamera: () => ({ position: pos }),
+        });
+      mockEventDisplay.animatePreset.mockClear();
+
+      expect(component.playRecordedKeyframes()).toBe(false);
+
+      component.captureKeyframe(1000);
+      pos.x = 50;
+      component.captureKeyframe(2000);
+      expect(component.recordedKeyframes).toEqual([
+        { position: [10, 20, 30], duration: 1000 },
+        { position: [50, 20, 30], duration: 2000 },
+      ]);
+
+      expect(component.playRecordedKeyframes()).toBe(true);
+      expect(mockEventDisplay.animatePreset).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Custom Keyframes',
+          positions: [
+            { position: [10, 20, 30], duration: 1000 },
+            { position: [50, 20, 30], duration: 2000 },
+          ],
+        }),
+        expect.any(Function),
+      );
+
+      component.clearKeyframes();
+      expect(component.recordedKeyframes).toEqual([]);
+    });
+  });
 });
