@@ -1720,7 +1720,14 @@ export class ThreeManager {
     width: number,
     height: number,
     fitting: string = 'Stretch',
+    options?: {
+      format?: 'png' | 'jpeg' | 'webp';
+      transparentBackground?: boolean;
+    },
   ) {
+    const format = options?.format ?? 'png';
+    const transparentBackground =
+      options?.transparentBackground === true && format !== 'jpeg';
     const renderer = this.rendererManager.getMainRenderer();
     const camera = this.controlsManager.getMainCamera();
 
@@ -1779,11 +1786,15 @@ export class ThreeManager {
     output.height = height;
 
     const ctxOut = output.getContext('2d')!;
-    const bg = getComputedStyle(document.body).getPropertyValue(
-      '--phoenix-background-color',
-    );
-    ctxOut.fillStyle = bg;
-    ctxOut.fillRect(0, 0, width, height);
+    if (transparentBackground) {
+      ctxOut.clearRect(0, 0, width, height);
+    } else {
+      const bg = getComputedStyle(document.body).getPropertyValue(
+        '--phoenix-background-color',
+      );
+      ctxOut.fillStyle = bg;
+      ctxOut.fillRect(0, 0, width, height);
+    }
 
     // ---------------------------
     // 3. TILE RENDERING
@@ -1859,10 +1870,11 @@ export class ThreeManager {
       shiftY,
     });
 
+    const mimeType = `image/${format}`;
     output.toBlob((blob) => {
       if (!blob) return;
-      this.saveBlob(blob, 'screencapture.png');
-    });
+      this.saveBlob(blob, `screencapture.${format}`);
+    }, mimeType);
   }
 
   /**

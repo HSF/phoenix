@@ -101,6 +101,7 @@ describe('MakePictureComponent', () => {
       20000,
       20000,
       'Crop',
+      { format: 'png', transparentBackground: false },
     );
   });
 
@@ -116,6 +117,28 @@ describe('MakePictureComponent', () => {
       3840,
       2160,
       'Crop',
+      { format: 'png', transparentBackground: false },
+    );
+  });
+
+  it('should pass format and disable transparency for JPEG', () => {
+    component.format = 'webp';
+    component.transparentBackground = true;
+    component.makePicture();
+    expect(mockEventDisplay.makeScreenShot).toHaveBeenLastCalledWith(
+      3840,
+      2160,
+      'Crop',
+      { format: 'webp', transparentBackground: true },
+    );
+
+    component.format = 'jpeg';
+    component.makePicture();
+    expect(mockEventDisplay.makeScreenShot).toHaveBeenLastCalledWith(
+      3840,
+      2160,
+      'Crop',
+      { format: 'jpeg', transparentBackground: false },
     );
   });
 

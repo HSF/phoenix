@@ -16,6 +16,9 @@ import { EventDisplayService } from '../../../services/event-display.service';
 export class MakePictureComponent implements OnInit, OnDestroy {
   fittings: string[] = ['Crop', 'Stretch'];
   fitting: string = 'Crop';
+  formats: ('png' | 'jpeg' | 'webp')[] = ['png', 'jpeg', 'webp'];
+  format: 'png' | 'jpeg' | 'webp' = 'png';
+  transparentBackground: boolean = false;
   width: number = 3840;
   height: number = 2160;
   /** Whether the width input is not a positive whole number. */
@@ -98,7 +101,11 @@ export class MakePictureComponent implements OnInit, OnDestroy {
     }
     this.eventDisplay
       .getThreeManager()
-      .makeScreenShot(this.width, this.height, this.fitting);
+      .makeScreenShot(this.width, this.height, this.fitting, {
+        format: this.format,
+        transparentBackground:
+          this.format !== 'jpeg' && this.transparentBackground,
+      });
   }
 
   /**
