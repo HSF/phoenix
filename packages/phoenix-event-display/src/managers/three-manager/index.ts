@@ -53,6 +53,27 @@ import type { GeometryUIParameters } from '../../lib/types/geometry-ui-parameter
 /** Owner of the highlight of the object selected in XR. */
 const XR_HIGHLIGHT = 'xr';
 
+/** Persistent 2-point distance measurement (in scene cm). */
+export interface DistanceMeasurement {
+  id: number;
+  kind: 'distance';
+  points: [Vector3, Vector3];
+  distance: number;
+}
+
+/** Persistent 3-point angle and (Δη, Δφ) measurement. */
+export interface AngleMeasurement {
+  id: number;
+  kind: 'angle';
+  points: [Vector3, Vector3, Vector3];
+  angleDeg: number;
+  deltaEta: number;
+  deltaPhi: number;
+}
+
+/** Union of supported persistent 3D measurements. */
+export type Measurement3D = DistanceMeasurement | AngleMeasurement;
+
 (function () {
   const _updateMatrixWorld = Object3D.prototype.updateMatrixWorld;
   Object3D.prototype.updateMatrixWorld = function () {
@@ -152,6 +173,10 @@ export class ThreeManager {
   private prevIntersectName: string = '';
   /** Canvas used for rendering the distance line */
   private distanceCanvas: HTMLCanvasElement;
+  /** Persistent list of completed 3D measurements. */
+  private measurements: Measurement3D[] = [];
+  /** Next ID assigned to a new persistent measurement. */
+  private nextMeasurementId: number = 1;
   /** Color of the text to be displayed as per dark theme */
   private displayColor: string = 'black';
   /** Mousemove callback to draw dynamic distance line */
@@ -692,6 +717,7 @@ export class ThreeManager {
             }
             const distance =
               mainIntersect.point.distanceTo(this.prev3DCoord) / 10;
+            this.addDistanceMeasurement(this.prev3DCoord, mainIntersect.point);
 
             // draw distance line
             this.drawLine(event);
@@ -786,6 +812,91 @@ export class ThreeManager {
           );
       }
     }
+  }
+
+  /**
+   * Store a persistent 2-point 3D distance measurement (distance in cm).
+   */
+  public addDistanceMeasurement(
+    p1: Vector3,
+    p2: Vector3,
+  ): DistanceMeasurement {
+    const start = p1.clone();
+    const end = p2.clone();
+    const measurement: DistanceMeasurement = {
+      id: this.nextMeasurementId++,
+      kind: 'distance',
+      points: [start, end],
+      distance: start.distanceTo(end) / 10,
+    };
+    this.measurements.push(measurement);
+    return measurement;
+  }
+
+  /**
+   * Store a persistent 3-point angle and (Δη, Δφ) measurement around `vertex`.
+   */
+  public addAngleMeasurement(
+    p1: Vector3,
+    vertex: Vector3,
+    p2: Vector3,
+  ): AngleMeasurement {
+    const a = p1.clone();
+    const v = vertex.clone();
+    const b = p2.clone();
+    const v1 = a.clone().sub(v);
+    const v2 = b.clone().sub(v);
+    const angleDeg =
+      v1.lengthSq() > 0 && v2.lengthSq() > 0
+        ? (v1.angleTo(v2) * 180) / Math.PI
+        : 0;
+    const toEta = (vec: Vector3) => {
+      const len = vec.length();
+      if (len === 0) return 0;
+      const cosTheta = Math.max(-0.999999, Math.min(0.999999, vec.z / len));
+      return Math.atanh(cosTheta);
+    };
+    const deltaEta = Math.abs(toEta(v1) - toEta(v2));
+    const rawDeltaPhi = Math.atan2(v1.y, v1.x) - Math.atan2(v2.y, v2.x);
+    const deltaPhi = Math.atan2(Math.sin(rawDeltaPhi), Math.cos(rawDeltaPhi));
+
+    const measurement: AngleMeasurement = {
+      id: this.nextMeasurementId++,
+      kind: 'angle',
+      points: [a, v, b],
+      angleDeg,
+      deltaEta,
+      deltaPhi,
+    };
+    this.measurements.push(measurement);
+    return measurement;
+  }
+
+  /**
+   * Return a shallow copy of all stored 3D measurements.
+   */
+  public getMeasurements(): Measurement3D[] {
+    return [...this.measurements];
+  }
+
+  /**
+   * Remove a single stored measurement by ID.
+   * @returns True if a matching measurement was removed.
+   */
+  public removeMeasurement(id: number): boolean {
+    const index = this.measurements.findIndex((m) => m.id === id);
+    if (index === -1) {
+      return false;
+    }
+    this.measurements.splice(index, 1);
+    return true;
+  }
+
+  /**
+   * Clear all stored 3D measurements.
+   */
+  public clearMeasurements(): void {
+    this.measurements = [];
   }
 
   /**
