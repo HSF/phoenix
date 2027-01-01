@@ -1161,6 +1161,27 @@ export class SceneManager {
   }
 
   /**
+   * Scale a jet cone while keeping its tip anchored at its stored origin.
+   * @param jet Jet object whose scale and position are updated.
+   * @param value New uniform scale factor.
+   */
+  public static scaleJetAboutOrigin(jet: Object3D, value: number) {
+    const previousScale = jet.scale.x;
+    jet.scale.setScalar(value);
+    if (previousScale === 0) {
+      return;
+    }
+    const originX = jet.userData?.origin_X || 0;
+    const originY = jet.userData?.origin_Y || 0;
+    const originZ = jet.userData?.origin_Z || 0;
+    jet.position.set(
+      originX + ((jet.position.x - originX) / previousScale) * value,
+      originY + ((jet.position.y - originY) / previousScale) * value,
+      originZ + ((jet.position.z - originZ) / previousScale) * value,
+    );
+  }
+
+  /**
    * Change the scale of Jets.
    * @param value Factor by which the Jets are to be scaled.
    */
@@ -1171,10 +1192,7 @@ export class SceneManager {
     if (!jets) return;
     jets.traverse((objectChild: Object3D) => {
       if (objectChild.name === 'Jet') {
-        const previousScale = objectChild.scale.x;
-        objectChild.scale.setScalar(value);
-        // Restoring to original position and then moving again with the current value.
-        objectChild.position.divideScalar(previousScale).multiplyScalar(value);
+        SceneManager.scaleJetAboutOrigin(objectChild, value);
       }
     });
   }

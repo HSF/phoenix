@@ -137,6 +137,38 @@ describe('AnimationsManager', () => {
       expect(cutCluster.visible).toBe(false);
     });
 
+    it('should keep a displaced jet anchored at its origin during animateEvent', () => {
+      const eventData = scene.getObjectByName(SceneManager.EVENT_DATA_ID);
+      const jet = new Mesh(new BoxGeometry(1, 1, 1));
+      jet.name = 'Jet';
+      jet.position.set(110, -20, 30);
+      jet.userData = { origin_X: 10, origin_Y: -20, origin_Z: 30 };
+      eventData.add(jet);
+
+      const tweenGroup = (animationsManager as any).tweenGroup as TweenGroup;
+      let now = 0;
+      const clock = jest
+        .spyOn(performance, 'now')
+        .mockImplementation(() => now);
+
+      try {
+        animationsManager.animateEvent(1000);
+        // Check shortly after the tween starts, mid-way, and at completion.
+        for (const t of [0, 500, 10000]) {
+          now = t;
+          tweenGroup.update(t);
+          const expectedX = 10 + 100 * jet.scale.x;
+          expect(jet.position.x).toBeCloseTo(expectedX, 6);
+          expect(jet.position.y).toBeCloseTo(-20, 6);
+          expect(jet.position.z).toBeCloseTo(30, 6);
+        }
+        expect(jet.scale.x).toBeCloseTo(1, 6);
+        expect(jet.position.x).toBeCloseTo(110, 6);
+      } finally {
+        clock.mockRestore();
+      }
+    });
+
     it('should restore the labels after a clipping animation', () => {
       const labelsGroup = new Object3D();
       labelsGroup.name = SceneManager.LABELS_ID;
