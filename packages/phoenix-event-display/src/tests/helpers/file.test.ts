@@ -143,6 +143,31 @@ describe('loadFile', () => {
     }
   });
 
+  it('removes the file input even when the consumer throws', () => {
+    const read = jest
+      .spyOn(FileReader.prototype, 'readAsText')
+      .mockImplementation(() => {});
+    try {
+      loadFile(() => {
+        throw new Error('Import failed');
+      });
+      const input =
+        document.querySelector<HTMLInputElement>('input[type="file"]')!;
+      Object.defineProperty(input, 'files', {
+        value: [new File(['{}'], 'state.json')],
+      });
+      input.dispatchEvent(new Event('input'));
+      const reader = read.mock.contexts[0] as FileReader;
+      Object.defineProperty(reader, 'result', { value: '{}' });
+      expect(() =>
+        reader.onload!({ target: reader } as ProgressEvent<FileReader>),
+      ).toThrow('Import failed');
+      expect(input.isConnected).toBe(false);
+    } finally {
+      read.mockRestore();
+    }
+  });
+
   it('should clean up the input element if FileReader errors', () => {
     const onFileRead = jest.fn();
     loadFile(onFileRead);

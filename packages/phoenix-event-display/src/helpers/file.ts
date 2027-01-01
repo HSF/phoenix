@@ -61,10 +61,10 @@ export const loadFile = (
     }
     const reader = new FileReader();
     reader.onload = (e) => {
+      cleanup();
       if (typeof e.target?.result === 'string') {
         onFileRead?.(e.target.result);
       }
-      cleanup();
     };
     reader.onerror = () => {
       cleanup();
