@@ -42,6 +42,81 @@ describe('HistogramPanelOverlayComponent', () => {
     component.config = config;
   });
 
+  describe('histogram controls', () => {
+    it('combines whole bins within the zoom and keeps empty bins at zero on log Y', () => {
+      component.ngOnInit();
+      expect(component['visibleHistogram']()).toBe(component['histogram']);
+      [0, 20, 39, 60, 80, 100].forEach((value) => component.addValue(value));
+      component.setView(5, 21, 75, true);
+      const view = component['visibleHistogram']();
+      expect(view.fXaxis.fXmin).toBe(20);
+      expect(view.fXaxis.fXmax).toBe(80);
+      expect(Array.from(view.fArray)).toEqual([0, 2, 0, 1, 0]);
+      expect(view.fMinimum).toBeGreaterThan(0);
+      expect(component.getHintPosition(50)).toBeCloseTo(50);
+      expect(component.getHintPosition(20)).toBeCloseTo(10);
+      component.addValue(41);
+      expect(component['visibleHistogram']().fArray[2]).toBe(1);
+      component.resetZoom();
+      expect(component.logY).toBe(true);
+      expect(component.bins).toBe(5);
+      expect(Array.from(component['visibleHistogram']().fArray)).toEqual([
+        0, 1, 2, 1, 1, 1, 0,
+      ]);
+      expect(component.entries).toBe(6);
+      expect(component.mean).toBe(40);
+      expect(component.outOfRange).toBe(1);
+    });
+
+    it('keeps a completely empty zoom safe for log Y and restores the default view', () => {
+      component.ngOnInit();
+      component.addValue(5);
+      component.setView(5, 40, 80, true);
+      const empty = component['visibleHistogram']();
+      expect(empty.fMinimum).toBeGreaterThan(0);
+      expect(Array.from(empty.fArray)).toEqual([0, 0, 0, 0]);
+      component.setView(10, 0, 100, false);
+      expect(component['visibleHistogram']()).toBe(component['histogram']);
+      expect(component['visibleHistogram']().fArray[1]).toBe(1);
+    });
+
+    it('ignores invalid ranges and unsupported bin counts', () => {
+      component.ngOnInit();
+      component.setView(5, 20, 80, true);
+      component.setView(3, 0, 100, false);
+      component.setView(5, 80, 20, false);
+      component.setView(5, NaN, 60, false);
+      expect([
+        component.bins,
+        component.xMin,
+        component.xMax,
+        component.logY,
+      ]).toEqual([5, 20, 80, true]);
+    });
+
+    it('resets the zoom from the panel without clearing the log scale or data', () => {
+      component.showHistogram = true;
+      fixture.detectChanges();
+      try {
+        const panel = fixture.nativeElement;
+        component.addValue(50);
+        const low = panel.querySelector('input[aria-label="X minimum"]');
+        low.value = '30';
+        low.dispatchEvent(new Event('change'));
+        panel.querySelector('input[type="checkbox"]').click();
+        fixture.detectChanges();
+        expect(component.xMin).toBe(30);
+        panel.querySelector('.histogram-controls button').click();
+        fixture.detectChanges();
+        expect(low.value).toBe('0');
+        expect(component.logY).toBe(true);
+        expect(component.entries).toBe(1);
+      } finally {
+        component.showHistogram = false;
+      }
+    });
+  });
+
   it('excludes out-of-range values from entries and mean', () => {
     component.ngOnInit();
 
@@ -92,6 +167,8 @@ describe('HistogramPanelOverlayComponent', () => {
       localStorage.getItem((component as any).storageKey) as string,
     );
     expect(saved.length).toBeLessThanOrEqual(5000);
+    component.setView(5, 0, 100, false);
+    expect(component['visibleHistogram']().fArray[3]).toBe(6000);
   });
 
   it('ignores persisted values that are out of range or not finite', () => {

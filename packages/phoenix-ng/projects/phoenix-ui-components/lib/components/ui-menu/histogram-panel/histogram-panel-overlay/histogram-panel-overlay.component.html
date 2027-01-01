@@ -12,6 +12,61 @@
       }}</span>
     </div>
 
+    <div class="histogram-controls">
+      <label
+        >Bins
+        <select
+          #count
+          [value]="bins"
+          (change)="setView(+count.value, xMin, xMax, logY)"
+        >
+          <option *ngFor="let n of binCounts" [value]="n">{{ n }}</option>
+        </select>
+      </label>
+      <label
+        >X
+        <input
+          #low
+          type="number"
+          aria-label="X minimum"
+          step="any"
+          [attr.min]="config.xmin"
+          [attr.max]="xMax"
+          [value]="xMin"
+          (change)="
+            setView(bins, low.valueAsNumber, xMax, logY);
+            low.value = xMin.toString()
+          "
+        />
+      </label>
+      <span>–</span>
+      <input
+        #high
+        type="number"
+        aria-label="X maximum"
+        step="any"
+        [attr.min]="xMin"
+        [attr.max]="config.xmax"
+        [value]="xMax"
+        (change)="
+          setView(bins, xMin, high.valueAsNumber, logY);
+          high.value = xMax.toString()
+        "
+      />
+      <button type="button" class="btn-action" (click)="resetZoom()">
+        Reset zoom
+      </button>
+      <label
+        ><input
+          #log
+          type="checkbox"
+          [checked]="logY"
+          (change)="setView(bins, xMin, xMax, log.checked)"
+        />
+        Log Y</label
+      >
+    </div>
+
     <!-- Histogram canvas with hint overlays -->
     <div class="histogram-wrapper">
       <div #histogramDiv class="histogram-canvas"></div>
@@ -20,6 +75,7 @@
       <div
         class="hint-line"
         *ngFor="let hint of config.hints"
+        [hidden]="hint.mass < xMin || hint.mass > xMax"
         [style.left.%]="getHintPosition(hint.mass)"
         [style.borderColor]="hint.color || '#ffffff55'"
       >
