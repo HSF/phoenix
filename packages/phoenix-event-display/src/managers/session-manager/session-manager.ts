@@ -98,17 +98,20 @@ export class SessionManager {
     if (!this.recorder) return null;
     const session = this.recorder.stop();
     this.recorder = null;
+    this.sharableBase64Cache = null;
     this.state.update({ kind: 'recorded', session });
     // Precompute the share link so the pill can copy it synchronously inside
     // the user's click (compression is async and would otherwise expire the
     // gesture, making navigator.clipboard.writeText reject).
-    this.sharableBase64Cache = null;
     encodeSessionToBase64(session)
       .then((b64) => {
-        this.sharableBase64Cache = b64;
+        const state = this.state.value;
+        if (state?.kind === 'recorded' && state.session === session) {
+          this.sharableBase64Cache = b64;
+        }
       })
       .catch(() => {
-        this.sharableBase64Cache = null;
+        // The cache stays empty if encoding this recording fails.
       });
     return session;
   }
