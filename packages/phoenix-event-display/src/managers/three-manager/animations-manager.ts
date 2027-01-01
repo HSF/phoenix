@@ -549,6 +549,7 @@ export class AnimationsManager {
   ) {
     const allEventData = this.scene.getObjectByName(SceneManager.EVENT_DATA_ID);
     if (!allEventData) {
+      onEnd?.();
       return;
     }
     // Get the color of the first track to use for colliding particles
