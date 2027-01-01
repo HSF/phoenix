@@ -86,6 +86,27 @@ describe('PhoenixLoader', () => {
       });
       expect(lines).toBe(1);
     });
+
+    it.each([
+      [13, 1],
+      [-13, -1],
+      // JiveXML forward electrons have no charge
+      [0, 0],
+      [-0, 0],
+      [undefined, 0],
+    ])('should draw pdgId %p with charge %p', (pdgId, charge) => {
+      phoenixLoader['eventData'] = {} as any;
+
+      const electron = phoenixLoader['getCompoundTrack']({
+        pt: 10000,
+        eta: 0,
+        phi: 1,
+        pdgId,
+      });
+
+      const qOverP = electron.children[0].userData.dparams[4];
+      expect(Math.sign(qOverP)).toBeCloseTo(charge);
+    });
   });
 
   it('should create an instance', () => {

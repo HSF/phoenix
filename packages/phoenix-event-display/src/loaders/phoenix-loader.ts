@@ -519,10 +519,9 @@ export class PhoenixLoader implements EventDataLoader {
       // Both spellings are accepted, as they are for the cuts
       const p = (params.pT ?? params.pt) / Math.cos(Math.PI / 2 - theta);
 
-      let q = 0;
-      if ('pdgId' in params) {
-        q = params.pdgId > 0 ? 1 : -1;
-      }
+      // A pdgId of 0 means that the charge is not known, e.g. for the forward
+      // electrons of JiveXML, so the track is drawn straight
+      const q = Math.sign(params.pdgId || 0);
 
       // dparams = d0, z0, phi, theta, q/p
       const trackparams = { dparams: [0, 0, params.phi, theta, q / p] };
