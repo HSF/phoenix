@@ -178,4 +178,62 @@ describe('EtaPhiPanelOverlayComponent', () => {
     mouseAt('click', 0, 0);
     expect(mockEventDisplay.lookAtObject).not.toHaveBeenCalled();
   });
+
+  it('should display muon and electron pT from either pT or pt', () => {
+    const prevCollections = mockEventDisplay.getCollections();
+    const prevGetCollection =
+      mockEventDisplay.getCollection.getMockImplementation();
+    const prevGetVisibleItems =
+      mockEventDisplay.getVisibleItems.getMockImplementation();
+
+    mockEventDisplay.isCollectionVisible.mockReturnValue(true);
+    mockEventDisplay.getVisibleItems.mockImplementation(
+      (_collName: string, items: any[]) => items,
+    );
+    mockEventDisplay.getCollections.mockReturnValue({
+      Muons: ['Muons_xAOD'],
+      Electrons: ['Electrons_xAOD'],
+    });
+    mockEventDisplay.getCollection.mockImplementation((name: string) => {
+      if (name === 'Muons_xAOD') {
+        return [
+          { eta: 0.1, phi: 0.2, pt: 15147, uuid: 'mu1' },
+          { eta: 0.3, phi: 0.4, pT: 25300, uuid: 'mu2' },
+          { eta: 0.5, phi: 0.6, uuid: 'mu3' },
+        ];
+      }
+      if (name === 'Electrons_xAOD') {
+        return [
+          { eta: -0.1, phi: -0.2, pt: 78963, uuid: 'el1' },
+          { eta: -0.3, phi: -0.4, pT: 29400, uuid: 'el2' },
+          { eta: -0.5, phi: -0.6, uuid: 'el3' },
+        ];
+      }
+      return [];
+    });
+
+    try {
+      component.showPanel = true;
+      (component as any).rebuildData();
+      const markers = (component as any).markers;
+      expect(markers.map((m: any) => m.label)).toEqual([
+        'Muon 1: pT=15 GeV',
+        'Muon 2: pT=25 GeV',
+        'Muon 3: pT=0 GeV',
+        'Electron 1: pT=79 GeV',
+        'Electron 2: pT=29 GeV',
+        'Electron 3: pT=0 GeV',
+      ]);
+    } finally {
+      mockEventDisplay.getCollections.mockReturnValue(prevCollections);
+      if (prevGetCollection) {
+        mockEventDisplay.getCollection.mockImplementation(prevGetCollection);
+      }
+      if (prevGetVisibleItems) {
+        mockEventDisplay.getVisibleItems.mockImplementation(
+          prevGetVisibleItems,
+        );
+      }
+    }
+  });
 });

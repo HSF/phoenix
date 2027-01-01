@@ -327,7 +327,7 @@ export class EtaPhiPanelOverlayComponent
           this.markers.push({
             eta: mu.eta,
             phi: mu.phi,
-            label: `Muon ${i + 1}: pT=${((mu.pT ?? 0) / 1000).toFixed(0)} GeV`,
+            label: `Muon ${i + 1}: pT=${((mu.pT ?? mu.pt ?? 0) / 1000).toFixed(0)} GeV`,
             color: '#ff4444',
             uuid: mu.uuid,
             type: 'muon',
@@ -355,7 +355,7 @@ export class EtaPhiPanelOverlayComponent
           this.markers.push({
             eta: el.eta,
             phi: el.phi,
-            label: `Electron ${i + 1}: pT=${((el.pT ?? 0) / 1000).toFixed(0)} GeV`,
+            label: `Electron ${i + 1}: pT=${((el.pT ?? el.pt ?? 0) / 1000).toFixed(0)} GeV`,
             color: '#44ff44',
             uuid: el.uuid,
             type: 'electron',
