@@ -54,7 +54,12 @@ export class LoadingManager {
     }
 
     this.loaded.push(id);
-    this.onProgress(id, 100);
+    if (timesLoaded + 1 === timesAdded) {
+      delete this.progressItems[id];
+    } else {
+      this.progressItems[id] = 0;
+    }
+    this.notifyProgress();
 
     if (
       this.toLoad.length === this.loaded.length &&
@@ -73,15 +78,19 @@ export class LoadingManager {
    * @param progress Progress of the item.
    */
   public onProgress(id: string, progress: number) {
+    if (!Object.prototype.hasOwnProperty.call(this.progressItems, id)) return;
     this.progressItems[id] = progress;
+    this.notifyProgress();
+  }
 
+  /** Count completed loads separately since several items can share an ID. */
+  private notifyProgress() {
+    if (!this.toLoad.length) return;
     const totalProgress = Object.values(this.progressItems).reduce(
       (acc, val) => acc + val,
-      0,
+      this.loaded.length * 100,
     );
-    const totalItems = Object.keys(this.progressItems).length;
-
-    const averageProgress = totalProgress / totalItems;
+    const averageProgress = totalProgress / this.toLoad.length;
 
     for (const callback of this.onProgressCallbacks) {
       callback(averageProgress);

@@ -40,6 +40,19 @@ describe('LoadingManager', () => {
     expect(callback).toHaveBeenCalled();
   });
 
+  it('counts each load in the progress average even when IDs repeat', () => {
+    const progress = jest.fn();
+    loadingManager.addProgressListener(progress);
+    loadingManager.addLoadableItem('single_script');
+    loadingManager.addLoadableItem('single_script');
+    loadingManager.itemLoaded('single_script');
+    expect(progress).toHaveBeenLastCalledWith(50);
+    loadingManager.onProgress('single_script', 50);
+    expect(progress).toHaveBeenLastCalledWith(75);
+    loadingManager.itemLoaded('single_script');
+    expect(progress).toHaveBeenLastCalledWith(100);
+  });
+
   it('should call the function when loading of an item progresses', () => {
     const callback = jest.fn();
     loadingManager.addProgressListener(callback);
