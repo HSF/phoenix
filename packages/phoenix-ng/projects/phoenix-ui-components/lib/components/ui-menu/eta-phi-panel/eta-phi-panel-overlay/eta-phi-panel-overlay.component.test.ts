@@ -85,6 +85,28 @@ describe('EtaPhiPanelOverlayComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should not add up the same energy from cells and clusters', () => {
+    const energies: Record<string, number> = {
+      LAr: 3000,
+      TILE: 2000,
+      Topo: 4000,
+      Egamma: 1000,
+    };
+    mockEventDisplay.getCollections.mockReturnValueOnce({
+      CaloCells: ['LAr', 'TILE'],
+      CaloClusters: ['Topo', 'Egamma'],
+    });
+    for (const name of ['LAr', 'TILE', 'Topo', 'Egamma']) {
+      mockEventDisplay.getCollection.mockReturnValueOnce([
+        { eta: 0, phi: 0, energy: energies[name] },
+      ]);
+    }
+
+    (component as any).buildGrid();
+
+    expect((component as any).maxEnergy).toBe(5000);
+  });
+
   it('should listen to state changes on init', () => {
     expect(mockEventDisplay.listenToStateChange).toHaveBeenCalled();
   });

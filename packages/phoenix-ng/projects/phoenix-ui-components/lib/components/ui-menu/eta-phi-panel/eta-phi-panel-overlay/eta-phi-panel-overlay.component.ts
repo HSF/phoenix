@@ -230,9 +230,16 @@ export class EtaPhiPanelOverlayComponent
     const collections = this.eventDisplay.getCollections();
     const caloTypes = ['CaloCells', 'CaloClusters'];
 
+    // Cells and clusters, and one set of clusters and another, measure the
+    // same energy again. So each bin takes the largest of: all the cells
+    // together (they are different calorimeters) or any one set of clusters.
+    const emptyBins = () => this.grid.map((row) => row.map(() => 0));
+    const cells = emptyBins();
+
     for (const caloType of caloTypes) {
       if (!collections[caloType]) continue;
       for (const collName of collections[caloType]) {
+        const bins = caloType === 'CaloCells' ? cells : emptyBins();
         if (this.eventDisplay.isCollectionVisible?.(collName) === false) {
           continue;
         }
@@ -258,9 +265,10 @@ export class EtaPhiPanelOverlayComponent
           );
 
           if (ei >= 0 && ei < etaBins && pi >= 0 && pi < phiBins) {
-            this.grid[ei][pi].energy += cell.energy;
+            bins[ei][pi] += cell.energy;
           }
         }
+        this.keepLargest(bins);
       }
     }
 
@@ -273,6 +281,14 @@ export class EtaPhiPanelOverlayComponent
         }
       }
     }
+  }
+
+  private keepLargest(bins: number[][]) {
+    this.grid.forEach((row, ei) =>
+      row.forEach((bin, pi) => {
+        bin.energy = Math.max(bin.energy, bins[ei][pi]);
+      }),
+    );
   }
 
   private buildMarkers() {
