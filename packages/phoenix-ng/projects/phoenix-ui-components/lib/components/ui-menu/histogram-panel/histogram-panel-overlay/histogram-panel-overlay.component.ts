@@ -38,8 +38,17 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
     const wasHidden = !this._showHistogram;
     this._showHistogram = val;
     if (val && wasHidden) {
-      setTimeout(() => this.drawHistogram(), 0);
+      this.drawTimer = setTimeout(() => {
+        this.drawTimer = null;
+        this.drawHistogram();
+      }, 0);
     } else if (!val) {
+      // Invalidate an in-flight draw even if the panel reopens before it ends.
+      this.drawGeneration++;
+      if (this.drawTimer !== null) {
+        clearTimeout(this.drawTimer);
+        this.drawTimer = null;
+      }
       this.drawn = false;
       // Drop any redraw queued while the panel was open. Leaving it armed both
       // holds the handle forever (so the next scheduleRedraw is a no-op and
@@ -63,6 +72,8 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
   private rawValues: number[] = [];
   private histogram: any;
   private drawn = false;
+  private drawTimer: ReturnType<typeof setTimeout> | null = null;
+  private drawGeneration = 0;
   private unsubscribe: () => void;
   private redrawTimer: any = null;
 
@@ -98,7 +109,7 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe?.();
-    this.cancelRedraw();
+    this.showHistogram = false;
   }
 
   /** Cancel a queued redraw and release its handle. */
@@ -135,7 +146,9 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
   }
 
   private async drawHistogram() {
-    if (this.histogramDiv?.nativeElement && this.histogram) {
+    const element = this.histogramDiv?.nativeElement;
+    if (element && this.histogram) {
+      const generation = this.drawGeneration;
       // Set axis colors for dark theme directly on histogram object (not gStyle)
       this.histogram.fXaxis.fAxisColor = 0;
       this.histogram.fXaxis.fLabelColor = 0;
@@ -145,8 +158,14 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
       this.histogram.fYaxis.fTitleColor = 0;
 
       await this.withDarkGStyle(() =>
-        draw(this.histogramDiv.nativeElement, this.histogram, 'hist,no_stat'),
+        draw(element, this.histogram, 'hist,no_stat'),
       );
+      if (
+        generation !== this.drawGeneration ||
+        element !== this.histogramDiv?.nativeElement
+      ) {
+        return;
+      }
       this.applyDarkTheme();
       this.drawn = true;
     }

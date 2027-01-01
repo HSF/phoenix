@@ -104,6 +104,56 @@ describe('HistogramPanelOverlayComponent', () => {
     expect(component.mean).toBeCloseTo(50);
   });
 
+  describe('initial histogram draw', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+      component.ngOnInit();
+      component.histogramDiv = { nativeElement: document.createElement('div') };
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it.each(['hide', 'destroy'])('cancels the pending draw on %s', (action) => {
+      const draw = jest.spyOn(component as any, 'drawHistogram');
+      component.showHistogram = true;
+
+      if (action === 'hide') component.showHistogram = false;
+      else component.ngOnDestroy();
+      jest.runOnlyPendingTimers();
+
+      expect(draw).not.toHaveBeenCalled();
+    });
+
+    it.each(['hide', 'destroy', 'reopen'])(
+      'ignores a draw that finishes after %s',
+      async (action) => {
+        jest
+          .spyOn(component as any, 'withDarkGStyle')
+          .mockReturnValue(Promise.resolve());
+        const theme = jest.spyOn(component as any, 'applyDarkTheme');
+        const draw = jest.spyOn(component as any, 'drawHistogram');
+        component.showHistogram = true;
+        jest.runOnlyPendingTimers();
+
+        if (action === 'destroy') component.ngOnDestroy();
+        else component.showHistogram = false;
+        if (action === 'reopen') component.showHistogram = true;
+        await draw.mock.results[0].value;
+
+        expect(theme).not.toHaveBeenCalled();
+        expect((component as any).drawn).toBe(false);
+
+        if (action === 'reopen') {
+          jest.runOnlyPendingTimers();
+          await draw.mock.results[1].value;
+          expect((component as any).drawn).toBe(true);
+        }
+      },
+    );
+  });
+
   it('cancels a queued redraw when the panel is hidden', () => {
     jest.useFakeTimers();
     component.ngOnInit();
