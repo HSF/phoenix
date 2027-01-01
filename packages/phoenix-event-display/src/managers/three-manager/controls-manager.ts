@@ -728,7 +728,7 @@ export class ControlsManager {
           object.geometry.computeBoundingSphere();
         }
         objectPosition = 
-        object.geometry?.boundingSphere?.center ?? new Vector3();
+          object.geometry?.boundingSphere?.center ?? new Vector3();
       } else {
         // Get the object position for all other elements
         objectPosition = object.position;
