@@ -617,7 +617,7 @@ export class EventDisplay {
    * @param eventKey String that represents the event in the eventsData object.
    */
   public loadEvent(eventKey: string) {
-    const event = this.eventsData[eventKey];
+    const event = this.eventsData?.[eventKey];
 
     if (event) {
       this.currentEventKey = eventKey;

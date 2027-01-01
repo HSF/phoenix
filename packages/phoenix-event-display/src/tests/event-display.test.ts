@@ -853,6 +853,11 @@ describe('EventDisplay', () => {
       expect(eventDisplay.getCurrentEventKey()).toBe('Event2');
     });
 
+    it('should ignore loadEvent calls before any events have loaded', () => {
+      expect(() => eventDisplay.loadEvent('Event1')).not.toThrow();
+      expect(eventDisplay.getCurrentEventKey()).toBeNull();
+    });
+
     it('should ignore loadEvent calls for keys not in eventsData', () => {
       eventDisplay.parsePhoenixEvents({
         Event1: { eventNumber: 1, runNumber: 1 },
