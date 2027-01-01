@@ -107,6 +107,25 @@ function toToolInputSchema(
 }
 
 /**
+ * The text of a successful `tools/call`. MCP asks a tool that returns
+ * `structuredContent` to also give it as serialized JSON in the text, for
+ * clients that only read text.
+ * @param name The command that ran.
+ * @param result What the command returned.
+ * @returns The result as JSON, or a short confirmation when the command
+ * returned nothing or JSON cannot represent the result.
+ */
+function toResultText(name: string, result: unknown): string {
+  const confirmation = `${name} ok`;
+  try {
+    return JSON.stringify(result) ?? confirmation;
+  } catch {
+    // For example a circular object, which postMessage can still deliver.
+    return confirmation;
+  }
+}
+
+/**
  * Expose a Phoenix command registry to external clients over a transport,
  * using JSON-RPC 2.0 with MCP-style method names (`initialize`, `tools/list`,
  * `tools/call`).
@@ -316,7 +335,7 @@ export function createAgentBridge(
         id,
         makeResponse(id, {
           isError: false,
-          content: [{ type: 'text', text: `${name} ok` }],
+          content: [{ type: 'text', text: toResultText(name, result.result) }],
           structuredContent: result.result,
         }),
       );

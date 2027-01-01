@@ -119,6 +119,9 @@ grammar always agree.
 <- {id, result:{ isError:false, content:[{type:"text", text}], structuredContent:<result> }}
 ```
 
+`text` is the result as JSON, for clients that only read text, or `<name> ok`
+when the command returns nothing or its result cannot be turned into JSON.
+
 **phoenix/event** (notification on every command execution, from any source,
 sent only to clients that completed `initialize`):
 
