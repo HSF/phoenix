@@ -183,6 +183,44 @@ describe('Edm4hepJsonLoader', () => {
     ]);
   });
 
+  it.each([
+    ['a missing coordinate', { x: 10, y: 20 }],
+    ['a non-finite coordinate', { x: 10, y: 20, z: Infinity }],
+    ['a null coordinate', { x: 10, y: 20, z: null }],
+  ])('uses track states when a referenced hit has %s', (_label, position) => {
+    loader.setRawEventData({
+      event_1: {
+        Hits: {
+          collID: 10,
+          collType: 'edm4hep::TrackerHitCollection',
+          collection: [{ position }],
+        },
+        Tracks: {
+          collID: 20,
+          collType: 'edm4hep::TrackCollection',
+          collection: [
+            {
+              trackerHits: [{ collectionID: 10, index: 0 }],
+              trackStates: [
+                { referencePoint: { x: 100, y: 200, z: 300 } },
+                { referencePoint: { x: 400, y: 500, z: 600 } },
+              ],
+            },
+          ],
+        },
+      },
+    });
+
+    loader.processEventData();
+
+    expect(
+      loader.getEventData().event_1.Tracks['Tracks | other'][0].pos,
+    ).toEqual([
+      [10, 20, 30],
+      [40, 50, 60],
+    ]);
+  });
+
   it('should fall back to track states if tracker hit collection cannot be found', () => {
     const rawEventData = {
       event_1: {
