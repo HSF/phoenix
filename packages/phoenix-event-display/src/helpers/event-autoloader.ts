@@ -190,6 +190,10 @@ export class EventAutoloader {
    */
   private parseApacheListing(html: string, baseUrl: string): string[] {
     const base = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/';
+    const isEventLink = (href: string) => {
+      const [filePath] = href.split(/[?#]/, 1);
+      return /\.(json|xml)(\.zip)?$/.test(filePath);
+    };
 
     if (typeof DOMParser !== 'undefined') {
       const parser = new DOMParser();
@@ -198,16 +202,18 @@ export class EventAutoloader {
 
       return anchors
         .map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? '')
-        .filter((href) => /\.(json|xml)(\.zip)?$/.test(href))
+        .filter(isEventLink)
         .map((href) => this.resolveListingHref(href, base));
     }
 
     const matches: string[] = [];
-    const regex = /href=["']([^"']+\.(?:json|xml)(?:\.zip)?)["']/gi;
+    const regex = /href=["']([^"']+)["']/gi;
     let match: RegExpExecArray | null;
     while ((match = regex.exec(html)) !== null) {
       const href = match[1];
-      matches.push(this.resolveListingHref(href, base));
+      if (isEventLink(href)) {
+        matches.push(this.resolveListingHref(href, base));
+      }
     }
     return matches;
   }

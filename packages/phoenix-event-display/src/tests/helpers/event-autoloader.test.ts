@@ -205,12 +205,13 @@ describe('EventAutoloader', () => {
     expect(onError.mock.calls[0][0].message).toContain('503');
   });
 
-  it('should resolve root-relative, relative, and absolute links in apache-listing (DOMParser and regex)', async () => {
+  it('should resolve apache-listing event links with query strings and fragments in both parsers', async () => {
     const listingHtml = `
       <html><body>
-        <a href="/events/root-rel.json">root-rel.json</a>
+        <a href="/events/root-rel.json?version=2">root-rel.json</a>
         <a href="bare.json">bare.json</a>
-        <a href="https://cdn.example.com/abs.xml">abs.xml</a>
+        <a href="https://cdn.example.com/abs.xml#latest">abs.xml</a>
+        <a href="download?name=event.json">download</a>
       </body></html>
     `;
 
@@ -222,10 +223,11 @@ describe('EventAutoloader', () => {
         if (url === 'https://example.com/events/') {
           return { ok: true, text: async () => listingHtml };
         }
-        if (url.endsWith('.json')) {
+        const [filePath] = url.split(/[?#]/, 1);
+        if (filePath.endsWith('.json')) {
           return { ok: true, text: async () => JSON.stringify({ url }) };
         }
-        if (url.endsWith('.xml')) {
+        if (filePath.endsWith('.xml')) {
           return { ok: true, text: async () => '<Event/>' };
         }
         return { ok: false, status: 404 };
@@ -246,9 +248,9 @@ describe('EventAutoloader', () => {
     const domResult = await runWithListing();
     expect(domResult.requested).toEqual([
       'https://example.com/events/',
-      'https://example.com/events/root-rel.json',
+      'https://example.com/events/root-rel.json?version=2',
       'https://example.com/events/bare.json',
-      'https://cdn.example.com/abs.xml',
+      'https://cdn.example.com/abs.xml#latest',
     ]);
     expect(domResult.onEvent).toHaveBeenCalledTimes(3);
 
@@ -258,9 +260,9 @@ describe('EventAutoloader', () => {
       const regexResult = await runWithListing();
       expect(regexResult.requested).toEqual([
         'https://example.com/events/',
-        'https://example.com/events/root-rel.json',
+        'https://example.com/events/root-rel.json?version=2',
         'https://example.com/events/bare.json',
-        'https://cdn.example.com/abs.xml',
+        'https://cdn.example.com/abs.xml#latest',
       ]);
       expect(regexResult.onEvent).toHaveBeenCalledTimes(3);
     } finally {
