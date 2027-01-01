@@ -239,13 +239,14 @@ export class Edm4hepJsonLoader extends PhoenixLoader {
             trackerHitRef.collectionID,
           );
 
-          const hit = trackerHits?.[trackerHitRef.index];
-          if (hit?.position) {
-            pos.push([
-              hit.position.x * 0.1,
-              hit.position.y * 0.1,
-              hit.position.z * 0.1,
-            ]);
+          const position = trackerHits?.[trackerHitRef.index]?.position;
+          if (
+            position &&
+            Number.isFinite(position.x) &&
+            Number.isFinite(position.y) &&
+            Number.isFinite(position.z)
+          ) {
+            pos.push([position.x * 0.1, position.y * 0.1, position.z * 0.1]);
           }
         });
       }
