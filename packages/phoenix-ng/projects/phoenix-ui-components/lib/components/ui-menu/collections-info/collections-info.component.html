@@ -1,5 +1,9 @@
 <app-menu-toggle
-  tooltip="Collections Info"
+  [tooltip]="
+    collectionCount > 0
+      ? 'Collections Info (' + collectionCount + ' collections)'
+      : 'Collections Info'
+  "
   icon="eventData"
   [active]="showObjectsInfo"
   (click)="toggleOverlay()"
