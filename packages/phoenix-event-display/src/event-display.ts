@@ -529,18 +529,33 @@ export class EventDisplay {
 
   /**
    * Receives an object containing all the eventKeys and saves it.
-   * Then it loads by default the first event.
+   * Then it loads the requested event, or the first one by default.
    * @param eventsData Object containing the event data.
+   * @param eventKey Key of the event to load first.
    * @returns Array of strings containing the keys of the eventsData object.
    */
-  public parsePhoenixEvents(eventsData: PhoenixEventsData): string[] {
+  public parsePhoenixEvents(
+    eventsData: PhoenixEventsData,
+    eventKey?: string,
+  ): string[] {
     this.eventsData = eventsData;
     if (typeof this.configuration.eventDataLoader === 'undefined') {
       this.configuration.eventDataLoader = new PhoenixLoader();
     }
     const eventKeys =
       this.configuration.eventDataLoader.getEventsList(eventsData);
-    this.loadEvent(eventKeys[0]);
+    const isKnownKey = !!eventKey && eventKeys.includes(eventKey);
+    if (eventKey && !isKnownKey) {
+      // The Info panel keeps only the newest messages, so add the warning after
+      // the detector has loaded, or its messages would push the warning out
+      this.getLoadingManager().addLoadListenerWithCheck(() => {
+        this.getInfoLogger().add(
+          `Event "${eventKey}" was not found, showing the first event.`,
+          'Warning',
+        );
+      });
+    }
+    this.loadEvent(isKnownKey ? eventKey : eventKeys[0]);
     this.onEventsChange.forEach((callback) => callback(eventKeys));
 
     return eventKeys;
@@ -549,8 +564,12 @@ export class EventDisplay {
   /**
    * Load and parse events from a zip file or ArrayBuffer containing JSON or JiveXML event files.
    * @param zipData File or ArrayBuffer containing the zip archive data.
+   * @param eventKey Key of the event to load first.
    */
-  public async parseZipEventData(zipData: File | ArrayBuffer) {
+  public async parseZipEventData(
+    zipData: File | ArrayBuffer,
+    eventKey?: string,
+  ) {
     const signal = this.getLoadingSignal();
     try {
       const jiveloader =
@@ -566,7 +585,7 @@ export class EventDisplay {
         return;
       }
       if (Object.keys(eventsData).length > 0) {
-        this.parsePhoenixEvents(eventsData);
+        this.parsePhoenixEvents(eventsData, eventKey);
       } else {
         this.getInfoLogger().add(
           'No valid event files found in zip archive.',

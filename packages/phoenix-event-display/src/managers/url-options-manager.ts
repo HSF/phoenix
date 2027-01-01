@@ -12,6 +12,8 @@ import { MAX_REMOTE_SESSION_BYTES } from './session-manager';
 export const phoenixURLOptions = {
   file: '',
   type: '',
+  /** Key of the event to show from a file holding several events. */
+  event: '',
   config: '',
   state: '',
   hideWidgets: false,
@@ -272,7 +274,10 @@ export class URLOptionsManager {
     }
     const fileData = await response.json();
     this.configuration.eventDataLoader = new PhoenixLoader();
-    this.eventDisplay.parsePhoenixEvents(fileData);
+    this.eventDisplay.parsePhoenixEvents(
+      fileData,
+      this.urlOptions.get('event') ?? undefined,
+    );
   }
 
   /**
@@ -288,7 +293,10 @@ export class URLOptionsManager {
       );
     }
     const fileBuffer = await response.arrayBuffer();
-    await this.eventDisplay.parseZipEventData(fileBuffer);
+    await this.eventDisplay.parseZipEventData(
+      fileBuffer,
+      this.urlOptions.get('event') ?? undefined,
+    );
   }
 
   /**
