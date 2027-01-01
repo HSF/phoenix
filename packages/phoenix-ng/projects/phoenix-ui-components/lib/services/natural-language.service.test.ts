@@ -89,6 +89,89 @@ describe('NaturalLanguageService (fallback path, no model)', () => {
   });
 });
 
+describe('NaturalLanguageService (negated one-shot actions, #1488)', () => {
+  const cases: [string, string, Record<string, any>][] = [
+    ['do not zoom in', 'zoom', { direction: 'in' }],
+    ["don't zoom out", 'zoom', { direction: 'out' }],
+    ['do not go to the next event', 'next-event', {}],
+    ['please don’t go to the previous event', 'previous-event', {}],
+  ];
+
+  for (const [text, command, args] of cases) {
+    for (const modelReady of [false, true]) {
+      it(`does not execute "${text}" (model ready: ${modelReady})`, async () => {
+        const { registry } = makeRegistry();
+        const svc = makeService(registry);
+        const execute = jest.spyOn(registry, 'execute');
+        // Deliberately return the prohibited action if the model is called.
+        const interpret = jest.fn(async () => ({ command, args }));
+        if (modelReady) svc.setEngine({ interpret });
+
+        const preview = await svc.interpret(text);
+        expect(preview.ok).toBe(false);
+        expect(preview.usedFallback).toBe(true);
+        const out = await svc.ask(text);
+        expect(out.ok).toBe(false);
+        expect(out.usedFallback).toBe(true);
+        expect(out.suggestion).toBeUndefined();
+        expect(execute).not.toHaveBeenCalled();
+        expect(interpret).not.toHaveBeenCalled();
+      });
+    }
+  }
+
+  const corrections: [string, string, Record<string, any>][] = [
+    ["don't zoom out, zoom in", 'zoom', { direction: 'in' }],
+    ["zoom in but don't zoom out", 'zoom', { direction: 'in' }],
+    [
+      "don't go to the next event, go to the previous event",
+      'previous-event',
+      {},
+    ],
+  ];
+
+  for (const [text, command, args] of corrections) {
+    for (const modelReady of [false, true]) {
+      it(`interprets "${text}" (model ready: ${modelReady})`, async () => {
+        const { registry } = makeRegistry();
+        const svc = makeService(registry);
+        const interpret = jest.fn(async () => ({ command: 'none', args: {} }));
+        if (modelReady) svc.setEngine({ interpret });
+
+        expect(await svc.interpret(text)).toMatchObject({
+          ok: true,
+          command,
+          args,
+          usedFallback: true,
+        });
+        expect(interpret).not.toHaveBeenCalled();
+      });
+    }
+  }
+
+  it('still interprets positive one-shot requests with the model loaded', async () => {
+    const { registry } = makeRegistry();
+    const svc = makeService(registry);
+    const interpret = jest.fn(async () => ({ command: 'none', args: {} }));
+    svc.setEngine({ interpret });
+
+    for (const [text, command, args] of [
+      ['zoom in', 'zoom', { direction: 'in' }],
+      ['zoom out', 'zoom', { direction: 'out' }],
+      ['next event', 'next-event', {}],
+      ['previous event', 'previous-event', {}],
+    ] as [string, string, Record<string, any>][]) {
+      expect(await svc.interpret(text)).toMatchObject({
+        ok: true,
+        command,
+        args,
+        usedFallback: true,
+      });
+    }
+    expect(interpret).not.toHaveBeenCalled();
+  });
+});
+
 describe('NaturalLanguageService (model path)', () => {
   it('uses the engine when one is set, and executes its interpreted command', async () => {
     const { registry, calls } = makeRegistry();
