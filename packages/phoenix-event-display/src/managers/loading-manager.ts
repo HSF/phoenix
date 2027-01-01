@@ -60,8 +60,10 @@ export class LoadingManager {
       this.toLoad.length === this.loaded.length &&
       this.toLoad.sort().join(',') === this.loaded.sort().join(',')
     ) {
-      this.onLoadCallbacks.forEach((callback) => callback());
+      // A listener may start a new batch synchronously.
+      const callbacks = this.onLoadCallbacks;
       this.reset();
+      callbacks.forEach((callback) => callback());
     }
   }
 

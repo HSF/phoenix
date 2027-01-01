@@ -16,6 +16,22 @@ describe('LoadingManager', () => {
     expect(loadingManager).toBeTruthy();
   });
 
+  it('keeps the next batch started by a load listener', () => {
+    const done = jest.fn();
+    loadingManager.addLoadableItem('geometry');
+    loadingManager.addLoadListener(() => {
+      loadingManager.addLoadableItem('event');
+      loadingManager.addLoadListener(done);
+    });
+
+    loadingManager.itemLoaded('geometry');
+    expect(loadingManager.isCurrentlyLoading()).toBe(true);
+    expect(done).not.toHaveBeenCalled();
+    loadingManager.itemLoaded('event');
+    expect(done).toHaveBeenCalledTimes(1);
+    expect(loadingManager.isCurrentlyLoading()).toBe(false);
+  });
+
   it('should call the listeners when all items have loaded', () => {
     const callback = jest.fn();
     loadingManager.addLoadListener(callback);
