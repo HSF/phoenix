@@ -906,7 +906,8 @@ describe('EventDisplay', () => {
 
   describe('parsePhoenixEvents append mode', () => {
     it('merges events and keeps current event when append is true', () => {
-      const eventDisplay = new EventDisplay() as any;
+      const eventDisplay = Object.create(EventDisplay.prototype) as any;
+      eventDisplay.onEventsChange = [];
       const eventsChanged = jest.fn();
       eventDisplay.listenToLoadedEventsChange(eventsChanged);
       eventDisplay.loadEvent = jest.fn((key: string) => {
@@ -927,6 +928,42 @@ describe('EventDisplay', () => {
       expect(mergedKeys).toEqual(['Event1', 'Event2']);
       expect(eventDisplay.loadEvent).not.toHaveBeenCalled();
       expect(eventsChanged).toHaveBeenLastCalledWith(['Event1', 'Event2']);
+    });
+
+    it('keeps both events when appending a duplicate key with sourceName', () => {
+      const eventDisplay = Object.create(EventDisplay.prototype) as any;
+      eventDisplay.onEventsChange = [];
+      eventDisplay.loadEvent = jest.fn((key: string) => {
+        eventDisplay.currentEventKey = key;
+      });
+      eventDisplay.configuration = {
+        eventDataLoader: {
+          getEventsList: (data: any) => Object.keys(data),
+        },
+      };
+
+      eventDisplay.parsePhoenixEvents({ Event1: { id: 1 } });
+      const keys = eventDisplay.parsePhoenixEvents(
+        { Event1: { id: 2 } },
+        true,
+        'second.json',
+      );
+      expect(keys).toEqual(['Event1', 'Event1 (second.json)']);
+      expect(eventDisplay.eventsData['Event1']).toEqual({ id: 1 });
+      expect(eventDisplay.eventsData['Event1 (second.json)']).toEqual({
+        id: 2,
+      });
+
+      const keysThird = eventDisplay.parsePhoenixEvents(
+        { Event1: { id: 3 } },
+        true,
+        'second.json',
+      );
+      expect(keysThird).toEqual([
+        'Event1',
+        'Event1 (second.json)',
+        'Event1 (second.json) (2)',
+      ]);
     });
   });
 });

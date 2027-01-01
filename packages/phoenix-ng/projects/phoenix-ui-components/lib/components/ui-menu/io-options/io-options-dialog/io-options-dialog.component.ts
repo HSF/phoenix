@@ -347,7 +347,7 @@ export class IOOptionsDialogComponent implements OnInit {
         try {
           const json =
             typeof content === 'string' ? JSON.parse(content) : content;
-          this.eventDisplay.parsePhoenixEvents(json, hasLoaded);
+          this.eventDisplay.parsePhoenixEvents(json, hasLoaded, file.name);
           hasLoaded = true;
         } catch (error) {
           this.eventDisplay
@@ -411,6 +411,7 @@ export class IOOptionsDialogComponent implements OnInit {
             this.eventDisplay.parsePhoenixEvents(
               { [file.name]: eventData },
               hasLoaded,
+              file.name,
             );
             hasLoaded = true;
           } else {

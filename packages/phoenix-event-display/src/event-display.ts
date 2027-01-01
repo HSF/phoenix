@@ -532,15 +532,32 @@ export class EventDisplay {
    * Then it loads by default the first event.
    * @param eventsData Object containing the event data.
    * @param append If true, merge into existing events instead of replacing them.
+   * @param sourceName Optional file name used to disambiguate duplicate event keys when appending.
    * @returns Array of strings containing the keys of the eventsData object.
    */
   public parsePhoenixEvents(
     eventsData: PhoenixEventsData,
     append: boolean = false,
+    sourceName?: string,
   ): string[] {
-    this.eventsData = append
-      ? { ...(this.eventsData ?? {}), ...eventsData }
-      : eventsData;
+    if (append) {
+      const merged: PhoenixEventsData = { ...(this.eventsData ?? {}) };
+      for (const [key, value] of Object.entries(eventsData)) {
+        let targetKey = key;
+        if (Object.prototype.hasOwnProperty.call(merged, targetKey)) {
+          const baseKey = sourceName ? `${key} (${sourceName})` : key;
+          targetKey = baseKey;
+          let suffix = 2;
+          while (Object.prototype.hasOwnProperty.call(merged, targetKey)) {
+            targetKey = `${baseKey} (${suffix++})`;
+          }
+        }
+        merged[targetKey] = value;
+      }
+      this.eventsData = merged;
+    } else {
+      this.eventsData = eventsData;
+    }
     if (typeof this.configuration.eventDataLoader === 'undefined') {
       this.configuration.eventDataLoader = new PhoenixLoader();
     }

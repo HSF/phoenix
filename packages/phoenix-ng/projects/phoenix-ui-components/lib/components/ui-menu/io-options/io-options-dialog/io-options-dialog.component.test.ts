@@ -1102,11 +1102,13 @@ describe('IOOptionsDialogComponent drag and drop', () => {
       1,
       { Event1: {} },
       false,
+      'first.json',
     );
     expect(mockEventDisplayService.parsePhoenixEvents).toHaveBeenNthCalledWith(
       2,
       { Event2: {} },
       true,
+      'second.json',
     );
   });
 });
