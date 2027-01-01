@@ -74,9 +74,20 @@ describe('ObjectSelectionComponent', () => {
 
   it('should destroy overlayWindow and dispose overlayRef on ngOnDestroy', () => {
     const overlayRef = (component as any).overlayRef;
+    mockEventDisplay.enableSelecting.mockClear();
     component.ngOnDestroy();
 
+    expect(mockEventDisplay.enableSelecting).not.toHaveBeenCalled();
     expect(component.overlayWindow.destroy).toHaveBeenCalled();
     expect(overlayRef.dispose).toHaveBeenCalled();
+  });
+
+  it('should disable selecting on ngOnDestroy when selection is active', () => {
+    component.toggleOverlay();
+    mockEventDisplay.enableSelecting.mockClear();
+
+    component.ngOnDestroy();
+
+    expect(mockEventDisplay.enableSelecting).toHaveBeenCalledWith(false);
   });
 });

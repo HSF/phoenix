@@ -34,6 +34,9 @@ export class ObjectSelectionComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (!this.hiddenSelectedInfo) {
+      this.eventDisplay.enableSelecting(false);
+    }
     this.overlayWindow?.destroy();
     this.overlayRef?.dispose();
   }
