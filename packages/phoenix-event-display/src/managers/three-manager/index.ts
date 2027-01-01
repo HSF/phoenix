@@ -1052,13 +1052,16 @@ export class ThreeManager {
   }
 
   /**
-   * Pass the main camera on to the managers which keep it, since switching the
-   * view creates a new one.
+   * Pass the main camera on to the managers which keep it and to the labels,
+   * since switching the view creates a new one.
    */
   private updateActiveCamera() {
     const camera = this.controlsManager.getMainCamera();
     this.animationsManager.setCamera(camera);
     new StateManager().setCamera(camera);
+    this.getSceneManager().setLabelControls(
+      this.controlsManager.getMainControls(),
+    );
   }
 
   /**

@@ -8,6 +8,8 @@ import {
   PerspectiveCamera,
   Vector3,
 } from 'three';
+import { ThreeManager } from '../../../managers/three-manager';
+import { ControlsManager } from '../../../managers/three-manager/controls-manager';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { SceneManager } from '../../../managers/three-manager/scene-manager';
 
@@ -159,6 +161,53 @@ describe('label resource lifecycle', () => {
     controls.dispatchEvent({ type: 'change' });
     expect(lookAt).not.toHaveBeenCalled();
     expect(replacement.quaternion.equals(orientation)).toBe(false);
+  });
+
+  it.each([
+    ['to orthographic', ['revertMainCamera']],
+    ['to orthographic and back', ['revertMainCamera', 'revertMainCamera']],
+    ['with the overlay', ['switchContexts']],
+  ])('keeps facing the camera after switching the view %s', (_, switches) => {
+    const canvases = [0, 1].map(() => document.createElement('canvas'));
+    const controlsManager = new ControlsManager(
+      {
+        getMainRenderer: () => ({ domElement: canvases[0] }),
+        getOverlayRenderer: () => ({ domElement: canvases[1] }),
+      } as any,
+      [0, 0, 500],
+    );
+    const threeManager = Object.create(ThreeManager.prototype);
+    Object.assign(threeManager, {
+      controlsManager,
+      sceneManager: scene,
+      animationsManager: { setCamera: jest.fn() },
+    });
+    const oldControls = controlsManager.getMainControls();
+    const text = addLabel(labelId, oldControls);
+    const second = addLabel('Vertices > vertices > 1', oldControls);
+    if (switches.includes('switchContexts')) {
+      threeManager.initOverlayControls();
+    }
+
+    switches.forEach((name) => threeManager[name]());
+
+    const newControls = controlsManager.getMainControls();
+    expect(newControls).not.toBe(oldControls);
+    newControls.object.position.set(-400, 300, -200);
+    newControls.update();
+    for (const label of [text, second]) {
+      const facing = label.clone();
+      facing.lookAt(newControls.object.position);
+      expect(label.quaternion.angleTo(facing.quaternion)).toBeCloseTo(0);
+    }
+
+    // The old controls do not turn it any more, and it can still be removed
+    const lookAt = jest.spyOn(text, 'lookAt');
+    oldControls.dispatchEvent({ type: 'change' });
+    scene.removeLabel(labelId);
+    newControls.dispatchEvent({ type: 'change' });
+    expect(lookAt).not.toHaveBeenCalled();
+    controlsManager.cleanup();
   });
 
   it('unsubscribes all labels on event clear across repeated event rebuilds', () => {
