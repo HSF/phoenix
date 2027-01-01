@@ -64,13 +64,15 @@ export class TrackmlLoader extends PhoenixLoader {
     for (let line = 1; line < data.length; line++) {
       if (!data[line].trim()) continue;
       values = data[line].split(',');
+      const vertex = [
+        parseFloat(values[1]),
+        parseFloat(values[2]),
+        parseFloat(values[3]),
+      ];
+      if (!vertex.every(Number.isFinite)) continue;
       this.particleData.push({
         particle_id: this.parseParticleId(values[0]),
-        vertex_pos: [
-          parseFloat(values[1]),
-          parseFloat(values[2]),
-          parseFloat(values[3]),
-        ],
+        vertex_pos: vertex,
         mom: [
           parseFloat(values[4]),
           parseFloat(values[5]),
@@ -198,11 +200,14 @@ export class TrackmlLoader extends PhoenixLoader {
         const particle = particleById.get(particleId);
         if (particle) {
           // Found matching particle - add the truth hit position to the particle's positions
-          particle.pos.push([
+          const position = [
             parseFloat(entry[1]),
             parseFloat(entry[2]),
             parseFloat(entry[3]),
-          ]);
+          ];
+          if (position.every(Number.isFinite)) {
+            particle.pos.push(position);
+          }
         }
         if (infoEl && i % stepSize === 0) {
           infoEl.innerHTML =
