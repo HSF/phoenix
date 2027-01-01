@@ -100,6 +100,22 @@ describe('TrackmlLoader', () => {
     ]);
   });
 
+  it('keeps invalid vertices and truth hits out of track paths', () => {
+    trackmlLoader.processParticles(
+      'particle_id,vx,vy,vz,px,py,pz\n1,0,,0,1,0,0\n2,0,0,0,1,0,0',
+    );
+    trackmlLoader.processTruth(
+      'hit_id,particle_id,tx,ty,tz\n1,2,1,0,0\n2,2,Infinity,0,0\n3,2,2,0,0',
+    );
+    const tracks = trackmlLoader.getEventData('1').Tracks.Particles;
+    expect(tracks).toHaveLength(1);
+    expect(tracks[0].pos).toEqual([
+      [0, 0, 0],
+      [1, 0, 0],
+      [2, 0, 0],
+    ]);
+  });
+
   it('should attach truth hit positions to matching particles', () => {
     const particles = [
       'particle_id,vx,vy,vz,px,py,pz,q,nhits',
