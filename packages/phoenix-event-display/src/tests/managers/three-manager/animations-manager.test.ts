@@ -307,4 +307,54 @@ describe('AnimationsManager', () => {
       expect(labelsGroup.visible).toBe(visible);
     },
   );
+
+  describe.each([true, false])(
+    'overlapping animations with labels visibility %s',
+    (visible) => {
+      const kinds = ['preset', 'event', 'clipping'] as const;
+      const pairs = kinds.flatMap((first) =>
+        kinds.map((second) => [first, second] as const),
+      );
+
+      it.each(pairs)('should restore the labels after %s and %s', (...pair) => {
+        const tweenGroup = new TweenGroup();
+        const renderer = { localClippingEnabled: true };
+        const manager = new AnimationsManager(
+          scene,
+          camera,
+          { getMainRenderer: () => renderer } as unknown as RendererManager,
+          tweenGroup,
+        );
+        const eventData = new Object3D();
+        eventData.name = SceneManager.EVENT_DATA_ID;
+        const labelsGroup = new Object3D();
+        labelsGroup.name = SceneManager.LABELS_ID;
+        labelsGroup.visible = visible;
+        scene.add(eventData, labelsGroup);
+        const play = {
+          preset: () =>
+            manager.animatePreset({
+              name: 'Test preset',
+              positions: [{ position: [0, 0, 10], duration: 1000 }],
+            }),
+          event: () => manager.animateEvent(1000),
+          clipping: () => manager.animateEventWithClipping(1000),
+        };
+        let now = 0;
+        const clock = jest
+          .spyOn(performance, 'now')
+          .mockImplementation(() => now);
+
+        play[pair[0]]();
+        for (; now < 500; now += 50) tweenGroup.update(now);
+        play[pair[1]]();
+        for (; now < 900; now += 50) tweenGroup.update(now);
+        expect(labelsGroup.visible).toBe(false);
+
+        for (; now < 5000; now += 50) tweenGroup.update(now);
+        clock.mockRestore();
+        expect(labelsGroup.visible).toBe(visible);
+      });
+    },
+  );
 });
