@@ -231,11 +231,9 @@ describe('AnimateCameraComponent', () => {
   describe('custom camera keyframe recorder', () => {
     it('captures, plays, and clears custom camera keyframes', () => {
       const pos = { x: 10, y: 20, z: 30 };
-      (mockEventDisplay as any).getControlsManager = jest
-        .fn()
-        .mockReturnValue({
-          getMainCamera: () => ({ position: pos }),
-        });
+      (mockEventDisplay as any).getControlsManager = jest.fn().mockReturnValue({
+        getMainCamera: () => ({ position: pos }),
+      });
       mockEventDisplay.animatePreset.mockClear();
 
       expect(component.playRecordedKeyframes()).toBe(false);
