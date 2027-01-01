@@ -23,6 +23,10 @@
             type="file"
             tabindex="-1"
             class="file-input"
+            [multiple]="
+              eventDataImportOption.format === 'JSON' ||
+              eventDataImportOption.format === 'JIVEXML'
+            "
             [accept]="eventDataImportOption.accept"
             (change)="eventDataImportOption.handler($event.target.files)"
           />

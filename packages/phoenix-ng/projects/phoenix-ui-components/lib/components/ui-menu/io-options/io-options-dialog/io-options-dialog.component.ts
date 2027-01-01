@@ -337,25 +337,33 @@ export class IOOptionsDialogComponent implements OnInit {
   }
 
   handleJSONEventDataInput(files: FileList) {
-    const callback = (content: any) => {
-      try {
-        const json =
-          typeof content === 'string' ? JSON.parse(content) : content;
-        this.eventDisplay.parsePhoenixEvents(json);
-      } catch (error) {
-        this.eventDisplay
-          .getInfoLogger()
-          .add(
+    if (!files?.length) {
+      return;
+    }
+    const fileArray = Array.from(files);
+    let hasLoaded = false;
+    fileArray.forEach((file) => {
+      const callback = (content: any) => {
+        try {
+          const json =
+            typeof content === 'string' ? JSON.parse(content) : content;
+          this.eventDisplay.parsePhoenixEvents(json, hasLoaded);
+          hasLoaded = true;
+        } catch (error) {
+          this.eventDisplay
+            .getInfoLogger()
+            .add(
+              'Could not parse JSON event file. Please ensure it is valid JSON.',
+              'Error',
+            );
+          this.notificationService.error(
             'Could not parse JSON event file. Please ensure it is valid JSON.',
-            'Error',
           );
-        this.notificationService.error(
-          'Could not parse JSON event file. Please ensure it is valid JSON.',
-        );
-        console.error('Error parsing JSON event file:', error);
-      }
-    };
-    this.handleFileInput(files[0], 'json', callback);
+          console.error('Error parsing JSON event file:', error);
+        }
+      };
+      this.handleFileInput(file, 'json', callback);
+    });
   }
 
   handleEDM4HEPJSONEventDataInput(files: FileList) {
@@ -384,24 +392,40 @@ export class IOOptionsDialogComponent implements OnInit {
   }
 
   handleJiveXMLDataInput(files: FileList) {
-    const callback = (content: any) => {
-      try {
-        const jiveloader = this.getJiveXMLLoader();
-        jiveloader.process(content);
-        const eventData = jiveloader.getEventData();
-        if (!eventData) {
-          throw new Error('No event data found in the JiveXML file.');
+    if (!files?.length) {
+      return;
+    }
+    const fileArray = Array.from(files);
+    const mergeMultiple = fileArray.length > 1;
+    let hasLoaded = false;
+    fileArray.forEach((file) => {
+      const callback = (content: any) => {
+        try {
+          const jiveloader = this.getJiveXMLLoader();
+          jiveloader.process(content);
+          const eventData = jiveloader.getEventData();
+          if (!eventData) {
+            throw new Error('No event data found in the JiveXML file.');
+          }
+          if (mergeMultiple) {
+            this.eventDisplay.parsePhoenixEvents(
+              { [file.name]: eventData },
+              hasLoaded,
+            );
+            hasLoaded = true;
+          } else {
+            this.eventDisplay.buildEventDataFromJSON(eventData);
+          }
+        } catch (error) {
+          const message =
+            'Could not parse JiveXML file. Please ensure it is valid JiveXML with an <Event> element.';
+          this.eventDisplay.getInfoLogger().add(message, 'Error');
+          this.notificationService.error(message);
+          console.error('Error parsing JiveXML file:', error);
         }
-        this.eventDisplay.buildEventDataFromJSON(eventData);
-      } catch (error) {
-        const message =
-          'Could not parse JiveXML file. Please ensure it is valid JiveXML with an <Event> element.';
-        this.eventDisplay.getInfoLogger().add(message, 'Error');
-        this.notificationService.error(message);
-        console.error('Error parsing JiveXML file:', error);
-      }
-    };
-    this.handleFileInput(files[0], 'xml', callback);
+      };
+      this.handleFileInput(file, 'xml', callback);
+    });
   }
 
   private getJiveXMLLoader(): JiveXMLLoader {

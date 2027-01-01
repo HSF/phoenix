@@ -903,4 +903,30 @@ describe('EventDisplay', () => {
       expect(eventDisplay.ui.addGeometry).toHaveBeenCalledWith(detectorGeom);
     });
   });
+
+  describe('parsePhoenixEvents append mode', () => {
+    it('merges events and keeps current event when append is true', () => {
+      const eventDisplay = new EventDisplay() as any;
+      const eventsChanged = jest.fn();
+      eventDisplay.listenToLoadedEventsChange(eventsChanged);
+      eventDisplay.loadEvent = jest.fn((key: string) => {
+        eventDisplay.currentEventKey = key;
+      });
+      eventDisplay.configuration = {
+        eventDataLoader: {
+          getEventsList: (data: any) => Object.keys(data),
+        },
+      };
+
+      const firstKeys = eventDisplay.parsePhoenixEvents({ Event1: {} });
+      expect(firstKeys).toEqual(['Event1']);
+      expect(eventDisplay.currentEventKey).toBe('Event1');
+
+      eventDisplay.loadEvent.mockClear();
+      const mergedKeys = eventDisplay.parsePhoenixEvents({ Event2: {} }, true);
+      expect(mergedKeys).toEqual(['Event1', 'Event2']);
+      expect(eventDisplay.loadEvent).not.toHaveBeenCalled();
+      expect(eventsChanged).toHaveBeenLastCalledWith(['Event1', 'Event2']);
+    });
+  });
 });
