@@ -531,16 +531,25 @@ export class EventDisplay {
    * Receives an object containing all the eventKeys and saves it.
    * Then it loads by default the first event.
    * @param eventsData Object containing the event data.
+   * @param append If true, merge into existing events instead of replacing them.
    * @returns Array of strings containing the keys of the eventsData object.
    */
-  public parsePhoenixEvents(eventsData: PhoenixEventsData): string[] {
-    this.eventsData = eventsData;
+  public parsePhoenixEvents(
+    eventsData: PhoenixEventsData,
+    append: boolean = false,
+  ): string[] {
+    this.eventsData = append
+      ? { ...(this.eventsData ?? {}), ...eventsData }
+      : eventsData;
     if (typeof this.configuration.eventDataLoader === 'undefined') {
       this.configuration.eventDataLoader = new PhoenixLoader();
     }
-    const eventKeys =
-      this.configuration.eventDataLoader.getEventsList(eventsData);
-    this.loadEvent(eventKeys[0]);
+    const eventKeys = this.configuration.eventDataLoader.getEventsList(
+      this.eventsData,
+    );
+    if (!append || !this.currentEventKey) {
+      this.loadEvent(eventKeys[0]);
+    }
     this.onEventsChange.forEach((callback) => callback(eventKeys));
 
     return eventKeys;

@@ -1082,4 +1082,31 @@ describe('IOOptionsDialogComponent drag and drop', () => {
     expect(component.isDragOver).toBe(false);
     expect(dialog.querySelector('.drop-overlay')).toBeNull();
   });
+
+  it('merges multiple JSON event files when selected together', () => {
+    createComponent([EventDataFormat.JSON]);
+    jest
+      .spyOn(component, 'handleFileInput')
+      .mockImplementation((file, _ext, callback) => {
+        callback(
+          file.name === 'first.json' ? '{"Event1":{}}' : '{"Event2":{}}',
+          file.name,
+        );
+      });
+
+    const first = new File(['{"Event1":{}}'], 'first.json');
+    const second = new File(['{"Event2":{}}'], 'second.json');
+    component.handleJSONEventDataInput(mockFileList([first, second]));
+
+    expect(mockEventDisplayService.parsePhoenixEvents).toHaveBeenNthCalledWith(
+      1,
+      { Event1: {} },
+      false,
+    );
+    expect(mockEventDisplayService.parsePhoenixEvents).toHaveBeenNthCalledWith(
+      2,
+      { Event2: {} },
+      true,
+    );
+  });
 });
