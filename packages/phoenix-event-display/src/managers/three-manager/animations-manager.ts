@@ -37,10 +37,10 @@ export interface AnimationPreset {
 export class AnimationsManager {
   /** Whether the event data is currently being animated by `animateEvent`. */
   private isAnimatingEvent: boolean = false;
-  /** Number of preset animations that are currently running. */
-  private runningPresets: number = 0;
-  /** Whether labels were visible before the running presets hid them. */
-  private labelsVisibleBeforePreset: boolean = true;
+  /** Number of running animations that hide the labels. */
+  private animationsHidingLabels: number = 0;
+  /** Whether labels were visible before the running animations hid them. */
+  private labelsVisibleBefore: boolean = true;
 
   /**
    * Constructor for the animation manager.
@@ -64,6 +64,31 @@ export class AnimationsManager {
    */
   public setCamera(camera: Camera) {
     this.activeCamera = camera;
+  }
+
+  /**
+   * Hide the labels while an animation runs. Only the first of several
+   * overlapping animations sees the visibility the user has chosen.
+   */
+  private hideLabels() {
+    const labelsGroup = this.scene.getObjectByName(SceneManager.LABELS_ID);
+    if (this.animationsHidingLabels === 0) {
+      this.labelsVisibleBefore = labelsGroup?.visible ?? true;
+    }
+    this.animationsHidingLabels++;
+    if (labelsGroup) labelsGroup.visible = false;
+  }
+
+  /**
+   * Give the labels back the visibility they had before the animations, once
+   * the last running one has finished.
+   */
+  private restoreLabels() {
+    this.animationsHidingLabels--;
+    const labelsGroup = this.scene.getObjectByName(SceneManager.LABELS_ID);
+    if (labelsGroup && this.animationsHidingLabels === 0) {
+      labelsGroup.visible = this.labelsVisibleBefore;
+    }
   }
 
   /**
@@ -183,11 +208,7 @@ export class AnimationsManager {
     }
     this.isAnimatingEvent = true;
 
-    // 🔥 Hide labels at the start of the animation, remembering whether they
-    // were on so a toggled-off labels group is not switched back on at the end.
-    const labelsGroup = this.scene.getObjectByName(SceneManager.LABELS_ID);
-    const labelsWereVisible = labelsGroup?.visible ?? true;
-    if (labelsGroup) labelsGroup.visible = false;
+    this.hideLabels();
 
     const extraAnimationSphereDuration = tweenDuration * 0.25;
     tweenDuration *= 0.75;
@@ -363,9 +384,7 @@ export class AnimationsManager {
     animationSphereTweenClone.onComplete(() => {
       onAnimationSphereUpdate(new Sphere(new Vector3(), Infinity));
 
-      // 🔥 Restore labels to their pre-animation state when the animation ends
-      const labelsGroup = this.scene.getObjectByName(SceneManager.LABELS_ID);
-      if (labelsGroup) labelsGroup.visible = labelsWereVisible;
+      this.restoreLabels();
 
       this.isAnimatingEvent = false;
       onEnd?.();
@@ -390,11 +409,7 @@ export class AnimationsManager {
       return;
     }
 
-    // 🔥 Hide labels at the start of the animation, remembering whether they
-    // were on so a toggled-off labels group is not switched back on at the end.
-    const labelsGroup = this.scene.getObjectByName(SceneManager.LABELS_ID);
-    const labelsWereVisible = labelsGroup?.visible ?? true;
-    if (labelsGroup) labelsGroup.visible = false;
+    this.hideLabels();
 
     // Sphere to get spherical set of clipping planes from
     const sphere = new SphereGeometry(1, 8, 8);
@@ -456,8 +471,7 @@ export class AnimationsManager {
         }
       });
 
-      // 🔥 Restore labels to their pre-animation state when the animation ends
-      if (labelsGroup) labelsGroup.visible = labelsWereVisible;
+      this.restoreLabels();
 
       onEnd?.();
     });
@@ -624,14 +638,7 @@ export class AnimationsManager {
     const { positions, animateEventAfterInterval, collisionDuration } =
       animationPreset;
 
-    // 🔥 Hide labels at the start of the preset animation. Only the first of
-    // several overlapping presets sees the visibility the user has chosen.
-    const labelsGroup = this.scene.getObjectByName(SceneManager.LABELS_ID);
-    if (this.runningPresets === 0) {
-      this.labelsVisibleBeforePreset = labelsGroup?.visible ?? true;
-    }
-    this.runningPresets++;
-    if (labelsGroup) labelsGroup.visible = false;
+    this.hideLabels();
 
     if (animateEventAfterInterval && collisionDuration) {
       // Will be made visible after collision animation ends.
@@ -657,13 +664,8 @@ export class AnimationsManager {
       previousTween = tween;
     });
 
-    // 🔥 When the last running preset finishes, restore the labels
     previousTween.onComplete(() => {
-      this.runningPresets--;
-      const labelsGroup = this.scene.getObjectByName(SceneManager.LABELS_ID);
-      if (labelsGroup && this.runningPresets === 0) {
-        labelsGroup.visible = this.labelsVisibleBeforePreset;
-      }
+      this.restoreLabels();
 
       onEnd?.(); // Call original callback
     });
