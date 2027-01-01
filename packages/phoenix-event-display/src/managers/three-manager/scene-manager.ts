@@ -1372,8 +1372,36 @@ export class SceneManager {
 
     labelsGroup.add(textMesh);
 
+    this.turnLabelToCamera(labelId, textMesh, cameraControls);
+  }
+
+  /**
+   * Make all labels face the camera of other controls, for example after
+   * switching the view has created new ones.
+   * @param cameraControls The controls whose camera the labels have to face.
+   */
+  public setLabelControls(cameraControls: OrbitControls) {
+    for (const label of this.getObjectsGroup(SceneManager.LABELS_ID).children) {
+      if (this.labelCameraSubscriptions.has(label.name)) {
+        this.turnLabelToCamera(label.name, label, cameraControls);
+      }
+    }
+  }
+
+  /**
+   * Turn a label to the camera now and whenever the camera moves.
+   * @param labelId Unique ID of the label.
+   * @param label The label.
+   * @param cameraControls The controls of the camera.
+   */
+  private turnLabelToCamera(
+    labelId: string,
+    label: Object3D,
+    cameraControls: OrbitControls,
+  ) {
+    this.labelCameraSubscriptions.get(labelId)?.();
     const lookAtCamera = () => {
-      textMesh.lookAt(cameraControls.object.position);
+      label.lookAt(cameraControls.object.position);
     };
     lookAtCamera();
     cameraControls.addEventListener('change', lookAtCamera);
