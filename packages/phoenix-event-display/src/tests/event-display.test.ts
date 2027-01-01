@@ -535,6 +535,43 @@ describe('EventDisplay', () => {
       expect(eventDisplay.getVisibleItems('Jets')).toEqual([]);
     });
 
+    it('should return the supplied tracks before the scene and UI are ready', () => {
+      eventDisplay.getThreeManager = () => undefined;
+      eventDisplay.getUIManager = () => undefined;
+      const tracks = [{ uuid: 'track-1' }, { uuid: 'track-2' }];
+
+      expect(eventDisplay.getVisibleItems('Tracks', tracks)).toEqual(tracks);
+    });
+
+    it('should respect visibility changes above the collection', () => {
+      const eventData = collection.parent!;
+      const typeGroup = new Group();
+      eventData.add(typeGroup);
+      typeGroup.add(collection);
+
+      typeGroup.visible = false;
+      expect(visibleIds()).toEqual([]);
+
+      typeGroup.visible = true;
+      eventData.visible = false;
+      expect(visibleIds()).toEqual([]);
+
+      eventData.visible = true;
+      expect(visibleIds()).toContain('shown');
+    });
+
+    it('should derive missing pT from track parameters but prefer explicit pT', () => {
+      cuts.push(new Cut('pT', 20, 30));
+      // The two parameter sets give transverse momenta of 25 and 50.
+      const passing = { dparams: [0, 0, 0, Math.PI / 6, -0.02] };
+      const failing = { dparams: [0, 0, 0, Math.PI / 2, 0.02] };
+      const explicit = { ...failing, pT: 25 };
+
+      expect(
+        eventDisplay.getVisibleItems('Tracks', [passing, failing, explicit]),
+      ).toEqual([passing, explicit]);
+    });
+
     it('should agree with isItemVisible', () => {
       const visible = eventDisplay.getVisibleItems('Tracks');
 
