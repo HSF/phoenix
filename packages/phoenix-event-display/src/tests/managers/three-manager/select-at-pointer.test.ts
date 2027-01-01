@@ -151,6 +151,22 @@ describe('selecting the object at the pointer', () => {
       expect(selected()).toEqual([]);
     });
 
+    it('should publish each selection change', () => {
+      const published: string[][] = [];
+      selectionManager
+        .getSelectedObjectsObservable()
+        .onUpdate((objects) =>
+          published.push(objects.map((object) => object.name)),
+        );
+
+      tap(onLeft);
+      tap(onRight);
+      tap(onRight);
+      tap(onNothing);
+
+      expect(published).toEqual([['left'], ['left', 'right'], ['left'], []]);
+    });
+
     it('should not select when the view is turned', () => {
       for (let i = 0; i < 2; i++) {
         touch('touchstart', [onLeft], onLeft);

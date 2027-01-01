@@ -322,4 +322,77 @@ describe('SelectionManager', () => {
       expect(jet.children).toHaveLength(0);
     });
   });
+
+  describe('selected objects observable', () => {
+    let eventData: Group;
+
+    const addMesh = (name: string) => {
+      const mesh = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+      mesh.name = name;
+      eventData.add(mesh);
+      return mesh;
+    };
+
+    beforeEach(() => {
+      const camera = new PerspectiveCamera();
+      const scene = new Scene();
+      eventData = new Group();
+      eventData.name = SceneManager.EVENT_DATA_ID;
+      const effectsManager = new EffectsManager(
+        camera,
+        scene,
+        new THREE.WebGLRenderer(),
+      );
+      selectionManager.init(
+        () => ({ object: camera, target: new Vector3() }) as any,
+        () => undefined,
+        () => undefined,
+        scene,
+        effectsManager,
+        new InfoLogger(),
+      );
+    });
+
+    it('should publish selected objects from the programmatic API', () => {
+      const published: string[][] = [];
+      selectionManager
+        .getSelectedObjectsObservable()
+        .onUpdate((objects) =>
+          published.push(objects.map((object) => object.name)),
+        );
+      const first = addMesh('first');
+      const second = addMesh('second');
+
+      selectionManager.selectObject(first);
+      selectionManager.selectObject(second);
+      selectionManager.deselectObject(first);
+      selectionManager.clearAllSelections();
+
+      expect(published).toEqual([
+        ['first'],
+        ['first', 'second'],
+        ['second'],
+        [],
+      ]);
+    });
+
+    it('should publish objects highlighted by uuid', () => {
+      const published: string[][] = [];
+      selectionManager
+        .getSelectedObjectsObservable()
+        .onUpdate((objects) =>
+          published.push(objects.map((object) => object.name)),
+        );
+      const jet = addMesh('jet');
+
+      selectionManager.highlightObject(jet.uuid, eventData);
+      selectionManager.disableHighlighting();
+
+      expect(published).toEqual([['jet'], []]);
+    });
+
+    it('should publish the selected objects before any change', () => {
+      expect(selectionManager.getSelectedObjectsObservable().value).toEqual([]);
+    });
+  });
 });

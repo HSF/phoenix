@@ -1,8 +1,100 @@
-#selectedObjectPanelBody {
+#selectedObjectPanelBody,
+#selectedObjectsPanelBody {
   padding: 0 0.8em;
   overflow: auto;
   /* Using px because rem gives a buggy right margin */
   max-width: 300px;
   max-height: 16rem;
   min-width: 7rem;
+}
+
+#selectedObjectsPanelBody {
+  padding-top: 0.4em;
+  padding-bottom: 0.4em;
+  border-top: 1px solid var(--phoenix-background-color-tertiary);
+  max-height: 12rem;
+}
+
+.selected-objects-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+
+  .clear-selection {
+    padding: 0.1rem 0.4rem;
+    font-size: 11px;
+    color: var(--phoenix-text-color-secondary);
+    background: transparent;
+    border: 1px solid var(--phoenix-border);
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: var(--phoenix-text-color);
+      background: color-mix(
+        in srgb,
+        var(--phoenix-text-color) 10%,
+        transparent
+      );
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+  }
+}
+
+.selected-objects-empty {
+  margin: 0;
+  font-size: 11px;
+  color: var(--phoenix-text-color-secondary);
+}
+
+.selected-objects-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.1rem 0;
+  }
+}
+
+.selected-object-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deselect-object {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: var(--phoenix-text-color-secondary);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--phoenix-text-color);
+    background: color-mix(in srgb, var(--phoenix-text-color) 10%, transparent);
+  }
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
 }

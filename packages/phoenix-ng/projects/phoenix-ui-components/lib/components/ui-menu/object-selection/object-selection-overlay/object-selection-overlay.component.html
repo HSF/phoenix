@@ -16,4 +16,36 @@
       : {{ attribute.attributeValue | attributePipe }}
     </div>
   </div>
+  <div id="selectedObjectsPanelBody" class="m-1">
+    <div class="selected-objects-header">
+      <strong>Selected objects ({{ selectedObjects.length }})</strong>
+      <button
+        type="button"
+        class="clear-selection"
+        [disabled]="selectedObjects.length === 0"
+        (click)="clearSelection()"
+      >
+        Clear all
+      </button>
+    </div>
+    <p *ngIf="selectedObjects.length === 0" class="selected-objects-empty">
+      Click objects in the scene to select them.
+    </p>
+    <ul *ngIf="selectedObjects.length > 0" class="selected-objects-list">
+      <li *ngFor="let object of selectedObjects; trackBy: trackByUuid">
+        <span class="selected-object-name" [title]="objectName(object)">{{
+          objectName(object)
+        }}</span>
+        <button
+          type="button"
+          class="deselect-object"
+          matTooltip="Deselect object"
+          [attr.aria-label]="'Deselect ' + objectName(object)"
+          (click)="deselectObject(object)"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </li>
+    </ul>
+  </div>
 </app-overlay>
