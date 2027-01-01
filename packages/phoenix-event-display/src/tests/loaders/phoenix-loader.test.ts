@@ -69,6 +69,25 @@ describe('PhoenixLoader', () => {
     phoenixLoader = undefined;
   });
 
+  describe('compound objects without linked tracks', () => {
+    it.each(['pt', 'pT'])('should draw a track from %s', (field) => {
+      phoenixLoader['eventData'] = {} as any;
+
+      const muon = phoenixLoader['getCompoundTrack']({
+        [field]: 40000,
+        eta: 0.5,
+        phi: 1,
+        pdgId: -13,
+      });
+
+      let lines = 0;
+      muon.traverse((object: any) => {
+        if (object.isLine) lines++;
+      });
+      expect(lines).toBe(1);
+    });
+  });
+
   it('should create an instance', () => {
     expect(phoenixLoader).toBeTruthy();
   });

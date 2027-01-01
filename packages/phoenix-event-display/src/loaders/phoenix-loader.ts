@@ -516,7 +516,8 @@ export class PhoenixLoader implements EventDataLoader {
       // ATLAS JiveXML have the following: energy, eta, phi, pt
       const startPos = new Vector3(0, 0, 0);
       const theta = CoordinateHelper.etaToTheta(params.eta);
-      const p = params.pt / Math.cos(Math.PI / 2 - theta);
+      // Both spellings are accepted, as they are for the cuts
+      const p = (params.pT ?? params.pt) / Math.cos(Math.PI / 2 - theta);
 
       let q = 0;
       if ('pdgId' in params) {
