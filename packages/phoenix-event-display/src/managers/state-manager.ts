@@ -99,16 +99,18 @@ export class StateManager {
    * @returns The state object with menu, camera, clipping, and cut data.
    */
   getStateAsJSON(): { [key: string]: any } {
-    const controls = this.eventDisplay
+    const controlsManager = this.eventDisplay
       ?.getThreeManager()
-      ?.getControlsManager()
-      ?.getMainControls();
+      ?.getControlsManager();
+    const controls = controlsManager?.getMainControls();
 
     return {
       phoenixMenu: this.phoenixMenuRoot?.getNodeState(),
       eventDisplay: {
         cameraPosition: this.activeCamera?.position.toArray(),
         cameraTarget: controls?.target?.toArray(),
+        // The position alone does not tell the zoom of the orthographic view
+        visibleHeight: controlsManager?.getVisibleHeight?.(),
         startClippingAngle: this.clippingEnabled.value
           ? this.startClippingAngle.value
           : null,
@@ -191,6 +193,14 @@ export class StateManager {
           controls.target.fromArray(jsonData['eventDisplay']['cameraTarget']);
           controls.update();
         }
+      }
+
+      // States saved by older versions of Phoenix do not have it
+      if (jsonData['eventDisplay']?.['visibleHeight']) {
+        this.eventDisplay
+          ?.getThreeManager()
+          ?.getControlsManager()
+          ?.setVisibleHeight?.(jsonData['eventDisplay']['visibleHeight']);
       }
 
       const startAngle = jsonData['eventDisplay']?.['startClippingAngle'];

@@ -450,6 +450,44 @@ export class ControlsManager {
     }
   }
 
+  /**
+   * Get the height of the part of the scene which the main camera shows at the
+   * distance of its target. It is the zoom of the view, for both camera types.
+   * @returns The visible height.
+   */
+  public getVisibleHeight(): number {
+    const camera = this.getMainCamera();
+    if (camera instanceof OrthographicCamera) {
+      return (camera.top - camera.bottom) / camera.zoom;
+    }
+    const vFOV = MathUtils.degToRad(
+      (camera as PerspectiveCamera).getEffectiveFOV(),
+    );
+    const distance = camera.position.distanceTo(this.mainControls.target);
+    return 2 * Math.tan(vFOV / 2) * distance;
+  }
+
+  /**
+   * Zoom the main camera so that it shows the given height of the scene at the
+   * distance of its target.
+   * @param height The height to show.
+   */
+  public setVisibleHeight(height: number) {
+    const camera = this.getMainCamera();
+    const factor = this.getVisibleHeight() / height;
+    if (!Number.isFinite(factor) || factor <= 0) {
+      return;
+    }
+    if (camera instanceof OrthographicCamera) {
+      camera.zoom *= factor;
+      camera.updateProjectionMatrix();
+    } else {
+      const { target } = this.mainControls;
+      camera.position.sub(target).divideScalar(factor).add(target);
+    }
+    this.mainControls.update();
+  }
+
   // ====================================
   // OVERLAY MANAGEMENT
   // ====================================

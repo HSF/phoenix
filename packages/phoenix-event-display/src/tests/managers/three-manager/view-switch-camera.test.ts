@@ -55,6 +55,85 @@ describe('ThreeManager camera after switching the view', () => {
     ],
   ];
 
+  describe('zoom of a saved state', () => {
+    let stateManager: StateManager;
+
+    beforeEach(() => {
+      threeManager.getControlsManager = () => controlsManager;
+      stateManager = StateManager.getInstance();
+      stateManager.setEventDisplay({
+        getThreeManager: () => threeManager,
+        getUIManager: () => ({ setClipping: jest.fn() }),
+      } as any);
+    });
+
+    afterEach(() => {
+      stateManager.setEventDisplay(undefined);
+    });
+
+    const zoomIn = () => {
+      const camera: any = controlsManager.getMainCamera();
+      if (threeManager.isMainCameraOrthographic()) {
+        camera.zoom = 4;
+        camera.updateProjectionMatrix();
+      } else {
+        camera.position.multiplyScalar(0.25);
+      }
+    };
+
+    it.each([
+      [false, false],
+      [false, true],
+      [true, false],
+      [true, true],
+    ])(
+      'should be restored (saved orthographic: %s, loaded orthographic: %s)',
+      (savedOrthographic, loadedOrthographic) => {
+        if (savedOrthographic) threeManager.revertMainCamera();
+        zoomIn();
+        const height = controlsManager.getVisibleHeight();
+        const state = JSON.parse(JSON.stringify(stateManager.getStateAsJSON()));
+
+        // Zoom out again before the state is loaded
+        controlsManager.setVisibleHeight(height * 10);
+        if (savedOrthographic !== loadedOrthographic) {
+          threeManager.revertMainCamera();
+        }
+        expect(controlsManager.getVisibleHeight()).toBeCloseTo(height * 10);
+
+        stateManager.loadStateFromJSON(state);
+
+        expect(threeManager.isMainCameraOrthographic()).toBe(
+          loadedOrthographic,
+        );
+        expect(controlsManager.getVisibleHeight()).toBeCloseTo(height);
+      },
+    );
+
+    it('should be left alone by a state which does not have it', () => {
+      threeManager.revertMainCamera();
+      zoomIn();
+      const height = controlsManager.getVisibleHeight();
+      const state = stateManager.getStateAsJSON();
+      delete state['eventDisplay'].visibleHeight;
+
+      stateManager.loadStateFromJSON(state);
+
+      expect(controlsManager.getVisibleHeight()).toBeCloseTo(height);
+    });
+
+    it.each([0, -5, NaN, Infinity, 'abc', null])(
+      'should be left alone by a wrong value (%s)',
+      (wrong) => {
+        const height = controlsManager.getVisibleHeight();
+        stateManager.loadStateFromJSON({
+          eventDisplay: { visibleHeight: wrong },
+        });
+        expect(controlsManager.getVisibleHeight()).toBeCloseTo(height);
+      },
+    );
+  });
+
   it.each(switches)('should animate the shown camera (%s)', (_, switchView) => {
     switchView();
     animationsManager.getCameraTween([1, 2, 3], 0).start().end();
