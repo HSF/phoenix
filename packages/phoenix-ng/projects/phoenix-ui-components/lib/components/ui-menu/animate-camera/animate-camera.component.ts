@@ -81,7 +81,12 @@ export class AnimateCameraComponent implements OnDestroy {
     return this._animationPresets;
   }
   animationPresetsKeys = Object.keys(this._animationPresets);
-  recordedKeyframes: { position: number[]; duration: number }[] = [];
+  recordedKeyframes: {
+    position: number[];
+    target?: number[];
+    zoom?: number;
+    duration: number;
+  }[] = [];
   isAnimating = false;
   private progressIntervalId: ReturnType<typeof setInterval> | null = null;
   private activeRecorder: RecordRTC | null = null;
@@ -125,17 +130,34 @@ export class AnimateCameraComponent implements OnDestroy {
     this.animateCamera();
   }
 
-  /** Capture the current camera position as a keyframe for a custom flythrough. */
+  /** Capture the current camera pose (position, target, zoom) as a keyframe. */
   captureKeyframe(duration: number = 1500) {
-    const camera = this.eventDisplay
+    const controlsManager = this.eventDisplay
       .getThreeManager()
-      .getControlsManager?.()
-      ?.getMainCamera?.();
+      .getControlsManager?.();
+    const camera = controlsManager?.getMainCamera?.();
     if (!camera?.position) {
       return;
     }
     const { x, y, z } = camera.position;
-    this.recordedKeyframes.push({ position: [x, y, z], duration });
+    const controlsTarget = controlsManager?.getMainControls?.()?.target;
+    const zoom = (camera as { zoom?: number }).zoom;
+    const keyframe: {
+      position: number[];
+      target?: number[];
+      zoom?: number;
+      duration: number;
+    } = {
+      position: [x, y, z],
+      duration,
+    };
+    if (controlsTarget) {
+      keyframe.target = [controlsTarget.x, controlsTarget.y, controlsTarget.z];
+    }
+    if (typeof zoom === 'number') {
+      keyframe.zoom = zoom;
+    }
+    this.recordedKeyframes.push(keyframe);
   }
 
   /** Remove all recorded custom camera keyframes. */
@@ -152,6 +174,8 @@ export class AnimateCameraComponent implements OnDestroy {
       name: 'Custom Keyframes',
       positions: this.recordedKeyframes.map((kf) => ({
         position: [...kf.position],
+        ...(kf.target ? { target: [...kf.target] } : {}),
+        ...(kf.zoom !== undefined ? { zoom: kf.zoom } : {}),
         duration: kf.duration,
       })),
     };

@@ -22,7 +22,13 @@ import { TracksMesh } from '../../loaders/objects/tracks';
 /** Type for animation preset. */
 export interface AnimationPreset {
   /** Positions with duration and easing of each tween forming a path. */
-  positions: { position: number[]; duration: number; easing?: any }[];
+  positions: {
+    position: number[];
+    target?: number[];
+    zoom?: number;
+    duration: number;
+    easing?: any;
+  }[];
   /** Time after which to start the event collision animation. */
   animateEventAfterInterval?: number;
   /** Duration of the event collision. */
@@ -635,7 +641,11 @@ export class AnimationsManager {
    * event collision animation options.
    * @param onEnd Function to call when the animation ends.
    */
-  public animatePreset(animationPreset: AnimationPreset, onEnd?: () => void) {
+  public animatePreset(
+    animationPreset: AnimationPreset,
+    onEnd?: () => void,
+    controlsTarget?: Vector3,
+  ) {
     const { positions, animateEventAfterInterval, collisionDuration } =
       animationPreset;
 
@@ -652,15 +662,47 @@ export class AnimationsManager {
       }, animateEventAfterInterval);
     }
 
-    const firstTween = this.getCameraTween(
-      positions[0].position,
-      positions[0].duration ?? 2000,
-      positions[0].easing,
-    );
+    const createStepTween = (step: AnimationPreset['positions'][number]) => {
+      const duration = step.duration ?? 2000;
+      const tween = this.getCameraTween(step.position, duration, step.easing);
+      if (step.target || step.zoom !== undefined) {
+        const targetStart = controlsTarget?.clone();
+        const cameraWithZoom = this.activeCamera as Camera & {
+          zoom?: number;
+          updateProjectionMatrix?: () => void;
+        };
+        const zoomStart = cameraWithZoom.zoom;
+        tween.onStart(() => {
+          if (targetStart && controlsTarget) {
+            targetStart.copy(controlsTarget);
+          }
+        });
+        tween.onUpdate((_obj, elapsed) => {
+          if (step.target && controlsTarget && targetStart) {
+            controlsTarget.set(
+              targetStart.x + (step.target[0] - targetStart.x) * elapsed,
+              targetStart.y + (step.target[1] - targetStart.y) * elapsed,
+              targetStart.z + (step.target[2] - targetStart.z) * elapsed,
+            );
+          }
+          if (
+            step.zoom !== undefined &&
+            typeof zoomStart === 'number' &&
+            typeof cameraWithZoom.zoom === 'number'
+          ) {
+            cameraWithZoom.zoom = zoomStart + (step.zoom - zoomStart) * elapsed;
+            cameraWithZoom.updateProjectionMatrix?.();
+          }
+        });
+      }
+      return tween;
+    };
+
+    const firstTween = createStepTween(positions[0]);
 
     let previousTween = firstTween;
-    positions.slice(1).forEach(({ position, duration, easing }) => {
-      const tween = this.getCameraTween(position, duration ?? 2000, easing);
+    positions.slice(1).forEach((step) => {
+      const tween = createStepTween(step);
       previousTween.chain(tween);
       previousTween = tween;
     });

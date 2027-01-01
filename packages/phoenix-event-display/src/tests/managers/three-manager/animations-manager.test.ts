@@ -365,4 +365,42 @@ describe('AnimationsManager', () => {
       });
     },
   );
+
+  it('should animate controls target and camera zoom for preset keyframes', () => {
+    const tweenGroup = new TweenGroup();
+    const cam = camera as any;
+    cam.zoom = 1;
+    cam.updateProjectionMatrix = jest.fn();
+    const target = new Vector3(0, 0, 0);
+    const manager = new AnimationsManager(
+      scene,
+      camera,
+      rendererManager,
+      tweenGroup,
+    );
+    const preset: AnimationPreset = {
+      name: 'Target and zoom preset',
+      positions: [
+        {
+          position: [10, 20, 30],
+          target: [100, 50, -25],
+          zoom: 2.5,
+          duration: 1000,
+        },
+      ],
+    };
+    const start = performance.now();
+
+    manager.animatePreset(preset, undefined, target);
+    tweenGroup.update(start + 500);
+    expect(target.x).toBeCloseTo(50, 1);
+    expect(target.y).toBeCloseTo(25, 1);
+    expect(target.z).toBeCloseTo(-12.5, 1);
+    expect(cam.zoom).toBeCloseTo(1.75, 2);
+    expect(cam.updateProjectionMatrix).toHaveBeenCalled();
+
+    tweenGroup.update(start + 1500);
+    expect(target.toArray()).toEqual([100, 50, -25]);
+    expect(cam.zoom).toBeCloseTo(2.5, 2);
+  });
 });
