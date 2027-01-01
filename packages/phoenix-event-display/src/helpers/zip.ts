@@ -25,6 +25,12 @@ export const readZipFile = async (file: File | ArrayBuffer) => {
   return filesWithData;
 };
 
+const isMacOSMetadata = (filePath: string): boolean => {
+  const parts = filePath.split(/[\\/]/);
+  const fileName = parts[parts.length - 1] ?? '';
+  return parts.includes('__MACOSX') || fileName.startsWith('._');
+};
+
 /**
  * Extract and parse all JSON and XML (JiveXML) event files contained inside a zip archive.
  * @param file The zip file or array buffer to be read.
@@ -57,8 +63,12 @@ export const loadEventsFromZip = async (
     });
   };
 
+  const eventFiles = Object.keys(filesWithData).filter(
+    (filePath) => !isMacOSMetadata(filePath),
+  );
+
   // Parse JSON event data
-  Object.keys(filesWithData)
+  eventFiles
     .filter((fileName) => fileName.toLowerCase().endsWith('.json'))
     .forEach((fileName) => {
       try {
@@ -80,7 +90,7 @@ export const loadEventsFromZip = async (
     });
 
   // Parse JiveXML event data if present
-  const xmlFiles = Object.keys(filesWithData).filter((filePath) => {
+  const xmlFiles = eventFiles.filter((filePath) => {
     const fileName = filePath.split('/').pop() ?? '';
     const isJiveXML =
       fileName.startsWith('JiveXML') && fileName.toLowerCase().endsWith('.xml');

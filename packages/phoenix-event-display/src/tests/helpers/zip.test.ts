@@ -197,4 +197,32 @@ describe('Zip Helper', () => {
     expect(events).toEqual({});
     warnSpy.mockRestore();
   });
+
+  it('should silently skip macOS __MACOSX and ._* metadata files', async () => {
+    const zip = new JSZip();
+    zip.file('event.json', '{"Event1": {"Tracks": {}}}');
+    zip.file('__MACOSX/._event.json', '\u0000\u0005\u0016\u0007Mac OS X metadata');
+    zip.file('._event.json', 'not valid json');
+    zip.file('nested/__MACOSX/._other.json', 'not valid json');
+    zip.file('__MACOSX/._JiveXML_1.xml', 'not valid xml');
+    zip.file('._JiveXML_2.xml', 'not valid xml');
+    const archive = await zip.generateAsync({ type: 'arraybuffer' });
+
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const mockInfoLogger = { add: jest.fn() };
+
+    const events = await loadEventsFromZip(
+      archive,
+      undefined,
+      mockInfoLogger as any,
+    );
+
+    expect(events).toEqual({ Event1: { Tracks: {} } });
+    expect(errorSpy).not.toHaveBeenCalled();
+    expect(warnSpy).not.toHaveBeenCalled();
+    expect(mockInfoLogger.add).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+    warnSpy.mockRestore();
+  });
 });
