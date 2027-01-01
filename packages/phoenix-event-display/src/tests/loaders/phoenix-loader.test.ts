@@ -108,6 +108,43 @@ describe('PhoenixLoader', () => {
     phoenixLoader['eventData'] = eventData['Event'];
   });
 
+  describe('damaged event data', () => {
+    it('should skip the damaged objects and load the rest', () => {
+      jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const infoLogger = new InfoLogger();
+      const threeManager = new ThreeManager(infoLogger);
+      const groups: Group[] = [];
+      jest
+        .spyOn(threeManager, 'addEventDataTypeGroup')
+        .mockImplementation(() => groups[groups.push(new Group()) - 1]);
+      const jet = { eta: 0, phi: 0, energy: 1000 };
+
+      phoenixLoader.buildEventData(
+        {
+          Hits: { h: [{ pos: [1, 2, 3] }, { id: 1 }] },
+          Jets: { j: [null, jet, null], k: [jet] },
+        } as any,
+        threeManager,
+        new UIManager(threeManager),
+        infoLogger,
+      );
+
+      const drawn = groups.flatMap((type) =>
+        type.children.map((collection) => [
+          collection.name,
+          collection.children.length,
+        ]),
+      );
+      expect(drawn).toEqual(
+        expect.arrayContaining([
+          ['j', 1],
+          ['k', 1],
+          ['h', 0],
+        ]),
+      );
+    });
+  });
+
   it('should get the list of event names from the event data', () => {
     const eventsList = phoenixLoader.getEventsList(eventData);
 

@@ -294,10 +294,10 @@ export class PhoenixLoader implements EventDataLoader {
         concatonateObjs,
       );
 
+      // A damaged entry can be null, so look at the first which is not
+      const firstObject = objectCollection.find(Boolean) ?? {};
       // collectionCuts is shallow copy
-      const collectionCuts = newCuts?.filter(
-        (cut) => cut.field in objectCollection[0],
-      );
+      const collectionCuts = newCuts?.filter((cut) => cut.field in firstObject);
 
       // Read the color back from the objects which were just built, so that the
       // menu shows the color the collection is actually drawn with. Deriving it
@@ -305,7 +305,7 @@ export class PhoenixLoader implements EventDataLoader {
       // of every object type, and would drift out of step with them.
       const collectionColor =
         getObjectColor(collscene) ??
-        parseColor(object[collectionName][0].color) ??
+        parseColor(firstObject.color) ??
         new Color(0xffffff);
 
       this.ui.addCollection(
@@ -391,18 +391,30 @@ export class PhoenixLoader implements EventDataLoader {
     const collscene = new Group();
     collscene.name = collectionName;
 
-    if (concatonateObjs) {
-      //in this case, we just pass the entire collection in
-      const object = getObject.bind(this)(objectCollection, typeName);
-      if (object) {
-        collscene.add(object);
-      }
-    } else {
-      for (const objectParams of objectCollection) {
-        const object = getObject.bind(this)(objectParams, typeName);
+    let skipped = 0;
+    // Damaged data must not stop the rest of the event from loading
+    const addObject = (params: any) => {
+      try {
+        const object = getObject.bind(this)(params, typeName);
         if (object) {
           collscene.add(object);
         }
+      } catch (error) {
+        if (skipped++ === 0) {
+          console.warn(
+            `Could not draw an object of ${typeName} collection ${collectionName}.`,
+            error,
+          );
+        }
+      }
+    };
+
+    if (concatonateObjs) {
+      //in this case, we just pass the entire collection in
+      addObject(objectCollection);
+    } else {
+      for (const objectParams of objectCollection) {
+        addObject(objectParams);
       }
     }
 
