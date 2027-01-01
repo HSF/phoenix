@@ -11,6 +11,10 @@ import { gzipSync } from 'node:zlib';
 import { Group, Object3D } from 'three';
 import { EventDisplay } from '../event-display';
 import { LoadingManager } from '../managers/loading-manager';
+import {
+  LOAD_ERROR_EVENT,
+  type LoadErrorEvent,
+} from '../managers/url-options-manager';
 import { SceneManager } from '../managers/three-manager/scene-manager';
 import { Cut } from '../lib/models/cut.model';
 
@@ -691,6 +695,68 @@ describe('EventDisplay', () => {
 
       expect(namedCallback).not.toHaveBeenCalled();
       expect(wildcardCallback).not.toHaveBeenCalled();
+    });
+
+    describe('load-error', () => {
+      const loadError: LoadErrorEvent = {
+        source: 'event',
+        url: 'https://example.com/event.json',
+        reason: 'Bad response from server (404 Not Found)',
+      };
+
+      it('should pass a load error emitted before anyone listens to the first listener only', () => {
+        eventDisplay.emit(LOAD_ERROR_EVENT, loadError);
+        const firstListener = jest.fn();
+        const secondListener = jest.fn();
+
+        eventDisplay.on(LOAD_ERROR_EVENT, firstListener);
+        eventDisplay.on(LOAD_ERROR_EVENT, secondListener);
+
+        expect(firstListener).toHaveBeenCalledTimes(1);
+        expect(firstListener).toHaveBeenCalledWith(loadError);
+        expect(secondListener).not.toHaveBeenCalled();
+      });
+
+      it('should keep only the last load error', () => {
+        const lastError = { ...loadError, source: 'config' };
+        eventDisplay.emit(LOAD_ERROR_EVENT, loadError);
+        eventDisplay.emit(LOAD_ERROR_EVENT, lastError);
+        const listener = jest.fn();
+
+        eventDisplay.on(LOAD_ERROR_EVENT, listener);
+
+        expect(listener).toHaveBeenCalledTimes(1);
+        expect(listener).toHaveBeenCalledWith(lastError);
+      });
+
+      it('should not keep a load error which a listener got', () => {
+        eventDisplay.on(LOAD_ERROR_EVENT, jest.fn());
+        eventDisplay.emit(LOAD_ERROR_EVENT, loadError);
+        const lateListener = jest.fn();
+
+        eventDisplay.on(LOAD_ERROR_EVENT, lateListener);
+
+        expect(lateListener).not.toHaveBeenCalled();
+      });
+
+      it('should drop a kept load error on cleanup', () => {
+        eventDisplay.emit(LOAD_ERROR_EVENT, loadError);
+        eventDisplay.cleanup();
+        const listener = jest.fn();
+
+        eventDisplay.on(LOAD_ERROR_EVENT, listener);
+
+        expect(listener).not.toHaveBeenCalled();
+      });
+
+      it('should not keep other events for later listeners', () => {
+        eventDisplay.emit('particle-tagged', { id: 1 });
+        const listener = jest.fn();
+
+        eventDisplay.on('particle-tagged', listener);
+
+        expect(listener).not.toHaveBeenCalled();
+      });
     });
   });
 

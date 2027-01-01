@@ -14,7 +14,11 @@ import { ThreeManager } from './managers/three-manager/index';
 import { SceneManager } from './managers/three-manager/scene-manager';
 import { XRSessionType } from './managers/three-manager/xr/xr-manager';
 import { UIManager } from './managers/ui-manager/index';
-import { URLOptionsManager } from './managers/url-options-manager';
+import {
+  LOAD_ERROR_EVENT,
+  URLOptionsManager,
+  type LoadErrorEvent,
+} from './managers/url-options-manager';
 import type {
   PhoenixEventData,
   PhoenixEventsData,
@@ -67,6 +71,8 @@ export class EventDisplay {
   /** Wildcard subscribers fired on every emit (recorders, external bridges). */
   private eventBusWildcard: Set<(eventName: string, data: any) => void> =
     new Set();
+  /** Last load error emitted while nobody listened for it, kept for the first listener. */
+  private undeliveredLoadError: LoadErrorEvent | null = null;
   /** Session recorder/player coordinator for #883 (lazy initialized). */
   private sessionManager: SessionManager | null = null;
   /** Command registry (#942), lazily initialized. */
@@ -186,6 +192,8 @@ export class EventDisplay {
     this.onStateChange = [];
     this.eventBus.clear();
     this.eventBusWildcard.clear();
+    // A load error of the view that is left must not be shown in the next one
+    this.undeliveredLoadError = null;
     // Reset singletons for clean view transition
     this.loadingManager?.reset();
     this.stateManager?.resetForViewTransition();
@@ -200,6 +208,11 @@ export class EventDisplay {
    * - `'particle-tagged'`: Fired when a particle is tagged in the masterclass panel.
    * - `'particle-untagged'`: Fired when a tagged particle is removed.
    * - `'result-recorded'`: Fired when an invariant mass result is recorded (payload `mass` in GeV).
+   * - `'load-error'` ({@link LOAD_ERROR_EVENT}): Fired when the event file, the
+   *   configuration or the session replay given at page load cannot be loaded
+   *   (payload {@link LoadErrorEvent}: `{ source, url, reason }`). If it fires
+   *   before anyone listens, the last one is passed to the first listener.
+   *   Leaving the view with `cleanup()` drops it.
    *
    * @param eventName The event name to listen for.
    * @param callback Callback invoked with event-specific data.
@@ -210,6 +223,11 @@ export class EventDisplay {
       this.eventBus.set(eventName, new Set());
     }
     this.eventBus.get(eventName).add(callback);
+    if (eventName === LOAD_ERROR_EVENT && this.undeliveredLoadError) {
+      const loadError = this.undeliveredLoadError;
+      this.undeliveredLoadError = null;
+      callback(loadError);
+    }
     return () => {
       const listeners = this.eventBus.get(eventName);
       if (listeners) {
@@ -231,6 +249,8 @@ export class EventDisplay {
     const listeners = this.eventBus.get(eventName);
     if (listeners) {
       listeners.forEach((cb) => cb(data));
+    } else if (eventName === LOAD_ERROR_EVENT) {
+      this.undeliveredLoadError = data;
     }
     if (this.eventBusWildcard.size > 0) {
       this.eventBusWildcard.forEach((cb) => cb(eventName, data));

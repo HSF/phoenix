@@ -4,6 +4,8 @@ import {
   PresetView,
   CMSLoader,
   PhoenixMenuNode,
+  LOAD_ERROR_EVENT,
+  type LoadErrorEvent,
 } from 'phoenix-event-display';
 import {
   EventDataFormat,
@@ -62,19 +64,26 @@ export class CMSComponent implements OnInit, OnDestroy {
       true,
     );
 
+    const igFile = 'assets/files/cms/Hto4l_120-130GeV.ig';
     cmsLoader.readIgArchive(
-      'assets/files/cms/Hto4l_120-130GeV.ig',
+      igFile,
       (allEvents: any[]) => {
         if (this.isDestroyed) return;
         const allEventsData = cmsLoader.getAllEventsData(allEvents);
         this.eventDisplay.parsePhoenixEvents(allEventsData);
       },
       undefined,
-      () => {
+      (error: Error) => {
         if (this.isDestroyed) return;
         this.eventDisplay
           .getInfoLogger()
           .add('Could not load the CMS event data.', 'Error');
+        const loadError: LoadErrorEvent = {
+          source: 'event',
+          url: igFile,
+          reason: error.message,
+        };
+        this.eventDisplay.emit(LOAD_ERROR_EVENT, loadError);
       },
     );
 

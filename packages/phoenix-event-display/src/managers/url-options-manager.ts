@@ -7,6 +7,24 @@ import { readZipFile } from '../helpers/zip';
 import { MAX_REMOTE_SESSION_BYTES } from './session-manager';
 
 /**
+ * Event name emitted on the Phoenix bus when a file given at page load cannot
+ * be loaded. If nobody listens yet, the last one is kept for the first listener.
+ */
+export const LOAD_ERROR_EVENT = 'load-error';
+
+/**
+ * Payload of the {@link LOAD_ERROR_EVENT} event.
+ */
+export interface LoadErrorEvent {
+  /** What could not be loaded: the event file, the configuration or the session replay. */
+  source: 'event' | 'config' | 'session';
+  /** URL of the file, or `null` for a session replay carried in the link itself. */
+  url: string | null;
+  /** Why it could not be loaded, in words a user can read. */
+  reason: string;
+}
+
+/**
  * Model for Phoenix URL options.
  */
 export const phoenixURLOptions = {
@@ -159,7 +177,7 @@ export class URLOptionsManager {
                 `Bad response from server (${res.status} ${res.statusText})`,
               );
             }
-            return res.json();
+            return this.readJSON(res);
           })
           .then((jsonState) => {
             console.log(
@@ -180,6 +198,11 @@ export class URLOptionsManager {
               );
             console.error(
               'Could not load the configuration file specified in URL.',
+              error,
+            );
+            this.reportLoadError(
+              'config',
+              this.urlOptions.get('config'),
               error,
             );
           })
@@ -213,8 +236,9 @@ export class URLOptionsManager {
           if (this.signal.aborted) return;
           this.eventDisplay
             .getInfoLogger()
-            .add('Could not find the file specified in URL.', 'Error');
-          console.error('Could not find the file specified in URL.', error);
+            .add('Could not load the file specified in URL.', 'Error');
+          console.error('Could not load the file specified in URL.', error);
+          this.reportLoadError('event', file, error);
         })
         .finally(() => {
           if (this.signal.aborted) return;
@@ -270,7 +294,7 @@ export class URLOptionsManager {
         `Bad response from server (${response.status} ${response.statusText})`,
       );
     }
-    const fileData = await response.json();
+    const fileData = await this.readJSON(response);
     this.configuration.eventDataLoader = new PhoenixLoader();
     this.eventDisplay.parsePhoenixEvents(fileData);
   }
@@ -289,6 +313,45 @@ export class URLOptionsManager {
     }
     const fileBuffer = await response.arrayBuffer();
     await this.eventDisplay.parseZipEventData(fileBuffer);
+  }
+
+  /**
+   * Read a response as JSON. A file which was found but is not JSON, such as
+   * a login page or a truncated download, fails with an error that says so.
+   * @param response Response of the server with the file.
+   * @returns The parsed JSON.
+   */
+  private async readJSON(response: Response): Promise<any> {
+    const text = await response.text();
+    try {
+      return JSON.parse(text);
+    } catch {
+      throw new Error(
+        /^\s*</.test(text)
+          ? 'The server sent an HTML page instead of a JSON file.'
+          : 'The file is not valid JSON. It may be incomplete.',
+      );
+    }
+  }
+
+  /**
+   * Tell the listeners of the event bus that a file given at page load
+   * could not be loaded.
+   * @param source What could not be loaded.
+   * @param url URL of the file, or `null` if there is none.
+   * @param error The error which stopped the loading.
+   */
+  private reportLoadError(
+    source: LoadErrorEvent['source'],
+    url: string | null,
+    error: unknown,
+  ) {
+    const loadError: LoadErrorEvent = {
+      source,
+      url,
+      reason: error instanceof Error ? error.message : String(error),
+    };
+    this.eventDisplay.emit(LOAD_ERROR_EVENT, loadError);
   }
 
   /**
@@ -423,10 +486,16 @@ export class URLOptionsManager {
           sessionManager.prepareFromJsonText(text, host);
         }
       } catch (error) {
+        if (this.signal.aborted) return;
         console.error('Failed to load session replay from URL.', error);
         this.eventDisplay
           .getInfoLogger()
           .add('Could not load session replay from URL.', 'Error');
+        this.reportLoadError(
+          'session',
+          replayParam ? null : sessionParam,
+          error,
+        );
       }
     };
 
