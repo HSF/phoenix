@@ -206,6 +206,7 @@ export class SessionPlayer {
    */
   private tick(): void {
     if (!this._isPlaying) return;
+    this.rafId = null;
     const elapsed = (Date.now() - this.startWall) * this._speed;
     const target = Math.min(
       this.startSessionTime + elapsed,
@@ -215,6 +216,8 @@ export class SessionPlayer {
     this._currentTime = target;
     this.applyCameraAt(target);
     this.notifyTick();
+    // A tick listener may pause playback or restart it at another speed.
+    if (!this._isPlaying || this.rafId !== null) return;
     if (target >= this.session.duration) {
       this._isPlaying = false;
       this._isFinished = true;
