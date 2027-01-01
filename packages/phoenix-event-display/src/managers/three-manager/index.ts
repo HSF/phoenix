@@ -817,10 +817,7 @@ export class ThreeManager {
   /**
    * Store a persistent 2-point 3D distance measurement (distance in cm).
    */
-  public addDistanceMeasurement(
-    p1: Vector3,
-    p2: Vector3,
-  ): DistanceMeasurement {
+  public addDistanceMeasurement(p1: Vector3, p2: Vector3): DistanceMeasurement {
     const start = p1.clone();
     const end = p2.clone();
     const measurement: DistanceMeasurement = {
@@ -834,7 +831,9 @@ export class ThreeManager {
   }
 
   /**
-   * Store a persistent 3-point angle and (Δη, Δφ) measurement around `vertex`.
+   * Store a persistent 3-point angle measurement.
+   * `angleDeg` is measured around `vertex`; `deltaEta` and `deltaPhi` are
+   * measured between `p1` and `p2` from the origin (interaction point).
    */
   public addAngleMeasurement(
     p1: Vector3,
@@ -856,8 +855,8 @@ export class ThreeManager {
       const cosTheta = Math.max(-0.999999, Math.min(0.999999, vec.z / len));
       return Math.atanh(cosTheta);
     };
-    const deltaEta = Math.abs(toEta(v1) - toEta(v2));
-    const rawDeltaPhi = Math.atan2(v1.y, v1.x) - Math.atan2(v2.y, v2.x);
+    const deltaEta = Math.abs(toEta(a) - toEta(b));
+    const rawDeltaPhi = Math.atan2(a.y, a.x) - Math.atan2(b.y, b.x);
     const deltaPhi = Math.atan2(Math.sin(rawDeltaPhi), Math.cos(rawDeltaPhi));
 
     const measurement: AngleMeasurement = {
