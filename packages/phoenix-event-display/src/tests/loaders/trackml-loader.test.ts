@@ -141,7 +141,8 @@ describe('TrackmlLoader', () => {
           [10, 20, 30],
           [11, 21, 31],
         ],
-        mom: [1, 2, 3],
+        mom: expect.closeTo(3741.657, 2),
+        charge: 1,
       },
       {
         particle_id: 202,
@@ -149,7 +150,8 @@ describe('TrackmlLoader', () => {
           [0, 0, 1],
           [40, 50, 60],
         ],
-        mom: [4, 5, 6],
+        mom: expect.closeTo(8774.964, 2),
+        charge: -1,
       },
     ]);
   });
@@ -214,5 +216,15 @@ describe('TrackmlLoader', () => {
       [0, 0, -200],
       [0, 0, -300],
     ]);
+  });
+
+  it('leaves out a momentum or charge which is missing from the file', () => {
+    trackmlLoader.processParticles(
+      ['particle_id,vx,vy,vz,px,py,pz', '101,0,0,0,1,,3'].join('\n'),
+    );
+
+    const [particle] = trackmlLoader.getEventData('1000').Tracks.Particles;
+    expect(particle).not.toHaveProperty('mom');
+    expect(particle).not.toHaveProperty('charge');
   });
 });
