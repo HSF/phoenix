@@ -125,6 +125,8 @@ export class UIManager {
         configuration.phoenixMenuRoot,
         this.three,
       );
+      phoenixMenu.onBeforeStateChange = () =>
+        this.stateManager?.recordSnapshot();
       phoenixMenu.onStateChange = () => this.onStateChange?.();
       this.uiMenus.push(phoenixMenu);
     }

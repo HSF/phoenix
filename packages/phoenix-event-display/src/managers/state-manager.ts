@@ -38,6 +38,8 @@ export class StateManager {
   private redoStack: string[] = [];
   /** Maximum number of snapshots kept in each history stack. */
   private readonly maxHistorySize = 50;
+  /** True while restoring a snapshot via undo/redo to avoid re-recording. */
+  private isRestoring = false;
 
   /**
    * Create the state manager.
@@ -94,6 +96,20 @@ export class StateManager {
               }
               this.loadStateFromJSON(state);
             });
+          },
+        })
+        .addConfig({
+          type: 'button',
+          label: 'Undo',
+          onClick: () => {
+            this.undo();
+          },
+        })
+        .addConfig({
+          type: 'button',
+          label: 'Redo',
+          onClick: () => {
+            this.redo();
           },
         });
     }
@@ -358,6 +374,9 @@ export class StateManager {
    * Consecutive identical snapshots are ignored and redo history is cleared.
    */
   public recordSnapshot(): void {
+    if (this.isRestoring) {
+      return;
+    }
     const snapshot = JSON.stringify(this.getStateAsJSON());
     if (this.undoStack[this.undoStack.length - 1] === snapshot) {
       return;
@@ -389,7 +408,12 @@ export class StateManager {
       return false;
     }
     this.redoStack.push(JSON.stringify(this.getStateAsJSON()));
-    this.loadStateFromJSON(previous);
+    this.isRestoring = true;
+    try {
+      this.loadStateFromJSON(previous);
+    } finally {
+      this.isRestoring = false;
+    }
     return true;
   }
 
@@ -403,7 +427,12 @@ export class StateManager {
       return false;
     }
     this.undoStack.push(JSON.stringify(this.getStateAsJSON()));
-    this.loadStateFromJSON(next);
+    this.isRestoring = true;
+    try {
+      this.loadStateFromJSON(next);
+    } finally {
+      this.isRestoring = false;
+    }
     return true;
   }
 

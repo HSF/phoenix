@@ -56,6 +56,9 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
   /** List of geometries that have been removed and can be restored. */
   private removedGeometries: RemovedGeometry[] = [];
 
+  /** Callback fired before UI state / visibility / cuts change. */
+  public onBeforeStateChange?: () => void;
+
   /** Callback fired when UI state / visibility / cuts change. */
   public onStateChange?: () => void;
 
@@ -93,6 +96,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
       this.geomFolder = this.phoenixMenuRoot.addChild(
         'Detector',
         (value) => {
+          this.onBeforeStateChange?.();
           this.sceneManager.groupVisibility(SceneManager.GEOMETRIES_ID, value);
         },
         'perspective',
@@ -168,6 +172,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
     const objFolder = parentNode.addChild(
       name.substring(nameStart),
       (value: boolean) => {
+        this.onBeforeStateChange?.();
         this.sceneManager.objectVisibility(object, value);
       },
     );
@@ -430,6 +435,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
     this.eventFolder = this.phoenixMenuRoot.addChild(
       'Event Data',
       (value: boolean) => {
+        this.onBeforeStateChange?.();
         this.sceneManager.groupVisibility(SceneManager.EVENT_DATA_ID, value);
       },
       'event-folder',
@@ -450,6 +456,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
    */
   public addEventDataTypeFolder(typeName: string): void {
     this.eventFolder.addChild(typeName, (value: boolean) => {
+      this.onBeforeStateChange?.();
       this.sceneManager.objectVisibility(
         this.sceneManager
           .getObjectByName(SceneManager.EVENT_DATA_ID)
@@ -486,6 +493,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
     const collectionNode = typeFolder.addChild(
       collectionName,
       (value: boolean) => {
+        this.onBeforeStateChange?.();
         const collectionObject = findCollection(
           this.sceneManager.getObjectByName(SceneManager.EVENT_DATA_ID),
           collectionName,
@@ -555,6 +563,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
         type: 'button',
         label: 'Reset cuts',
         onClick: () => {
+          this.onBeforeStateChange?.();
           for (const cut of cuts) {
             cut.reset();
           }
@@ -574,6 +583,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
       cutsOptionsNode
         .addConfig(
           cut.getConfigRangeSlider(() => {
+            this.onBeforeStateChange?.();
             this.sceneManager.collectionFilter(collectionName, cuts);
             this.onStateChange?.();
           }),
@@ -582,6 +592,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
           type: 'button',
           label: `Reset ${cut.field}`,
           onClick: () => {
+            this.onBeforeStateChange?.();
             cut.reset();
             this.sceneManager.collectionFilter(collectionName, cuts);
             this.onStateChange?.();

@@ -498,5 +498,42 @@ describe('StateManager', () => {
       expect(stateManager.canRedo()).toBe(false);
       expect(loadSpy).toHaveBeenCalledTimes(2);
     });
+
+    it('ignores recordSnapshot calls triggered while restoring via undo/redo', () => {
+      stateManager.clearHistory();
+      let currentState = { cuts: { Tracks: [{ field: 'eta', minValue: 0 }] } };
+      jest
+        .spyOn(stateManager, 'getStateAsJSON')
+        .mockImplementation(() => currentState);
+      jest
+        .spyOn(stateManager, 'loadStateFromJSON')
+        .mockImplementation((json: any) => {
+          currentState = typeof json === 'string' ? JSON.parse(json) : json;
+          // Simulate a menu toggle/cut callback firing during restore.
+          stateManager.recordSnapshot();
+        });
+
+      stateManager.recordSnapshot();
+      currentState = { cuts: { Tracks: [{ field: 'eta', minValue: 5 }] } };
+
+      expect(stateManager.undo()).toBe(true);
+      expect(stateManager.canUndo()).toBe(false);
+      expect(stateManager.canRedo()).toBe(true);
+    });
+
+    it('registers Undo and Redo buttons on the Phoenix menu root', () => {
+      const addedLabels: string[] = [];
+      const mockRoot: any = {
+        addConfig(cfg: any) {
+          addedLabels.push(cfg.label);
+          return this;
+        },
+      };
+
+      stateManager.setPhoenixMenuRoot(mockRoot);
+
+      expect(addedLabels).toContain('Undo');
+      expect(addedLabels).toContain('Redo');
+    });
   });
 });

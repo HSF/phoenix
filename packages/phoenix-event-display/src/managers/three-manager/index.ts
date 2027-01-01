@@ -1566,7 +1566,26 @@ export class ThreeManager {
 
     // Store and add new keydown listener
     this.keydownHandler = (e: KeyboardEvent) => {
-      if (e.shiftKey && !isEditableTarget(e.target)) {
+      if (isEditableTarget(e.target)) {
+        return;
+      }
+
+      if (e.ctrlKey || e.metaKey) {
+        if (e.code === 'KeyZ' && !e.shiftKey) {
+          if (StateManager.getInstance()?.undo()) {
+            e.preventDefault();
+          }
+          return;
+        }
+        if ((e.code === 'KeyZ' && e.shiftKey) || e.code === 'KeyY') {
+          if (StateManager.getInstance()?.redo()) {
+            e.preventDefault();
+          }
+          return;
+        }
+      }
+
+      if (e.shiftKey) {
         switch (e.code) {
           case 'KeyR': // shift + "r"
             this.autoRotate(!this.controlsManager.getMainControls().autoRotate);
