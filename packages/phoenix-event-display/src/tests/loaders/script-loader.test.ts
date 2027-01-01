@@ -99,6 +99,20 @@ describe('ScriptLoader', () => {
     expect(errorSpy).toHaveBeenCalled();
   });
 
+  it('creates a fresh script when retrying after an error', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    const first = ScriptLoader.loadScript('retry.js');
+    const failed = document.querySelector('script[src="retry.js"]')!;
+    failed.dispatchEvent(new Event('error'));
+    await expect(first).rejects.toBeUndefined();
+
+    const retry = ScriptLoader.loadScript('retry.js');
+    const replacement = document.querySelector('script[src="retry.js"]')!;
+    expect(replacement).not.toBe(failed);
+    replacement.dispatchEvent(new Event('load'));
+    await expect(retry).resolves.toBeUndefined();
+  });
+
   it('should reject duplicate pending caller when script fails to load', async () => {
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     const scriptURL = 'pending-fail.js';

@@ -40,6 +40,7 @@ export class ScriptLoader {
           loadingManager.itemLoaded('single_script');
         });
         scriptElement.onerror = (event) => {
+          scriptElement.remove();
           console.error('ERROR LOADING SCRIPT: ', event);
           reject();
           loadingManager.itemLoaded('single_script');
