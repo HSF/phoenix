@@ -30,6 +30,8 @@ export interface LoadErrorEvent {
 export const phoenixURLOptions = {
   file: '',
   type: '',
+  /** Key of the event to show from a file holding several events. */
+  event: '',
   config: '',
   state: '',
   hideWidgets: false,
@@ -296,7 +298,10 @@ export class URLOptionsManager {
     }
     const fileData = await this.readJSON(response);
     this.configuration.eventDataLoader = new PhoenixLoader();
-    this.eventDisplay.parsePhoenixEvents(fileData);
+    this.eventDisplay.parsePhoenixEvents(
+      fileData,
+      this.urlOptions.get('event') ?? undefined,
+    );
   }
 
   /**
@@ -312,7 +317,10 @@ export class URLOptionsManager {
       );
     }
     const fileBuffer = await response.arrayBuffer();
-    await this.eventDisplay.parseZipEventData(fileBuffer);
+    await this.eventDisplay.parseZipEventData(
+      fileBuffer,
+      this.urlOptions.get('event') ?? undefined,
+    );
   }
 
   /**

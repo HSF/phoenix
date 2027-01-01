@@ -614,6 +614,7 @@ describe('EventDisplay', () => {
             runNumber: '456',
           }),
         }),
+        undefined,
       );
     });
 
