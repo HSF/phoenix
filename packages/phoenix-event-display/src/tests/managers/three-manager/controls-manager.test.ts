@@ -3,7 +3,16 @@
  */
 import { ControlsManager } from '../../../managers/three-manager/controls-manager';
 import { RendererManager } from '../../../managers/three-manager/renderer-manager';
-import { OrthographicCamera, PerspectiveCamera, Vector3 } from 'three';
+import {
+  CatmullRomCurve3,
+  Group,
+  Mesh,
+  OrthographicCamera,
+  PerspectiveCamera,
+  Scene,
+  TubeGeometry,
+  Vector3,
+} from 'three';
 
 jest.mock('three', () => {
   const actualThree = jest.requireActual('three');
@@ -142,5 +151,43 @@ describe('ControlsManager', () => {
 
     expect(camera()).toBeInstanceOf(PerspectiveCamera);
     expect(camera().position.length()).toBeCloseTo(distance / 1.2);
+  });
+
+  it('should keep hiding the tubes of tracks on zoom after changing the view', () => {
+    // The controls are mocked, so keep their listeners here
+    const listeners = new Map<any, ((event: any) => void)[]>();
+    const prototype = Object.getPrototypeOf(controlsManager.getMainControls());
+    jest.spyOn(prototype, 'addEventListener').mockImplementation(function (
+      this: any,
+      _: string,
+      listener: any,
+    ) {
+      listeners.set(this, [...(listeners.get(this) ?? []), listener]);
+    });
+    const moveCameraTo = (distance: number) => {
+      const target = controlsManager.getMainControls();
+      target.object.position.set(0, 0, distance);
+      listeners.get(target)?.forEach((listener) => listener({ target }));
+    };
+
+    const curve = new CatmullRomCurve3([new Vector3(), new Vector3(0, 0, 1)]);
+    const tube = new Mesh(new TubeGeometry(curve));
+    tube.name = 'Track';
+    const tracks = new Group().add(tube);
+    tracks.name = 'Tracks';
+    controlsManager.hideTubeTracksOnZoom(new Scene().add(tracks), 200);
+
+    moveCameraTo(100);
+    expect(tube.visible).toBe(false);
+
+    // Change to the orthographic view and back while the tubes are hidden
+    controlsManager.revertCameraType(controlsManager.getMainCamera());
+    controlsManager.revertCameraType(controlsManager.getMainCamera());
+
+    moveCameraTo(1000);
+    expect(tube.visible).toBe(true);
+    moveCameraTo(100);
+    expect(tube.visible).toBe(false);
+    jest.restoreAllMocks();
   });
 });
