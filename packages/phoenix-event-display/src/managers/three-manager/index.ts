@@ -142,6 +142,10 @@ export class ThreeManager {
   ];
   /** Clipping planes for clipping geometry. */
   private clipPlanes: Plane[];
+  /** Plane perpendicular to the beamline (Z axis). */
+  private zClipPlane = new Plane(new Vector3(0, 0, -1), 0);
+  /** Whether the Z clipping plane is enabled. */
+  private zClipEnabled = false;
   /** Status of clipping intersection. */
   private clipIntersection: boolean;
   /** Store the 3D coordinates of first point to find 3D Distance */
@@ -515,8 +519,10 @@ export class ThreeManager {
     const intersects = raycaster.intersectObjects(visibleObjects, false);
 
     let mainIntersect = null;
-    if (intersects.length > 0 && !this.stateManager.clippingEnabled.value) {
-      for (const intersect of intersects) {
+    // Points cut by the Z plane are invisible, so they cannot be picked
+    const shown = intersects.filter((hit) => !this.isZClipped(hit.point));
+    if (shown.length > 0 && !this.stateManager.clippingEnabled.value) {
+      for (const intersect of shown) {
         if (
           intersect.object.name == 'gridline' ||
           intersect.object.name == 'XYZ Labels'
@@ -528,7 +534,7 @@ export class ThreeManager {
         }
       }
     } else {
-      for (const intersect of intersects) {
+      for (const intersect of shown) {
         if (
           intersect.object.name == 'gridline' ||
           intersect.object.name == 'XYZ Labels'
@@ -868,6 +874,32 @@ export class ThreeManager {
    */
   public setClipping(clippingEnabled: boolean) {
     this.rendererManager.setLocalClippingEnabled(clippingEnabled);
+  }
+
+  /**
+   * Clip the scene with a plane perpendicular to the beamline (Z axis).
+   * It is a global renderer plane, so it combines with the azimuthal wedge
+   * as a union, whether the wedge uses clipIntersection or not.
+   * @param enabled If the Z clipping is to be enabled.
+   * @param position Position of the plane along Z.
+   * @param flip Cut away Z below the position instead of above it.
+   */
+  public setZClipping(enabled: boolean, position = 0, flip = false) {
+    const direction = flip ? 1 : -1;
+    this.zClipPlane.normal.set(0, 0, direction);
+    this.zClipPlane.constant = -direction * position;
+    this.zClipEnabled = enabled;
+    this.rendererManager.setGlobalClippingPlanes(
+      enabled ? [this.zClipPlane] : [],
+    );
+  }
+
+  /**
+   * Whether a point is cut away by the Z clipping plane.
+   * @param point Point in world coordinates.
+   */
+  private isZClipped(point: Vector3): boolean {
+    return this.zClipEnabled && this.zClipPlane.distanceToPoint(point) < 0;
   }
 
   /**
@@ -2327,6 +2359,7 @@ export class ThreeManager {
    * Cleanup event listeners and resources before re-initialization.
    */
   public cleanup() {
+    this.zClipEnabled = false;
     // Remove the XR user interface
     if (this.xrUIManager) {
       this.setXRUIPreview(false);

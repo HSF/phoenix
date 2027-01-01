@@ -410,6 +410,16 @@ export class UIManager {
   }
 
   /**
+   * Clip the scene with a plane perpendicular to the beamline.
+   * @param enabled If the Z clipping is to be enabled.
+   * @param position Position of the plane along Z.
+   * @param flip Cut away Z below the position instead of above it.
+   */
+  public setZClipping(enabled: boolean, position = 0, flip = false) {
+    this.three.setZClipping(enabled, position, flip);
+  }
+
+  /**
    * Set if the detector geometry is to be clipped or not.
    * @param value Set clipping to be true or false.
    */
