@@ -90,6 +90,19 @@ describe('SessionPlayer', () => {
     expect(last.pos[0]).toBeCloseTo(5, 1);
   });
 
+  it('schedules only one next frame when an onTick listener changes speed', () => {
+    const frames: FrameRequestCallback[] = [];
+    const player = new SessionPlayer(makeHost().host, makeSession(), {
+      raf: (cb) => frames.push(cb),
+      cancelRaf: jest.fn(),
+    });
+    player.onTick(() => player.setSpeed(2));
+    player.play();
+    frames.shift()!(0);
+    expect(frames).toHaveLength(1);
+    player.pause();
+  });
+
   it('setSpeed before play does not throw and persists', () => {
     const ctx = makeHost();
     const player = new SessionPlayer(ctx.host, makeSession());
