@@ -61,6 +61,27 @@ describe('UIManager theme and auto-rotate state', () => {
     },
   );
 
+  it.each(['ctrlKey', 'metaKey', 'altKey'])(
+    'leaves theme and auto-rotate alone with %s held',
+    (modifier) => {
+      ui.setDarkTheme(false);
+
+      for (const code of ['KeyT', 'KeyR']) {
+        document.body.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            code,
+            shiftKey: true,
+            [modifier]: true,
+            bubbles: true,
+          }),
+        );
+      }
+
+      expect(ui.getDarkTheme()).toBe(false);
+      expect(controls.autoRotate).toBe(false);
+    },
+  );
+
   describe('dark theme', () => {
     it('should report the theme it was last set to', () => {
       ui.setDarkTheme(true);
@@ -228,6 +249,23 @@ describe('UIManager clipping shortcut', () => {
     expect(localClipping).toBe(false);
     expect(stateManager.clippingEnabled.value).toBe(false);
   });
+
+  it.each(['ctrlKey', 'metaKey', 'altKey'])(
+    'should leave the clipping alone with %s held',
+    (modifier) => {
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          code: 'KeyC',
+          shiftKey: true,
+          [modifier]: true,
+          bubbles: true,
+        }),
+      );
+
+      expect(localClipping).toBe(false);
+      expect(stateManager.clippingEnabled.value).toBe(false);
+    },
+  );
 
   it('should ignore the shortcut while typing', () => {
     const input = document.createElement('input');

@@ -9,3 +9,13 @@ export function isEditableTarget(target: EventTarget | null): boolean {
     (target.isContentEditable || target.matches('input, textarea, select'))
   );
 }
+
+/**
+ * Check whether a key event has a modifier which Phoenix shortcuts do not use.
+ * Such combinations, like Ctrl+Shift+C, belong to the browser.
+ * @param event The keyboard event.
+ * @returns Whether the shortcut should be left alone.
+ */
+export function hasBrowserModifier(event: KeyboardEvent): boolean {
+  return event.ctrlKey || event.metaKey || event.altKey;
+}

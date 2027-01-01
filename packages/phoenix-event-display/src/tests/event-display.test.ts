@@ -114,6 +114,25 @@ describe('EventDisplay', () => {
       expect(display.nextEvent).not.toHaveBeenCalled();
     });
 
+    it.each(['ctrlKey', 'metaKey', 'altKey'])(
+      'leaves Shift+arrow to the browser with %s held',
+      (modifier) => {
+        for (const code of ['ArrowLeft', 'ArrowRight']) {
+          const event = new KeyboardEvent('keydown', {
+            code,
+            shiftKey: true,
+            [modifier]: true,
+            bubbles: true,
+            cancelable: true,
+          });
+          target.dispatchEvent(event);
+          expect(event.defaultPrevented).toBe(false);
+        }
+        expect(display.previousEvent).not.toHaveBeenCalled();
+        expect(display.nextEvent).not.toHaveBeenCalled();
+      },
+    );
+
     it('only toggles recording outside editable content', () => {
       const toggleRecording = jest.fn();
       display.getSessionManager = () => ({ toggleRecording });
