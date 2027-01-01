@@ -32,6 +32,20 @@ describe('session-format.validateSession', () => {
     expect(validateSession(validBase())).not.toBeNull();
   });
 
+  it.each(['events', 'cameraSamples'] as const)(
+    'requires nondecreasing timestamps in %s',
+    (key) => {
+      const s = validBase();
+      const entries = s[key];
+      entries[0].t = 200;
+      if (key === 'events') s.events.push({ ...s.events[0] });
+      else s.cameraSamples.push({ ...s.cameraSamples[0] });
+      expect(validateSession(s)).not.toBeNull();
+      entries[1].t = 100;
+      expect(validateSession(s)).toBeNull();
+    },
+  );
+
   it('rejects null and non-objects', () => {
     expect(validateSession(null)).toBeNull();
     expect(validateSession(undefined)).toBeNull();

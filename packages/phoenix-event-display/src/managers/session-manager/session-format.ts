@@ -98,14 +98,20 @@ export function validateSession(value: unknown): SessionV1 | null {
   if (s.events.length > MAX_EVENTS_PER_SESSION) return null;
   if (!Array.isArray(s.cameraSamples)) return null;
 
+  let previousTime = 0;
   for (const ev of s.events) {
     if (!ev || typeof ev !== 'object') return null;
-    if (typeof ev.t !== 'number' || !isFinite(ev.t) || ev.t < 0) return null;
+    if (typeof ev.t !== 'number' || !isFinite(ev.t) || ev.t < previousTime)
+      return null;
+    previousTime = ev.t;
     if (typeof ev.name !== 'string' || ev.name.length === 0) return null;
   }
+  previousTime = 0;
   for (const cs of s.cameraSamples) {
     if (!cs || typeof cs !== 'object') return null;
-    if (typeof cs.t !== 'number' || !isFinite(cs.t) || cs.t < 0) return null;
+    if (typeof cs.t !== 'number' || !isFinite(cs.t) || cs.t < previousTime)
+      return null;
+    previousTime = cs.t;
     if (!Array.isArray(cs.pos) || cs.pos.length !== 3) return null;
     if (!Array.isArray(cs.target) || cs.target.length !== 3) return null;
     for (const n of cs.pos)
