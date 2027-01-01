@@ -120,6 +120,35 @@ describe('NaturalLanguageService (negated one-shot actions, #1488)', () => {
     }
   }
 
+  const corrections: [string, string, Record<string, any>][] = [
+    ["don't zoom out, zoom in", 'zoom', { direction: 'in' }],
+    ["zoom in but don't zoom out", 'zoom', { direction: 'in' }],
+    [
+      "don't go to the next event, go to the previous event",
+      'previous-event',
+      {},
+    ],
+  ];
+
+  for (const [text, command, args] of corrections) {
+    for (const modelReady of [false, true]) {
+      it(`interprets "${text}" (model ready: ${modelReady})`, async () => {
+        const { registry } = makeRegistry();
+        const svc = makeService(registry);
+        const interpret = jest.fn(async () => ({ command: 'none', args: {} }));
+        if (modelReady) svc.setEngine({ interpret });
+
+        expect(await svc.interpret(text)).toMatchObject({
+          ok: true,
+          command,
+          args,
+          usedFallback: true,
+        });
+        expect(interpret).not.toHaveBeenCalled();
+      });
+    }
+  }
+
   it('still interprets positive one-shot requests with the model loaded', async () => {
     const { registry } = makeRegistry();
     const svc = makeService(registry);

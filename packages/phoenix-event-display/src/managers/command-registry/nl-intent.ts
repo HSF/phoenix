@@ -1552,21 +1552,19 @@ interface NegatedAction {
 /**
  * Whether a negator precedes the action in the same clause. Unlike a toggle,
  * negating a one-shot action does not request the opposite action.
- * @param clauses The normalized request clauses.
+ * @param words The normalized words of a single request clause.
  * @param matchesAction Whether the text following a negator names the action.
  * @returns True when the action is explicitly negated.
  */
 function negatesAction(
-  clauses: readonly (readonly string[])[],
+  words: readonly string[],
   matchesAction: (text: string) => boolean,
 ): boolean {
-  return clauses.some((words) => {
-    const clause = ` ${words.join(' ')} `;
-    return NEGATORS.some((negator) => {
-      const phrase = ` ${negator} `;
-      const at = clause.indexOf(phrase);
-      return at >= 0 && matchesAction(clause.slice(at + phrase.length));
-    });
+  const clause = ` ${words.join(' ')} `;
+  return NEGATORS.some((negator) => {
+    const phrase = ` ${negator} `;
+    const at = clause.indexOf(phrase);
+    return at >= 0 && matchesAction(clause.slice(at + phrase.length));
   });
 }
 
@@ -1688,12 +1686,21 @@ function matchRequest(
           })),
         };
 
-  // A prohibited one-shot action must not run or be retried by the model.
+  // Discard only clauses that prohibit this action, then match the remaining
+  // request again so a separate affirmative request can still run.
   const oneShot = (
     intent: Intent,
     matchesAction: (text: string) => boolean,
-  ): Intent | NegatedAction =>
-    negatesAction(clauses, matchesAction) ? { negated: true } : intent;
+  ): Intent | Ambiguous | NegatedAction => {
+    const remaining = clauses.filter(
+      (clause) => !negatesAction(clause, matchesAction),
+    );
+    if (remaining.length === clauses.length) return intent;
+
+    // Each retry removes at least one clause.
+    const rest = remaining.map((clause) => clause.join(' ')).join(', ');
+    return matchRequest(rest, live) ?? { negated: true };
+  };
 
   const aboutEvents = hasWord('event', 'events');
   if (

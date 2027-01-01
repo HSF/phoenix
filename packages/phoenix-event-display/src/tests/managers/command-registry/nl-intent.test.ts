@@ -354,6 +354,42 @@ describe('nl-intent: keywordFallback (deterministic, no model)', () => {
       });
     });
 
+    for (const [text, intent] of [
+      [
+        "don't zoom out, zoom in",
+        { command: 'zoom', args: { direction: 'in' } },
+      ],
+      [
+        "zoom in but don't zoom out",
+        { command: 'zoom', args: { direction: 'in' } },
+      ],
+      [
+        "don't go to the next event, go to the previous event",
+        { command: 'previous-event', args: {} },
+      ],
+      [
+        "don't zoom in, zoom out",
+        { command: 'zoom', args: { direction: 'out' } },
+      ],
+      [
+        "don't go to the previous event, go to the next event",
+        { command: 'next-event', args: {} },
+      ],
+    ] as const) {
+      it(`runs the affirmative clause in "${text}"`, () => {
+        expect(keywordFallback(text)).toEqual(intent);
+        expect(isNegatedOneShotRequest(text)).toBe(false);
+        expect(suggestCommand(text)).toBeNull();
+      });
+    }
+
+    it('still declines requests with only prohibited actions', () => {
+      const text = "don't go to the next event, don't zoom in";
+      expect(keywordFallback(text)).toBeNull();
+      expect(isNegatedOneShotRequest(text)).toBe(true);
+      expect(suggestCommand(text)).toBeNull();
+    });
+
     it('still interprets negated toggles as state changes', () => {
       expect(keywordFallback("don't spin the detector")).toEqual({
         command: 'toggle-auto-rotate',
