@@ -1,3 +1,4 @@
+import type { CommandHost } from './command-host';
 import type { Command, CommandParamSchema } from './command.model';
 import type { CommandRegistry } from './command-registry';
 import { echoValue } from './echo';
@@ -29,6 +30,22 @@ const OBJECT_REF: CommandParamSchema = {
 };
 
 /**
+ * Refuse to step through events when none are loaded. EventDisplay.nextEvent
+ * and previousEvent silently do nothing then, which would be reported as
+ * success. A host that cannot list its events is left permissive.
+ * @param h The command host.
+ */
+function requireLoadedEvents(h: CommandHost): void {
+  const getEventsData = h.eventDisplay?.getEventsData;
+  if (
+    typeof getEventsData === 'function' &&
+    !Object.keys(getEventsData.call(h.eventDisplay) ?? {}).length
+  ) {
+    throw new Error('no events are loaded');
+  }
+}
+
+/**
  * Build the generic, experiment-agnostic v1 command set. Every command wraps
  * an existing deterministic Phoenix method; object args use (collection,index)
  * and mutating view state goes through UIManager to stay state-synced.
@@ -43,7 +60,10 @@ export function defaultCommands(): Command[] {
       category: 'Navigation',
       inputSchema: { ...NO_ARGS },
       mutates: true,
-      run: (_a, h) => h.eventDisplay.nextEvent(),
+      run: (_a, h) => {
+        requireLoadedEvents(h);
+        return h.eventDisplay.nextEvent();
+      },
     },
     {
       name: 'previous-event',
@@ -52,7 +72,10 @@ export function defaultCommands(): Command[] {
       category: 'Navigation',
       inputSchema: { ...NO_ARGS },
       mutates: true,
-      run: (_a, h) => h.eventDisplay.previousEvent(),
+      run: (_a, h) => {
+        requireLoadedEvents(h);
+        return h.eventDisplay.previousEvent();
+      },
     },
     {
       name: 'load-event',
@@ -353,8 +376,12 @@ export function defaultCommands(): Command[] {
       inputSchema: { ...OBJECT_REF },
       mutates: false,
       run: (a, h) => {
-        const arr = h.eventDisplay.getCollection(a.collection);
-        return arr?.[a.index];
+        const obj = h.eventDisplay.getCollection(a.collection)?.[a.index];
+        if (!obj)
+          throw new Error(
+            `no object at ${echoValue(a.collection)}[${a.index}]`,
+          );
+        return obj;
       },
     },
   ];

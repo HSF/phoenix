@@ -136,4 +136,36 @@ describe('default commands', () => {
       result: { Tracks: ['a'] },
     });
   });
+
+  it('get-object returns the object at the given index', async () => {
+    const h = host();
+    expect(
+      await reg(h).execute('get-object', { collection: 'Tracks', index: 0 }),
+    ).toEqual({ ok: true, result: { uuid: 'u0', pt: 5 } });
+  });
+
+  it('get-object fails when the object is missing', async () => {
+    const h = host();
+    expect(
+      await reg(h).execute('get-object', { collection: 'Tracks', index: 9 }),
+    ).toEqual({ ok: false, error: 'no object at Tracks[9]' });
+  });
+
+  it.each([
+    ['next-event', 'nextEvent'],
+    ['previous-event', 'previousEvent'],
+  ] as const)('%s fails when no events are loaded', async (name, method) => {
+    const h = host();
+    const getEventsData = jest.fn((): object | undefined => undefined);
+    Object.assign(h.eventDisplay, { getEventsData });
+    expect(await reg(h).execute(name)).toEqual({
+      ok: false,
+      error: 'no events are loaded',
+    });
+    expect(h.eventDisplay[method]).not.toHaveBeenCalled();
+
+    getEventsData.mockReturnValue({ evt1: {} });
+    expect((await reg(h).execute(name)).ok).toBe(true);
+    expect(h.eventDisplay[method]).toHaveBeenCalledTimes(1);
+  });
 });

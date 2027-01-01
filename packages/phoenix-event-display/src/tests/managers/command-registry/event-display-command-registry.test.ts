@@ -16,6 +16,7 @@ function makeEventDisplay(): EventDisplay {
   (ed as any).graphicsLibrary = { revertMainCamera: jest.fn() };
   (ed as any).stateManager = {};
   (ed as any).nextEvent = jest.fn();
+  (ed as any).eventsData = { evt1: {} };
   (ed as any).getCollection = jest.fn(() => [{ uuid: 'u0' }, { uuid: 'u1' }]);
   return ed;
 }
