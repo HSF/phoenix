@@ -154,7 +154,7 @@ export class EventAutoloader {
       throw new Error(`Directory listing fetch failed: ${res.status}`);
     const html = await res.text();
 
-    const newFiles = this.parseApacheListing(html, url);
+    const newFiles = this.parseApacheListing(html, res.url || url);
 
     for (const fileUrl of newFiles) {
       if (!this.isCurrent(generation)) return;
