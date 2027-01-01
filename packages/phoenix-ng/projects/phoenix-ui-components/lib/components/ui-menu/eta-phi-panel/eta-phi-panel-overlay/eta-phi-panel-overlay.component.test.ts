@@ -178,4 +178,18 @@ describe('EtaPhiPanelOverlayComponent', () => {
     mouseAt('click', 0, 0);
     expect(mockEventDisplay.lookAtObject).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['Muons', 'Muon'],
+    ['Electrons', 'Electron'],
+  ])('should show the pt of %s which spell it pt', (type, name) => {
+    mockEventDisplay.getCollections.mockReturnValueOnce({ [type]: ['c'] });
+    mockEventDisplay.getCollection.mockReturnValueOnce([
+      { eta: 0, phi: 0, pt: 15000 },
+    ]);
+
+    (component as any).buildMarkers();
+
+    expect((component as any).markers[0].label).toBe(`${name} 1: pT=15 GeV`);
+  });
 });
