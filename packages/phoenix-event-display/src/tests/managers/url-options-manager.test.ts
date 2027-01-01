@@ -21,7 +21,10 @@ beforeAll(() => {
 });
 
 import { EventDisplay } from '../../event-display';
-import { URLOptionsManager } from '../../managers/url-options-manager';
+import {
+  LOAD_ERROR_EVENT,
+  URLOptionsManager,
+} from '../../managers/url-options-manager';
 import { StateManager } from '../../managers/state-manager';
 import { Configuration } from '../../lib/types/configuration';
 import { PhoenixLoader } from '../../loaders/phoenix-loader';
@@ -731,6 +734,7 @@ describe('URLOptionsManager', () => {
           addLoadListenerWithCheck: jest.fn(),
         }),
         getInfoLogger: () => ({ add: infoAdd }),
+        emit: jest.fn(),
       };
       const manager: any = new URLOptionsManager(display, { ...configuration });
       manager.urlOptions = new URLSearchParams(
@@ -745,6 +749,10 @@ describe('URLOptionsManager', () => {
         'Error',
       );
       expect(errorSpy).toHaveBeenCalled();
+      expect(display.emit).toHaveBeenCalledWith(
+        LOAD_ERROR_EVENT,
+        expect.objectContaining({ source: 'config' }),
+      );
       expect(itemLoaded).toHaveBeenCalledWith('url_config');
     });
   });
@@ -789,6 +797,127 @@ describe('URLOptionsManager', () => {
       ).rejects.toThrow('500');
       expect(arrayBuffer).not.toHaveBeenCalled();
       expect(parseZipEventData).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('load-error event', () => {
+    const originalUrl = window.location.href;
+    let display: any;
+    let view: AbortController;
+
+    /** Load the page at `url` and wait for what it loads to fail. */
+    const loadPage = async (url: string, waitMs = 0) => {
+      window.history.replaceState(window.history.state, '', url);
+      new URLOptionsManager(display, {}, view.signal).applyOptions();
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+    };
+
+    beforeEach(() => {
+      view = new AbortController();
+      const prepareFromBase64 = jest
+        .fn()
+        .mockRejectedValue(new Error('The replay is not valid.'));
+      display = {
+        emit: jest.fn(),
+        parsePhoenixEvents: jest.fn(),
+        getInfoLogger: () => ({ add: jest.fn() }),
+        getLoadingManager: () => ({
+          addLoadableItem: jest.fn(),
+          itemLoaded: jest.fn(),
+          addLoadListenerWithCheck: (onLoad: () => void) => onLoad(),
+        }),
+        getSessionManager: () => ({ prepareFromBase64 }),
+      };
+      jest.spyOn(console, 'log').mockImplementation(() => {});
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      window.history.replaceState(window.history.state, '', originalUrl);
+      jest.restoreAllMocks();
+    });
+
+    it.each([
+      [
+        'is not found',
+        { ok: false, status: 404, statusText: 'Not Found' },
+        'Bad response from server (404 Not Found)',
+      ],
+      [
+        'is an HTML page',
+        {
+          ok: true,
+          status: 200,
+          text: async () => '<!DOCTYPE html><html>Log in</html>',
+        },
+        'The server sent an HTML page instead of a JSON file.',
+      ],
+      [
+        'is truncated',
+        { ok: true, status: 200, text: async () => '{"Event": {"Tracks"' },
+        'The file is not valid JSON. It may be incomplete.',
+      ],
+    ])('should emit it when the event file %s', async (_, response, reason) => {
+      window.fetch = jest.fn().mockResolvedValue(response);
+
+      await loadPage('/atlas?file=https://example.com/events.json&type=json');
+
+      expect(display.parsePhoenixEvents).not.toHaveBeenCalled();
+      expect(display.emit).toHaveBeenCalledTimes(1);
+      expect(display.emit).toHaveBeenCalledWith(LOAD_ERROR_EVENT, {
+        source: 'event',
+        url: 'https://example.com/events.json',
+        reason,
+      });
+    });
+
+    it('should emit it when the configuration cannot be loaded', async () => {
+      window.fetch = jest
+        .fn()
+        .mockResolvedValue({ ok: false, status: 404, statusText: 'Not Found' });
+
+      await loadPage('/atlas?config=https://example.com/config.json');
+
+      expect(display.emit).toHaveBeenCalledWith(LOAD_ERROR_EVENT, {
+        source: 'config',
+        url: 'https://example.com/config.json',
+        reason: 'Bad response from server (404 Not Found)',
+      });
+    });
+
+    it('should emit it when the session replay file cannot be loaded', async () => {
+      window.fetch = jest.fn().mockResolvedValue({ ok: false, status: 404 });
+
+      await loadPage('/atlas?session=https://example.com/s.phnxreplay', 450);
+
+      expect(display.emit).toHaveBeenCalledWith(LOAD_ERROR_EVENT, {
+        source: 'session',
+        url: 'https://example.com/s.phnxreplay',
+        reason: 'Session fetch failed with status 404.',
+      });
+    });
+
+    it('should emit it without a URL when the replay in the link is not valid', async () => {
+      await loadPage('/atlas#replay=%2B%2F8%3D', 450);
+
+      expect(display.emit).toHaveBeenCalledWith(LOAD_ERROR_EVENT, {
+        source: 'session',
+        url: null,
+        reason: 'The replay is not valid.',
+      });
+    });
+
+    it('should not emit it for a session replay which fails after the view is left', async () => {
+      window.history.replaceState(
+        window.history.state,
+        '',
+        '/atlas#replay=%2B%2F8%3D',
+      );
+      new URLOptionsManager(display, {}, view.signal).applyOptions();
+      view.abort();
+      await new Promise((resolve) => setTimeout(resolve, 450));
+
+      expect(display.emit).not.toHaveBeenCalled();
     });
   });
 });

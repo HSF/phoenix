@@ -185,6 +185,8 @@ For example, event from a JSON event data file served through `/assets/event_dat
 http://localhost:4200/#/atlas?file=assets/event_data/data.json&type=json
 ```
 
+If the event file, the config file or a session replay from the URL cannot be loaded, Phoenix shows an error notification with the reason. A page that embeds Phoenix can react to the same error by listening to the `load-error` event (`LOAD_ERROR_EVENT`) with `eventDisplay.on('load-error', ({ source, url, reason }) => ...)`. `source` is `event`, `config` or `session`.
+
 ## Using Phoenix with your own data
 
 For details on the Phoenix event data format, including all supported object types and their attributes, please see [Phoenix Event Data Format](developers/event_data_format.md)
