@@ -141,18 +141,28 @@ export class PhoenixLoader implements EventDataLoader {
     const data = this.eventData as Record<string, any>;
 
     if (eventDataType !== undefined) {
-      return data[eventDataType]?.[collectionName] ?? null;
+      return this.getObjects(data[eventDataType]?.[collectionName]) ?? null;
     }
 
     for (const objectType in data) {
       if (data[objectType]) {
         for (const collection in data[objectType]) {
           if (collection === collectionName) {
-            return data[objectType][collection];
+            return this.getObjects(data[objectType][collection]);
           }
         }
       }
     }
+  }
+
+  /**
+   * Get the objects of a collection. A PlanarCaloCells collection is not a
+   * list itself: its cells are next to the plane they share.
+   * @param collection Collection as it is in the event data.
+   * @returns The objects of the collection.
+   */
+  private getObjects(collection: any): any {
+    return collection?.cells ?? collection;
   }
 
   /**
@@ -604,7 +614,7 @@ export class PhoenixLoader implements EventDataLoader {
         ? eventDataType
         : Object.keys(data ?? {}).find((t) => data?.[t]?.[collection]);
     const target = type
-      ? data?.[type]?.[collection]?.[indexInCollection]
+      ? this.getObjects(data?.[type]?.[collection])?.[indexInCollection]
       : undefined;
     if (type && target) {
       this.labelsObject[type] = this.labelsObject[type] || {};
