@@ -1873,7 +1873,15 @@ export class ThreeManager {
     const mimeType = `image/${format}`;
     output.toBlob((blob) => {
       if (!blob) return;
-      this.saveBlob(blob, `screencapture.${format}`);
+      const ext =
+        blob.type === 'image/jpeg'
+          ? 'jpeg'
+          : blob.type === 'image/webp'
+            ? 'webp'
+            : blob.type === 'image/png'
+              ? 'png'
+              : format;
+      this.saveBlob(blob, `screencapture.${ext}`);
     }, mimeType);
   }
 
