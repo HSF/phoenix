@@ -36,8 +36,8 @@ export class SessionPlayer {
   private _isFinished = false;
   /** Index of the next event to emit from the session's events array. */
   private nextEventIndex = 0;
-  /** Wall-clock time when the current play run started. */
-  private startWall = 0;
+  /** Monotonic time when the current play run started. */
+  private startTime = 0;
   /** Playhead position when the current play run started. */
   private startSessionTime = 0;
   /** Active animation-frame handle, or null when paused. */
@@ -123,7 +123,7 @@ export class SessionPlayer {
       this.nextEventIndex = 0;
     }
     this._isPlaying = true;
-    this.startWall = Date.now();
+    this.startTime = performance.now();
     this.startSessionTime = this._currentTime;
     this.scheduleTick();
   }
@@ -201,13 +201,13 @@ export class SessionPlayer {
 
   /**
    * One iteration of the playback loop: advance the playhead by the elapsed
-   * wall-clock time scaled by the speed, emit due events, move the camera,
+   * time scaled by the speed, emit due events, move the camera,
    * and either schedule the next frame or finish.
    */
   private tick(): void {
     if (!this._isPlaying) return;
     this.rafId = null;
-    const elapsed = (Date.now() - this.startWall) * this._speed;
+    const elapsed = (performance.now() - this.startTime) * this._speed;
     const target = Math.min(
       this.startSessionTime + elapsed,
       this.session.duration,
