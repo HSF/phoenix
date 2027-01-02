@@ -500,6 +500,14 @@ export class UIManager {
   }
 
   /**
+   * Get if the axis is shown or not.
+   * @returns If the axis is shown or not.
+   */
+  public getShowAxis(): boolean {
+    return this.three.getSceneManager().isAxisVisible();
+  }
+
+  /**
    * Translate the cartesian grid
    */
   public translateCartesianGrid(translate: Vector3) {
