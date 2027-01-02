@@ -468,3 +468,31 @@ describe('StateManager', () => {
     });
   });
 });
+
+describe('StateManager Z clipping state', () => {
+  it('should save, load and switch off Z clipping', () => {
+    const stateManager: any = new StateManager();
+    stateManager.resetForViewTransition();
+    const setZClipping = jest.fn();
+    stateManager.setClippingEnabled = jest.fn();
+    stateManager.eventDisplay = {
+      getThreeManager: () => undefined,
+      getUIManager: () => ({ setZClipping, setClipping: jest.fn() }),
+    };
+
+    expect(stateManager.getStateAsJSON().eventDisplay.zClipping).toBeNull();
+
+    stateManager.zClippingEnabled.update(true);
+    stateManager.zClippingPosition.update(5000);
+    const saved = stateManager.getStateAsJSON().eventDisplay.zClipping;
+    expect(saved).toEqual({ position: 5000, flip: false });
+
+    stateManager.loadStateFromJSON({ eventDisplay: { zClipping: saved } });
+    expect(setZClipping).toHaveBeenLastCalledWith(true, 5000, false);
+
+    stateManager.loadStateFromJSON({ eventDisplay: { zClipping: null } });
+    expect(setZClipping).toHaveBeenLastCalledWith(false, 5000, false);
+
+    delete stateManager.setClippingEnabled;
+  });
+});

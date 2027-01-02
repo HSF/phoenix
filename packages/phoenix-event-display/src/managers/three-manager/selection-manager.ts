@@ -946,7 +946,14 @@ export class SelectionManager {
    * @returns Whether the point is cut away.
    */
   private isClipped({ object, point, face }: Intersection): boolean {
-    if (!this.effectsManager.composer.renderer.localClippingEnabled) {
+    const renderer = this.effectsManager.composer.renderer;
+    // Global planes (Z clipping) cut everything, independently of materials
+    if (
+      renderer.clippingPlanes?.some((plane) => plane.distanceToPoint(point) < 0)
+    ) {
+      return true;
+    }
+    if (!renderer.localClippingEnabled) {
       return false;
     }
 

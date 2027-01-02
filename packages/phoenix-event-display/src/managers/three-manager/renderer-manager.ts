@@ -1,4 +1,4 @@
-import { WebGLRenderer, Scene, Camera } from 'three';
+import { WebGLRenderer, Scene, Camera, Plane } from 'three';
 
 /**
  * Manager for managing event display's renderer related functions.
@@ -10,6 +10,8 @@ export class RendererManager {
   private overlayRenderer: WebGLRenderer;
   /** A list of all available/created renderers. */
   private renderers: WebGLRenderer[] = [];
+  /** Global clipping planes shared by all the renderers. */
+  private globalClippingPlanes: Plane[] = [];
   /** If the overlay is fixed or not. */
   private fixedOverlay: boolean;
   /** Stored resize handler for cleanup. */
@@ -179,6 +181,7 @@ export class RendererManager {
    */
   public addRenderer(renderer: WebGLRenderer) {
     if (!this.containsObject(renderer, this.renderers)) {
+      renderer.clippingPlanes = this.globalClippingPlanes;
       this.renderers.push(renderer);
     }
   }
@@ -250,6 +253,18 @@ export class RendererManager {
   }
 
   /**
+   * Set the global clipping planes of all the available renderers.
+   * These are applied on top of the per material clipping planes.
+   * @param planes Planes to clip with, empty to disable.
+   */
+  public setGlobalClippingPlanes(planes: Plane[]) {
+    this.globalClippingPlanes = planes;
+    for (const renderer of this.renderers) {
+      renderer.clippingPlanes = planes;
+    }
+  }
+
+  /**
    * Get if the local clipping for the first renderer is enabled or disabled.
    * @returns If the renderer local clipping is enabled or disabled.
    */
@@ -301,6 +316,7 @@ export class RendererManager {
 
     // Reset the list to only contain the main renderer
     this.renderers = [this.mainRenderer];
+    this.setGlobalClippingPlanes([]);
     this.overlayRenderer = null;
   }
 }

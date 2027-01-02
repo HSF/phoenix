@@ -46,6 +46,11 @@ describe('PlaygroundComponent', () => {
   mockStateManager.clippingEnabled.onUpdate = jest.fn(() => jest.fn());
   mockStateManager.startClippingAngle.onUpdate = jest.fn(() => jest.fn());
   mockStateManager.openingClippingAngle.onUpdate = jest.fn(() => jest.fn());
+  Object.assign(mockStateManager, {
+    zClippingEnabled: { onUpdate: jest.fn() },
+    zClippingPosition: { onUpdate: jest.fn() },
+    zClippingFlipped: { onUpdate: jest.fn() },
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({

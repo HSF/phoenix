@@ -23,6 +23,12 @@ export class StateManager {
   startClippingAngle = new ActiveVariable(0);
   /** Opening angle of the clipping. */
   openingClippingAngle = new ActiveVariable(0);
+  /** Whether the Z (beamline) clipping is enabled or not. */
+  zClippingEnabled = new ActiveVariable(false);
+  /** Position of the Z clipping plane, null until it is first set. */
+  zClippingPosition = new ActiveVariable<number | null>(null);
+  /** Whether the Z clipping cuts the lower side instead of the upper one. */
+  zClippingFlipped = new ActiveVariable(false);
   /** The active camera. */
   activeCamera: Camera;
   /** The event display. */
@@ -116,6 +122,12 @@ export class StateManager {
           : null,
         openingClippingAngle: this.clippingEnabled.value
           ? this.openingClippingAngle.value
+          : null,
+        zClipping: this.zClippingEnabled.value
+          ? {
+              position: this.zClippingPosition.value,
+              flip: this.zClippingFlipped.value,
+            }
           : null,
       },
       cuts: this.getActiveCutsAsJSON(),
@@ -229,6 +241,22 @@ export class StateManager {
         // without the angles at all (undefined) leaves clipping as it is.
         this.setClippingEnabled(false);
         this.eventDisplay.getUIManager().setClipping(false);
+      }
+
+      // States saved without Z clipping (undefined) leave it as it is
+      const zClipping = jsonData['eventDisplay']['zClipping'];
+      if (zClipping) {
+        this.eventDisplay
+          .getUIManager()
+          .setZClipping(true, zClipping.position, zClipping.flip);
+      } else if (zClipping === null && this.zClippingEnabled.value) {
+        this.eventDisplay
+          .getUIManager()
+          .setZClipping(
+            false,
+            this.zClippingPosition.value ?? 0,
+            this.zClippingFlipped.value,
+          );
       }
     }
     // Restore cut state if present in the saved JSON
@@ -366,6 +394,9 @@ export class StateManager {
     this.clippingEnabled = new ActiveVariable(false);
     this.startClippingAngle = new ActiveVariable(0);
     this.openingClippingAngle = new ActiveVariable(0);
+    this.zClippingEnabled = new ActiveVariable(false);
+    this.zClippingPosition = new ActiveVariable<number | null>(null);
+    this.zClippingFlipped = new ActiveVariable(false);
     this.eventMetadata = { runNumber: '000', eventNumber: '000' };
   }
 }
