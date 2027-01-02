@@ -564,6 +564,9 @@ export class PhoenixLoader implements EventDataLoader {
     ];
 
     const data = this.eventData as Record<string, any>;
+    if (!data) {
+      return metadata;
+    }
     const eventDataKeys = Object.keys(data);
 
     // Iterating the group

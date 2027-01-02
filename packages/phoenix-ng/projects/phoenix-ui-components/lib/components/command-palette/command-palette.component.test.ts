@@ -872,6 +872,25 @@ describe('CommandPaletteComponent (what was done, and its result)', () => {
     expect(c.doneResult).toBe('Event: Event 2\nRun / Event: 358031 / 1092');
   });
 
+  it('describes the event from metadata even when eventKey is null', async () => {
+    const c = await asked({
+      command: 'describe-event',
+      result: {
+        eventKey: null,
+        metadata: [
+          {
+            label: 'Run / Event / LumiBlock',
+            value: '336567 / 2327102923 / 794',
+          },
+          { label: 'Data recorded', value: '2017-09-25 15:38:38 CEST' },
+        ],
+      },
+    });
+    expect(c.doneResult).toBe(
+      'Run / Event / LumiBlock: 336567 / 2327102923 / 794\nData recorded: 2017-09-25 15:38:38 CEST',
+    );
+  });
+
   it('lists collections by type', async () => {
     const c = await asked({
       command: 'list-collections',

@@ -281,7 +281,36 @@ export class URLOptionsManager {
     }
     loader.process(fileData);
     const eventData = loader.getEventData();
-    this.eventDisplay.buildEventDataFromJSON(eventData);
+    if (!eventData) {
+      throw new Error('No event data found in the JiveXML file.');
+    }
+    const eventKey = this.getJiveXMLEventKey(fileURL, eventData);
+    this.eventDisplay.parsePhoenixEvents({ [eventKey]: eventData });
+  }
+
+  /**
+   * Derive a key for a single JiveXML event loaded from a URL, matching the
+   * filename keys used when JiveXML files are loaded from a zip archive.
+   * @param fileURL URL to the XML file.
+   * @param eventData Parsed event data used as a fallback if the URL has no filename.
+   * @returns Non-empty event key.
+   */
+  private getJiveXMLEventKey(
+    fileURL: string,
+    eventData: { runNumber?: string | number; eventNumber?: string | number },
+  ): string {
+    const [filePath] = fileURL.split(/[?#]/, 1);
+    const fileName = filePath.split('/').pop();
+    if (fileName) {
+      return fileName;
+    }
+    if (eventData.runNumber != null && eventData.eventNumber != null) {
+      return `Run ${eventData.runNumber} / Event ${eventData.eventNumber}`;
+    }
+    if (eventData.eventNumber != null) {
+      return `Event ${eventData.eventNumber}`;
+    }
+    return 'JiveXML Event';
   }
 
   /**
