@@ -48,6 +48,8 @@ describe('parseColor', () => {
 
   it.each([
     ['hsl(', 'hsl hue'],
+    ['hsl(0, ', 'hsl saturation'],
+    ['hsl(0, 100%, ', 'hsl lightness'],
     ['rgba(255, 0, 0, ', 'rgba alpha'],
   ])('should reject a very long number after %p quickly (%s)', (start) => {
     // Event files can come from anywhere, so a bad one must not freeze the
