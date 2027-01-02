@@ -130,6 +130,30 @@ describe('EventAutoloader', () => {
     expect(onEvent).toHaveBeenCalledWith({ Event1: {} });
   });
 
+  it('resolves event links against the redirected Apache directory', async () => {
+    const onEvent = jest.fn();
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        url: 'https://example.com/run/42/',
+        text: async () => '<a href="event.json">Event</a>',
+      })
+      .mockResolvedValueOnce({ ok: true, text: async () => '{"event":42}' });
+    const loader = new EventAutoloader({
+      source: { type: 'apache-listing', url: 'https://example.com/latest/' },
+      onEvent,
+    });
+    loader.start();
+    await jest.advanceTimersByTimeAsync(0);
+    loader.stop();
+    expect(global.fetch).toHaveBeenNthCalledWith(
+      2,
+      'https://example.com/run/42/event.json',
+    );
+    expect(onEvent).toHaveBeenCalledWith({ event: 42 });
+  });
+
   it('should parse apache-listing HTML and fetch unseen .json and .xml files', async () => {
     const onEvent = jest.fn();
     const listingHtml = `
