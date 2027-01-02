@@ -21,6 +21,18 @@
         />
         Overlays
       </label>
+      <label class="source-selector" *ngIf="sources.length">
+        Source
+        <select (change)="selectSource($event.target.value)">
+          <option
+            *ngFor="let source of sources"
+            [value]="source"
+            [selected]="source === selectedSource"
+          >
+            {{ source }}
+          </option>
+        </select>
+      </label>
     </div>
     <div class="canvas-wrapper">
       <canvas #etaPhiCanvas width="600" height="380"></canvas>

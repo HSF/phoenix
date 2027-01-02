@@ -13,6 +13,9 @@ import {
 } from 'phoenix-event-display';
 import { EventDisplayService } from '../../../../services/event-display.service';
 
+/** Pulldown entry that adds all the cell collections together. */
+const ALL_CELLS = 'All cells';
+
 /** Binned grid cell for internal use. */
 interface GridCell {
   energy: number;
@@ -59,6 +62,8 @@ export class EtaPhiPanelOverlayComponent
   showOverlays = true;
   colorBarMin = '0';
   colorBarMax = '0';
+  sources: string[] = [];
+  selectedSource: string;
 
   private config: Required<EtaPhiConfig> = { ...DEFAULT_ETA_PHI_CONFIG };
   private grid: GridCell[][] = [];
@@ -126,6 +131,11 @@ export class EtaPhiPanelOverlayComponent
   toggleOverlays() {
     this.showOverlays = !this.showOverlays;
     this.draw();
+  }
+
+  selectSource(source: string) {
+    this.selectedSource = source;
+    this.rebuildData();
   }
 
   private onMouseMove(event: MouseEvent) {
@@ -226,49 +236,55 @@ export class EtaPhiPanelOverlayComponent
       }
     }
 
-    // Fill from CaloCells and CaloClusters
-    const collections = this.eventDisplay.getCollections();
-    const caloTypes = ['CaloCells', 'CaloClusters'];
-
     // Cells and clusters, and one set of clusters and another, measure the
-    // same energy again. So each bin takes the largest of: all the cells
-    // together (they are different calorimeters) or any one set of clusters.
-    const emptyBins = () => this.grid.map((row) => row.map(() => 0));
-    const cells = emptyBins();
+    // same energy again, so only one source is shown at a time. The cell
+    // collections are different calorimeters, so they can be added together.
+    const collections = this.eventDisplay.getCollections();
+    const visibleNames = (type: string): string[] =>
+      (collections[type] ?? []).filter(
+        (name: string) =>
+          this.eventDisplay.isCollectionVisible?.(name) !== false,
+      );
+    const cellNames = visibleNames('CaloCells');
+    this.sources = [
+      ...(cellNames.length ? [ALL_CELLS] : []),
+      ...cellNames,
+      ...visibleNames('CaloClusters'),
+    ];
+    if (!this.sources.includes(this.selectedSource)) {
+      this.selectedSource = this.sources[0];
+    }
 
-    for (const caloType of caloTypes) {
-      if (!collections[caloType]) continue;
-      for (const collName of collections[caloType]) {
-        const bins = caloType === 'CaloCells' ? cells : emptyBins();
-        if (this.eventDisplay.isCollectionVisible?.(collName) === false) {
+    const shown =
+      this.selectedSource === ALL_CELLS
+        ? cellNames
+        : this.sources.filter((name) => name === this.selectedSource);
+
+    for (const collName of shown) {
+      const items = this.eventDisplay.getCollection(collName);
+      if (!items) continue;
+      const visible = new Set(
+        this.eventDisplay.getVisibleItems(collName, items),
+      );
+      for (const cell of items) {
+        if (cell.eta == null || cell.phi == null || cell.energy == null) {
           continue;
         }
-        const items = this.eventDisplay.getCollection(collName);
-        if (!items) continue;
-        const visible = new Set(
-          this.eventDisplay.getVisibleItems(collName, items),
-        );
-        for (const cell of items) {
-          if (cell.eta == null || cell.phi == null || cell.energy == null) {
-            continue;
-          }
-          if (cell.energy <= energyThreshold) continue;
-          if (!visible.has(cell)) {
-            continue;
-          }
-
-          const ei = Math.floor(
-            ((cell.eta - etaRange[0]) / (etaRange[1] - etaRange[0])) * etaBins,
-          );
-          const pi = Math.floor(
-            ((cell.phi - phiRange[0]) / (phiRange[1] - phiRange[0])) * phiBins,
-          );
-
-          if (ei >= 0 && ei < etaBins && pi >= 0 && pi < phiBins) {
-            bins[ei][pi] += cell.energy;
-          }
+        if (cell.energy <= energyThreshold) continue;
+        if (!visible.has(cell)) {
+          continue;
         }
-        this.keepLargest(bins);
+
+        const ei = Math.floor(
+          ((cell.eta - etaRange[0]) / (etaRange[1] - etaRange[0])) * etaBins,
+        );
+        const pi = Math.floor(
+          ((cell.phi - phiRange[0]) / (phiRange[1] - phiRange[0])) * phiBins,
+        );
+
+        if (ei >= 0 && ei < etaBins && pi >= 0 && pi < phiBins) {
+          this.grid[ei][pi].energy += cell.energy;
+        }
       }
     }
 
@@ -281,14 +297,6 @@ export class EtaPhiPanelOverlayComponent
         }
       }
     }
-  }
-
-  private keepLargest(bins: number[][]) {
-    this.grid.forEach((row, ei) =>
-      row.forEach((bin, pi) => {
-        bin.energy = Math.max(bin.energy, bins[ei][pi]);
-      }),
-    );
   }
 
   private buildMarkers() {
