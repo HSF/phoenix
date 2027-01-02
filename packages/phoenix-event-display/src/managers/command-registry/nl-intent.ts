@@ -1746,10 +1746,19 @@ function matchRequest(
   // asking, since only the model path knew the names.
   const presetViews = live?.presetViews;
   if (presetViews?.length && /\b(view|views)\b/.test(t)) {
+    // "left view" on its own is a request too, when the whole request is the
+    // name of a preset view.
+    const plain = (s: string) =>
+      (s.toLowerCase().match(/[a-z0-9]+/g) ?? [])
+        .join(' ')
+        .replace(/\bcentre\b/g, 'center');
+    const isViewName = presetViews.some((name) => plain(name) === plain(t));
     const wantsMove =
+      isViewName ||
       /\b(go|goto|snap|jump|switch|move|rotate|rotates|rotating|show|take|look|set)\b/.test(
         t,
-      ) || /\bto\s+the\b/.test(t);
+      ) ||
+      /\bto\s+the\b/.test(t);
     if (wantsMove) {
       // In "switch from left view to right view", only the destination
       // should score, regardless of the order of the presets.
