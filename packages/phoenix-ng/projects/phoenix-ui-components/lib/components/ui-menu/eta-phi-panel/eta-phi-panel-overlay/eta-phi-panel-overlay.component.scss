@@ -21,6 +21,15 @@
   input[type='checkbox'] {
     cursor: pointer;
   }
+
+  select {
+    padding: 2px 6px;
+    font-size: 12px;
+    border: 1px solid rgba(88, 88, 88, 0.08);
+    box-shadow: var(--phoenix-icon-shadow);
+    background-color: var(--phoenix-background-color-tertiary);
+    color: var(--phoenix-text-color-secondary);
+  }
 }
 
 .canvas-wrapper {

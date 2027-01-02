@@ -85,6 +85,47 @@ describe('EtaPhiPanelOverlayComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should count only the chosen source', () => {
+    const energies: Record<string, number> = {
+      LAr: 3000,
+      TILE: 2000,
+      Topo: 4000,
+    };
+    const collections = mockEventDisplay.getCollections;
+    const getCollection = mockEventDisplay.getCollection;
+    const defaults = [
+      collections.getMockImplementation(),
+      getCollection.getMockImplementation(),
+    ];
+    collections.mockImplementation(() => ({
+      CaloCells: ['LAr', 'TILE'],
+      CaloClusters: ['Topo'],
+    }));
+    getCollection.mockImplementation((name: string) => [
+      { eta: 0, phi: 0, energy: energies[name] },
+    ]);
+    const maxEnergy = () => (component as any).maxEnergy;
+
+    component.showPanel = true;
+    expect(component.sources).toEqual(['All cells', 'LAr', 'TILE', 'Topo']);
+    expect(maxEnergy()).toBe(5000);
+
+    component.selectSource('Topo');
+    expect(maxEnergy()).toBe(4000);
+
+    // A new event that still has the collection keeps the choice.
+    (component as any).rebuildData();
+    expect(component.selectedSource).toBe('Topo');
+
+    collections.mockImplementation(() => ({ CaloCells: ['TILE'] }));
+    (component as any).rebuildData();
+    expect(component.selectedSource).toBe('All cells');
+    expect(maxEnergy()).toBe(2000);
+
+    collections.mockImplementation(defaults[0]);
+    getCollection.mockImplementation(defaults[1]);
+  });
+
   it('should listen to state changes on init', () => {
     expect(mockEventDisplay.listenToStateChange).toHaveBeenCalled();
   });
