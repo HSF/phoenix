@@ -280,13 +280,7 @@ export class AnimationsManager {
 
           scaleTween.onUpdate(
             (updatedScale: { x: number; y: number; z: number }) => {
-              const previousScale = eventObject.scale.x;
-              eventObject.scale.setScalar(updatedScale.x);
-              if (previousScale !== 0) {
-                eventObject.position
-                  .divideScalar(previousScale)
-                  .multiplyScalar(updatedScale.x);
-              }
+              SceneManager.scaleJetAboutOrigin(eventObject, updatedScale.x);
             },
           );
           allTweens.push(scaleTween);

@@ -595,6 +595,66 @@ describe('SceneManager', () => {
       expect(testJet.scale.x).toBe(1);
     });
 
+    it('should keep displaced jets anchored at their origin when scaling', () => {
+      const jet = PhoenixObjects.getJet({
+        eta: 0,
+        phi: 0,
+        energy: 1000,
+        origin_X: 10,
+        origin_Y: -20,
+        origin_Z: 30,
+      });
+      const zeroEnergyJet = PhoenixObjects.getJet({
+        eta: 0,
+        phi: 0,
+        energy: 0,
+        origin_X: 10,
+        origin_Y: -20,
+        origin_Z: 30,
+      });
+      const jetsGroup = new Group();
+      jetsGroup.name = 'Jets';
+      jetsGroup.add(jet, zeroEnergyJet);
+      sceneManager.getScene().add(jetsGroup);
+
+      // eta=0, phi=0, energy=1000 -> length=200 along +x, center=[110, -20, 30]
+      sceneManager.scaleJets(5);
+      expect(jet.scale.x).toBe(5);
+      expect(jet.position.x).toBeCloseTo(510, 6);
+      expect(jet.position.y).toBeCloseTo(-20, 6);
+      expect(jet.position.z).toBeCloseTo(30, 6);
+      expect(zeroEnergyJet.position.toArray()).toEqual([10, -20, 30]);
+
+      sceneManager.scaleJets(2);
+      expect(jet.scale.x).toBe(2);
+      expect(jet.position.x).toBeCloseTo(210, 6);
+      expect(jet.position.y).toBeCloseTo(-20, 6);
+      expect(jet.position.z).toBeCloseTo(30, 6);
+      expect(zeroEnergyJet.position.toArray()).toEqual([10, -20, 30]);
+    });
+
+    it('should not produce NaN when scaling a jet whose previous scale is zero', () => {
+      const jet = PhoenixObjects.getJet({
+        eta: 0,
+        phi: 0,
+        energy: 1000,
+        origin_X: 10,
+        origin_Y: -20,
+        origin_Z: 30,
+      });
+      jet.scale.setScalar(0);
+      const jetsGroup = new Group();
+      jetsGroup.name = 'Jets';
+      jetsGroup.add(jet);
+      sceneManager.getScene().add(jetsGroup);
+
+      sceneManager.scaleJets(2);
+      expect(jet.position.toArray().every(Number.isFinite)).toBe(true);
+      expect(jet.position.x).toBeCloseTo(110, 6);
+      expect(jet.position.y).toBeCloseTo(-20, 6);
+      expect(jet.position.z).toBeCloseTo(30, 6);
+    });
+
     it('should get an object by its name', () => {
       const objName = sceneManager.getObjectByName(OBJECT_NAME) as Mesh;
 
