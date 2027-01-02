@@ -963,3 +963,58 @@ describe('CommandPaletteComponent (what was done, and its result)', () => {
     expect(c.askText).toBe('hidee the axes');
   });
 });
+
+describe('CommandPaletteComponent (switches show the current state)', () => {
+  const switchCommand = (name: string, param: string, required: boolean) =>
+    fakeCommand(name, {
+      inputSchema: {
+        type: 'object',
+        properties: { [param]: { type: 'boolean' } },
+        required: required ? [param] : [],
+        additionalProperties: false,
+      },
+    });
+
+  it('starts a switch from the current state', async () => {
+    const theme = switchCommand('set-theme', 'dark', true);
+    const { c, eventDisplay } = make([theme]);
+    eventDisplay.getUIManager = () => ({ getDarkTheme: () => true });
+    c.openPalette();
+
+    await c.choose(theme);
+
+    expect(c.paramValues['dark']).toBe(true);
+  });
+
+  it('leaves an untouched optional switch unset', async () => {
+    const camera = switchCommand(
+      'toggle-camera-projection',
+      'orthographic',
+      false,
+    );
+    const { c, registry } = make([camera]);
+    c.openPalette();
+    await c.choose(camera);
+
+    await c.submitParams();
+
+    expect(registry.execute.mock.calls[0][1]).toEqual({});
+  });
+
+  it('sends an optional switch the user has changed', async () => {
+    const camera = switchCommand(
+      'toggle-camera-projection',
+      'orthographic',
+      false,
+    );
+    const { c, registry } = make([camera]);
+    c.openPalette();
+    await c.choose(camera);
+
+    c.paramValues['orthographic'] = false;
+    c.onParamChange('orthographic');
+    await c.submitParams();
+
+    expect(registry.execute.mock.calls[0][1]).toEqual({ orthographic: false });
+  });
+});

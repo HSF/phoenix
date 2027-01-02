@@ -782,6 +782,14 @@ export class SceneManager {
   }
 
   /**
+   * Get if the axis is currently shown.
+   * @returns If the axis is shown. False when it has never been created.
+   */
+  public isAxisVisible(): boolean {
+    return !!this.axis?.visible;
+  }
+
+  /**
    * Sets scene axis visibility.
    * @param visible If the axes will be visible (true) osr hidden (false).
    * @param scale Set the scale of the axes.

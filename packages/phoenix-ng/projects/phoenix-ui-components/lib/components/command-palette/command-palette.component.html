@@ -276,6 +276,7 @@
           type="checkbox"
           [attr.aria-label]="p.name"
           [(ngModel)]="paramValues[p.name]"
+          (ngModelChange)="onParamChange(p.name)"
         />
         <span class="cmdp-switch-track" aria-hidden="true"
           ><span class="cmdp-switch-knob"></span
@@ -299,6 +300,7 @@
             class="cmdp-select"
             [id]="'cmdp-' + p.name"
             [(ngModel)]="paramValues[p.name]"
+            (ngModelChange)="onParamChange(p.name)"
           >
             <option value="">Select…</option>
             <option *ngFor="let opt of p.options" [value]="opt">
@@ -317,6 +319,7 @@
               : 'text'
           "
           [(ngModel)]="paramValues[p.name]"
+          (ngModelChange)="onParamChange(p.name)"
         />
       </div>
     </ng-container>

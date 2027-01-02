@@ -45,6 +45,8 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
   selectedIndex = 0;
   /** Command awaiting parameter input, or null when picking from the list. */
   activeCommand: Command | null = null;
+  /** Names of the switches the user has changed in the open form. */
+  private touchedSwitches = new Set<string>();
   /** Working parameter values for the active command's form. */
   paramValues: Record<string, any> = {};
   /**
@@ -468,16 +470,69 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
     }
     this.activeCommand = command;
     this.paramValues = {};
+    this.touchedSwitches.clear();
     // Build the form fields ONCE here (stable array + precomputed options),
     // in declared order. The template iterates this field with trackBy; it
     // never calls a method that rebuilds the array each change-detection cycle.
     this.formFields = Object.entries(props).map(([name, prop]) => {
-      this.paramValues[name] = prop.type === 'boolean' ? false : '';
+      this.paramValues[name] =
+        prop.type === 'boolean' ? this.currentState(command.name, name) : '';
       return { name, prop, options: this.optionsFor(prop) };
     });
     this.cdr.detectChanges();
     // The list (and the input that had focus) is gone; start at field one.
     this.focusFirstControl();
+  }
+
+  /**
+   * Keep track of what the user changes in the open form.
+   * @param name The parameter that changed.
+   */
+  onParamChange(name: string): void {
+    if (name !== 'part') {
+      this.touchedSwitches.add(name);
+    } else if (!this.touchedSwitches.has('visible')) {
+      // The switch follows the part being typed until the user sets it
+      this.paramValues['visible'] = this.currentState(
+        'set-geometry-visibility',
+        'visible',
+      );
+    }
+  }
+
+  /**
+   * Whether what a switch controls is on right now.
+   * @param command Name of the command.
+   * @param param Name of the boolean parameter.
+   * @returns The current state, or false if it cannot be read.
+   */
+  private currentState(command: string, param: string): boolean {
+    try {
+      const ui = this.eventDisplay.getUIManager();
+      switch (`${command}.${param}`) {
+        case 'set-theme.dark':
+          return ui.getDarkTheme();
+        case 'toggle-auto-rotate.on':
+          return ui.getAutoRotate();
+        case 'set-clipping.on':
+          return this.eventDisplay.getStateManager().clippingEnabled.value;
+        case 'show-axis.show':
+          return ui.getShowAxis();
+        case 'toggle-camera-projection.orthographic':
+          return this.eventDisplay.getThreeManager().isMainCameraOrthographic();
+        case 'set-geometry-visibility.visible':
+          return (
+            this.eventDisplay
+              .getThreeManager()
+              .getSceneManager()
+              .getObjectByName(this.paramValues['part'])?.visible ?? true
+          );
+        default:
+          return false;
+      }
+    } catch {
+      return false;
+    }
   }
 
   /** trackBy for the form fields: param names are unique within a command. */
@@ -528,6 +583,12 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
       if (prop.type === 'integer' || prop.type === 'number') {
         args[name] = Number(raw);
       } else if (prop.type === 'boolean') {
+        // An untouched optional switch stays unset, so that for example the
+        // camera projection flips
+        const required = this.activeCommand.inputSchema?.required ?? [];
+        if (!required.includes(name) && !this.touchedSwitches.has(name)) {
+          continue;
+        }
         args[name] = !!raw;
       } else {
         args[name] = raw;
