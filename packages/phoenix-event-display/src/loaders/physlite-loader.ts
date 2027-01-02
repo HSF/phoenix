@@ -241,7 +241,10 @@ export class PHYSLITELoader extends PhoenixLoader {
         }
       }
 
-      const eventKey = `Event ${eventNumber}`;
+      let eventKey = `Event ${eventNumber}`;
+      if (eventKey in eventsData) {
+        eventKey += ` (run ${runNumber}, entry ${eventIndex})`;
+      }
       eventsData[eventKey] = eventData;
       eventIndex++;
     };
