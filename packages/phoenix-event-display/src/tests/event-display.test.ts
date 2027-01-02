@@ -10,6 +10,8 @@ import { TextDecoder as NodeTextDecoder } from 'node:util';
 import { gzipSync } from 'node:zlib';
 import { Group, Object3D } from 'three';
 import { EventDisplay } from '../event-display';
+import { CMSLoader } from '../loaders/cms-loader';
+import { FileContentError, PhoenixLoader } from '../loaders/phoenix-loader';
 import { LoadingManager } from '../managers/loading-manager';
 import {
   LOAD_ERROR_EVENT,
@@ -922,7 +924,9 @@ describe('EventDisplay', () => {
       expect(eventDisplay.getCurrentEventKey()).toBeNull();
       expect(eventDisplay.getEventSummaries()).toEqual([]);
 
-      eventDisplay.parsePhoenixEvents({});
+      expect(() => eventDisplay.parsePhoenixEvents({})).toThrow(
+        'No events were found in this file.',
+      );
       eventDisplay.nextEvent();
       eventDisplay.previousEvent();
       expect(eventDisplay.getCurrentEventKey()).toBeNull();
@@ -1027,6 +1031,89 @@ describe('EventDisplay', () => {
       expect(eventDisplay.graphicsLibrary.parsePhnxScene).toHaveBeenCalled();
       expect(eventDisplay.ui.addGeometry).toHaveBeenCalledTimes(1);
       expect(eventDisplay.ui.addGeometry).toHaveBeenCalledWith(detectorGeom);
+    });
+
+    it('should reject a file which has no scene and keep the event shown', async () => {
+      const eventDisplay: any = Object.create(EventDisplay.prototype);
+      eventDisplay.graphicsLibrary = {
+        clearEventData: jest.fn(),
+        parsePhnxScene: jest.fn(),
+      };
+
+      await expect(
+        eventDisplay.parsePhoenixDisplay(JSON.stringify({ version: 1 })),
+      ).rejects.toThrow(
+        new FileContentError('This file does not contain a Phoenix scene.'),
+      );
+      expect(
+        eventDisplay.graphicsLibrary.clearEventData,
+      ).not.toHaveBeenCalled();
+      expect(
+        eventDisplay.graphicsLibrary.parsePhnxScene,
+      ).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('files which are not event data', () => {
+    let eventDisplay: any;
+    const shownEvents = { Event1: { eventNumber: 1, runNumber: 1 } };
+
+    beforeEach(() => {
+      eventDisplay = Object.create(EventDisplay.prototype);
+      eventDisplay.configuration = { eventDataLoader: new PhoenixLoader() };
+      eventDisplay.onEventsChange = [];
+      eventDisplay.onDisplayedEventChange = [];
+      eventDisplay.ui = {
+        addEventDataFolder: jest.fn(),
+        addLabelsFolder: jest.fn(),
+        loadEventFolderPhoenixMenuState: jest.fn(),
+      };
+      eventDisplay.graphicsLibrary = {
+        clearEventData: jest.fn(),
+        refreshFixedOverlay: jest.fn(),
+      };
+      jest
+        .spyOn(eventDisplay.configuration.eventDataLoader, 'buildEventData')
+        .mockImplementation(() => {});
+      eventDisplay.parsePhoenixEvents(shownEvents);
+    });
+
+    it.each([
+      ['an object with unrelated keys', { name: 'x', values: [1, 2] }],
+      ['an array', [{ id: 1 }]],
+      ['a Phoenix configuration', { ATLAS: { geometries: [] }, theme: {} }],
+    ])('should reject %s and keep the events shown', (_, data) => {
+      const onEvents = jest.fn();
+      eventDisplay.listenToLoadedEventsChange(onEvents);
+      eventDisplay.graphicsLibrary.clearEventData.mockClear();
+
+      expect(() => eventDisplay.parsePhoenixEvents(data)).toThrow(
+        new FileContentError('This file does not contain Phoenix event data.'),
+      );
+      expect(eventDisplay.getEventsData()).toBe(shownEvents);
+      expect(eventDisplay.getCurrentEventKey()).toBe('Event1');
+      expect(onEvents).not.toHaveBeenCalled();
+      expect(
+        eventDisplay.graphicsLibrary.clearEventData,
+      ).not.toHaveBeenCalled();
+    });
+
+    it('should say that an empty object has no events', () => {
+      expect(() => eventDisplay.parsePhoenixEvents({})).toThrow(
+        new FileContentError('No events were found in this file.'),
+      );
+      expect(eventDisplay.getEventsData()).toBe(shownEvents);
+    });
+
+    it('should accept the object types of the configured loader', () => {
+      eventDisplay.configuration.eventDataLoader = new CMSLoader();
+      jest
+        .spyOn(eventDisplay.configuration.eventDataLoader, 'buildEventData')
+        .mockImplementation(() => {});
+      const cmsEvents = { Event2: { MuonChambers: {} } };
+
+      expect(eventDisplay.parsePhoenixEvents(cmsEvents)).toEqual(['Event2']);
+      expect(eventDisplay.getCurrentEventKey()).toBe('Event2');
     });
   });
 });

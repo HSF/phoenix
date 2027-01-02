@@ -2,6 +2,7 @@ import { NotificationService } from '../../../../services/notification.service';
 import { type OnInit, Component, Input } from '@angular/core';
 import {
   CMSLoader,
+  FileContentError,
   JiveXMLLoader,
   readZipFile,
   Edm4hepJsonLoader,
@@ -343,16 +344,16 @@ export class IOOptionsDialogComponent implements OnInit {
           typeof content === 'string' ? JSON.parse(content) : content;
         this.eventDisplay.parsePhoenixEvents(json);
       } catch (error) {
-        this.eventDisplay
-          .getInfoLogger()
-          .add(
-            'Could not parse JSON event file. Please ensure it is valid JSON.',
-            'Error',
-          );
-        this.notificationService.error(
-          'Could not parse JSON event file. Please ensure it is valid JSON.',
-        );
+        // A JSON file which is not event data says why
+        const message =
+          error instanceof FileContentError
+            ? error.message
+            : 'Could not parse JSON event file. Please ensure it is valid JSON.';
+        this.eventDisplay.getInfoLogger().add(message, 'Error');
+        this.notificationService.error(message);
         console.error('Error parsing JSON event file:', error);
+        // Keep the dialog open, with the event shown before
+        return false;
       }
     };
     this.handleFileInput(files[0], 'json', callback);
@@ -473,8 +474,11 @@ export class IOOptionsDialogComponent implements OnInit {
    */
   private parsePhoenixFile(content: any) {
     const onError = (error: any) => {
+      // A .phnx file which is JSON but has no scene says why
       const message =
-        'Could not parse .phnx file. Please ensure it is valid JSON.';
+        error instanceof FileContentError
+          ? error.message
+          : 'Could not parse .phnx file. Please ensure it is valid JSON.';
       this.eventDisplay.getInfoLogger().add(message, 'Error');
       this.notificationService.error(message);
       console.error('Error parsing .phnx file:', error);
@@ -645,23 +649,31 @@ export class IOOptionsDialogComponent implements OnInit {
   handleFileInput(
     file: File,
     extensions: string,
-    callback: (result: string, fileName?: string) => void,
+    callback: (result: string, fileName?: string) => boolean | void,
   ) {
     const reader = new FileReader();
 
     if (this.isFileOfExtension(file.name, extensions)) {
       reader.onload = () => {
-        callback(reader.result.toString(), file.name.split('.')[0]);
+        // A callback returns false if it could not load the file, which keeps
+        // the dialog open with the error
+        if (
+          callback(reader.result.toString(), file.name.split('.')[0]) !== false
+        ) {
+          this.onClose();
+        }
       };
       reader.onerror = () => {
         const errorMessage = `Failed to read file "${file.name}". The file may be corrupted, too large, or inaccessible.`;
         console.error('FileReader error:', reader.error);
         this.eventDisplay.getInfoLogger().add(errorMessage, 'Error');
         this.notificationService.error(errorMessage);
+        this.onClose();
       };
       reader.readAsText(file);
+    } else {
+      this.onClose();
     }
-    this.onClose();
   }
 
   private isFileOfExtension(fileName: string, extensions: string): boolean {
