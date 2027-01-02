@@ -10,9 +10,13 @@ const HEX_COLOR = /^(?:0x|#)?((?:[0-9a-f]{3}){1,2})$/i;
  * Functional CSS colour styles supported by Three.js `Color.setStyle`,
  * matched against a lowercased string because Three.js checks model names
  * case-sensitively and does not anchor the end of the expression.
+ *
+ * Decimals are written as `\d+(?:\.\d+)?|\.\d+` and not as the shorter
+ * `\d*\.?\d+`, which can split a run of digits in many ways and so takes
+ * quadratic time on a long one.
  */
 const FUNCTIONAL_COLOR =
-  /^(?:rgba?\(\s*(?:\d+\s*,\s*\d+\s*,\s*\d+|\d+%\s*,\s*\d+%\s*,\s*\d+%)\s*(?:,\s*\d*\.?\d+\s*)?\)|hsla?\(\s*\d*\.?\d+\s*,\s*\d*\.?\d+%\s*,\s*\d*\.?\d+%\s*(?:,\s*\d*\.?\d+\s*)?\))$/;
+  /^(?:rgba?\(\s*(?:\d+\s*,\s*\d+\s*,\s*\d+|\d+%\s*,\s*\d+%\s*,\s*\d+%)\s*(?:,\s*(?:\d+(?:\.\d+)?|\.\d+)\s*)?\)|hsla?\(\s*(?:\d+(?:\.\d+)?|\.\d+)\s*,\s*(?:\d+(?:\.\d+)?|\.\d+)%\s*,\s*(?:\d+(?:\.\d+)?|\.\d+)%\s*(?:,\s*(?:\d+(?:\.\d+)?|\.\d+)\s*)?\))$/;
 
 /**
  * Parse a colour as it may appear in event data.

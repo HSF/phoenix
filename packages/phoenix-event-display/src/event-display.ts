@@ -242,18 +242,26 @@ export class EventDisplay {
   /**
    * Emit a named event on the integration event bus.
    * Named subscribers fire first, then wildcard subscribers.
+   * Errors thrown by subscribers are logged without interrupting delivery.
    * @param eventName The event name to emit.
    * @param data Data to pass to listeners.
    */
   public emit(eventName: string, data?: any): void {
+    const notify = (callback: () => void) => {
+      try {
+        callback();
+      } catch (error) {
+        console.error('Error in Phoenix event listener:', eventName, error);
+      }
+    };
     const listeners = this.eventBus.get(eventName);
     if (listeners) {
-      listeners.forEach((cb) => cb(data));
+      listeners.forEach((cb) => notify(() => cb(data)));
     } else if (eventName === LOAD_ERROR_EVENT) {
       this.undeliveredLoadError = data;
     }
     if (this.eventBusWildcard.size > 0) {
-      this.eventBusWildcard.forEach((cb) => cb(eventName, data));
+      this.eventBusWildcard.forEach((cb) => notify(() => cb(eventName, data)));
     }
   }
 

@@ -690,6 +690,64 @@ describe('EventDisplay', () => {
       ]);
     });
 
+    it('should keep command results and notify remaining listeners after a subscriber throws', async () => {
+      // Exercise real navigation and command dispatch without rendering an event.
+      eventDisplay.eventsData = {
+        first: { eventNumber: 1 },
+        second: { eventNumber: 2 },
+        third: { eventNumber: 3 },
+      };
+      eventDisplay.currentEventKey = 'first';
+      eventDisplay.buildEventDataFromJSON = jest.fn();
+      eventDisplay.stateManager = {};
+      const namedError = new Error('named listener failed');
+      const wildcardError = new Error('wildcard listener failed');
+      const callOrder: string[] = [];
+      const named = jest.fn(() => callOrder.push('named'));
+      const wildcard = jest.fn(() => callOrder.push('wildcard'));
+      eventDisplay.on('command-executed', () => {
+        throw namedError;
+      });
+      eventDisplay.on('command-executed', named);
+      eventDisplay.onAny(() => {
+        throw wildcardError;
+      });
+      eventDisplay.onAny(wildcard);
+
+      const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+      try {
+        const result = await eventDisplay
+          .getCommandRegistry()
+          .execute('next-event');
+        expect(result.ok).toBe(true);
+        expect(eventDisplay.getCurrentEventKey()).toBe('second');
+        expect(eventDisplay.buildEventDataFromJSON).toHaveBeenCalledTimes(1);
+        expect(named).toHaveBeenCalledWith({
+          name: 'next-event',
+          args: {},
+          result: undefined,
+        });
+        expect(wildcard).toHaveBeenCalledWith('command-executed', {
+          name: 'next-event',
+          args: {},
+          result: undefined,
+        });
+        expect(callOrder).toEqual(['named', 'wildcard']);
+        expect(log).toHaveBeenCalledWith(
+          'Error in Phoenix event listener:',
+          'command-executed',
+          namedError,
+        );
+        expect(log).toHaveBeenCalledWith(
+          'Error in Phoenix event listener:',
+          'command-executed',
+          wildcardError,
+        );
+      } finally {
+        log.mockRestore();
+      }
+    });
+
     it('should stop invoking listeners after unsubscribing and prune empty event sets', () => {
       const firstCallback = jest.fn();
       const secondCallback = jest.fn();
