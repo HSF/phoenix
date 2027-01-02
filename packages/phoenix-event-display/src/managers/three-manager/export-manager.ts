@@ -1,5 +1,5 @@
 import { OBJExporter } from 'three/examples/jsm/exporters/OBJExporter.js';
-import { Scene, Object3D } from 'three';
+import { Scene, Object3D, Mesh, MeshStandardMaterial, DoubleSide } from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { saveFile } from '../../helpers/file';
 
@@ -31,6 +31,7 @@ export class ExportManager {
   ) {
     const exporter = new GLTFExporter();
 
+    this.replaceJetMaterials(scene);
     const sceneConfig = this.saveSceneConfig(eventData, geometries);
     // Parse the input and generate the glTF output
     exporter.parse(
@@ -44,6 +45,27 @@ export class ExportManager {
         console.error('Error exporting scene:', error);
       },
     );
+  }
+
+  /**
+   * glTF cannot hold the custom shader of the jets, which would then be saved
+   * without a material. Give them a see-through material of the same colour.
+   * @param scene Copy of the scene which is about to be exported.
+   */
+  private replaceJetMaterials(scene: Scene) {
+    scene.traverse((object) => {
+      const color = (object as any).material?.uniforms?.jetColor?.value;
+      if (color) {
+        // The copy shares its materials with the scene, so replace, not change
+        (object as Mesh).material = new MeshStandardMaterial({
+          color,
+          transparent: true,
+          opacity: 0.4,
+          side: DoubleSide,
+          depthWrite: false,
+        });
+      }
+    });
   }
 
   /**

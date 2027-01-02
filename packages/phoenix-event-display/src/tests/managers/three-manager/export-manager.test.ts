@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import { Group, Object3D, Scene } from 'three';
+import { Color, Group, Mesh, Object3D, Scene, ShaderMaterial } from 'three';
 import { ExportManager } from '../../../managers/three-manager/export-manager';
 import { saveFile } from '../../../helpers/file';
 
@@ -91,5 +91,22 @@ describe('ExportManager', () => {
       geometries: ['Barrel'],
     });
     expect(saved).toHaveProperty('scene');
+  });
+
+  it('should give jets a material which can be saved', () => {
+    const scene = new Scene();
+    const color = new Color(0x2194ce);
+    const jet = new Mesh(
+      undefined,
+      new ShaderMaterial({ uniforms: { jetColor: { value: color } } }),
+    );
+    scene.add(jet);
+
+    exportManager.exportPhoenixScene(scene, new Group(), new Group());
+
+    const material = jet.material as any;
+    expect(material.isMeshStandardMaterial).toBe(true);
+    expect(material.color.getHex()).toBe(0x2194ce);
+    expect(material.transparent).toBe(true);
   });
 });
