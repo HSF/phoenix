@@ -245,6 +245,47 @@ describe('AgentBridge: tools/call', () => {
     });
   });
 
+  it('puts the result in the text too, for clients that only read text', async () => {
+    const { transport, peer } = setup();
+    transport.receive(req(4, 'tools/call', { name: 'list-collections' }), peer);
+    await flush();
+    const { content, structuredContent } = peer.last().result;
+    expect(content).toHaveLength(1);
+    expect(JSON.parse(content[0].text)).toEqual(structuredContent);
+  });
+
+  it('answers with a short confirmation when a command returns nothing', async () => {
+    const { transport, peer } = setup();
+    transport.receive(
+      req(4, 'tools/call', { name: 'set-theme', arguments: { dark: true } }),
+      peer,
+    );
+    await flush();
+    expect(peer.last().result.content).toEqual([
+      { type: 'text', text: 'set-theme ok' },
+    ]);
+  });
+
+  it('still delivers a result that JSON cannot represent', async () => {
+    const { transport, registry, peer } = setup();
+    const circular: any = { name: 'loop' };
+    circular.self = circular;
+    registry.register({
+      name: 'get-circular',
+      title: 'Get circular',
+      description: 'Return an object that refers to itself.',
+      category: 'Query',
+      inputSchema: { type: 'object', properties: {} },
+      mutates: false,
+      run: () => circular,
+    });
+    transport.receive(req(4, 'tools/call', { name: 'get-circular' }), peer);
+    await flush();
+    expect(peer.last().result.isError).toBe(false);
+    expect(peer.last().result.content[0].text).toBe('get-circular ok');
+    expect(peer.last().result.structuredContent).toBe(circular);
+  });
+
   it('reports a runtime command failure as isError (never throws)', async () => {
     const { transport, peer } = setup();
     transport.receive(
