@@ -3,7 +3,7 @@
 [![License][license-img]][license-url]
 [![Build Status][build-img]][build-link]
 [![Coverage Status](https://coveralls.io/repos/github/HSF/phoenix/badge.svg?branch=main)](https://coveralls.io/github/HSF/phoenix?branch=main)
-[![Gitter](https://badges.gitter.im/phoenix-developers/community.svg)](https://gitter.im/phoenix-developers/community)
+[![GitHub Discussions](https://img.shields.io/github/discussions/HSF/phoenix)](https://github.com/HSF/phoenix/discussions)
 
 [build-img]: https://github.com/HSF/phoenix/actions/workflows/main.yml/badge.svg?branch=main
 [build-link]: https://github.com/HSF/phoenix/actions/workflows/main.yml?query=branch%3Amain
