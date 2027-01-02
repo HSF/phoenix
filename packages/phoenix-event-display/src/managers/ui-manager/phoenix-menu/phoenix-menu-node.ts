@@ -188,6 +188,8 @@ export class PhoenixMenuNode {
         child.toggleSelfAndDescendants(child.toggleState);
       }
     }
+    // Once restored, the live child states take precedence over the snapshot.
+    if (value) this.childrenToggleState = {};
   }
 
   /**
