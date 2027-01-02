@@ -253,6 +253,18 @@ describe('SceneManager', () => {
     });
   });
 
+  it('should leave a detector part named like an event data type alone', () => {
+    const part = new Group();
+    part.name = 'Muons';
+    sceneManager.getGeometries().add(part);
+
+    const typeGroup = sceneManager.addEventDataTypeGroup('Muons');
+
+    expect(typeGroup).not.toBe(part);
+    expect(part.parent).toBe(sceneManager.getGeometries());
+    expect(sceneManager.addEventDataTypeGroup('Muons')).toBe(typeGroup);
+  });
+
   describe('With object in scene', () => {
     let object: Mesh<BufferGeometry, MeshBasicMaterial>;
     const OBJECT_NAME = 'TestCube';
