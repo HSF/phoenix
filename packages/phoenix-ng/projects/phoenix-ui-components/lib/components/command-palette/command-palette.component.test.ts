@@ -872,22 +872,79 @@ describe('CommandPaletteComponent (what was done, and its result)', () => {
     expect(c.doneResult).toBe('Event: Event 2\nRun / Event: 358031 / 1092');
   });
 
-  it('lists collections by type', async () => {
+  it('lists collections by type and omits empty types', async () => {
     const c = await asked({
       command: 'list-collections',
-      result: { Tracks: ['A', 'B'] },
+      result: {
+        Tracks: ['A', 'B'],
+        PlanarCaloCells: [],
+        Muons: ['Muons_xAOD'],
+      },
     });
-    expect(c.doneResult).toBe('Tracks: A, B');
+    expect(c.doneResult).toBe('Tracks: A, B\nMuons: Muons_xAOD');
+  });
+
+  it('shows a full experiment collection list beyond 400 characters without cutting off', async () => {
+    const c = await asked({
+      command: 'list-collections',
+      result: {
+        Hits: ['RPC_Measurements', 'PixelRDOs'],
+        Tracks: [
+          'CombinedInDetTracks',
+          'CombinedMuonTrackParticles_xAOD',
+          'CombinedMuonTracks',
+          'GSFTrackParticles_xAOD',
+          'GSFTracks',
+          'InDetTrackParticles_xAOD',
+          'MuonSpectrometerTracks',
+          'Tracks',
+        ],
+        Jets: [
+          'AntiKt10LCTopoJets_xAOD',
+          'AntiKt4EMTopoJets_xAOD',
+          'AntiKt4LCTopoJets_xAOD',
+        ],
+        CaloClusters: ['CaloCalTopoClusters', 'egammaClusters_xAOD'],
+        CaloCells: ['HEC', 'LAr', 'TILE'],
+        PlanarCaloCells: [],
+        Vertices: ['Vertices_xAOD'],
+        Electrons: [
+          'Electrons_xAOD',
+          'ForwardElectrons_xAOD',
+          'HLT_xAOD__ElectronContainer_egamma_Electrons_xAOD',
+        ],
+        Muons: ['Muons', 'Muons_xAOD'],
+        Photons: ['Photons_xAOD'],
+        MissingEnergy: [
+          'MET_Calo_xAOD',
+          'MET_Core_AntiKt4LCTopo_xAOD',
+          'MET_LocHadTopo_xAOD',
+          'MET_Reference_AntiKt4EMTopo_xAOD',
+        ],
+      },
+    });
+    expect(c.doneResult.length).toBeGreaterThan(400);
+    expect(c.doneResult).not.toContain('PlanarCaloCells');
+    expect(c.doneResult).toContain('Vertices: Vertices_xAOD');
+    expect(c.doneResult).toContain('Muons: Muons, Muons_xAOD');
+    expect(c.doneResult).toContain('Photons: Photons_xAOD');
+    expect(c.doneResult).toContain('MissingEnergy: MET_Calo_xAOD');
+    expect(c.doneResult.endsWith('…')).toBe(false);
   });
 
   it('says so when there is nothing to show', async () => {
     const texts = [
       await asked({ command: 'describe-event', result: { eventKey: null } }),
       await asked({ command: 'list-collections', result: {} }),
+      await asked({
+        command: 'list-collections',
+        result: { PlanarCaloCells: [] },
+      }),
       await asked({ command: 'get-object', result: undefined }),
     ].map((c) => c.doneResult);
     expect(texts).toEqual([
       'No event is loaded.',
+      'This event has no collections.',
       'This event has no collections.',
       'There is no object at that position.',
     ]);
@@ -908,10 +965,14 @@ describe('CommandPaletteComponent (what was done, and its result)', () => {
     const c = await asked({
       command: 'list-collections',
       result: Object.fromEntries(
-        Array.from({ length: 50 }, (_, i) => [`k${i}`, ['v'.repeat(50)]]),
+        Array.from({ length: 20 }, (_, i) => [
+          `k${i}`,
+          Array.from({ length: 5 }, (_, j) => `c${j}_${'v'.repeat(50)}`),
+        ]),
       ),
     });
-    expect(c.doneResult.length).toBeLessThanOrEqual(401);
+    expect(c.doneResult.length).toBeLessThanOrEqual(2001);
+    expect(c.doneResult.endsWith('…')).toBe(true);
   });
 
   it('a read-only command from the Commands tab stays open and shows its result', async () => {

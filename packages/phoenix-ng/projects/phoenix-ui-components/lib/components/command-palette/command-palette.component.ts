@@ -23,6 +23,13 @@ import {
 import { CommandPaletteService } from '../../services/command-palette.service';
 
 /**
+ * Character cap for the scrollable collection list shown in the palette.
+ * High enough for a full experiment's collections (e.g. ATLAS) while keeping
+ * a firm bound on text read from files or agents.
+ */
+const MAX_COLLECTIONS_RESULT_CHARS = 2000;
+
+/**
  * Command palette (#942). Opens on Ctrl/Cmd+K or from the toolbar button (via
  * {@link CommandPaletteService}), lists the registered commands, prompts for
  * parameters from each command's inputSchema, and runs them through the command
@@ -610,8 +617,28 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
           `Event: ${formatResult(result.eventKey)}`,
           ...(result.metadata ?? []).map((m: unknown) => formatResult(m)),
         ].join('\n');
-      case 'list-collections':
-        return formatResult(result) || 'This event has no collections.';
+      case 'list-collections': {
+        if (!result || typeof result !== 'object' || Array.isArray(result)) {
+          return (
+            formatResult(result, MAX_COLLECTIONS_RESULT_CHARS) ||
+            'This event has no collections.'
+          );
+        }
+        const nonEmpty: Record<string, unknown> = {};
+        for (const [type, names] of Object.entries(result)) {
+          if (
+            Array.isArray(names)
+              ? names.length > 0
+              : names !== undefined && names !== null && names !== ''
+          ) {
+            nonEmpty[type] = names;
+          }
+        }
+        return (
+          formatResult(nonEmpty, MAX_COLLECTIONS_RESULT_CHARS) ||
+          'This event has no collections.'
+        );
+      }
       case 'get-object':
         // Raw values mix units (track pT in MeV, cell energy in GeV) and carry
         // no unit labels, so they are not shown to students.

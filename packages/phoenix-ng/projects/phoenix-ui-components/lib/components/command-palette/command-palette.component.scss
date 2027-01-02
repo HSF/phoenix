@@ -347,6 +347,8 @@ $accent: #00bcd4;
 }
 .cmdp-done-result {
   margin-top: 6px;
+  max-height: 30vh;
+  overflow-y: auto;
   font-size: 13px;
   color: var(--cmdp-muted);
   white-space: pre-line;
