@@ -66,6 +66,19 @@
       </div>
     </div>
 
+    <!-- Pair observables -->
+    <div class="pair-bar" *ngIf="pairUuids.length > 0">
+      <span *ngIf="pair">
+        &Delta;&phi; {{ formatPair(pair.dPhi) }} &middot; &Delta;R
+        {{ formatPair(pair.dR) }} &middot; mass
+        {{ formatPair(pair.mass, 1000) }} GeV
+      </span>
+      <span *ngIf="!pair">
+        {{ pairUuids.length }} selected, select exactly 2
+      </span>
+      <button (click)="clearPair()">Clear</button>
+    </div>
+
     <!-- Table with keyboard navigation -->
     <div
       class="table-container"
@@ -105,6 +118,14 @@
               {{ i + 1 }}
             </td>
             <td class="col-action">
+              <input
+                *ngIf="row.uuid"
+                type="checkbox"
+                aria-label="Select for pair"
+                [checked]="pairUuids.includes(row.uuid)"
+                (click)="$event.stopPropagation()"
+                (change)="togglePair(row.uuid)"
+              />
               <button
                 *ngIf="row.uuid"
                 class="icon-btn"

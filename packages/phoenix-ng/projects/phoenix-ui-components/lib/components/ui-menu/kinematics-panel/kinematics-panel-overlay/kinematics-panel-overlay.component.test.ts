@@ -183,3 +183,37 @@ describe('KinematicsPanelOverlayComponent data', () => {
     expect(isCut()).toEqual([false, false]);
   });
 });
+
+describe('KinematicsPanelOverlayComponent pair selection', () => {
+  function makeComponent(): any {
+    const component = Object.create(KinematicsPanelOverlayComponent.prototype);
+    component.config = { columns: [] };
+    component.pairUuids = [];
+    component.pair = null;
+    component.allRows = ['a', 'b', 'c'].map((uuid, i) => ({
+      uuid,
+      data: { pT: 1000, eta: 0, phi: i },
+    }));
+    return component;
+  }
+
+  it('shows pair values only when exactly two rows are picked', () => {
+    const component = makeComponent();
+
+    component.togglePair('a');
+    expect(component.pair).toBeNull();
+
+    component.togglePair('b');
+    expect(component.pair.dR).toBeCloseTo(1);
+
+    component.togglePair('c');
+    expect(component.pair).toBeNull();
+
+    component.togglePair('a');
+    expect(component.pair.dPhi).toBeCloseTo(1);
+
+    component.clearPair();
+    expect(component.pairUuids).toEqual([]);
+    expect(component.pair).toBeNull();
+  });
+});

@@ -34,6 +34,8 @@ export interface KinematicsConfig {
   defaultSortDirection?: 'asc' | 'desc';
   /** Column ID for the threshold filter. If set, shows a min-value filter input. */
   filterColumn?: string;
+  /** Rest mass in MeV assumed for each object of a pair. Defaults to 0. */
+  pairParticleMass?: number;
 }
 
 /** Default ATLAS track kinematics config for JiveXML/PHYSLITE data. */
