@@ -60,6 +60,7 @@ export class EffectComposer {
   }
   render() {}
   setSize(_width: number, _height: number) {}
+  setPixelRatio(_pixelRatio: number) {}
   dispose() {}
 }
 

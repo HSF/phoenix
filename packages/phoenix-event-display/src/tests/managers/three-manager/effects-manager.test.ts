@@ -9,6 +9,7 @@ import {
   Mesh,
   BoxGeometry,
   MeshBasicMaterial,
+  Vector2,
 } from 'three';
 import { OutlinePass } from 'three/examples/jsm/postprocessing/OutlinePass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -238,6 +239,55 @@ describe('EffectsManager', () => {
       expect(
         effectsManager.getOutlinePerformanceStats().selectedObjectsCount,
       ).toBe(0);
+    });
+  });
+
+  describe('when the renderer changes size', () => {
+    let size: number[];
+    let pixelRatio: number;
+    let setSize: jest.SpyInstance;
+
+    beforeEach(() => {
+      size = [800, 600];
+      pixelRatio = 1;
+      const renderer: any = {
+        getSize: (target: Vector2) => target.set(size[0], size[1]),
+        getPixelRatio: () => pixelRatio,
+      };
+      effectsManager = new EffectsManager(camera, scene, renderer);
+      jest.spyOn(effectsManager.composer, 'render').mockImplementation();
+      setSize = jest.spyOn(effectsManager.composer, 'setSize');
+      effectsManager.setAntialiasing(false);
+    });
+
+    it('should draw the effects at the new size', () => {
+      size = [1600, 900];
+      effectsManager.render(scene, camera);
+      expect(setSize).toHaveBeenLastCalledWith(1600, 900);
+    });
+
+    it('should draw the effects at the new pixel ratio', () => {
+      pixelRatio = 2;
+      const setPixelRatio = jest.spyOn(
+        effectsManager.composer,
+        'setPixelRatio',
+      );
+      effectsManager.render(scene, camera);
+      expect(setPixelRatio).toHaveBeenLastCalledWith(2);
+    });
+
+    it('should do so for a selection with antialiasing on', () => {
+      effectsManager.setAntialiasing(true);
+      effectsManager.selectObject(createMesh());
+      size = [1600, 900];
+      effectsManager.render(scene, camera);
+      expect(setSize).toHaveBeenLastCalledWith(1600, 900);
+    });
+
+    it('should not resize the effects while the size stays the same', () => {
+      effectsManager.render(scene, camera);
+      effectsManager.render(scene, camera);
+      expect(setSize).not.toHaveBeenCalled();
     });
   });
 });

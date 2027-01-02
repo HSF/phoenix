@@ -4,6 +4,7 @@ import {
   Scene,
   WebGLRenderer,
   Vector2,
+  Vector3,
   ShaderMaterial,
   Mesh,
   EdgesGeometry,
@@ -95,6 +96,9 @@ export class EffectsManager {
   /** Render function with (normal render) or without antialias (effects render). */
   public render: (scene: Scene, camera: Camera) => void;
 
+  /** Size and pixel ratio of the renderer the composer was last set to. */
+  private composerSize = new Vector3();
+
   /**
    * Constructor for the effects manager.
    * @param camera The camera inside the scene.
@@ -107,6 +111,7 @@ export class EffectsManager {
     this.scene = scene;
     this.renderer = renderer;
 
+    this.composerSize.copy(this.getRendererSize());
     this.defaultRenderPass = new RenderPass(this.scene, this.camera);
     this.composer.addPass(this.defaultRenderPass);
 
@@ -156,7 +161,7 @@ export class EffectsManager {
       }
 
       this.updateSelectionPulse();
-      this.composer.render();
+      this.renderComposer();
     }
   }
 
@@ -177,7 +182,7 @@ export class EffectsManager {
         outlinePass.renderCamera = camera;
       }
       this.updateSelectionPulse();
-      this.composer.render();
+      this.renderComposer();
     } else if (this.currentState === EffectsState.HOVERED) {
       // Hover outlines are scene children, direct render handles them
       this.renderer.render(scene, camera);
@@ -233,6 +238,30 @@ export class EffectsManager {
   public setAntialiasing(antialias: boolean) {
     this.antialiasing = antialias;
     this.render = this.antialiasing ? this.antialiasRender : this.effectsRender;
+  }
+
+  /**
+   * Get the size and pixel ratio of the renderer.
+   * @returns The width, height and pixel ratio.
+   */
+  private getRendererSize(): Vector3 {
+    const { width, height } = this.renderer.getSize(new Vector2());
+    return new Vector3(width, height, this.renderer.getPixelRatio());
+  }
+
+  /**
+   * Render with the effect composer, at the current size of the renderer. The
+   * composer has its own render targets, which do not follow the renderer when
+   * the window is resized or a picture is made.
+   */
+  private renderComposer() {
+    const size = this.getRendererSize();
+    if (!size.equals(this.composerSize)) {
+      this.composerSize.copy(size);
+      this.composer.setPixelRatio(size.z);
+      this.composer.setSize(size.x, size.y);
+    }
+    this.composer.render();
   }
 
   /**
