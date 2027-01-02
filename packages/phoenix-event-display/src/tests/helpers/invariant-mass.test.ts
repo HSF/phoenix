@@ -47,6 +47,13 @@ describe('invariant-mass', () => {
   });
 
   describe('fourMomentumFromCluster', () => {
+    it.each([0, 10])(
+      'rejects overflowing cluster momentum with et=%s',
+      (et) => {
+        expect(fourMomentumFromCluster({ et, eta: -999, phi: 0 })).toBeNull();
+      },
+    );
+
     it('should return null for null, negative, or non-finite cluster inputs', () => {
       expect(fourMomentumFromCluster(null)).toBeNull();
       expect(

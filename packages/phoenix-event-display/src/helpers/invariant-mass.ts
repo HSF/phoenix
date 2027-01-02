@@ -129,11 +129,14 @@ export function fourMomentumFromCluster(userData: any): FourMomentum | null {
 
   if (et != null) {
     if (!Number.isFinite(et) || et < 0) return null;
+    const E = et * Math.cosh(eta);
+    const pz = et * Math.sinh(eta);
+    if (!Number.isFinite(E) || !Number.isFinite(pz)) return null;
     return {
-      E: et * Math.cosh(eta),
+      E,
       px: et * Math.cos(phi),
       py: et * Math.sin(phi),
-      pz: et * Math.sinh(eta),
+      pz,
     };
   }
   if (energy == null || !Number.isFinite(energy) || energy < 0) return null;
