@@ -83,6 +83,14 @@ export class MasterclassPanelOverlayComponent implements OnInit, OnDestroy {
         this.loadCollections();
       }),
     );
+    const activeObject = this.eventDisplay.getActiveObjectId?.();
+    if (activeObject?.onUpdate) {
+      this.unsubscribes.push(
+        activeObject.onUpdate((uuid: string) => {
+          this.selectByUuid(uuid);
+        }),
+      );
+    }
     setTimeout(() => this.loadCollections(), 500);
   }
 
@@ -136,6 +144,31 @@ export class MasterclassPanelOverlayComponent implements OnInit, OnDestroy {
 
   toggleItem(item: CollectionItem) {
     item.selected = !item.selected;
+  }
+
+  private selectByUuid(uuid: string) {
+    if (!uuid || !this.showPanel) {
+      return;
+    }
+    const existing = this.collectionItems.find((item) => item.uuid === uuid);
+    if (existing) {
+      existing.selected = true;
+      return;
+    }
+    for (const name of this.collectionNames) {
+      if (name === this.selectedCollection) {
+        continue;
+      }
+      const objects = this.eventDisplay.getCollection(name) || [];
+      if (objects.some((obj: any) => obj.uuid === uuid)) {
+        this.selectCollection(name);
+        const match = this.collectionItems.find((item) => item.uuid === uuid);
+        if (match) {
+          match.selected = true;
+        }
+        return;
+      }
+    }
   }
 
   highlightItem(uuid: string) {

@@ -235,3 +235,46 @@ describe('MasterclassPanelOverlayComponent electrons and photons (#824)', () => 
     expect(c.liveMass).toBeCloseTo(120000, 3);
   });
 });
+
+describe('MasterclassPanelOverlayComponent 3D active object sync (#1616)', () => {
+  it('selects matching particle when activeObjectId updates while open', () => {
+    jest.useFakeTimers();
+    let onActiveChange: ((uuid: string) => void) | undefined;
+    const unsubscribe = jest.fn();
+    const collections: { [name: string]: any[] } = {
+      Tracks_: [{ uuid: 't1', pT: 40000, eta: 0.1, phi: 0.2 }],
+      ElectronCollection: [{ uuid: 'e1', pt: 43200, eta: 0.61, phi: 1 }],
+    };
+    const eventDisplay: any = {
+      getCollections: jest.fn(() => ({
+        Tracks: ['Tracks_'],
+        Electrons: ['ElectronCollection'],
+      })),
+      getCollection: jest.fn((name: string) => collections[name] ?? []),
+      listenToDisplayedEventChange: jest.fn(() => jest.fn()),
+      getActiveObjectId: jest.fn(() => ({
+        onUpdate: jest.fn((cb: (uuid: string) => void) => {
+          onActiveChange = cb;
+          return unsubscribe;
+        }),
+      })),
+      emit: jest.fn(),
+    };
+
+    const component = new MasterclassPanelOverlayComponent(eventDisplay);
+    component.showPanel = true;
+    component.ngOnInit();
+    jest.runAllTimers();
+
+    onActiveChange?.('t1');
+    expect(component.collectionItems[0].selected).toBe(true);
+
+    onActiveChange?.('e1');
+    expect(component.selectedCollection).toBe('ElectronCollection');
+    expect(component.collectionItems[0].selected).toBe(true);
+
+    component.ngOnDestroy();
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+    jest.useRealTimers();
+  });
+});
