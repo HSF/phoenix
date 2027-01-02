@@ -11,7 +11,6 @@ import {
   Color,
   FrontSide,
   Vector3,
-  Matrix4,
   REVISION,
   ColorRepresentation,
   Texture,
@@ -432,6 +431,10 @@ export class ImportManager {
           const allGeometries: GeometryUIParameters[] = [];
 
           for (const scene of gltf.scenes) {
+            // GLTFLoader assigns TRS, but node.matrix stays identity until
+            // the scene graph recomputes it. Bake the world matrix so each
+            // part keeps its offset after the meshes are flattened.
+            scene.updateMatrixWorld(true);
             scene.visible = scene.userData.visible ?? initiallyVisible;
             const sceneName = this.processGLTFSceneName(
               scene.name,
@@ -449,12 +452,7 @@ export class ImportManager {
               }
             > = {};
 
-            const findMeshes = (
-              node: Object3D,
-              parentMatrix: Matrix4,
-              depth: number,
-            ) => {
-              const mat = parentMatrix.clone().multiply(node.matrix);
+            const findMeshes = (node: Object3D, depth: number) => {
               if (node instanceof Mesh) {
                 const materialId = (node.material as any).id.toString();
                 if (!materials[materialId]) {
@@ -465,16 +463,16 @@ export class ImportManager {
                   };
                 }
                 materials[materialId].geoms.push(
-                  node.geometry.clone().applyMatrix4(mat),
+                  node.geometry.clone().applyMatrix4(node.matrixWorld),
                 );
               }
 
               for (const obj of node.children) {
-                findMeshes(obj, mat, depth + 1);
+                findMeshes(obj, depth + 1);
               }
             };
 
-            findMeshes(scene, new Matrix4(), 0);
+            findMeshes(scene, 0);
 
             const addIndividualMeshes = (val: {
               material: Material;

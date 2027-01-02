@@ -237,4 +237,68 @@ describe('ImportManager', () => {
       ]);
     });
   });
+
+  describe('glTF node transforms', () => {
+    const boxCenter = (mesh: Mesh) => {
+      mesh.geometry.computeBoundingBox();
+      const box = mesh.geometry.boundingBox;
+      return {
+        x: (box.min.x + box.max.x) / 2,
+        y: (box.min.y + box.max.y) / 2,
+        z: (box.min.z + box.max.z) / 2,
+      };
+    };
+
+    it('should bake translations of a multi-part glTF whose node matrices are still identity', async () => {
+      const leftMaterial = new MeshBasicMaterial({ color: 0xff0000 });
+      const rightMaterial = new MeshBasicMaterial({ color: 0x00ff00 });
+      const left = new Mesh(new BoxGeometry(1, 1, 1), leftMaterial);
+      const right = new Mesh(new BoxGeometry(1, 1, 1), rightMaterial);
+      left.position.set(-4, 0, 0);
+      right.position.set(6, 3, 1);
+
+      // Match a loader that sets TRS without refreshing node.matrix.
+      expect(left.matrix.equals(right.matrix)).toBe(true);
+      expect(left.matrix.elements[12]).toBe(0);
+      expect(right.matrix.elements[12]).toBe(0);
+
+      const gltfScene = new Scene();
+      gltfScene.name = 'MultiPart';
+      gltfScene.add(left, right);
+
+      importManager['gltfLoader'] = {
+        parse: (_data: any, _path: string, onLoad: (gltf: any) => void) =>
+          onLoad({ scene: gltfScene, scenes: [gltfScene] }),
+      } as any;
+
+      const result = await importManager['parseGLTFData'](
+        new ArrayBuffer(0),
+        '',
+        'detector',
+        'Geometry',
+        1,
+        true,
+      );
+
+      const baked = result[0].object.children as Mesh[];
+      expect(baked).toHaveLength(2);
+
+      const centers = baked.map(boxCenter);
+      const hasLeft = centers.some(
+        (center) =>
+          Math.abs(center.x + 4) < 1e-6 &&
+          Math.abs(center.y) < 1e-6 &&
+          Math.abs(center.z) < 1e-6,
+      );
+      const hasRight = centers.some(
+        (center) =>
+          Math.abs(center.x - 6) < 1e-6 &&
+          Math.abs(center.y - 3) < 1e-6 &&
+          Math.abs(center.z - 1) < 1e-6,
+      );
+
+      expect(hasLeft).toBe(true);
+      expect(hasRight).toBe(true);
+    });
+  });
 });
