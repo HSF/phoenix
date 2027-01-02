@@ -743,6 +743,71 @@ describe('URLOptionsManager', () => {
       expect(loadStateSpy).toHaveBeenCalledWith(sampleState);
       expect(manager.getURLOptions().get('file')).toBe('my events.json');
     });
+
+    it('should not apply URL state if the view is aborted during decompression', async () => {
+      const controller = new AbortController();
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `/#/atlas?state=${encodedStateWithPlus}`,
+      );
+      jest.useFakeTimers();
+      let startDecompression!: () => void;
+      const decompressionStarted = new Promise<void>((resolve) => {
+        startDecompression = resolve;
+      });
+      let continueDecompression!: () => void;
+      const decompressionGate = new Promise<void>((resolve) => {
+        continueDecompression = resolve;
+      });
+      let finishDecompression!: () => void;
+      const decompressionFinished = new Promise<void>((resolve) => {
+        finishDecompression = resolve;
+      });
+      const ResponseClass = (globalThis as any).Response;
+      const originalArrayBuffer = ResponseClass.prototype.arrayBuffer;
+
+      jest
+        .spyOn(ResponseClass.prototype, 'arrayBuffer')
+        .mockImplementation(async function (this: any) {
+          startDecompression();
+          await decompressionGate;
+
+          const result = await originalArrayBuffer.call(this);
+          finishDecompression();
+
+          return result;
+        });
+      eventDisplay.getLoadingManager = jest.fn().mockReturnValue({
+        addLoadListenerWithCheck: (onLoad: () => void) => onLoad(),
+      });
+
+      const loadStateSpy = jest.spyOn(
+        StateManager.prototype,
+        'loadStateFromJSON',
+      );
+      const manager: any = new URLOptionsManager(
+        eventDisplay,
+        configuration,
+        controller.signal,
+      );
+
+      manager.applyViewStateOption();
+
+      jest.runOnlyPendingTimers();
+
+      await decompressionStarted;
+      controller.abort();
+      continueDecompression();
+
+      await decompressionFinished;
+      await Promise.resolve();
+      await Promise.resolve();
+
+      jest.useRealTimers();
+
+      expect(loadStateSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('loadConfig error handling', () => {

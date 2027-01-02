@@ -416,6 +416,11 @@ export class URLOptionsManager {
         const decompressed = await new Response(stream).arrayBuffer();
         const jsonString = new TextDecoder().decode(decompressed);
         const jsonState = JSON.parse(jsonString);
+
+        if (this.signal.aborted) {
+          return;
+        }
+
         console.log('Applying view state from URL');
         const stateManager = new StateManager();
         stateManager.loadStateFromJSON(jsonState);
