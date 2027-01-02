@@ -2,6 +2,8 @@
  * @jest-environment jsdom
  */
 import { EventDisplay } from '../../../event-display';
+import { JiveXMLLoader } from '../../../loaders/jivexml-loader';
+import { URLOptionsManager } from '../../../managers/url-options-manager';
 import {
   CommandRegistry,
   COMMAND_EXECUTED_EVENT,
@@ -45,5 +47,83 @@ describe('EventDisplay command registry wiring', () => {
     const host = (ed as any).buildCommandHost();
     expect(host.resolveObject('Tracks', 1)).toEqual({ uuid: 'u1' });
     expect(host.resolveObject('Tracks', 9)).toBeUndefined();
+  });
+
+  it('describe-event and next-event see a single JiveXML event loaded by URLOptionsManager', async () => {
+    const originalFetch = window.fetch;
+    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      const loader = new JiveXMLLoader();
+      const ed = Object.create(EventDisplay.prototype) as EventDisplay;
+      Object.assign(ed as any, {
+        configuration: { eventDataLoader: loader },
+        currentEventKey: null,
+        eventBus: new Map(),
+        eventBusWildcard: new Set(),
+        onEventsChange: [],
+        onDisplayedEventChange: [],
+        onStateChange: [],
+        stateChangeTimeout: null,
+        commandRegistry: null,
+        infoLogger: { add: jest.fn() },
+        ui: {
+          addEventDataFolder: jest.fn(),
+          addLabelsFolder: jest.fn(),
+          addEventDataTypeFolder: jest.fn(),
+          addCollection: jest.fn(),
+          getUIMenus: jest.fn(() => []),
+          loadEventFolderPhoenixMenuState: jest.fn(),
+        },
+        graphicsLibrary: {
+          clearEventData: jest.fn(),
+          refreshFixedOverlay: jest.fn(),
+          addEventDataTypeGroup: jest.fn(),
+          getSceneManager: jest.fn(() => ({
+            clearLabels: jest.fn(),
+          })),
+        },
+        stateManager: {},
+      });
+      jest.spyOn(ed, 'resetLabels').mockImplementation(() => {});
+      jest.spyOn(ed, 'triggerStateChange').mockImplementation(() => {});
+
+      const xml =
+        '<?xml version="1.0"?><Event eventNumber="2327102923" runNumber="336567" lumiBlock="794" dateTime="2017-09-25 15:38:38 CEST"></Event>';
+      window.fetch = jest.fn().mockResolvedValue({
+        status: 200,
+        text: async () => xml,
+      }) as any;
+
+      const manager: any = new URLOptionsManager(ed, ed.configuration);
+      await manager.handleJiveXMLEvent(
+        'assets/files/JiveXML/JiveXML_336567_2327102923.xml',
+      );
+
+      expect(await ed.getCommandRegistry().execute('describe-event')).toEqual({
+        ok: true,
+        result: {
+          eventKey: 'JiveXML_336567_2327102923.xml',
+          metadata: [
+            {
+              label: 'Run / Event / LumiBlock',
+              value: '336567 / 2327102923 / 794',
+            },
+            {
+              label: 'Data recorded',
+              value: '2017-09-25 15:38:38 CEST',
+            },
+          ],
+        },
+      });
+      expect((await ed.getCommandRegistry().execute('next-event')).ok).toBe(
+        true,
+      );
+      expect((await ed.getCommandRegistry().execute('previous-event')).ok).toBe(
+        true,
+      );
+    } finally {
+      window.fetch = originalFetch;
+      logSpy.mockRestore();
+    }
   });
 });

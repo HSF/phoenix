@@ -143,6 +143,12 @@ describe('PhoenixLoader', () => {
     ]);
   });
 
+  it('returns empty metadata when no event data is loaded', () => {
+    const emptyLoader = new PhoenixLoader();
+
+    expect(emptyLoader.getEventMetadata()).toEqual([]);
+  });
+
   it('should get the object containing labels of events', () => {
     // as we didnt add labels for any event, it should return back an empty object
     expect(phoenixLoader.getLabelsObject()).toEqual({});
