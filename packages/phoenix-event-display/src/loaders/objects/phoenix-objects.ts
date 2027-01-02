@@ -871,7 +871,7 @@ export class PhoenixObjects {
         defaultZ,
       );
 
-            // Cell dimensions — scale encodes variable width/length
+      // Cell dimensions — scale encodes variable width/length
       let cellWidth = cell.side ?? defaultSide;
       let cellLength = cell.length ?? defaultLength;
       // Guard against NaN dimensions
@@ -896,7 +896,7 @@ export class PhoenixObjects {
 
       // Compose transform: position + orientation + scale
       tempScale.set(cellWidth, cellWidth, cellLength);
-            tempMatrix.compose(position, tempObj.quaternion, tempScale);
+      tempMatrix.compose(position, tempObj.quaternion, tempScale);
       // A NaN position would spoil the bounding sphere of the whole mesh, so
       // keep the instance (indices must match the data) but make it too small
       // to be seen. Not zero, so that the matrix can still be decomposed.
