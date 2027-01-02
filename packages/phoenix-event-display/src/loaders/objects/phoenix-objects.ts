@@ -976,7 +976,9 @@ export class PhoenixObjects {
     }
 
     const material = new MeshPhongMaterial({
-      color: caloCells[0]?.color ?? EVENT_DATA_TYPE_COLORS.PlanarCaloCells,
+      color:
+        parseColor(caloCells[0]?.color) ??
+        EVENT_DATA_TYPE_COLORS.PlanarCaloCells,
     });
 
     const mergedGeometry = BufferGeometryUtils.mergeGeometries(geoms);
@@ -1022,7 +1024,8 @@ export class PhoenixObjects {
 
     // material
     const material = new MeshPhongMaterial({
-      color: caloCells.color ?? EVENT_DATA_TYPE_COLORS.PlanarCaloCells,
+      color:
+        parseColor(caloCells.color) ?? EVENT_DATA_TYPE_COLORS.PlanarCaloCells,
     });
 
     // object
@@ -1065,7 +1068,7 @@ export class PhoenixObjects {
     const geometry = new SphereGeometry(vertexParams.size ?? 3);
     // material
     const material = new MeshPhongMaterial({
-      color: vertexParams.color ?? EVENT_DATA_TYPE_COLORS.Vertices,
+      color: parseColor(vertexParams.color) ?? EVENT_DATA_TYPE_COLORS.Vertices,
     });
     // object
     const sphere = new Mesh(geometry, material);
@@ -1116,7 +1119,8 @@ export class PhoenixObjects {
     const material = new LineDashedMaterial({
       linewidth: 2,
       dashSize: 2,
-      color: metParams.color ?? EVENT_DATA_TYPE_COLORS.MissingEnergy,
+      color:
+        parseColor(metParams.color) ?? EVENT_DATA_TYPE_COLORS.MissingEnergy,
     });
     // object
     const object = new Line(geometry, material);

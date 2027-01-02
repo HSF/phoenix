@@ -786,4 +786,43 @@ describe('PhoenixObjects', () => {
       }),
     ).not.toThrow();
   });
+
+  describe.each(['ff0000', '#ff0000', '0xff0000'])('color %s', (color) => {
+    const getColor = (object: any) =>
+      (object.material ?? object.children[0].material).color.getHexString();
+
+    it('should draw a vertex in red', () => {
+      const vertex = PhoenixObjects.getVertex({ x: 0, y: 0, z: 0, color });
+      expect(getColor(vertex)).toBe('ff0000');
+    });
+
+    it('should draw missing energy in red', () => {
+      const met = PhoenixObjects.getMissingEnergy({ etx: 1, ety: 1, color });
+      expect(getColor(met)).toBe('ff0000');
+    });
+
+    it('should draw planar calo cells in red', () => {
+      const cell = {
+        pos: [0, 0],
+        plane: [0, 0, 1, 10],
+        energy: 10,
+        cellSize: 10,
+        color,
+      };
+      expect(getColor(PhoenixObjects.getPlanarCaloCell(cell))).toBe('ff0000');
+      expect(getColor(PhoenixObjects.getPlanarCaloCells([cell]))).toBe(
+        'ff0000',
+      );
+    });
+  });
+
+  it('should use the default color for a color which cannot be parsed', () => {
+    const vertex: any = PhoenixObjects.getVertex({
+      pos: [0, 0, 0],
+      color: 'not a color',
+    });
+    expect(vertex.material.color.getHex()).toBe(
+      EVENT_DATA_TYPE_COLORS.Vertices.getHex(),
+    );
+  });
 });
