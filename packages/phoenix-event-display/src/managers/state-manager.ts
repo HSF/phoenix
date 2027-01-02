@@ -32,6 +32,14 @@ export class StateManager {
     runNumber: '000',
     eventNumber: '000',
   };
+  /** Bounded stack of serialized snapshots for undo. */
+  private undoStack: string[] = [];
+  /** Bounded stack of serialized snapshots for redo. */
+  private redoStack: string[] = [];
+  /** Maximum number of snapshots kept in each history stack. */
+  private readonly maxHistorySize = 50;
+  /** True while restoring a snapshot via undo/redo to avoid re-recording. */
+  private isRestoring = false;
 
   /**
    * Create the state manager.
@@ -88,6 +96,20 @@ export class StateManager {
               }
               this.loadStateFromJSON(state);
             });
+          },
+        })
+        .addConfig({
+          type: 'button',
+          label: 'Undo',
+          onClick: () => {
+            this.undo();
+          },
+        })
+        .addConfig({
+          type: 'button',
+          label: 'Redo',
+          onClick: () => {
+            this.redo();
           },
         });
     }
@@ -358,6 +380,79 @@ export class StateManager {
   }
 
   /**
+   * Capture the current state snapshot onto the undo stack.
+   * Consecutive identical snapshots are ignored and redo history is cleared.
+   */
+  public recordSnapshot(): void {
+    if (this.isRestoring) {
+      return;
+    }
+    const snapshot = JSON.stringify(this.getStateAsJSON());
+    if (this.undoStack[this.undoStack.length - 1] === snapshot) {
+      return;
+    }
+    this.undoStack.push(snapshot);
+    if (this.undoStack.length > this.maxHistorySize) {
+      this.undoStack.shift();
+    }
+    this.redoStack = [];
+  }
+
+  /** Whether there is a previous snapshot available to undo. */
+  public canUndo(): boolean {
+    return this.undoStack.length > 0;
+  }
+
+  /** Whether there is a snapshot available to redo. */
+  public canRedo(): boolean {
+    return this.redoStack.length > 0;
+  }
+
+  /**
+   * Restore the most recent snapshot from the undo stack.
+   * @returns True if a snapshot was restored.
+   */
+  public undo(): boolean {
+    const previous = this.undoStack.pop();
+    if (previous === undefined) {
+      return false;
+    }
+    this.redoStack.push(JSON.stringify(this.getStateAsJSON()));
+    this.isRestoring = true;
+    try {
+      this.loadStateFromJSON(previous);
+    } finally {
+      this.isRestoring = false;
+    }
+    return true;
+  }
+
+  /**
+   * Re-apply the most recently undone snapshot from the redo stack.
+   * @returns True if a snapshot was restored.
+   */
+  public redo(): boolean {
+    const next = this.redoStack.pop();
+    if (next === undefined) {
+      return false;
+    }
+    this.undoStack.push(JSON.stringify(this.getStateAsJSON()));
+    this.isRestoring = true;
+    try {
+      this.loadStateFromJSON(next);
+    } finally {
+      this.isRestoring = false;
+    }
+    return true;
+  }
+
+  /** Clear both undo and redo history stacks. */
+  public clearHistory(): void {
+    this.undoStack = [];
+    this.redoStack = [];
+  }
+
+  /**
    * Reset state manager for view transitions. Clears stale references.
    */
   resetForViewTransition() {
@@ -367,5 +462,6 @@ export class StateManager {
     this.startClippingAngle = new ActiveVariable(0);
     this.openingClippingAngle = new ActiveVariable(0);
     this.eventMetadata = { runNumber: '000', eventNumber: '000' };
+    this.clearHistory();
   }
 }

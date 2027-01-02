@@ -548,4 +548,49 @@ describe('PhoenixMenuUI', () => {
       expect(foundNode2.name).toBe('testChild2');
     });
   });
+
+  it('should call onBeforeStateChange before visibility and cut updates', () => {
+    const mockSceneManager = {
+      groupVisibility: jest.fn(),
+      objectVisibility: jest.fn(),
+      collectionFilter: jest.fn(),
+      getObjectByName: jest.fn().mockReturnValue({
+        getObjectByName: jest.fn().mockReturnValue(new Object3D()),
+      }),
+    };
+    phoenixMenuUIPrivate.sceneManager = mockSceneManager;
+
+    const callOrder: string[] = [];
+    phoenixMenuUI.onBeforeStateChange = () => callOrder.push('before');
+    mockSceneManager.groupVisibility.mockImplementation(() =>
+      callOrder.push('groupVisibility'),
+    );
+    mockSceneManager.collectionFilter.mockImplementation(() =>
+      callOrder.push('collectionFilter'),
+    );
+
+    phoenixMenuUI.addEventDataFolder();
+    phoenixMenuUI.addEventDataTypeFolder('Tracks');
+    const cut = new Cut('eta', -2, 2, 0.1);
+    phoenixMenuUI.addCollection('Tracks', 'InDetTracks', [cut]);
+
+    const collectionNode = phoenixMenuUIPrivate.eventFolder
+      .findInTree('Tracks')
+      .findInTree('InDetTracks');
+    const resetCutsBtn = collectionNode
+      .findInTree('Cut Options')
+      .configs.find((c: any) => c.label === 'Reset cuts');
+    callOrder.length = 0;
+    resetCutsBtn.onClick();
+
+    expect(callOrder).toEqual([
+      'before',
+      'groupVisibility',
+      'collectionFilter',
+    ]);
+
+    callOrder.length = 0;
+    phoenixMenuUIPrivate.eventFolder.onToggle(false);
+    expect(callOrder).toEqual(['before', 'groupVisibility']);
+  });
 });

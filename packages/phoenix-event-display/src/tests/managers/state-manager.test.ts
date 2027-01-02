@@ -467,4 +467,73 @@ describe('StateManager', () => {
       ).not.toThrow();
     });
   });
+
+  describe('undo / redo history', () => {
+    it('records snapshots, supports undo/redo, and ignores duplicate snapshots', () => {
+      stateManager.clearHistory();
+      let currentState = { cuts: { Tracks: [{ field: 'eta', minValue: 0 }] } };
+      jest
+        .spyOn(stateManager, 'getStateAsJSON')
+        .mockImplementation(() => currentState);
+      const loadSpy = jest
+        .spyOn(stateManager, 'loadStateFromJSON')
+        .mockImplementation((json: any) => {
+          currentState = typeof json === 'string' ? JSON.parse(json) : json;
+        });
+
+      expect(stateManager.canUndo()).toBe(false);
+      expect(stateManager.undo()).toBe(false);
+
+      stateManager.recordSnapshot();
+      stateManager.recordSnapshot(); // duplicate ignored
+      currentState = { cuts: { Tracks: [{ field: 'eta', minValue: 2 }] } };
+
+      expect(stateManager.canUndo()).toBe(true);
+      expect(stateManager.undo()).toBe(true);
+      expect(currentState.cuts.Tracks[0].minValue).toBe(0);
+      expect(stateManager.canRedo()).toBe(true);
+
+      expect(stateManager.redo()).toBe(true);
+      expect(currentState.cuts.Tracks[0].minValue).toBe(2);
+      expect(stateManager.canRedo()).toBe(false);
+      expect(loadSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('ignores recordSnapshot calls triggered while restoring via undo/redo', () => {
+      stateManager.clearHistory();
+      let currentState = { cuts: { Tracks: [{ field: 'eta', minValue: 0 }] } };
+      jest
+        .spyOn(stateManager, 'getStateAsJSON')
+        .mockImplementation(() => currentState);
+      jest
+        .spyOn(stateManager, 'loadStateFromJSON')
+        .mockImplementation((json: any) => {
+          currentState = typeof json === 'string' ? JSON.parse(json) : json;
+          // Simulate a menu toggle/cut callback firing during restore.
+          stateManager.recordSnapshot();
+        });
+
+      stateManager.recordSnapshot();
+      currentState = { cuts: { Tracks: [{ field: 'eta', minValue: 5 }] } };
+
+      expect(stateManager.undo()).toBe(true);
+      expect(stateManager.canUndo()).toBe(false);
+      expect(stateManager.canRedo()).toBe(true);
+    });
+
+    it('registers Undo and Redo buttons on the Phoenix menu root', () => {
+      const addedLabels: string[] = [];
+      const mockRoot: any = {
+        addConfig(cfg: any) {
+          addedLabels.push(cfg.label);
+          return this;
+        },
+      };
+
+      stateManager.setPhoenixMenuRoot(mockRoot);
+
+      expect(addedLabels).toContain('Undo');
+      expect(addedLabels).toContain('Redo');
+    });
+  });
 });
