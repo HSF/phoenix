@@ -388,7 +388,11 @@ export class ATLASESDLoader extends PhoenixLoader {
         }
       }
 
-      eventsData[`Event ${eventNumber}`] = eventData;
+      let eventKey = `Event ${eventNumber}`;
+      if (eventKey in eventsData) {
+        eventKey += ` (run ${runNumber}, entry ${eventIndex})`;
+      }
+      eventsData[eventKey] = eventData;
       eventIndex++;
     };
 
