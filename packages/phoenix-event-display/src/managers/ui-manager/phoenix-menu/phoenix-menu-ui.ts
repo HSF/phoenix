@@ -367,7 +367,8 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
         geometries.add(object);
       }
     }
-    object.visible = true;
+    // Removing also took it off the camera's layer, so `visible` is not enough
+    this.sceneManager?.objectVisibility(object, true);
 
     this.addGeometry(object, menuSubfolder);
     this.updateRemovedGeometriesConfig();
@@ -391,7 +392,8 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
           geometries.add(object);
         }
       }
-      object.visible = true;
+      // Removing also took it off the camera's layer, so `visible` is not enough
+      this.sceneManager?.objectVisibility(object, true);
 
       this.addGeometry(object, menuSubfolder);
     }

@@ -386,6 +386,10 @@ describe('PhoenixMenuUI', () => {
 
       // Geometry is restored to scene and menu
       expect(mockGeometriesGroup.add).toHaveBeenCalledWith(geom);
+      expect(mockSceneManager.objectVisibility).toHaveBeenCalledWith(
+        geom,
+        true,
+      );
       expect(phoenixMenuUI['geomFolder'].findInTree('Pixel')).toBeTruthy();
       expect(phoenixMenuUI.getRemovedGeometries().length).toBe(0);
 
