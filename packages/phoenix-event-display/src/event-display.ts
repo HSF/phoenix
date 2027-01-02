@@ -3,7 +3,7 @@ import { parse, settings as jsrootSettings, openFile } from 'jsroot';
 import { build } from 'jsroot/geom';
 import { ActiveVariable } from './helpers/active-variable';
 import { InfoLogger } from './helpers/info-logger';
-import { isEditableTarget } from './helpers/keyboard';
+import { hasBrowserModifier, isEditableTarget } from './helpers/keyboard';
 import { getLabelTitle } from './helpers/labels';
 import type { Configuration } from './lib/types/configuration';
 import { PhoenixLoader } from './loaders/phoenix-loader';
@@ -1520,6 +1520,7 @@ export class EventDisplay {
     this.eventNavKeydownHandler = (e: KeyboardEvent) => {
       if (
         !e.shiftKey ||
+        hasBrowserModifier(e) ||
         isEditableTarget(e.target) ||
         (e.target instanceof Element && e.target.hasAttribute('tabindex'))
       ) {
@@ -1543,7 +1544,7 @@ export class EventDisplay {
 
     // Shift+S = toggle session recording
     this.sessionRecordKeydownHandler = (e: KeyboardEvent) => {
-      if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!e.shiftKey || hasBrowserModifier(e)) return;
       if (e.code !== 'KeyS' || isEditableTarget(e.target)) return;
 
       e.preventDefault();
