@@ -15,6 +15,7 @@ import { EventDisplay } from '../../../event-display';
 import { ExportManager } from '../../../managers/three-manager/export-manager';
 import { ImportManager } from '../../../managers/three-manager/import-manager';
 import { ThreeManager } from '../../../managers/three-manager/index';
+import { RenderScheduler } from '../../../managers/three-manager/render-scheduler';
 import { SceneManager } from '../../../managers/three-manager/scene-manager';
 import { saveFile } from '../../../helpers/file';
 
@@ -55,6 +56,7 @@ describe('saving a scene and loading it again', () => {
     const sceneManager = new SceneManager(['AmbientLight', 'DirectionalLight']);
     const three: any = Object.create(ThreeManager.prototype);
     three.sceneManager = sceneManager;
+    three.renderScheduler = new RenderScheduler();
     three.exportManager = new ExportManager();
     three.importManager = new ImportManager(
       [],
