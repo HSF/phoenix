@@ -70,14 +70,19 @@ export class TrackmlLoader extends PhoenixLoader {
         parseFloat(values[3]),
       ];
       if (!vertex.every(Number.isFinite)) continue;
+      const momentum = Math.hypot(
+        parseFloat(values[4]),
+        parseFloat(values[5]),
+        parseFloat(values[6]),
+      );
+      const charge = parseFloat(values[7]);
+
       this.particleData.push({
         particle_id: this.parseParticleId(values[0]),
         vertex_pos: vertex,
-        mom: [
-          parseFloat(values[4]),
-          parseFloat(values[5]),
-          parseFloat(values[6]),
-        ],
+        // TrackML gives momenta in GeV, the event display works in MeV.
+        ...(Number.isFinite(momentum) && { mom: momentum * 1000 }),
+        ...(Number.isFinite(charge) && { charge }),
       });
     }
   }
@@ -176,11 +181,8 @@ export class TrackmlLoader extends PhoenixLoader {
       if (this.particleData) {
         for (let i = 0; i < this.particleData.length; i++) {
           // Add the relevant data from particle, such as first hit position - we'll add the particle_id because we need it later.
-          const particleEntry = {
-            particle_id: this.particleData[i].particle_id,
-            pos: [this.particleData[i].vertex_pos],
-            mom: this.particleData[i].mom,
-          };
+          const { vertex_pos, ...particleParams } = this.particleData[i];
+          const particleEntry = { ...particleParams, pos: [vertex_pos] };
           eventData.Tracks.Particles[i] = particleEntry;
           particleById.set(particleEntry.particle_id, particleEntry);
         }
