@@ -131,8 +131,7 @@ describe('ShareLinkDialogComponent', () => {
 
   it('should update copy status', () => {
     openDialog();
-    // document.execCommand is obsolete now, needs a new alternative probably navigator.clipboard.writeText
-    document.execCommand = jest.fn();
+    document.execCommand = jest.fn().mockReturnValue(true);
     const notificationService = TestBed.inject(NotificationService);
     const notifySpy = jest.spyOn(notificationService, 'success');
 
@@ -229,7 +228,7 @@ describe('ShareLinkDialogComponent', () => {
     jest.useFakeTimers();
     openDialog();
     const originalExecCommand = (document as any).execCommand;
-    (document as any).execCommand = jest.fn();
+    (document as any).execCommand = jest.fn().mockReturnValue(true);
     const shareButton = document.createElement('button');
     shareButton.innerText = 'COPY';
     const embedButton = document.createElement('button');
@@ -267,5 +266,73 @@ describe('ShareLinkDialogComponent', () => {
       (document as any).execCommand = originalExecCommand;
       jest.useRealTimers();
     }
+  });
+
+  describe('copy results', () => {
+    const originalExecCommand = document.execCommand;
+    const flush = () => new Promise((resolve) => setTimeout(resolve));
+
+    function setClipboard(writeText: jest.Mock) {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText },
+        configurable: true,
+      });
+    }
+
+    function setup() {
+      openDialog();
+      const notifications = TestBed.inject(NotificationService);
+      const success = jest.spyOn(notifications, 'success');
+      const error = jest.spyOn(notifications, 'error');
+      const button = document.createElement('button');
+      button.innerText = 'COPY';
+      return { success, error, button };
+    }
+
+    afterEach(() => {
+      delete (navigator as any).clipboard;
+      document.execCommand = originalExecCommand;
+    });
+    it('reports success from the Clipboard API', async () => {
+      const writeText = jest.fn().mockResolvedValue(undefined);
+      setClipboard(writeText);
+      const { success, button } = setup();
+      component.copyText('link', button);
+      await flush();
+      expect(writeText).toHaveBeenCalledWith('link');
+      expect(button.innerText).toBe('COPIED');
+      expect(success).toHaveBeenCalled();
+    });
+
+    it('falls back when the Clipboard API rejects', async () => {
+      setClipboard(jest.fn().mockRejectedValue(new Error('denied')));
+      document.execCommand = jest.fn().mockReturnValue(true);
+      const { button } = setup();
+      component.copyText('link', button);
+      await flush();
+      expect(document.execCommand).toHaveBeenCalledWith('copy');
+      expect(button.innerText).toBe('COPIED');
+    });
+
+    it('reports failure when both methods fail', async () => {
+      setClipboard(jest.fn().mockRejectedValue(new Error('denied')));
+      document.execCommand = jest.fn().mockReturnValue(false);
+      const { success, error, button } = setup();
+      component.copyText('link', button);
+      await flush();
+      expect(button.innerText).toBe('COPY');
+      expect(success).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalled();
+    });
+
+    it('does nothing if destroyed before the copy settles', async () => {
+      setClipboard(jest.fn().mockResolvedValue(undefined));
+      const { success, button } = setup();
+      component.copyText('link', button);
+      component.ngOnDestroy();
+      await flush();
+      expect(button.innerText).toBe('COPY');
+      expect(success).not.toHaveBeenCalled();
+    });
   });
 });

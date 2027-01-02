@@ -27,6 +27,7 @@ export class ShareLinkDialogComponent implements AfterViewInit, OnDestroy {
   @ViewChild('qrcodeCanvas') qrcodeCanvas: ElementRef<HTMLCanvasElement>;
   private unsubscribe: () => void;
   private copyTimeouts = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
+  private destroyed = false;
   private readonly page = new URL(window.location.href);
   private readonly route = this.page.hash.startsWith('#/')
     ? new URL(this.page.hash.slice(1), this.page)
@@ -65,6 +66,7 @@ export class ShareLinkDialogComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.destroyed = true;
     this.unsubscribe?.();
     for (const timeoutId of this.copyTimeouts.values()) {
       clearTimeout(timeoutId);
@@ -147,18 +149,50 @@ export class ShareLinkDialogComponent implements AfterViewInit, OnDestroy {
   }
 
   copyText(text: string, element: HTMLElement) {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => this.showCopyResult(true, element),
+        () => {
+          if (!this.destroyed) {
+            this.showCopyResult(this.legacyCopy(text), element);
+          }
+        },
+      );
+    } else {
+      this.showCopyResult(this.legacyCopy(text), element);
+    }
+  }
+
+  /** Copy using execCommand, returning whether it succeeded. */
+  private legacyCopy(text: string): boolean {
     const inputElement = document.createElement('input');
     document.body.appendChild(inputElement);
     inputElement.value = text;
     inputElement.select();
-    document.execCommand('copy');
-    document.body.removeChild(inputElement);
+    try {
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      document.body.removeChild(inputElement);
+    }
+  }
+
+  private showCopyResult(copied: boolean, element: HTMLElement) {
+    if (this.destroyed) return;
     element.focus();
 
-    // Set text on copying
     const existingTimeout = this.copyTimeouts.get(element);
     if (existingTimeout !== undefined) {
       clearTimeout(existingTimeout);
+      this.copyTimeouts.delete(element);
+    }
+    if (!copied) {
+      element.innerText = 'COPY';
+      this.notificationService.error(
+        'Could not copy. Please select the text and copy it manually.',
+      );
+      return;
     }
     element.innerText = 'COPIED';
     this.notificationService.success('Link copied to clipboard');
