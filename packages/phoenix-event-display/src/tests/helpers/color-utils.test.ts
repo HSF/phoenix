@@ -46,6 +46,22 @@ describe('parseColor', () => {
     expect(consoleWarn).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['hsl(.5, 100%, 50%)', 'ff0200'],
+    ['hsl(120.0, 100.0%, 50.0%)', '00ff00'],
+    ['rgba(255, 0, 0, .5)', 'ff0000'],
+    ['rgba(255, 0, 0, 0.5)', 'ff0000'],
+  ])('should parse decimals in %p', (value, expected) => {
+    expect(parseColor(value)?.getHexString()).toBe(expected);
+  });
+
+  it.each([['hsl(1., 100%, 50%)'], ['hsl(1.2.3, 100%, 50%)']])(
+    'should reject the malformed decimal in %p',
+    (value) => {
+      expect(parseColor(value)).toBeUndefined();
+    },
+  );
+
   it('should copy a color instead of returning the same instance', () => {
     const color = new Color(0x00ff00);
     const parsed = parseColor(color);
