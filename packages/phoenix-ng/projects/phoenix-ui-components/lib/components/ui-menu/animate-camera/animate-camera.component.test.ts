@@ -227,4 +227,64 @@ describe('AnimateCameraComponent', () => {
       jest.useRealTimers();
     });
   });
+
+  describe('custom camera keyframe recorder', () => {
+    it('captures, plays, and clears custom camera keyframes with target and zoom', () => {
+      const pos = { x: 10, y: 20, z: 30 };
+      const target = { x: 0, y: 5, z: -10 };
+      const camera = { position: pos, zoom: 1.5 };
+      (mockEventDisplay as any).getControlsManager = jest.fn().mockReturnValue({
+        getMainCamera: () => camera,
+        getMainControls: () => ({ target }),
+      });
+      mockEventDisplay.animatePreset.mockClear();
+
+      expect(component.playRecordedKeyframes()).toBe(false);
+
+      component.captureKeyframe(1000);
+      pos.x = 50;
+      target.x = 100;
+      camera.zoom = 3;
+      component.captureKeyframe(2000);
+      expect(component.recordedKeyframes).toEqual([
+        {
+          position: [10, 20, 30],
+          target: [0, 5, -10],
+          zoom: 1.5,
+          duration: 1000,
+        },
+        {
+          position: [50, 20, 30],
+          target: [100, 5, -10],
+          zoom: 3,
+          duration: 2000,
+        },
+      ]);
+
+      expect(component.playRecordedKeyframes()).toBe(true);
+      expect(mockEventDisplay.animatePreset).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Custom Keyframes',
+          positions: [
+            {
+              position: [10, 20, 30],
+              target: [0, 5, -10],
+              zoom: 1.5,
+              duration: 1000,
+            },
+            {
+              position: [50, 20, 30],
+              target: [100, 5, -10],
+              zoom: 3,
+              duration: 2000,
+            },
+          ],
+        }),
+        expect.any(Function),
+      );
+
+      component.clearKeyframes();
+      expect(component.recordedKeyframes).toEqual([]);
+    });
+  });
 });

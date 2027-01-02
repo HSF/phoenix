@@ -1615,7 +1615,12 @@ export class ThreeManager {
    * @param onEnd Function to call when the animation ends.
    */
   public animatePreset(animationPreset: AnimationPreset, onEnd?: () => void) {
-    this.animationsManager.animatePreset(animationPreset, onEnd);
+    const controlsTarget = this.controlsManager.getMainControls()?.target;
+    this.animationsManager.animatePreset(
+      animationPreset,
+      onEnd,
+      controlsTarget,
+    );
   }
 
   /**

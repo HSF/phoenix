@@ -81,6 +81,12 @@ export class AnimateCameraComponent implements OnDestroy {
     return this._animationPresets;
   }
   animationPresetsKeys = Object.keys(this._animationPresets);
+  recordedKeyframes: {
+    position: number[];
+    target?: number[];
+    zoom?: number;
+    duration: number;
+  }[] = [];
   isAnimating = false;
   private progressIntervalId: ReturnType<typeof setInterval> | null = null;
   private activeRecorder: RecordRTC | null = null;
@@ -122,6 +128,63 @@ export class AnimateCameraComponent implements OnDestroy {
 
   playAnimateCamera() {
     this.animateCamera();
+  }
+
+  /** Capture the current camera pose (position, target, zoom) as a keyframe. */
+  captureKeyframe(duration: number = 1500) {
+    const controlsManager = this.eventDisplay
+      .getThreeManager()
+      .getControlsManager?.();
+    const camera = controlsManager?.getMainCamera?.();
+    if (!camera?.position) {
+      return;
+    }
+    const { x, y, z } = camera.position;
+    const controlsTarget = controlsManager?.getMainControls?.()?.target;
+    const zoom = (camera as { zoom?: number }).zoom;
+    const keyframe: {
+      position: number[];
+      target?: number[];
+      zoom?: number;
+      duration: number;
+    } = {
+      position: [x, y, z],
+      duration,
+    };
+    if (controlsTarget) {
+      keyframe.target = [controlsTarget.x, controlsTarget.y, controlsTarget.z];
+    }
+    if (typeof zoom === 'number') {
+      keyframe.zoom = zoom;
+    }
+    this.recordedKeyframes.push(keyframe);
+  }
+
+  /** Remove all recorded custom camera keyframes. */
+  clearKeyframes() {
+    this.recordedKeyframes = [];
+  }
+
+  /** Play the recorded custom camera keyframes as an animation preset. */
+  playRecordedKeyframes(onEnd?: () => void): boolean {
+    if (this.recordedKeyframes.length === 0) {
+      return false;
+    }
+    const preset: AnimationPreset = {
+      name: 'Custom Keyframes',
+      positions: this.recordedKeyframes.map((kf) => ({
+        position: [...kf.position],
+        ...(kf.target ? { target: [...kf.target] } : {}),
+        ...(kf.zoom !== undefined ? { zoom: kf.zoom } : {}),
+        duration: kf.duration,
+      })),
+    };
+    this.dimDetector();
+    this.eventDisplay.animatePreset(preset, () => {
+      this.restoreDetector();
+      if (onEnd) onEnd();
+    });
+    return true;
   }
 
   downloadAnimation(preset?: string) {
