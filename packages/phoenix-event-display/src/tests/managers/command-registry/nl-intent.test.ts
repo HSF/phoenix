@@ -463,3 +463,26 @@ describe('nl-intent: parseIntentJson', () => {
     expect(parseIntentJson('{ broken')).toBeNull();
   });
 });
+
+describe('nl-intent: a preset view named on its own', () => {
+  const live = { presetViews: ['Left View', 'Center View', 'Right View'] };
+
+  it.each([
+    ['left view', 'Left View'],
+    ['right view', 'Right View'],
+    ['center view', 'Center View'],
+    ['Centre view!', 'Center View'],
+  ])('moves the camera for "%s"', (request, view) => {
+    expect(keywordFallback(request, live)).toEqual({
+      command: 'preset-view',
+      args: { view },
+    });
+  });
+
+  it.each(['what is the left view', 'center the view', 'top view'])(
+    'does not move the camera for "%s"',
+    (request) => {
+      expect(keywordFallback(request, live)).toBeNull();
+    },
+  );
+});
