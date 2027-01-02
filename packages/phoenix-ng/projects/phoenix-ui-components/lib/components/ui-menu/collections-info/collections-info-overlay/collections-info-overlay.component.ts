@@ -225,9 +225,14 @@ export class CollectionsInfoOverlayComponent implements OnInit, OnDestroy {
     if (!this.showingCollection) {
       return 0;
     }
-    return this.showingCollection.filter(
-      (object: any) => !(object.isCut && this.hideInvisible),
+    return this.showingCollection.filter((object: any) =>
+      this.isRowShown(object),
     ).length;
+  }
+
+  /** Whether a row is shown, so that the table and the row count agree. */
+  isRowShown(object: any): boolean {
+    return !(object.isCut && this.hideInvisible) && this.matchesSearch(object);
   }
 
   formatValue(value: any): string {

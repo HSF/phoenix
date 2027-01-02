@@ -327,6 +327,27 @@ describe('CollectionsInfoOverlayComponent', () => {
     expect(component.totalRowCount).toBe(3);
   });
 
+  it('should count only the rows which match the search', () => {
+    component.collectionColumns = ['energy'];
+    component.showingCollection = [
+      { energy: 10, isCut: false },
+      { energy: 10, isCut: true },
+      { energy: 25, isCut: false },
+    ];
+    component.hideInvisible = false;
+
+    component.searchQuery = '10';
+    expect(component.visibleRowCount).toBe(2);
+    expect(component.totalRowCount).toBe(3);
+
+    // Hidden objects are left out of the matches too
+    component.toggleInvisible(true);
+    expect(component.visibleRowCount).toBe(1);
+
+    component.searchQuery = 'no such value';
+    expect(component.visibleRowCount).toBe(0);
+  });
+
   describe('matchesSearch', () => {
     it('should match formatted numbers and vectors instead of [object Object]', () => {
       component.collectionColumns = ['energy', 'pos'];
