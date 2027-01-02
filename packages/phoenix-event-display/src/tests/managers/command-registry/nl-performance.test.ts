@@ -166,6 +166,11 @@ const REPS = {
   questionBatch: 20,
   suggestions: 100,
   pathological: 4,
+  // Higher than warmQuestion, because the growth check compares milliseconds
+  // and not reference units. At 30 a fast laptop (Apple M5) needs only about
+  // 0.07 ms, which is below the 0.2 ms floor of `degraded`, so a tenfold
+  // regression measured as 3.4x and the negative control failed every time.
+  growth: 300,
 };
 
 describe('performance budgets: the NL layer never blocks the frame', () => {
@@ -364,15 +369,9 @@ describe('performance budgets: the NL layer never blocks the frame', () => {
 
   it('repeated asking does not degrade (no per-call growth)', () => {
     const q = 'what is a jet';
-    const first = costInReferenceUnits(
-      () => findKnowledge(q),
-      REPS.warmQuestion,
-    );
+    const first = costInReferenceUnits(() => findKnowledge(q), REPS.growth);
     for (let i = 0; i < 2000; i++) findKnowledge(q);
-    const later = costInReferenceUnits(
-      () => findKnowledge(q),
-      REPS.warmQuestion,
-    );
+    const later = costInReferenceUnits(() => findKnowledge(q), REPS.growth);
     expect(degraded(first, later)).toEqual(
       expect.objectContaining({ degraded: false }),
     );
@@ -381,11 +380,11 @@ describe('performance budgets: the NL layer never blocks the frame', () => {
   it('NEGATIVE CONTROL: the degradation check rejects a call that has grown 10x', () => {
     const first = costInReferenceUnits(
       () => findKnowledge('what is a jet'),
-      REPS.warmQuestion,
+      REPS.growth,
     );
     const later = costInReferenceUnits(
       times(10, () => findKnowledge('what is a jet')),
-      REPS.warmQuestion,
+      REPS.growth,
       3,
     );
     expect(degraded(first, later)).toEqual(
