@@ -14,7 +14,13 @@ export const readZipFile = async (file: File | ArrayBuffer) => {
 
   await archive.loadAsync(file);
   for (const filePath in archive.files) {
-    if (archive.files[filePath].dir) {
+    const pathSegments = filePath.split('/');
+    const fileName = pathSegments.pop() ?? '';
+    if (
+      archive.files[filePath].dir ||
+      pathSegments.includes('__MACOSX') ||
+      fileName.startsWith('._')
+    ) {
       continue;
     }
     const fileData =

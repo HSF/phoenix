@@ -26,6 +26,19 @@ describe('Zip Helper', () => {
     expect(contents['events/test.json']).toBe('{"event": 1}');
   });
 
+  it('should not return macOS metadata entries from a zip file', async () => {
+    const zip = new JSZip();
+    zip.file('__MACOSX/._event.json', new Uint8Array([0, 255]));
+    zip.file('run/._event.json', new Uint8Array([0, 255]));
+    zip.file('run/ordinary__MACOSX.json', '{"event": 1}');
+    const archive = await zip.generateAsync({ type: 'arraybuffer' });
+
+    const contents = await readZipFile(archive);
+    expect(contents['__MACOSX/._event.json']).toBeUndefined();
+    expect(contents['run/._event.json']).toBeUndefined();
+    expect(contents['run/ordinary__MACOSX.json']).toBe('{"event": 1}');
+  });
+
   it('should extract and parse JSON events from zip', async () => {
     const zip = new JSZip();
     zip.file('event1.json', '{"Event1": {"Tracks": {}}}');
@@ -35,6 +48,68 @@ describe('Zip Helper', () => {
     const events = await loadEventsFromZip(blob);
     expect(events['Event1']).toBeDefined();
     expect(events['Event2']).toBeDefined();
+  });
+
+  it('ignores AppleDouble JSON metadata and does not log a parse error', async () => {
+    const zip = new JSZip();
+    zip.file('event.json', '{"Event1": {"Tracks": {}}}');
+    zip.file('__MACOSX/._event.json', new Uint8Array([0, 255]));
+    const archive = await zip.generateAsync({ type: 'arraybuffer' });
+    const infoLogger = { add: jest.fn() };
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    try {
+      await expect(
+        loadEventsFromZip(archive, undefined, infoLogger as any),
+      ).resolves.toEqual({ Event1: { Tracks: {} } });
+      expect(infoLogger.add).not.toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it('ignores nested AppleDouble JSON metadata', async () => {
+    const zip = new JSZip();
+    zip.file('run/._event.json', new Uint8Array([0, 255]));
+    const archive = await zip.generateAsync({ type: 'arraybuffer' });
+    const infoLogger = { add: jest.fn() };
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    try {
+      await expect(
+        loadEventsFromZip(archive, undefined, infoLogger as any),
+      ).resolves.toEqual({});
+      expect(infoLogger.add).not.toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it('does not process AppleDouble JiveXML metadata', async () => {
+    const zip = new JSZip();
+    zip.file('JiveXML_1.xml', '<g></g>');
+    zip.file('__MACOSX/._JiveXML_1.xml', new Uint8Array([0, 255]));
+    const archive = await zip.generateAsync({ type: 'arraybuffer' });
+    const mockJiveLoader = {
+      process: jest.fn(),
+      getEventData: jest.fn().mockReturnValue({ EventXML: {} }),
+    };
+
+    const events = await loadEventsFromZip(archive, mockJiveLoader as any);
+
+    expect(mockJiveLoader.process).toHaveBeenCalledTimes(1);
+    expect(mockJiveLoader.process).toHaveBeenCalledWith('<g></g>');
+    expect(events).toEqual({ 'JiveXML_1.xml': { EventXML: {} } });
+  });
+
+  it('loads normal JSON filenames containing ._ after the first character', async () => {
+    const zip = new JSZip();
+    zip.file('run/my._event.json', '{"Event1": {"Tracks": {}}}');
+    const archive = await zip.generateAsync({ type: 'arraybuffer' });
+
+    await expect(loadEventsFromZip(archive)).resolves.toEqual({
+      Event1: { Tracks: {} },
+    });
   });
 
   it('recognizes mixed-case JSON extensions in nested archive entries', async () => {
