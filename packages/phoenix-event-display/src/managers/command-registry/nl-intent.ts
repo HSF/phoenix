@@ -267,9 +267,8 @@ function tokenize(text: string): string[] {
     'can',
     'you',
   ]);
-  return (text.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter(
-    (w) => w.length > 1 && !STOP.has(w),
-  );
+  const words: string[] = text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+  return words.filter((w) => w.length > 1 && !STOP.has(w));
 }
 
 /**

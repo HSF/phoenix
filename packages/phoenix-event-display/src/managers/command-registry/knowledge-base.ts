@@ -229,7 +229,8 @@ export function contentTokens(text: string): string[] {
   const key = text && text.length > MAX_QUERY_CHARS ? normalize(text) : text;
   const hit = tokenCache.get(key);
   if (hit) return hit;
-  const tokens = (normalize(key).match(/[a-z0-9]+/g) ?? []).filter(
+  const words: string[] = normalize(key).match(/[a-z0-9]+/g) ?? [];
+  const tokens = words.filter(
     // Single letters are normally noise, but in particle physics they ARE
     // names: the Z and W bosons, and the b/t/c quark flavours ("b quark",
     // "b jet", "k meson"). Keeping them lets those aliases stay two-token
