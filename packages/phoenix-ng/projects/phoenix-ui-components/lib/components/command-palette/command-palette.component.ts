@@ -517,6 +517,21 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Submit the parameter form on Enter from any field (browsers do not
+   * implicitly submit a form on Enter from a checkbox or select). Buttons
+   * keep their own Enter behaviour so Enter on Back leaves the form and
+   * Enter on Run submits once via ngSubmit.
+   * @param event The keydown event.
+   */
+  onFormEnter(event: Event): void {
+    if ((event as KeyboardEvent).isComposing) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.matches?.('button, a, textarea')) return;
+    event.preventDefault();
+    this.submitParams();
+  }
+
   /** Submit the active command's parameter form, coercing values by type. */
   async submitParams(): Promise<void> {
     if (!this.activeCommand) return;
