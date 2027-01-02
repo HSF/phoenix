@@ -154,6 +154,32 @@ describe('EventAutoloader', () => {
     expect(onEvent).toHaveBeenCalledWith({ event: 42 });
   });
 
+  it('detects mixed-case event extensions without changing the URL', async () => {
+    const onEvent = jest.fn();
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        text: async () =>
+          '<a href="Run.JSON">Event</a><a href="Hits.Xml">Hits</a>',
+      })
+      .mockResolvedValueOnce({ ok: true, text: async () => '{"event":42}' })
+      .mockResolvedValueOnce({ ok: true, text: async () => '<Event/>' });
+    const loader = new EventAutoloader({
+      source: { type: 'apache-listing', url: 'https://example.com/Data/' },
+      onEvent,
+    });
+    loader.start();
+    await jest.advanceTimersByTimeAsync(0);
+    loader.stop();
+    expect(global.fetch).toHaveBeenNthCalledWith(
+      2,
+      'https://example.com/Data/Run.JSON',
+    );
+    expect(onEvent).toHaveBeenNthCalledWith(1, { event: 42 });
+    expect(onEvent).toHaveBeenNthCalledWith(2, { __jivexml__: '<Event/>' });
+  });
+
   it('should parse apache-listing HTML and fetch unseen .json and .xml files', async () => {
     const onEvent = jest.fn();
     const listingHtml = `

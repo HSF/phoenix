@@ -192,7 +192,7 @@ export class EventAutoloader {
     const base = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/';
     const isEventLink = (href: string) => {
       const [filePath] = href.split(/[?#]/, 1);
-      return /\.(json|xml)(\.zip)?$/.test(filePath);
+      return /\.(json|xml)(\.zip)?$/i.test(filePath);
     };
 
     if (typeof DOMParser !== 'undefined') {
@@ -253,7 +253,7 @@ export class EventAutoloader {
       throw new Error(`Event file fetch failed (${fileUrl}): ${res.status}`);
 
     // Ignore the query and fragment only when detecting the file type.
-    const [filePath] = fileUrl.split(/[?#]/, 1);
+    const filePath = fileUrl.split(/[?#]/, 1)[0].toLowerCase();
     const isZip = filePath.endsWith('.zip');
     const rawExt = filePath
       .replace(/\.zip$/, '')
