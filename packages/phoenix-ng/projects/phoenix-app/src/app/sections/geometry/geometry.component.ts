@@ -1,5 +1,8 @@
 import { Component, type OnInit, type OnDestroy } from '@angular/core';
-import { EventDisplayService } from 'phoenix-ui-components';
+import {
+  EventDisplayService,
+  NotificationService,
+} from 'phoenix-ui-components';
 
 @Component({
   standalone: false, // this is now required when using NgModule
@@ -14,7 +17,10 @@ export class GeometryComponent implements OnInit, OnDestroy {
   /** Prevents callbacks on destroyed component */
   private isDestroyed = false;
 
-  constructor(private eventDisplay: EventDisplayService) {}
+  constructor(
+    private eventDisplay: EventDisplayService,
+    private notificationService: NotificationService,
+  ) {}
 
   ngOnInit() {
     this.eventDisplay.init({});
@@ -52,16 +58,38 @@ export class GeometryComponent implements OnInit, OnDestroy {
     this.isDestroyed = true;
   }
 
-  copyCode() {
+  async copyCode() {
     const code = document.getElementById('geometryCode')?.textContent?.trim();
     if (!code) {
       return;
     }
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(code);
+        this.notificationService.success('Code copied to clipboard');
+        return;
+      }
+    } catch {
+      // Fall back to execCommand when Clipboard API is blocked or rejects.
+    }
+    if (this.legacyCopy(code)) {
+      this.notificationService.success('Code copied to clipboard');
+    } else {
+      this.notificationService.error('Failed to copy code');
+    }
+  }
+
+  private legacyCopy(text: string): boolean {
     const inputElement = document.createElement('input');
+    inputElement.value = text;
     document.body.appendChild(inputElement);
-    inputElement.value = code;
-    inputElement.select();
-    document.execCommand('copy');
-    document.body.removeChild(inputElement);
+    try {
+      inputElement.select();
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      document.body.removeChild(inputElement);
+    }
   }
 }
