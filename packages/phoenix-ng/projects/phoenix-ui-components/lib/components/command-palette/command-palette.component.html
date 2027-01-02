@@ -161,6 +161,11 @@
       [class.ok]="askOutcome.ok && !askOutcome.answer"
       [class.err]="!askOutcome.ok"
     >
+      <!-- Clarifies when the displayed answer is a general explanation. -->
+      <div *ngIf="askOutcome.answer?.approximate" class="cmdp-answer-note">
+        Showing the general explanation for this topic.
+      </div>
+
       <!-- Tutor answer (a vetted explanation) -->
       <div *ngIf="askOutcome.answer" class="cmdp-answer">
         <div class="cmdp-answer-title">{{ askOutcome.answer.title }}</div>

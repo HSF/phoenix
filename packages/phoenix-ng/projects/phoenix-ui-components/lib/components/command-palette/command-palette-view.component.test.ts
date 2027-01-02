@@ -273,6 +273,71 @@ describe('offered commands', () => {
   });
 });
 
+describe('general-explanation note on the tutor answer card', () => {
+  const NOTE = 'Showing the general explanation for this topic.';
+  const noteEl = (el: HTMLElement) => el.querySelector('.cmdp-answer-note');
+
+  const answer = (approximate?: boolean) => ({
+    ok: true,
+    answer: {
+      title: 'Jets',
+      body: 'A jet is a spray of particles.',
+      related: [],
+      ...(approximate === undefined ? {} : { approximate }),
+    },
+    usedFallback: true,
+  });
+
+  it('shows the note above the answer card when approximate is true', async () => {
+    const { el } = await askWith(answer(true));
+    expect(noteEl(el)?.textContent?.replace(/\s+/g, ' ').trim()).toBe(NOTE);
+    // The answer itself still renders, below the note.
+    expect(el.querySelector('.cmdp-answer-title')?.textContent).toContain(
+      'Jets',
+    );
+    expect(el.querySelector('.cmdp-answer-body')?.textContent).toContain(
+      'A jet is a spray of particles.',
+    );
+    const note = noteEl(el)!;
+    const card = el.querySelector('.cmdp-answer')!;
+    expect(
+      note.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('does not show the note when approximate is false or absent', async () => {
+    for (const approximate of [false, undefined] as const) {
+      TestBed.resetTestingModule();
+      const { el } = await askWith(answer(approximate));
+      expect(noteEl(el)).toBeNull();
+      expect(el.querySelector('.cmdp-answer')).not.toBeNull();
+    }
+  });
+
+  it('hides the note when a later answer is not approximate', async () => {
+    const r = await render();
+    r.nl.ask.mockResolvedValueOnce(answer(true));
+    r.c.askText = 'how do i use a jet';
+    await r.c.runAsk();
+    r.fixture.detectChanges();
+    expect(noteEl(r.el)).not.toBeNull();
+
+    r.nl.ask.mockResolvedValueOnce(answer());
+    r.c.askText = 'what is a jet';
+    await r.c.runAsk();
+    r.fixture.detectChanges();
+    expect(noteEl(r.el)).toBeNull();
+    expect(r.el.querySelector('.cmdp-answer')).not.toBeNull();
+
+    // A command outcome after an approximate answer has no note either.
+    r.nl.ask.mockResolvedValueOnce({ ok: true, command: 'set-theme' });
+    r.c.askText = 'dark theme';
+    await r.c.runAsk();
+    r.fixture.detectChanges();
+    expect(noteEl(r.el)).toBeNull();
+  });
+});
+
 describe('example requests shown in the app really work', () => {
   /** Quoted phrases inside an element's text. */
   const quoted = (text: string | null | undefined) =>

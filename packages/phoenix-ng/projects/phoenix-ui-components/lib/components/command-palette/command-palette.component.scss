@@ -369,6 +369,13 @@ $accent: #00bcd4;
   }
 }
 
+// General-explanation note above the answer card (secondary to the answer).
+.cmdp-answer-note {
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--cmdp-muted);
+}
+
 // Tutor answer card.
 .cmdp-answer {
   display: flex;
