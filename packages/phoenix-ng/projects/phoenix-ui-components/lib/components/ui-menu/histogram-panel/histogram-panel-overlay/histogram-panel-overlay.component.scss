@@ -10,7 +10,26 @@
 // The panel body is capped at 40vh and the plot takes the mouse wheel, so on a
 // short screen (1366x768) a fixed 280px plot pushed the stats and the Reset and
 // Export buttons out of reach. The plot shrinks to leave room for them.
-$plot-height: clamp(150px, calc(40vh - 3.75rem), 280px);
+$plot-height: clamp(150px, calc(40vh - 5.75rem), 280px);
+
+.histogram-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--phoenix-text-color);
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+  }
+
+  input[type='number'] {
+    width: 4rem;
+  }
+}
 
 .histogram-wrapper {
   position: relative;

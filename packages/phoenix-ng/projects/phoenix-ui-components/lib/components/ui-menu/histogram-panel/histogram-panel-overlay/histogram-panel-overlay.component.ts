@@ -13,7 +13,7 @@ import {
 } from 'phoenix-event-display';
 import { EventDisplayService } from '../../../../services/event-display.service';
 import { createHistogram, gStyle } from 'jsroot';
-import { draw, redraw } from 'jsroot/draw';
+import { cleanup, draw, redraw } from 'jsroot/draw';
 
 /** localStorage key prefix for histogram persistence. */
 const STORAGE_PREFIX = 'phoenix-histogram-';
@@ -71,6 +71,13 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
   private sumValues = 0;
   private rawValues: number[] = [];
   private histogram: any;
+  binCounts: number[];
+  bins: number;
+  xMin: number;
+  xMax: number;
+  logY = false;
+  private drawing = false;
+  private pendingDraw = false;
   private drawn = false;
   private drawTimer: ReturnType<typeof setTimeout> | null = null;
   private drawGeneration = 0;
@@ -81,20 +88,16 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     const c = this.config;
-    this.histogram = createHistogram('TH1F', c.nbins);
-    this.histogram.fName = 'hmass';
-    this.histogram.fTitle = '';
-    this.histogram.fXaxis.fXmin = c.xmin;
-    this.histogram.fXaxis.fXmax = c.xmax;
-    this.histogram.fXaxis.fTitle = c.xlabel;
-    this.histogram.fYaxis.fTitle = c.ylabel;
-    this.histogram.fLineColor = c.lineColor;
-    this.histogram.fLineWidth = 0;
-    this.histogram.fFillColor = c.fillColor;
-    this.histogram.fFillStyle = c.fillStyle;
-
-    // Disable stat box — BIT(9) = 512
-    this.histogram.fBits = this.histogram.fBits | 512;
+    this.binCounts = [];
+    this.bins = c.nbins;
+    this.xMin = c.xmin;
+    this.xMax = c.xmax;
+    // Only combine whole bins. The stored raw values are capped, but the
+    // original histogram contains every entry in the current session.
+    for (let n = c.nbins; n >= 1; n--) {
+      if (c.nbins % n === 0) this.binCounts.push(n);
+    }
+    this.histogram = this.createPlot(c.nbins, c.xmin, c.xmax);
 
     // Restore any saved state from a previous session
     this.restoreFromStorage();
@@ -145,29 +148,124 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
     }
   }
 
-  private async drawHistogram() {
+  private createPlot(bins: number, min: number, max: number) {
+    const c = this.config;
+    const plot = createHistogram('TH1F', bins);
+    plot.fName = 'hmass';
+    plot.fTitle = '';
+    plot.fXaxis.fXmin = min;
+    plot.fXaxis.fXmax = max;
+    plot.fXaxis.fTitle = c.xlabel;
+    plot.fYaxis.fTitle = c.ylabel;
+    plot.fLineColor = c.lineColor;
+    plot.fLineWidth = 0;
+    plot.fFillColor = c.fillColor;
+    plot.fFillStyle = c.fillStyle;
+
+    // Disable stat box — BIT(9) = 512
+    plot.fBits = plot.fBits | 512;
+
+    return plot;
+  }
+
+  get binWidth(): number {
+    return (this.config.xmax - this.config.xmin) / this.bins;
+  }
+
+  setView(bins: number, min: number, max: number, logY: boolean) {
+    const { xmin, xmax } = this.config;
+    if (
+      !this.binCounts.includes(bins) ||
+      !(xmin <= min && min < max && max <= xmax)
+    )
+      return;
+    const width = (xmax - xmin) / bins;
+    // Snap outwards so the requested interval is always fully visible.
+    // Allow for round-off when reusing an existing bin edge.
+    const first = Math.floor((min - xmin) / width + 1e-10);
+    const last = Math.ceil((max - xmin) / width - 1e-10);
+    if (first >= last) return;
+    this.bins = bins;
+    this.xMin = first === 0 ? xmin : xmin + first * this.binWidth;
+    this.xMax = last === bins ? xmax : xmin + last * this.binWidth;
+    this.logY = logY;
+    this.cancelRedraw();
+    if (this.showHistogram && this.drawTimer === null)
+      void this.drawHistogram();
+  }
+
+  resetZoom() {
+    this.setView(this.bins, this.config.xmin, this.config.xmax, this.logY);
+  }
+
+  private binContent(index: number): number {
+    const group = this.config.nbins / this.bins;
+    let count = 0;
+    for (let i = 1; i <= group; i++) {
+      count += this.histogram.fArray[index * group + i];
+    }
+    return count;
+  }
+
+  private visibleHistogram() {
+    const first = Math.round((this.xMin - this.config.xmin) / this.binWidth);
+    const count = Math.round((this.xMax - this.xMin) / this.binWidth);
+    if (count === this.config.nbins && !this.logY) return this.histogram;
+
+    const view = this.createPlot(count, this.xMin, this.xMax);
+    view.fEntries = 0;
+    for (let i = 0; i < count; i++) {
+      view.fArray[i + 1] = this.binContent(first + i);
+      view.fEntries += view.fArray[i + 1];
+    }
+    // Set a positive axis floor without inventing entries in empty bins.
+    if (this.logY) view.fMinimum = 0.5;
+    return view;
+  }
+
+  private async drawHistogram(update = false) {
     const element = this.histogramDiv?.nativeElement;
     if (element && this.histogram) {
       const generation = this.drawGeneration;
-      // Set axis colors for dark theme directly on histogram object (not gStyle)
-      this.histogram.fXaxis.fAxisColor = 0;
-      this.histogram.fXaxis.fLabelColor = 0;
-      this.histogram.fXaxis.fTitleColor = 0;
-      this.histogram.fYaxis.fAxisColor = 0;
-      this.histogram.fYaxis.fLabelColor = 0;
-      this.histogram.fYaxis.fTitleColor = 0;
-
-      await this.withDarkGStyle(() =>
-        draw(element, this.histogram, 'hist,no_stat'),
-      );
-      if (
-        generation !== this.drawGeneration ||
-        element !== this.histogramDiv?.nativeElement
-      ) {
+      if (this.drawing) {
+        this.pendingDraw = true;
         return;
       }
-      this.applyDarkTheme();
-      this.drawn = true;
+      const histogram = this.visibleHistogram();
+      // Set axis colors for dark theme directly on histogram object (not gStyle)
+      histogram.fXaxis.fAxisColor = 0;
+      histogram.fXaxis.fLabelColor = 0;
+      histogram.fXaxis.fTitleColor = 0;
+      histogram.fYaxis.fAxisColor = 0;
+      histogram.fYaxis.fLabelColor = 0;
+      histogram.fYaxis.fTitleColor = 0;
+
+      this.drawing = true;
+      try {
+        // A redraw reuses the old pad, including its log scale and zoom.
+        if (!update && element.firstChild) cleanup(element);
+        const render = update ? redraw : draw;
+        await this.withDarkGStyle(() =>
+          render(
+            element,
+            histogram,
+            this.logY ? 'hist,no_stat,logy' : 'hist,no_stat',
+          ),
+        );
+        if (
+          generation === this.drawGeneration &&
+          element === this.histogramDiv?.nativeElement
+        ) {
+          this.applyDarkTheme();
+          this.drawn = true;
+        }
+      } finally {
+        this.drawing = false;
+        if (this.pendingDraw) {
+          this.pendingDraw = false;
+          if (this.showHistogram) void this.drawHistogram();
+        }
+      }
     }
   }
 
@@ -287,7 +385,7 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
 
     this.saveToStorage();
 
-    if (this.drawn && this.histogramDiv?.nativeElement) {
+    if ((this.drawn || this.drawing) && this.histogramDiv?.nativeElement) {
       this.scheduleRedraw();
     }
   }
@@ -297,16 +395,7 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
     if (this.redrawTimer) return;
     this.redrawTimer = setTimeout(async () => {
       this.redrawTimer = null;
-      if (this.drawn && this.histogramDiv?.nativeElement) {
-        await this.withDarkGStyle(() =>
-          redraw(
-            this.histogramDiv.nativeElement,
-            this.histogram,
-            'hist,no_stat',
-          ),
-        );
-        this.applyDarkTheme();
-      }
+      if (this.drawn || this.drawing) await this.drawHistogram(true);
     }, 50);
   }
 
@@ -335,20 +424,14 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
 
     this.clearStorage();
 
-    if (this.drawn && this.histogramDiv?.nativeElement) {
-      await this.withDarkGStyle(() =>
-        redraw(this.histogramDiv.nativeElement, this.histogram, 'hist,no_stat'),
-      );
-      this.applyDarkTheme();
-    }
+    if (this.drawn || this.drawing) await this.drawHistogram(true);
   }
 
   /** Get hint line position as percentage of the wrapper, accounting for jsroot pad margins. */
   getHintPosition(mass: number): number {
-    const c = this.config;
     const padLeft = 0.1; // jsroot default pad left margin
     const padRight = 0.1; // jsroot default pad right margin
-    const fraction = (mass - c.xmin) / (c.xmax - c.xmin);
+    const fraction = (mass - this.xMin) / (this.xMax - this.xMin);
     return (padLeft + fraction * (1 - padLeft - padRight)) * 100;
   }
 
@@ -365,12 +448,12 @@ export class HistogramPanelOverlayComponent implements OnInit, OnDestroy {
   exportCSV() {
     if (!this.histogram) return;
     const c = this.config;
-    const binWidth = (c.xmax - c.xmin) / c.nbins;
+    const binWidth = this.binWidth;
     let tsv = 'bin_low\tbin_high\tentries\n';
-    for (let i = 1; i <= c.nbins; i++) {
+    for (let i = 1; i <= this.bins; i++) {
       const low = c.xmin + (i - 1) * binWidth;
       const high = low + binWidth;
-      const content = this.histogram.fArray[i] || 0;
+      const content = this.binContent(i - 1);
       tsv += `${low.toFixed(2)}\t${high.toFixed(2)}\t${content}\n`;
     }
 
