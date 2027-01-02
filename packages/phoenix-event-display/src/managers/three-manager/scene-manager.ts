@@ -415,7 +415,10 @@ export class SceneManager {
    */
   public addEventDataTypeGroup(objectType: string): Group {
     const eventData = this.getEventData();
-    let typeGroup = this.scene.getObjectByName(objectType) as Group;
+    // Not the whole scene: a detector part may have the same name
+    let typeGroup = eventData.children.find(
+      (child) => child.name === objectType,
+    ) as Group;
     if (!typeGroup) {
       typeGroup = new Group();
     }
