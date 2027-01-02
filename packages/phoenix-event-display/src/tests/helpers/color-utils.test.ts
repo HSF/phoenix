@@ -46,6 +46,37 @@ describe('parseColor', () => {
     expect(consoleWarn).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['hsl(', 'hsl hue'],
+    ['hsl(0, ', 'hsl saturation'],
+    ['hsl(0, 100%, ', 'hsl lightness'],
+    ['hsla(0, 100%, 50%, ', 'hsla alpha'],
+    ['rgba(255, 0, 0, ', 'rgba alpha'],
+  ])('should reject a very long number after %p quickly (%s)', (start) => {
+    // Event files can come from anywhere, so a bad one must not freeze the
+    // page. A pattern which backtracks needs seconds for this many digits.
+    const value = start + '1'.repeat(50000) + 'x';
+    const before = performance.now();
+    expect(parseColor(value)).toBeUndefined();
+    expect(performance.now() - before).toBeLessThan(500);
+  });
+
+  it.each([
+    ['hsl(.5, 100%, 50%)', 'ff0200'],
+    ['hsl(120.0, 100.0%, 50.0%)', '00ff00'],
+    ['rgba(255, 0, 0, .5)', 'ff0000'],
+    ['rgba(255, 0, 0, 0.5)', 'ff0000'],
+  ])('should parse decimals in %p', (value, expected) => {
+    expect(parseColor(value)?.getHexString()).toBe(expected);
+  });
+
+  it.each([['hsl(1., 100%, 50%)'], ['hsl(1.2.3, 100%, 50%)']])(
+    'should reject the malformed decimal in %p',
+    (value) => {
+      expect(parseColor(value)).toBeUndefined();
+    },
+  );
+
   it('should copy a color instead of returning the same instance', () => {
     const color = new Color(0x00ff00);
     const parsed = parseColor(color);
