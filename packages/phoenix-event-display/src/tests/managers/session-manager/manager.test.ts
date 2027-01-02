@@ -76,6 +76,19 @@ describe('SessionManager pending (click-to-play) flow', () => {
     expect(emits.length).toBe(0);
   });
 
+  it('keeps the published state in sync when seeking while paused or to the end', () => {
+    const sm = new SessionManager(makeHost().host);
+    sm.loadFromJsonText(sessionJson());
+    sm.seek(250);
+    expect(sm.state.value).toMatchObject({ kind: 'paused', currentTime: 250 });
+    sm.play();
+    sm.seek(500);
+    expect(sm.state.value?.kind).toBe('finished');
+    sm.seek(100);
+    expect(sm.state.value).toMatchObject({ kind: 'paused', currentTime: 100 });
+    sm.cleanup();
+  });
+
   it('playPending starts playback and re-emits the recorded event', () => {
     const { host, emits } = makeHost();
     const sm = new SessionManager(host);
