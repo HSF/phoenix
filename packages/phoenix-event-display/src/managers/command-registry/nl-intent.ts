@@ -1751,9 +1751,11 @@ function matchRequest(
         t,
       ) || /\bto\s+the\b/.test(t);
     if (wantsMove) {
-      // In "switch from left view to right view", only the destination
-      // should score, regardless of the order of the presets.
-      const destination = t.replace(/^.*?\bfrom\b.*?\bto\b/, '');
+      // Score only the destination in both "from A to B" and "to B from A".
+      const destination =
+        t.match(/\bfrom\b.*?\bto\b(.*)/)?.[1] ??
+        t.match(/\bto\b(.*?)\bfrom\b/)?.[1] ??
+        t;
       const words = new Set(destination.match(/[a-z0-9]+/g) ?? []);
       // Match on the distinctive words of the preset name ("Left"/"Transverse"),
       // ignoring the shared word "view" which every preset carries.

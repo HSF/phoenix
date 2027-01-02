@@ -66,22 +66,22 @@ describe('live gaps: preset views work without a model', () => {
     expect(out?.args).toEqual({ view: 'Center View' });
   });
 
-  it('matches the destination even when the starting view is listed first', () => {
-    const out = keywordFallback('switch from the left view to the right view', {
-      presetViews: VIEWS,
-    });
-    expect(out).toEqual({
+  it.each([
+    ['switch from the left view to the right view', 'Right View'],
+    ['switch to the right view from the left view', 'Right View'],
+    ['show the view from the left', 'Left View'],
+  ])('matches the requested preset for "%s"', (request, view) => {
+    expect(keywordFallback(request, { presetViews: VIEWS })).toEqual({
       command: 'preset-view',
-      args: { view: 'Right View' },
+      args: { view },
     });
   });
 
-  it('does not fall back to the starting view for an unknown destination', () => {
-    expect(
-      keywordFallback('switch from the left view to the banana view', {
-        presetViews: VIEWS,
-      }),
-    ).toBeNull();
+  it.each([
+    'switch from the left view to the banana view',
+    'switch to the banana view from the left view',
+  ])('does not fall back to the starting view for "%s"', (request) => {
+    expect(keywordFallback(request, { presetViews: VIEWS })).toBeNull();
   });
 
   it('still declines a view name that does not exist', () => {
