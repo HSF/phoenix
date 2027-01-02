@@ -9,6 +9,7 @@ import {
 import {
   formatResult,
   intentLabel,
+  resolveEnumSources,
   type Command,
   type CommandProperty,
   type CommandRegistry,
@@ -502,26 +503,16 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
 
   /**
    * Resolve the selectable options for a parameter, from a static enum or a
-   * live enumSource (collections, presetViews, eventKeys). An empty array
-   * means the field is rendered as free text. Called once per field when the
-   * form opens (see `choose`), never from the template.
+   * live enumSource (collections, presetViews, eventKeys, geometryParts). An
+   * empty array means the field is rendered as free text. Called once per field
+   * when the form opens (see `choose`), never from the template.
    * @param prop The parameter schema.
    * @returns The option strings.
    */
   optionsFor(prop: CommandProperty): string[] {
     if (prop.enum) return prop.enum.map((v) => String(v));
-    switch (prop.enumSource) {
-      case 'collections':
-        return Object.values(this.eventDisplay.getCollections() ?? {}).flat();
-      case 'presetViews':
-        return (this.eventDisplay.getUIManager()?.getPresetViews() ?? []).map(
-          (v: any) => v.name,
-        );
-      case 'eventKeys':
-        return Object.keys(this.eventDisplay.getEventsData() ?? {});
-      default:
-        return [];
-    }
+    if (!prop.enumSource) return [];
+    return resolveEnumSources(this.eventDisplay)[prop.enumSource] ?? [];
   }
 
   /** Submit the active command's parameter form, coercing values by type. */
@@ -611,12 +602,17 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
    */
   private resultText(command: string, result: any): string {
     switch (command) {
-      case 'describe-event':
-        if (!result?.eventKey) return 'No event is loaded.';
-        return [
-          `Event: ${formatResult(result.eventKey)}`,
-          ...(result.metadata ?? []).map((m: unknown) => formatResult(m)),
-        ].join('\n');
+      case 'describe-event': {
+        const lines: string[] = [];
+        if (result?.eventKey) {
+          lines.push(`Event: ${formatResult(result.eventKey)}`);
+        }
+        for (const m of result?.metadata ?? []) {
+          const line = formatResult(m);
+          if (line) lines.push(line);
+        }
+        return lines.length > 0 ? lines.join('\n') : 'No event is loaded.';
+      }
       case 'list-collections': {
         if (!result || typeof result !== 'object' || Array.isArray(result)) {
           return (

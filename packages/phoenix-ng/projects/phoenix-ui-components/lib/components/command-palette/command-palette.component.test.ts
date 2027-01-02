@@ -91,6 +91,7 @@ function make(
     getCollections: () => ({}),
     getUIManager: () => ({ getPresetViews: () => [] }),
     getEventsData: () => ({}),
+    getGeometryPartNames: () => [],
   };
   // Mirrors Angular: detectChanges on a destroyed view throws. A stub that
   // never throws cannot catch async work finishing after ngOnDestroy.
@@ -339,6 +340,29 @@ describe('CommandPaletteComponent (choose, params, run)', () => {
     expect(
       c.optionsFor({ type: 'string', enumSource: 'collections' } as any),
     ).toEqual(['T1', 'CSC']);
+    (c as any).eventDisplay.getGeometryPartNames = () => ['Beam', 'LAr Barrel'];
+    expect(
+      c.optionsFor({ type: 'string', enumSource: 'geometryParts' } as any),
+    ).toEqual(['Beam', 'LAr Barrel']);
+  });
+
+  it('populates geometryParts options when opening Show/hide geometry', async () => {
+    const cmd = fakeCommand('set-geometry-visibility', {
+      inputSchema: {
+        type: 'object',
+        properties: {
+          part: { type: 'string', enumSource: 'geometryParts' },
+          visible: { type: 'boolean' },
+        },
+        required: ['part', 'visible'],
+        additionalProperties: false,
+      },
+    });
+    const { c } = make([cmd]);
+    (c as any).eventDisplay.getGeometryPartNames = () => ['Pixel', 'SCT'];
+    c.openPalette();
+    await c.choose(cmd);
+    expect(c.formFields[0].options).toEqual(['Pixel', 'SCT']);
   });
 
   it('coerces numeric params from text before executing', async () => {
@@ -870,6 +894,25 @@ describe('CommandPaletteComponent (what was done, and its result)', () => {
       },
     });
     expect(c.doneResult).toBe('Event: Event 2\nRun / Event: 358031 / 1092');
+  });
+
+  it('describes the event from metadata even when eventKey is null', async () => {
+    const c = await asked({
+      command: 'describe-event',
+      result: {
+        eventKey: null,
+        metadata: [
+          {
+            label: 'Run / Event / LumiBlock',
+            value: '336567 / 2327102923 / 794',
+          },
+          { label: 'Data recorded', value: '2017-09-25 15:38:38 CEST' },
+        ],
+      },
+    });
+    expect(c.doneResult).toBe(
+      'Run / Event / LumiBlock: 336567 / 2327102923 / 794\nData recorded: 2017-09-25 15:38:38 CEST',
+    );
   });
 
   it('lists collections by type and omits empty types', async () => {

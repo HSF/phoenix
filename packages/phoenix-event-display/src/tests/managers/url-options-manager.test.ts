@@ -434,17 +434,17 @@ describe('URLOptionsManager', () => {
     const jiveXML =
       '<?xml version="1.0"?><Event eventNumber="42" runNumber="7"></Event>';
 
-    /** Build a manager for a configuration and record the built event. */
-    const setUpManager = (config: Configuration) => {
-      const buildEventDataFromJSON = jest.fn();
-      const display: any = { buildEventDataFromJSON };
+    /** Build a manager for a configuration and record the parsed events. */
+    const setUpManager = (config: Configuration, xml = jiveXML) => {
+      const parsePhoenixEvents = jest.fn();
+      const display: any = { parsePhoenixEvents };
       window.fetch = jest.fn().mockResolvedValue({
         status: 200,
-        text: async () => jiveXML,
+        text: async () => xml,
       }) as any;
       jest.spyOn(console, 'log').mockImplementation(() => {});
       const manager: any = new URLOptionsManager(display, config);
-      return { manager, buildEventDataFromJSON };
+      return { manager, parsePhoenixEvents };
     };
 
     it('should load a JiveXML file when the configured loader is not a JiveXMLLoader', async () => {
@@ -453,14 +453,16 @@ describe('URLOptionsManager', () => {
         ...configuration,
         eventDataLoader: phoenixLoader,
       };
-      const { manager, buildEventDataFromJSON } = setUpManager(config);
+      const { manager, parsePhoenixEvents } = setUpManager(config);
 
       await manager.handleJiveXMLEvent('https://example.com/event.xml');
 
-      expect(buildEventDataFromJSON).toHaveBeenCalledTimes(1);
-      expect(buildEventDataFromJSON.mock.calls[0][0]).toMatchObject({
-        eventNumber: '42',
-        runNumber: '7',
+      expect(parsePhoenixEvents).toHaveBeenCalledTimes(1);
+      expect(parsePhoenixEvents.mock.calls[0][0]).toEqual({
+        'event.xml': expect.objectContaining({
+          eventNumber: '42',
+          runNumber: '7',
+        }),
       });
       // The experiment's own loader still builds the event
       expect(config.eventDataLoader).toBe(phoenixLoader);
@@ -468,14 +470,45 @@ describe('URLOptionsManager', () => {
 
     it('should use a JiveXMLLoader when no loader is configured', async () => {
       const config: Configuration = { ...configuration };
-      const { manager, buildEventDataFromJSON } = setUpManager(config);
+      const { manager, parsePhoenixEvents } = setUpManager(config);
 
-      await manager.handleJiveXMLEvent('https://example.com/event.xml');
+      await manager.handleJiveXMLEvent(
+        'https://example.com/JiveXML_7_42.xml?v=1#top',
+      );
 
       expect(config.eventDataLoader).toBeInstanceOf(JiveXMLLoader);
-      expect(buildEventDataFromJSON.mock.calls[0][0]).toMatchObject({
-        eventNumber: '42',
+      expect(parsePhoenixEvents.mock.calls[0][0]).toEqual({
+        'JiveXML_7_42.xml': expect.objectContaining({
+          eventNumber: '42',
+        }),
       });
+    });
+
+    it('should fall back to run/event metadata when the URL has no filename', async () => {
+      const config: Configuration = { ...configuration };
+      const { manager, parsePhoenixEvents } = setUpManager(config);
+
+      await manager.handleJiveXMLEvent('https://example.com/');
+
+      expect(parsePhoenixEvents.mock.calls[0][0]).toEqual({
+        'Run 7 / Event 42': expect.objectContaining({
+          eventNumber: '42',
+          runNumber: '7',
+        }),
+      });
+    });
+
+    it('should reject a JiveXML file with no Event element', async () => {
+      const config: Configuration = { ...configuration };
+      const { manager, parsePhoenixEvents } = setUpManager(
+        config,
+        '<?xml version="1.0"?><Empty></Empty>',
+      );
+
+      await expect(
+        manager.handleJiveXMLEvent('https://example.com/empty.xml'),
+      ).rejects.toThrow('No event data found in the JiveXML file.');
+      expect(parsePhoenixEvents).not.toHaveBeenCalled();
     });
 
     it('should keep using a configured JiveXMLLoader', async () => {

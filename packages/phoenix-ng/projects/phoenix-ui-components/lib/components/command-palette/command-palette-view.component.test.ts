@@ -57,6 +57,7 @@ async function render(nlOver: Record<string, any> = {}) {
           getCollections: () => ({}),
           getUIManager: () => ({ getPresetViews: () => [] }),
           getEventsData: () => ({}),
+          getGeometryPartNames: () => ['Beam', 'LAr Barrel'],
         },
       },
       { provide: NotificationService, useValue: { error: jest.fn() } },
@@ -146,6 +147,25 @@ describe('what ran, and its result', () => {
     expect(el.textContent).toContain('Done: describe this event');
     expect(el.querySelector('.cmdp-done-result')?.textContent).toContain(
       'Event: Event 2',
+    );
+  });
+
+  it('shows metadata for describe-event even when eventKey is null', async () => {
+    const { el } = await askWith({
+      ok: true,
+      command: 'describe-event',
+      result: {
+        eventKey: null,
+        metadata: [{ label: 'Run / Event', value: '336567 / 2327102923' }],
+      },
+      usedFallback: true,
+    });
+    expect(el.textContent).toContain('Done: describe this event');
+    expect(el.querySelector('.cmdp-done-result')?.textContent).toContain(
+      'Run / Event: 336567 / 2327102923',
+    );
+    expect(el.querySelector('.cmdp-done-result')?.textContent).not.toContain(
+      'No event is loaded.',
     );
   });
 
@@ -281,5 +301,41 @@ describe('example requests shown in the app really work', () => {
     for (const e of examples) {
       expect({ e, ok: !!keywordFallback(e) }).toEqual({ e, ok: true });
     }
+  });
+});
+
+describe('geometry parts parameter dropdown', () => {
+  it('renders a select listing the loaded geometry parts for Show/hide geometry', async () => {
+    const { c, el, fixture } = await render();
+    const setGeometry = {
+      name: 'set-geometry-visibility',
+      title: 'Show/hide geometry',
+      description: 'Show or hide a named detector geometry part.',
+      category: 'Geometry',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          part: {
+            type: 'string',
+            description: 'Geometry part name',
+            enumSource: 'geometryParts',
+          },
+          visible: { type: 'boolean' },
+        },
+        required: ['part', 'visible'],
+        additionalProperties: false,
+      },
+      mutates: true,
+      run: () => undefined,
+    };
+    c.setMode('commands');
+    await c.choose(setGeometry as any);
+    fixture.detectChanges();
+
+    const select = el.querySelector<HTMLSelectElement>('select.cmdp-select');
+    expect(select).not.toBeNull();
+    expect(el.querySelector('input.cmdp-text')).toBeNull();
+    const options = Array.from(select!.options).map((o) => o.value);
+    expect(options).toEqual(['', 'Beam', 'LAr Barrel']);
   });
 });
