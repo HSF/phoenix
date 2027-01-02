@@ -135,6 +135,24 @@ describe('Zip Helper', () => {
     expect(events).toEqual({ 'events/JiveXML_event.XML': { EventXML: {} } });
   });
 
+  it('should detect uppercase .XML entries regardless of filename prefix', async () => {
+    const zip = new JSZip();
+    zip.file('event_upper.XML', '<Event eventNumber="1"/>');
+    const blob = await zip.generateAsync({ type: 'arraybuffer' });
+
+    const mockJiveLoader = {
+      process: jest.fn(),
+      getEventData: jest.fn().mockReturnValue({ eventNumber: '1' }),
+    };
+
+    const events = await loadEventsFromZip(blob, mockJiveLoader as any);
+    expect(Object.keys(events)).toEqual(['event_upper.XML']);
+    expect(mockJiveLoader.process).toHaveBeenCalledTimes(1);
+    expect(mockJiveLoader.process).toHaveBeenCalledWith(
+      '<Event eventNumber="1"/>',
+    );
+  });
+
   it('should preserve JSON events and parse JiveXML metadata from a mixed zip', async () => {
     const jsonEvent = { eventNumber: '21', Tracks: {} };
     const xml =

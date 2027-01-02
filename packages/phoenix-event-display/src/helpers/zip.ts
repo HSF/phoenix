@@ -80,12 +80,9 @@ export const loadEventsFromZip = async (
     });
 
   // Parse JiveXML event data if present
-  const xmlFiles = Object.keys(filesWithData).filter((filePath) => {
-    const fileName = filePath.split('/').pop() ?? '';
-    const isJiveXML =
-      fileName.startsWith('JiveXML') && fileName.toLowerCase().endsWith('.xml');
-    return filePath.endsWith('.xml') || isJiveXML;
-  });
+  const xmlFiles = Object.keys(filesWithData).filter((filePath) =>
+    filePath.toLowerCase().endsWith('.xml'),
+  );
 
   if (xmlFiles.length > 0) {
     if (jiveXMLLoader) {
