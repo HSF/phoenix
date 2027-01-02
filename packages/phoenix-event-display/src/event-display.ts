@@ -6,7 +6,7 @@ import { InfoLogger } from './helpers/info-logger';
 import { isEditableTarget } from './helpers/keyboard';
 import { getLabelTitle } from './helpers/labels';
 import type { Configuration } from './lib/types/configuration';
-import { PhoenixLoader } from './loaders/phoenix-loader';
+import { FileContentError, PhoenixLoader } from './loaders/phoenix-loader';
 import { LoadingManager } from './managers/loading-manager';
 import { StateManager } from './managers/state-manager';
 import type { AnimationPreset } from './managers/three-manager/animations-manager';
@@ -567,11 +567,13 @@ export class EventDisplay {
    * @param eventsData Object containing the event data.
    * @param eventKey Key of the event to load first.
    * @returns Array of strings containing the keys of the eventsData object.
+   * @throws {FileContentError} If it is not event data, and the events shown stay.
    */
   public parsePhoenixEvents(
     eventsData: PhoenixEventsData,
     eventKey?: string,
   ): string[] {
+    this.checkEventsData(eventsData);
     this.eventsData = eventsData;
     if (typeof this.configuration.eventDataLoader === 'undefined') {
       this.configuration.eventDataLoader = new PhoenixLoader();
@@ -907,10 +909,23 @@ export class EventDisplay {
   }
 
   /**
+   * Check that data is Phoenix event data before it replaces the events shown.
+   * The event data loader decides, so the object types it knows are accepted.
+   * @param eventsData Data read from an event file.
+   */
+  private checkEventsData(eventsData: PhoenixEventsData) {
+    const loader = this.configuration.eventDataLoader;
+    const checker =
+      loader instanceof PhoenixLoader ? loader : new PhoenixLoader();
+    checker.checkEventsData(eventsData);
+  }
+
+  /**
    * Parse and load an event from the Phoenix file format (.phnx).
    * @param input Content containing the JSON with event data
    * and other configuration.
    * @returns Promise for loading the geometry.
+   * @throws {FileContentError} If the file has no scene.
    */
   public async parsePhoenixDisplay(input: any): Promise<void> {
     const phoenixScene = JSON.parse(input);
@@ -932,6 +947,8 @@ export class EventDisplay {
         geometries,
       });
       this.loadingManager.itemLoaded(`parse_phnx_${name}`);
+    } else {
+      throw new FileContentError('This file does not contain a Phoenix scene.');
     }
   }
 

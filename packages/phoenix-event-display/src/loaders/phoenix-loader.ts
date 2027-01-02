@@ -27,6 +27,56 @@ import type {
 } from '../lib/types/event-data';
 
 /**
+ * Error for a file which can be read but does not hold what Phoenix expects,
+ * such as a JSON file which is not event data. Its message is meant for users.
+ */
+export class FileContentError extends Error {
+  /**
+   * Create the error.
+   * @param message What is wrong with the file, in words a user can read.
+   */
+  constructor(message: string) {
+    super(message);
+    this.name = 'FileContentError';
+  }
+}
+
+/** Keys of the event and run number of an event, as in `PhoenixEventData`. */
+const EVENT_NUMBER_KEYS = [
+  'event number',
+  'eventNumber',
+  'run number',
+  'runNumber',
+];
+
+/**
+ * Check if a value is an object with named keys, not an array or `null`.
+ * @param value The value to check.
+ * @returns If the value is such an object.
+ */
+function isKeyedObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Check if a value holds collections the way `addObjectType` reads them: each
+ * collection is a list of objects, or of arrays such as the positions of hits.
+ * @param value The value of an object type in an event.
+ * @returns If the value has that shape.
+ */
+function isCollectionMap(value: unknown): boolean {
+  return (
+    isKeyedObject(value) &&
+    Object.keys(value).length > 0 &&
+    Object.values(value).every(
+      (collection) =>
+        Array.isArray(collection) &&
+        collection.every((item) => typeof item === 'object' && item !== null),
+    )
+  );
+}
+
+/**
  * Loader for processing and loading an event.
  */
 export class PhoenixLoader implements EventDataLoader {
@@ -105,6 +155,46 @@ export class PhoenixLoader implements EventDataLoader {
     }
 
     return eventsList;
+  }
+
+  /**
+   * Check that data read from a file is event data in the Phoenix format. Each
+   * event has to be an object. Unless they are all empty, at least one has to
+   * hold an event or run number, an object type this loader knows, or
+   * collections of objects, as an object type a loader adds in
+   * `loadObjectTypes` has.
+   * @param eventsData Data read from an event file.
+   * @throws {FileContentError} If the data has no events or is not event data.
+   */
+  public checkEventsData(eventsData: unknown) {
+    const notEventData = 'This file does not contain Phoenix event data.';
+    if (!isKeyedObject(eventsData)) {
+      throw new FileContentError(notEventData);
+    }
+    // As in getEventsList, an event which is null is left out
+    const events = Object.values(eventsData).filter((event) => event != null);
+    if (events.length === 0) {
+      throw new FileContentError('No events were found in this file.');
+    }
+
+    const objectTypes = this.getObjectTypeConfigs().map(
+      (config) => config.typeName,
+    );
+    const hasEventData = (event: Record<string, unknown>) =>
+      Object.entries(event).some(
+        ([key, value]) =>
+          (EVENT_NUMBER_KEYS.includes(key) && value != null) ||
+          (objectTypes.includes(key) && isKeyedObject(value)) ||
+          isCollectionMap(value),
+      );
+    const isEmpty = (event: Record<string, unknown>) =>
+      Object.keys(event).length === 0;
+    if (
+      !events.every(isKeyedObject) ||
+      !(events.some(hasEventData) || events.every(isEmpty))
+    ) {
+      throw new FileContentError(notEventData);
+    }
   }
 
   /**

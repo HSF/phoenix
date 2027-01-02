@@ -904,6 +904,48 @@ describe('URLOptionsManager', () => {
       });
     });
 
+    it.each([
+      [
+        'is an object with unrelated keys',
+        { name: 'x', values: [1, 2] },
+        'This file does not contain Phoenix event data.',
+      ],
+      ['is an empty object', {}, 'No events were found in this file.'],
+      [
+        'is an array',
+        [{ id: 1 }],
+        'This file does not contain Phoenix event data.',
+      ],
+      [
+        'is a Phoenix configuration',
+        { ATLAS: { geometries: [] }, theme: {} },
+        'This file does not contain Phoenix event data.',
+      ],
+    ])('should emit it when the event file %s', async (_, content, reason) => {
+      // The real event display checks what the file holds
+      const { EventDisplay: RealEventDisplay } = jest.requireActual(
+        '../../event-display',
+      );
+      Object.setPrototypeOf(display, RealEventDisplay.prototype);
+      delete display.parsePhoenixEvents;
+      display.configuration = {};
+      window.fetch = jest.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify(content),
+      });
+
+      await loadPage('/atlas?file=https://example.com/events.json&type=json');
+
+      expect(display.eventsData).toBeUndefined();
+      expect(display.emit).toHaveBeenCalledTimes(1);
+      expect(display.emit).toHaveBeenCalledWith(LOAD_ERROR_EVENT, {
+        source: 'event',
+        url: 'https://example.com/events.json',
+        reason,
+      });
+    });
+
     it('should emit it when the configuration cannot be loaded', async () => {
       window.fetch = jest
         .fn()
