@@ -347,6 +347,17 @@ describe('PhoenixMenuNode', () => {
       return group;
     };
 
+    it('does not restore stale visibility when a group is enabled again', () => {
+      const group = eventDataGroup();
+      group.toggleSelfAndDescendants(false);
+      group.toggleSelfAndDescendants(true);
+      const pixel = group.children[0];
+      pixel.toggleSelfAndDescendants(false);
+      group.toggleSelfAndDescendants(true);
+      expect(pixel.toggleState).toBe(false);
+      expect(pixel.onToggle).toHaveBeenLastCalledWith(false);
+    });
+
     it('should restore the previous state of children toggled off through it', () => {
       const group = eventDataGroup();
       group.children[1].toggleSelfAndDescendants(false);
