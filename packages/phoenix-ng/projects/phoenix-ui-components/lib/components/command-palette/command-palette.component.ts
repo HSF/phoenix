@@ -604,12 +604,17 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
    */
   private resultText(command: string, result: any): string {
     switch (command) {
-      case 'describe-event':
-        if (!result?.eventKey) return 'No event is loaded.';
-        return [
-          `Event: ${formatResult(result.eventKey)}`,
-          ...(result.metadata ?? []).map((m: unknown) => formatResult(m)),
-        ].join('\n');
+      case 'describe-event': {
+        const lines: string[] = [];
+        if (result?.eventKey) {
+          lines.push(`Event: ${formatResult(result.eventKey)}`);
+        }
+        for (const m of result?.metadata ?? []) {
+          const line = formatResult(m);
+          if (line) lines.push(line);
+        }
+        return lines.length > 0 ? lines.join('\n') : 'No event is loaded.';
+      }
       case 'list-collections':
         return formatResult(result) || 'This event has no collections.';
       case 'get-object':

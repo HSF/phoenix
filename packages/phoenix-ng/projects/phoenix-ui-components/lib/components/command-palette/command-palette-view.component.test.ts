@@ -149,6 +149,25 @@ describe('what ran, and its result', () => {
     );
   });
 
+  it('shows metadata for describe-event even when eventKey is null', async () => {
+    const { el } = await askWith({
+      ok: true,
+      command: 'describe-event',
+      result: {
+        eventKey: null,
+        metadata: [{ label: 'Run / Event', value: '336567 / 2327102923' }],
+      },
+      usedFallback: true,
+    });
+    expect(el.textContent).toContain('Done: describe this event');
+    expect(el.querySelector('.cmdp-done-result')?.textContent).toContain(
+      'Run / Event: 336567 / 2327102923',
+    );
+    expect(el.querySelector('.cmdp-done-result')?.textContent).not.toContain(
+      'No event is loaded.',
+    );
+  });
+
   it('shows no result block for a command that changes the view', async () => {
     const { el } = await askWith({
       ok: true,
