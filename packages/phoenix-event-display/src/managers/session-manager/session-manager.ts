@@ -249,7 +249,18 @@ export class SessionManager {
 
   /** Seek the active player to a specific playhead position. */
   public seek(t: number): void {
-    this.player?.seek(t);
+    const player = this.player;
+    if (!player) return;
+    player.seek(t);
+    if (player.isFinished) {
+      this.state.update({ kind: 'finished', player });
+    } else {
+      this.state.update({
+        kind: player.isPlaying ? 'playing' : 'paused',
+        player,
+        currentTime: player.currentTime,
+      });
+    }
   }
 
   /** Change the active player's speed multiplier. */
