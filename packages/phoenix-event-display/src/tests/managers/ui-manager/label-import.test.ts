@@ -110,3 +110,75 @@ it('loads labels for existing targets when a saved label has no target in the cu
     jest.useRealTimers();
   }
 });
+
+it('removes labels from saved export after clearing all labels', () => {
+  jest.useFakeTimers();
+  jest.mocked(saveFile).mockClear();
+  const confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(true);
+  const loader = new PhoenixLoader();
+  const display = new EventDisplay();
+  const scene = new SceneManager([]);
+  const three = display['graphicsLibrary'];
+  three['sceneManager'] = scene;
+  three['colorManager'] = new ColorManager(scene);
+  const controls = Object.create(ControlsManager.prototype) as ControlsManager;
+  const camera = new CameraChangeBoundary();
+  camera.object.position.set(100, 200, 300);
+  controls['mainControls'] = camera as unknown as OrbitControls;
+  three['controlsManager'] = controls;
+  const root = new PhoenixMenuNode('Phoenix Menu');
+  const menu = new PhoenixMenuUI(root, three);
+  display.configuration = { eventDataLoader: loader, phoenixMenuRoot: root };
+  display['ui']['configuration'] = display.configuration;
+  display['ui']['uiMenus'] = [menu];
+  const labelFolder = () => root.findInTree('Labels')!;
+  const click = (label: string) =>
+    (
+      labelFolder().configs.find(
+        (config) => config.type === 'button' && config.label === label,
+      ) as ConfigButton
+    ).onClick();
+
+  try {
+    display.parsePhoenixEvents({
+      current: {
+        Vertices: {
+          first: [{ pos: [0, 0, 0] }],
+          second: [{ pos: [0, 1, 0] }],
+        },
+      },
+    });
+    display.addLabelToObject(
+      'First label',
+      'first',
+      0,
+      loader.getCollection('first')[0].uuid,
+    );
+    display.addLabelToObject(
+      'Second label',
+      'second',
+      0,
+      loader.getCollection('second')[0].uuid,
+    );
+
+    click('Clear Labels');
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(labelFolder().children).toEqual([]);
+    expect(scene.getObjectsGroup(SceneManager.LABELS_ID).children).toEqual([]);
+    expect(loader.getLabelsObject().Vertices.first[0]).toBeUndefined();
+    expect(loader.getLabelsObject().Vertices.second[0]).toBeUndefined();
+
+    click('Save Labels');
+    const savedLabels = jest.mocked(saveFile).mock.calls[0][0];
+    expect(JSON.parse(savedLabels)).toEqual({
+      Vertices: {
+        first: {},
+        second: {},
+      },
+    });
+  } finally {
+    confirmSpy.mockRestore();
+    display.cleanup();
+    jest.useRealTimers();
+  }
+});

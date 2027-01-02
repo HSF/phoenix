@@ -709,6 +709,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
       onColorChange,
       onSaveLabels,
       onLoadLabels,
+      onClearLabels,
     } = configFunctions;
 
     this.labelsFolder = this.phoenixMenuRoot.addChild(
@@ -744,6 +745,29 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
       type: 'button',
       label: 'Load Labels',
       onClick: onLoadLabels,
+    });
+
+    this.labelsFolder.addConfig({
+      type: 'button',
+      label: 'Clear Labels',
+      onClick: () => {
+        if (
+          !this.labelsFolder?.children.length ||
+          !window.confirm('Clear all labels?')
+        ) {
+          return;
+        }
+        const labelNodes = [...this.labelsFolder.children];
+        if (onClearLabels) {
+          onClearLabels(labelNodes.map((node) => node.name));
+        } else {
+          for (const labelNode of labelNodes) {
+            this.sceneManager.removeLabel(labelNode.name);
+            this.removeLabel(labelNode.name, labelNode);
+          }
+        }
+        this.onStateChange?.();
+      },
     });
   }
 

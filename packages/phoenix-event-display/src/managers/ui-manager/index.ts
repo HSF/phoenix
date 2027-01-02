@@ -336,6 +336,11 @@ export class UIManager {
     const onLoadLabels = () => {
       this.loadLabelsFile();
     };
+    const onClearLabels = (labelIds: string[]) => {
+      for (const labelId of labelIds) {
+        this.removeLabel(labelId, true);
+      }
+    };
 
     this.uiMenus.forEach((menu) =>
       menu.addLabelsFolder({
@@ -344,6 +349,7 @@ export class UIManager {
         onColorChange,
         onSaveLabels,
         onLoadLabels,
+        onClearLabels,
       }),
     );
   }
