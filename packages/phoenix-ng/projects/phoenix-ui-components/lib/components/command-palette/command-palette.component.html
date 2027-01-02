@@ -247,7 +247,12 @@
   </ng-template>
 
   <!-- Parameter form -->
-  <ng-container *ngIf="activeCommand">
+  <form
+    *ngIf="activeCommand"
+    class="cmdp-form"
+    (ngSubmit)="submitParams()"
+    (keydown.enter)="onFormEnter($event)"
+  >
     <div class="cmdp-form-head">
       <span class="cmdp-form-title">{{
         activeCommand.title || activeCommand.name
@@ -273,6 +278,7 @@
         <input
           class="cmdp-switch-input"
           [id]="'cmdp-' + p.name"
+          [name]="p.name"
           type="checkbox"
           [attr.aria-label]="p.name"
           [(ngModel)]="paramValues[p.name]"
@@ -298,6 +304,7 @@
           <select
             class="cmdp-select"
             [id]="'cmdp-' + p.name"
+            [name]="p.name"
             [(ngModel)]="paramValues[p.name]"
           >
             <option value="">Select…</option>
@@ -311,6 +318,7 @@
           class="cmdp-text"
           *ngIf="p.options.length === 0"
           [id]="'cmdp-' + p.name"
+          [name]="p.name"
           [type]="
             p.prop.type === 'number' || p.prop.type === 'integer'
               ? 'number'
@@ -325,13 +333,7 @@
       <button type="button" class="cmdp-btn cmdp-btn-ghost" (click)="back()">
         Back
       </button>
-      <button
-        type="button"
-        class="cmdp-btn cmdp-btn-run"
-        (click)="submitParams()"
-      >
-        Run
-      </button>
+      <button type="submit" class="cmdp-btn cmdp-btn-run">Run</button>
     </div>
-  </ng-container>
+  </form>
 </div>

@@ -339,3 +339,165 @@ describe('geometry parts parameter dropdown', () => {
     expect(options).toEqual(['', 'Beam', 'LAr Barrel']);
   });
 });
+
+describe('parameter form Enter submission', () => {
+  it('runs the command when Enter is pressed on a boolean switch', async () => {
+    const { c, el, registry, fixture } = await render();
+    const showAxis = {
+      name: 'show-axis',
+      title: 'Show axis',
+      description: 'Show or hide the XYZ axis helper.',
+      category: 'View',
+      inputSchema: {
+        type: 'object',
+        properties: { show: { type: 'boolean' } },
+        required: ['show'],
+        additionalProperties: false,
+      },
+      mutates: true,
+      run: () => undefined,
+    };
+    c.setMode('commands');
+    await c.choose(showAxis as any);
+    fixture.detectChanges();
+
+    const checkbox = el.querySelector<HTMLInputElement>(
+      'input.cmdp-switch-input',
+    )!;
+    expect(checkbox).not.toBeNull();
+    checkbox.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
+    await fixture.whenStable();
+
+    expect(registry.execute).toHaveBeenCalledTimes(1);
+    expect(registry.execute).toHaveBeenCalledWith('show-axis', { show: false });
+  });
+
+  it('runs the command when Enter is pressed on a select or text field', async () => {
+    const { c, el, registry, fixture } = await render();
+    const zoom = {
+      name: 'zoom',
+      title: 'Zoom',
+      description: 'Zoom the camera in or out.',
+      category: 'View',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          direction: { type: 'string', enum: ['in', 'out'] },
+        },
+        required: ['direction'],
+        additionalProperties: false,
+      },
+      mutates: true,
+      run: () => undefined,
+    };
+    c.setMode('commands');
+    await c.choose(zoom as any);
+    c.paramValues['direction'] = 'in';
+    fixture.detectChanges();
+
+    const select = el.querySelector<HTMLSelectElement>('select.cmdp-select')!;
+    select.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
+    await fixture.whenStable();
+
+    expect(registry.execute).toHaveBeenCalledTimes(1);
+    expect(registry.execute).toHaveBeenCalledWith('zoom', { direction: 'in' });
+
+    const setGeometry = {
+      name: 'set-geometry-visibility',
+      title: 'Show/hide geometry',
+      description: 'Show or hide a named detector geometry part.',
+      category: 'Geometry',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          part: { type: 'string' },
+        },
+        required: ['part'],
+        additionalProperties: false,
+      },
+      mutates: true,
+      run: () => undefined,
+    };
+    c.openPalette();
+    await c.choose(setGeometry as any);
+    c.paramValues['part'] = 'Beam';
+    fixture.detectChanges();
+
+    const textInput = el.querySelector<HTMLInputElement>('input.cmdp-text')!;
+    textInput.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
+    await fixture.whenStable();
+
+    expect(registry.execute).toHaveBeenCalledTimes(2);
+    expect(registry.execute).toHaveBeenLastCalledWith(
+      'set-geometry-visibility',
+      { part: 'Beam' },
+    );
+  });
+
+  it('submits once when the Run submit button is clicked', async () => {
+    const { c, el, registry, fixture } = await render();
+    const showAxis = {
+      name: 'show-axis',
+      title: 'Show axis',
+      description: 'Show or hide the XYZ axis helper.',
+      category: 'View',
+      inputSchema: {
+        type: 'object',
+        properties: { show: { type: 'boolean' } },
+        required: ['show'],
+        additionalProperties: false,
+      },
+      mutates: true,
+      run: () => undefined,
+    };
+    c.setMode('commands');
+    await c.choose(showAxis as any);
+    fixture.detectChanges();
+
+    const runButton = el.querySelector<HTMLButtonElement>(
+      'button[type="submit"]',
+    )!;
+    runButton.click();
+    await fixture.whenStable();
+
+    expect(registry.execute).toHaveBeenCalledTimes(1);
+    expect(registry.execute).toHaveBeenCalledWith('show-axis', { show: false });
+  });
+
+  it('does not submit the command when Enter is pressed on the Back button', async () => {
+    const { c, el, registry, fixture } = await render();
+    const showAxis = {
+      name: 'show-axis',
+      title: 'Show axis',
+      description: 'Show or hide the XYZ axis helper.',
+      category: 'View',
+      inputSchema: {
+        type: 'object',
+        properties: { show: { type: 'boolean' } },
+        required: ['show'],
+        additionalProperties: false,
+      },
+      mutates: true,
+      run: () => undefined,
+    };
+    c.setMode('commands');
+    await c.choose(showAxis as any);
+    fixture.detectChanges();
+
+    const backButton = el.querySelector<HTMLButtonElement>(
+      'button.cmdp-btn-ghost',
+    )!;
+    backButton.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
+    await fixture.whenStable();
+
+    expect(registry.execute).not.toHaveBeenCalled();
+  });
+});
