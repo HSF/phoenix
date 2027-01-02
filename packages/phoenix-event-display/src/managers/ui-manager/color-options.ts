@@ -342,7 +342,7 @@ export class ColorOptions {
    */
   private shouldColorByCharge(objectParams: any, chargeValue: number): boolean {
     // For ATLAS data, the charge is calculated from dparams[4] otherwise it exists as an object's userData
-    if (Math.sign(1 / parseInt(objectParams?.dparams?.[4])) === chargeValue) {
+    if (Math.sign(parseFloat(objectParams?.dparams?.[4])) === chargeValue) {
       return true;
     } else if (objectParams?.charge === chargeValue) {
       return true;
