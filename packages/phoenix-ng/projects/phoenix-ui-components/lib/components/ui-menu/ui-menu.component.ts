@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, HostListener, Input } from '@angular/core';
 import {
   EventDataFormat,
   type EventDataImportOption,
@@ -78,4 +78,31 @@ export class UiMenuComponent {
 
   @Input()
   masterclassConfig?: MasterclassConfig;
+
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent) {
+    const target = event.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable)
+    ) {
+      return;
+    }
+    if (
+      event.shiftKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      event.code === 'KeyF'
+    ) {
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.()?.catch(() => {});
+      } else {
+        document.documentElement.requestFullscreen?.()?.catch(() => {});
+      }
+    }
+  }
 }
