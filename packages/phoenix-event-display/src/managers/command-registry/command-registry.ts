@@ -81,12 +81,19 @@ export class CommandRegistry {
     if (!validation.valid) {
       return { ok: false, error: validation.error ?? 'invalid arguments' };
     }
+    let result: unknown;
     try {
-      const result = await command.run(args, this.host);
-      this.host.emit(COMMAND_EXECUTED_EVENT, { name, args, result });
-      return { ok: true, result };
+      result = await command.run(args, this.host);
     } catch (e) {
       return { ok: false, error: e instanceof Error ? e.message : String(e) };
     }
+    // The command has already run. A notification error must not report it
+    // as failed and invite a retry of a potentially non-idempotent action.
+    try {
+      this.host.emit(COMMAND_EXECUTED_EVENT, { name, args, result });
+    } catch (e) {
+      console.error('Failed to notify command-executed listeners:', e);
+    }
+    return { ok: true, result };
   }
 }
