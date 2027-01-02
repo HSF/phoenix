@@ -1,3 +1,4 @@
+import * as codec from '../../../managers/session-manager/session-codec';
 import {
   SessionManager,
   SessionManagerHost,
@@ -34,6 +35,32 @@ function sessionJson(): string {
 }
 
 describe('SessionManager pending (click-to-play) flow', () => {
+  it('keeps the latest share link when an older recording encodes last', async () => {
+    const sm = new SessionManager(makeHost().host);
+    let finishFirst: (value: string) => void;
+    const first = new Promise<string>((resolve) => {
+      finishFirst = resolve;
+    });
+    const encode = jest
+      .spyOn(codec, 'encodeSessionToBase64')
+      .mockReturnValueOnce(first)
+      .mockResolvedValueOnce('new');
+    try {
+      sm.startRecording();
+      sm.stopRecording();
+      sm.startRecording();
+      sm.stopRecording();
+      await Promise.resolve();
+      expect(sm.getCachedSharableBase64()).toBe('new');
+      finishFirst!('old');
+      await first;
+      expect(sm.getCachedSharableBase64()).toBe('new');
+    } finally {
+      encode.mockRestore();
+      sm.cleanup();
+    }
+  });
+
   it('prepareFromJsonText stages a pending session WITHOUT emitting events', () => {
     const { host, emits } = makeHost();
     const sm = new SessionManager(host);
