@@ -82,6 +82,31 @@
       >Show 3D Distance
     </mat-checkbox>
   </button>
+  <ng-container *ngIf="measurements.length > 0">
+    <div
+      mat-menu-item
+      *ngFor="let m of measurements"
+      (click)="$event.stopPropagation()"
+    >
+      <span *ngIf="m.kind === 'distance'">
+        #{{ m.id }}: {{ m.distance.toFixed(2) }} cm
+      </span>
+      <span *ngIf="m.kind === 'angle'">
+        #{{ m.id }}: {{ m.angleDeg.toFixed(1) }}° (Δη
+        {{ m.deltaEta.toFixed(2) }}, Δφ {{ m.deltaPhi.toFixed(2) }})
+      </span>
+      <button
+        type="button"
+        aria-label="Remove measurement"
+        (click)="removeMeasurement(m.id, $event)"
+      >
+        ×
+      </button>
+    </div>
+    <button mat-menu-item (click)="clearMeasurements($event)">
+      Clear measurements ({{ measurements.length }})
+    </button>
+  </ng-container>
   <button mat-menu-item (click)="resetCamera()">Reset camera</button>
   <button
     mat-menu-item
@@ -97,6 +122,7 @@
 
 <app-menu-toggle
   [matMenuTriggerFor]="viewOptions"
+  (menuOpened)="refreshMeasurements()"
   tooltip="View options and Tools"
   icon="views"
   [active]="false"

@@ -4,7 +4,7 @@ import {
   type OnDestroy,
   ViewChild,
 } from '@angular/core';
-import { PresetView } from 'phoenix-event-display';
+import { type Measurement3D, PresetView } from 'phoenix-event-display';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { EventDisplayService } from '../../../services/event-display.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -24,6 +24,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
   scale: number = 3000;
   views: PresetView[];
   show3DPoints: boolean;
+  measurements: Measurement3D[] = [];
   origin: Vector3 = new Vector3(0, 0, 0);
   private unsubscribeOrigin?: () => void;
   private initialCameraPos: Vector3 | null = null;
@@ -100,6 +101,23 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
   toggleShowDistance(change: MatCheckboxChange) {
     this.trigger.closeMenu();
     this.eventDisplay.getUIManager().show3DDistance(change.checked);
+  }
+
+  refreshMeasurements() {
+    this.measurements =
+      this.eventDisplay.getThreeManager?.()?.getMeasurements?.() ?? [];
+  }
+
+  removeMeasurement(id: number, event?: Event) {
+    event?.stopPropagation();
+    this.eventDisplay.getThreeManager?.()?.removeMeasurement?.(id);
+    this.refreshMeasurements();
+  }
+
+  clearMeasurements(event?: Event) {
+    event?.stopPropagation();
+    this.eventDisplay.getThreeManager?.()?.clearMeasurements?.();
+    this.refreshMeasurements();
   }
 
   resetCamera() {

@@ -27,6 +27,9 @@ describe('ViewOptionsComponent', () => {
     showLabels: jest.fn().mockReturnThis(),
     show3DMousePoints: jest.fn().mockReturnThis(),
     show3DDistance: jest.fn().mockReturnThis(),
+    getMeasurements: jest.fn().mockReturnValue([]),
+    removeMeasurement: jest.fn().mockReturnValue(true),
+    clearMeasurements: jest.fn(),
     originChanged: new ActiveVariable<Vector3>(),
   };
 
@@ -175,6 +178,31 @@ describe('ViewOptionsComponent', () => {
     expect(mockEventDisplay.getUIManager().show3DDistance).toHaveBeenCalledWith(
       VALUE,
     );
+  });
+
+  it('should refresh, remove, and clear stored 3D measurements', () => {
+    const sample = [
+      {
+        id: 1,
+        kind: 'distance' as const,
+        points: [new Vector3(), new Vector3(30, 40, 0)] as [Vector3, Vector3],
+        distance: 5,
+      },
+    ];
+    mockEventDisplay.getMeasurements.mockReturnValueOnce(sample);
+
+    component.refreshMeasurements();
+    expect(component.measurements).toEqual(sample);
+
+    mockEventDisplay.getMeasurements.mockReturnValueOnce([]);
+    component.removeMeasurement(1);
+    expect(mockEventDisplay.removeMeasurement).toHaveBeenCalledWith(1);
+    expect(component.measurements).toEqual([]);
+
+    mockEventDisplay.getMeasurements.mockReturnValueOnce([]);
+    component.clearMeasurements();
+    expect(mockEventDisplay.clearMeasurements).toHaveBeenCalled();
+    expect(component.measurements).toEqual([]);
   });
 
   it('should not throw when destroyed before the subscription is created', () => {
