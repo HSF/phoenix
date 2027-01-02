@@ -12,7 +12,7 @@ const HEX_COLOR = /^(?:0x|#)?((?:[0-9a-f]{3}){1,2})$/i;
  * case-sensitively and does not anchor the end of the expression.
  */
 const FUNCTIONAL_COLOR =
-  /^(?:rgba?\(\s*(?:\d+\s*,\s*\d+\s*,\s*\d+|\d+%\s*,\s*\d+%\s*,\s*\d+%)\s*(?:,\s*\d*\.?\d+\s*)?\)|hsla?\(\s*\d*\.?\d+\s*,\s*\d*\.?\d+%\s*,\s*\d*\.?\d+%\s*(?:,\s*\d*\.?\d+\s*)?\))$/;
+  /^(?:rgba?\(\s*(?:\d+\s*,\s*\d+\s*,\s*\d+|\d+%\s*,\s*\d+%\s*,\s*\d+%)\s*(?:,\s*(?:\d+(?:\.\d+)?|\.\d+)\s*)?\)|hsla?\(\s*\d*\.?\d+\s*,\s*\d*\.?\d+%\s*,\s*\d*\.?\d+%\s*(?:,\s*\d*\.?\d+\s*)?\))$/;
 
 /**
  * Parse a colour as it may appear in event data.

@@ -46,6 +46,18 @@ describe('parseColor', () => {
     expect(consoleWarn).not.toHaveBeenCalled();
   });
 
+  it.each([['rgba(255, 0, 0, ', 'rgba alpha']])(
+    'should reject a very long number after %p quickly (%s)',
+    (start) => {
+      // Event files can come from anywhere, so a bad one must not freeze the
+      // page. A pattern which backtracks needs seconds for this many digits.
+      const value = start + '1'.repeat(50000) + 'x';
+      const before = performance.now();
+      expect(parseColor(value)).toBeUndefined();
+      expect(performance.now() - before).toBeLessThan(500);
+    },
+  );
+
   it.each([
     ['hsl(.5, 100%, 50%)', 'ff0200'],
     ['hsl(120.0, 100.0%, 50.0%)', '00ff00'],
