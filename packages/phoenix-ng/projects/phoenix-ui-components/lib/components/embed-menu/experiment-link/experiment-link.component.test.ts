@@ -40,4 +40,18 @@ describe('ExperimentLinkComponent', () => {
     component.goToExperiment();
     expect(window.open).toHaveBeenCalled();
   });
+
+  it('should strip embed from hash-routed URLs', () => {
+    window.history.pushState({}, '', '/#/atlas?embed=true');
+    component.ngOnInit();
+    expect((component as any).experimentLink).toContain('#/atlas');
+    expect((component as any).experimentLink).not.toContain('embed');
+  });
+
+  it('should keep other hash params while stripping embed', () => {
+    window.history.pushState({}, '', '/#/atlas?embed=true&foo=1');
+    component.ngOnInit();
+    expect((component as any).experimentLink).toContain('foo=1');
+    expect((component as any).experimentLink).not.toContain('embed');
+  });
 });
