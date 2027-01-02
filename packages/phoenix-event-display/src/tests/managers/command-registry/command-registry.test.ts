@@ -80,6 +80,50 @@ describe('CommandRegistry', () => {
     });
   });
 
+  it('keeps a successful command result when notification fails', async () => {
+    const host = fakeHost();
+    const r = new CommandRegistry(host);
+    const run = jest.fn(() => 6);
+    const error = new Error('notification failed');
+    host.emit.mockImplementation(() => {
+      throw error;
+    });
+    r.register({ ...ping, mutates: true, run });
+
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      expect(await r.execute('ping', { n: 3 })).toEqual({
+        ok: true,
+        result: 6,
+      });
+      expect(run).toHaveBeenCalledTimes(1);
+      expect(host.emit).toHaveBeenCalledTimes(1);
+      expect(log).toHaveBeenCalledWith(
+        'Failed to notify command-executed listeners:',
+        error,
+      );
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it('does not notify listeners when an async handler rejects', async () => {
+    const host = fakeHost();
+    const r = new CommandRegistry(host);
+    r.register({
+      ...ping,
+      run: async () => {
+        throw new Error('command failed');
+      },
+    });
+
+    expect(await r.execute('ping', { n: 3 })).toEqual({
+      ok: false,
+      error: 'command failed',
+    });
+    expect(host.emit).not.toHaveBeenCalled();
+  });
+
   it('returns ok:false when a handler throws', async () => {
     const host = fakeHost();
     const r = new CommandRegistry(host);
@@ -94,5 +138,6 @@ describe('CommandRegistry', () => {
       ok: false,
       error: 'kaboom',
     });
+    expect(host.emit).not.toHaveBeenCalled();
   });
 });
