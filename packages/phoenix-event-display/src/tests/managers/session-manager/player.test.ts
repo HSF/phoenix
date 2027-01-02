@@ -103,6 +103,29 @@ describe('SessionPlayer', () => {
     player.pause();
   });
 
+  it('keeps playback time monotonic when the system clock changes', () => {
+    jest.useFakeTimers({ now: 10000 });
+    try {
+      const frames: FrameRequestCallback[] = [];
+      const player = new SessionPlayer(makeHost().host, makeSession(), {
+        raf: (cb) => frames.push(cb),
+        cancelRaf: jest.fn(),
+      });
+      player.play();
+      jest.advanceTimersByTime(100);
+      jest.setSystemTime(5000);
+      frames.shift()!(100);
+      expect(player.currentTime).toBe(100);
+      jest.advanceTimersByTime(100);
+      jest.setSystemTime(20000);
+      frames.shift()!(200);
+      expect(player.currentTime).toBe(200);
+      player.pause();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('setSpeed before play does not throw and persists', () => {
     const ctx = makeHost();
     const player = new SessionPlayer(ctx.host, makeSession());
