@@ -59,6 +59,35 @@ describe('EventDisplay', () => {
 
       expect(eventDisplay.onStateChange).toEqual([]);
     });
+
+    it('should reset loaded event state and remove window.EventDisplay', () => {
+      eventDisplay.eventsData = { Event1: { eventNumber: 1, runNumber: 1 } };
+      eventDisplay.currentEventKey = 'Event1';
+      window.EventDisplay = { scene: new Group() };
+
+      try {
+        eventDisplay.cleanup();
+
+        expect(eventDisplay.getEventsData()).toBeUndefined();
+        expect(eventDisplay.getCurrentEventKey()).toBeNull();
+        expect(eventDisplay.getEventSummaries()).toEqual([]);
+        expect('EventDisplay' in window).toBe(false);
+      } finally {
+        delete window.EventDisplay;
+      }
+    });
+
+    it('should not navigate into previous events after cleanup', () => {
+      eventDisplay.eventsData = { Event1: { eventNumber: 1, runNumber: 1 } };
+      eventDisplay.currentEventKey = 'Event1';
+
+      eventDisplay.cleanup();
+      eventDisplay.nextEvent();
+      eventDisplay.previousEvent();
+      eventDisplay.loadEvent('Event1');
+
+      expect(eventDisplay.getCurrentEventKey()).toBeNull();
+    });
   });
 
   describe('keyboard shortcuts', () => {

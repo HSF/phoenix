@@ -194,6 +194,12 @@ export class EventDisplay {
     this.eventBusWildcard.clear();
     // A load error of the view that is left must not be shown in the next one
     this.undeliveredLoadError = null;
+    // Clear loaded events and console handle so a left view is not retained
+    this.eventsData = undefined;
+    this.currentEventKey = null;
+    if (typeof window !== 'undefined') {
+      delete window.EventDisplay;
+    }
     // Reset singletons for clean view transition
     this.loadingManager?.reset();
     this.stateManager?.resetForViewTransition();

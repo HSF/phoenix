@@ -523,6 +523,8 @@ describe('AgentBridge: surviving a view re-initialisation', () => {
     transport.receive(req(1, 'initialize'), peer);
 
     ed.cleanup();
+    // Simulate the next view loading events (cleanup() clears eventsData).
+    (ed as any).eventsData = { evt1: {} };
     await ed.getCommandRegistry().execute('next-event');
     expect(peer.events()).toHaveLength(0); // the root cause, pinned
 
@@ -540,6 +542,8 @@ describe('AgentBridge: surviving a view re-initialisation', () => {
     const peer = new MockPeer();
     transport.receive(req(1, 'initialize'), peer);
     ed.cleanup();
+    // Simulate the next view loading events (cleanup() clears eventsData).
+    (ed as any).eventsData = { evt1: {} };
     transport.receive(req(2, 'initialize'), peer);
     await ed.getCommandRegistry().execute('next-event');
     expect(peer.events()).toHaveLength(1);
