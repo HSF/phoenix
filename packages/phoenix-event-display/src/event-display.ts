@@ -57,7 +57,7 @@ export class EventDisplay {
   /** Configuration for preset views and event data loader. */
   public configuration: Configuration;
   /** An object containing event data. */
-  private eventsData: PhoenixEventsData;
+  private eventsData: PhoenixEventsData | undefined;
   /** Currently displayed event key. */
   private currentEventKey: string | null = null;
   /** Array containing callbacks to be called when events change. */
@@ -163,6 +163,9 @@ export class EventDisplay {
     // Drop what is still loading, otherwise it would end up in the next view
     this.viewLoading?.abort();
     this.viewLoading = null;
+    // Navigation and the agent bridge must not reuse the previous view's events.
+    this.eventsData = undefined;
+    this.currentEventKey = null;
     if (this.graphicsLibrary) {
       this.graphicsLibrary.cleanup();
     }
