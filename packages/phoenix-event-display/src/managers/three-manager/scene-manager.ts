@@ -24,6 +24,7 @@ import {
   MeshStandardMaterial,
   Line,
   InstancedMesh,
+  ShaderMaterial,
   Matrix4,
   type Object3DEventMap,
 } from 'three';
@@ -31,6 +32,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js';
 import { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 import { Cut } from '../../lib/models/cut.model';
+import { JET_OPACITY } from '../../helpers/constants';
 import { CoordinateHelper } from '../../helpers/coordinate-helper';
 import { RKHelper } from '../../helpers/rk-helper';
 import { findCollection } from '../../helpers/event-data-collection';
@@ -195,6 +197,12 @@ export class SceneManager {
         for (const material of this.getMaterials(child)) {
           material.transparent = true;
           material.opacity = value;
+          // The jet shader ignores `opacity`, so scale its own values
+          const uniforms = (material as ShaderMaterial).uniforms;
+          if (uniforms?.baseOpacity) {
+            uniforms.baseOpacity.value = JET_OPACITY.base * value;
+            uniforms.edgeOpacity.value = JET_OPACITY.edge * value;
+          }
           // Keep this opacity when the wireframe is turned off
           this.beforeWireframe.delete(material);
         }

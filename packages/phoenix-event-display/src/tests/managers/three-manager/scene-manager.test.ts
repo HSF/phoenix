@@ -961,4 +961,20 @@ describe('SceneManager', () => {
       expect(nonZeroEtaTrack.visible).toBe(false);
     });
   });
+
+  it('should apply the opacity to the jet shader', () => {
+    const jet = PhoenixObjects.getJet({
+      eta: 0,
+      phi: 0,
+      energy: 1000,
+    }) as Mesh;
+    const { uniforms } = jet.material as any;
+
+    sceneManager.setGeometryOpacity(jet, 0.5);
+    expect(uniforms.baseOpacity.value).toBeCloseTo(0.075);
+    expect(uniforms.edgeOpacity.value).toBeCloseTo(0.35);
+
+    sceneManager.setGeometryOpacity(jet, 1);
+    expect(uniforms.edgeOpacity.value).toBeCloseTo(0.7);
+  });
 });

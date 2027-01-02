@@ -11,3 +11,6 @@ export const EVENT_DATA_TYPE_COLORS = {
   MissingEnergy: new Color(0xffffff),
   PlanarCaloCells: new Color(0xfff69a),
 };
+
+/** Opacity of the jet shader, facing the camera and at the edges. */
+export const JET_OPACITY = { base: 0.15, edge: 0.7 };

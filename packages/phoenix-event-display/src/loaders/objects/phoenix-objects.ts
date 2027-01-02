@@ -28,7 +28,7 @@ import {
   Matrix4,
 } from 'three';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
-import { EVENT_DATA_TYPE_COLORS } from '../../helpers/constants';
+import { EVENT_DATA_TYPE_COLORS, JET_OPACITY } from '../../helpers/constants';
 import { parseColor } from '../../helpers/color-utils';
 import { normalizeVertexLinks } from '../../helpers/vertex-utils';
 import { RKHelper } from '../../helpers/rk-helper';
@@ -336,8 +336,8 @@ export class PhoenixObjects {
       `,
       uniforms: {
         jetColor: { value: jetColor },
-        baseOpacity: { value: 0.15 },
-        edgeOpacity: { value: 0.7 },
+        baseOpacity: { value: JET_OPACITY.base },
+        edgeOpacity: { value: JET_OPACITY.edge },
       },
       transparent: true,
       depthWrite: false,
