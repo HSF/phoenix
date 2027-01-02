@@ -7,6 +7,28 @@ import {
   type ConfigSelect,
 } from './phoenix-menu/config-types';
 
+/** Multi-stop RGB colormap presets for color-by-momentum. */
+const MOMENTUM_COLORMAPS: Record<string, string[]> = {
+  Viridis: ['#440154', '#3b528b', '#21918c', '#5ec962', '#fde725'],
+  Plasma: ['#0d0887', '#7e03a8', '#cc4778', '#f89540', '#f0f921'],
+  Inferno: ['#000004', '#57106e', '#bc3754', '#f98e09', '#fcffa4'],
+};
+
+/**
+ * Sample a color from a multi-stop gradient at normalized position `t` in [0, 1].
+ */
+function sampleColormap(stops: string[], t: number): Color {
+  const clamped = Math.min(Math.max(t, 0), 1);
+  const scaled = clamped * (stops.length - 1);
+  const lowerIndex = Math.floor(scaled);
+  const upperIndex = Math.min(lowerIndex + 1, stops.length - 1);
+  const fraction = scaled - lowerIndex;
+  return new Color(stops[lowerIndex]).lerp(
+    new Color(stops[upperIndex]),
+    fraction,
+  );
+}
+
 /** Keys for options available for coloring event data by. */
 export enum ColorByOptionKeys {
   COLLECTION = 'collection',
@@ -104,6 +126,10 @@ export class ColorOptions {
       color: '#ff0000',
     },
   };
+  /** Whether momentum gradient uses logarithmic scaling. */
+  private momLogScale = false;
+  /** Selected colormap preset for momentum gradient ('Custom' uses min/max colors). */
+  private momColormap = 'Custom';
 
   /**
    * Create the color options.
@@ -390,6 +416,35 @@ export class ColorOptions {
         },
       });
     });
+
+    this.colorOptionsFolder.addConfig({
+      type: 'checkbox',
+      label: 'Log scale',
+      group: ColorByOptionKeys.MOM,
+      isChecked: this.momLogScale,
+      onChange: (value) => {
+        this.momLogScale = value;
+
+        if (this.selectedColorByOption === ColorByOptionKeys.MOM) {
+          this.colorByMomentum();
+        }
+      },
+    });
+
+    this.colorOptionsFolder.addConfig({
+      type: 'select',
+      label: 'Colormap',
+      group: ColorByOptionKeys.MOM,
+      options: ['Custom', ...Object.keys(MOMENTUM_COLORMAPS)],
+      value: this.momColormap,
+      onChange: (value) => {
+        this.momColormap = value;
+
+        if (this.selectedColorByOption === ColorByOptionKeys.MOM) {
+          this.colorByMomentum();
+        }
+      },
+    });
   }
 
   /**
@@ -407,21 +462,43 @@ export class ColorOptions {
   private colorByMomentum() {
     const minColor = new Color(this.momColors.min.color);
     const maxColor = new Color(this.momColors.max.color);
-    const range = this.momColors.max.value - this.momColors.min.value;
+    const minVal = this.momColors.min.value;
+    const maxVal = this.momColors.max.value;
+    const range = maxVal - minVal;
+    const stops = MOMENTUM_COLORMAPS[this.momColormap];
+
+    const logMin = Math.log10(Math.max(minVal, 1));
+    const logMax = Math.log10(Math.max(maxVal, 1));
+    const logRange = logMax - logMin;
 
     this.colorManager.colorObjectsByComputedColor(
       this.collectionName,
       (objectParams) => {
         const mom = this.getMomentum(objectParams);
-        if (mom === undefined || range <= 0) {
+        if (mom === undefined) {
           return undefined;
         }
 
-        const lerpFactor = Math.min(
-          Math.max((mom - this.momColors.min.value) / range, 0),
-          1,
-        );
-        return minColor.clone().lerp(maxColor, lerpFactor);
+        let lerpFactor: number;
+        if (this.momLogScale) {
+          if (logRange <= 0) {
+            return undefined;
+          }
+          const clampedMom = Math.max(mom, 1);
+          lerpFactor = Math.min(
+            Math.max((Math.log10(clampedMom) - logMin) / logRange, 0),
+            1,
+          );
+        } else {
+          if (range <= 0) {
+            return undefined;
+          }
+          lerpFactor = Math.min(Math.max((mom - minVal) / range, 0), 1);
+        }
+
+        return stops
+          ? sampleColormap(stops, lerpFactor)
+          : minColor.clone().lerp(maxColor, lerpFactor);
       },
     );
   }
