@@ -467,4 +467,55 @@ describe('StateManager', () => {
       ).not.toThrow();
     });
   });
+
+  describe('loadStateFromJSON with unset references', () => {
+    beforeEach(() => {
+      stateManager.resetForViewTransition();
+      stateManager.eventDisplay = undefined;
+    });
+
+    it('should not throw when activeCamera or eventDisplay is unset', () => {
+      expect(() =>
+        stateManager.loadStateFromJSON({
+          eventDisplay: {
+            cameraPosition: [0, 0, 1000],
+            startClippingAngle: 0,
+            openingClippingAngle: 90,
+          },
+        }),
+      ).not.toThrow();
+      expect(stateManager.clippingEnabled.value).toBe(true);
+
+      expect(() =>
+        stateManager.loadStateFromJSON({
+          eventDisplay: {
+            startClippingAngle: null,
+            openingClippingAngle: null,
+          },
+        }),
+      ).not.toThrow();
+      expect(stateManager.clippingEnabled.value).toBe(false);
+    });
+
+    it('should not throw when getUIManager returns undefined', () => {
+      stateManager.eventDisplay = { getUIManager: () => undefined } as any;
+
+      expect(() =>
+        stateManager.loadStateFromJSON({
+          eventDisplay: {
+            startClippingAngle: 10,
+            openingClippingAngle: 45,
+          },
+        }),
+      ).not.toThrow();
+      expect(() =>
+        stateManager.loadStateFromJSON({
+          eventDisplay: {
+            startClippingAngle: null,
+            openingClippingAngle: null,
+          },
+        }),
+      ).not.toThrow();
+    });
+  });
 });

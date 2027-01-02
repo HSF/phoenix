@@ -179,7 +179,7 @@ export class StateManager {
     if (jsonData['eventDisplay']) {
       console.log('StateManager: Processing eventDisplay configuration');
       if (jsonData['eventDisplay']?.['cameraPosition']) {
-        this.activeCamera.position.fromArray(
+        this.activeCamera?.position.fromArray(
           jsonData['eventDisplay']['cameraPosition'],
         );
       }
@@ -205,30 +205,27 @@ export class StateManager {
 
       const startAngle = jsonData['eventDisplay']?.['startClippingAngle'];
       const openingAngle = jsonData['eventDisplay']?.['openingClippingAngle'];
+      const uiManager = this.eventDisplay?.getUIManager();
 
       if (startAngle != null || openingAngle != null) {
         this.setClippingEnabled(true);
-        this.eventDisplay.getUIManager().setClipping(true);
+        uiManager?.setClipping(true);
 
         if (startAngle != null) {
-          this.eventDisplay
-            .getUIManager()
-            .rotateStartAngleClipping(
-              jsonData['eventDisplay']['startClippingAngle'],
-            );
+          uiManager?.rotateStartAngleClipping(
+            jsonData['eventDisplay']['startClippingAngle'],
+          );
         }
         if (openingAngle != null) {
-          this.eventDisplay
-            .getUIManager()
-            .rotateOpeningAngleClipping(
-              jsonData['eventDisplay']['openingClippingAngle'],
-            );
+          uiManager?.rotateOpeningAngleClipping(
+            jsonData['eventDisplay']['openingClippingAngle'],
+          );
         }
       } else if (startAngle === null || openingAngle === null) {
         // getStateAsJSON() writes null angles when clipping is off. A state
         // without the angles at all (undefined) leaves clipping as it is.
         this.setClippingEnabled(false);
-        this.eventDisplay.getUIManager().setClipping(false);
+        uiManager?.setClipping(false);
       }
     }
     // Restore cut state if present in the saved JSON
