@@ -509,11 +509,42 @@ describe('AgentBridge: surviving a view re-initialisation', () => {
       graphicsLibrary: { cleanup: jest.fn() },
       ui: { cleanup: jest.fn() },
       stateManager: { resetForViewTransition: jest.fn() },
-      nextEvent: jest.fn(),
-      eventsData: { evt1: {} },
+      configuration: { eventDataLoader: { getEventsList: Object.keys } },
+      buildEventDataFromJSON: jest.fn(),
     });
     return ed;
   }
+
+  it('stops offering and loading events from the previous view', async () => {
+    const ed = realDisplay();
+    const transport = new MockTransport();
+    createAgentBridge(ed, { transport });
+    const peer = new MockPeer();
+    const registry = ed.getCommandRegistry();
+    const eventKeys = () => {
+      transport.receive(req(1, 'tools/list'), peer);
+      const tool = peer
+        .last()
+        .result.tools.find((t: any) => t.name === 'load-event');
+      return tool.inputSchema.properties.eventKey.enum;
+    };
+
+    ed.parsePhoenixEvents({ first: {}, second: {} });
+    expect(eventKeys()).toEqual(['first', 'second']);
+    ed.cleanup();
+
+    expect(ed.getCurrentEventKey()).toBeNull();
+    expect(eventKeys()).toBeUndefined();
+    expect((await registry.execute('next-event')).ok).toBe(false);
+    expect(
+      (await registry.execute('load-event', { eventKey: 'second' })).ok,
+    ).toBe(false);
+    expect(ed.buildEventDataFromJSON).toHaveBeenCalledTimes(1);
+
+    ed.parsePhoenixEvents({ third: {} });
+    expect(eventKeys()).toEqual(['third']);
+    expect(ed.getCurrentEventKey()).toBe('third');
+  });
 
   it('EventDisplay.cleanup() (run by every re-init) drops the stream; resubscribe() restores exactly one listener', async () => {
     const ed = realDisplay();
@@ -523,6 +554,7 @@ describe('AgentBridge: surviving a view re-initialisation', () => {
     transport.receive(req(1, 'initialize'), peer);
 
     ed.cleanup();
+    ed.parsePhoenixEvents({ evt2: {} });
     await ed.getCommandRegistry().execute('next-event');
     expect(peer.events()).toHaveLength(0); // the root cause, pinned
 
@@ -540,6 +572,7 @@ describe('AgentBridge: surviving a view re-initialisation', () => {
     const peer = new MockPeer();
     transport.receive(req(1, 'initialize'), peer);
     ed.cleanup();
+    ed.parsePhoenixEvents({ evt2: {} });
     transport.receive(req(2, 'initialize'), peer);
     await ed.getCommandRegistry().execute('next-event');
     expect(peer.events()).toHaveLength(1);
