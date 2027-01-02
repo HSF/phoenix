@@ -1,5 +1,5 @@
 import Stats from 'three/examples/jsm/libs/stats.module.js';
-import { Color, Object3D, Vector3 } from 'three';
+import { Box3, Color, Object3D, Vector3 } from 'three';
 import { ThreeManager } from '../three-manager/index';
 import type { Configuration } from '../../lib/types/configuration';
 import {
@@ -417,6 +417,24 @@ export class UIManager {
    */
   public setZClipping(enabled: boolean, position = 0, flip = false) {
     this.three.setZClipping(enabled, position, flip);
+    this.stateManager.zClippingEnabled.update(enabled);
+    this.stateManager.zClippingPosition.update(position);
+    this.stateManager.zClippingFlipped.update(flip);
+  }
+
+  /**
+   * Get the extent of the detector geometry along the beamline, to be used as
+   * the range of the Z clipping position.
+   */
+  public getZClippingRange(): { min: number; max: number } {
+    const box = new Box3().setFromObject(
+      this.three.getSceneManager().getGeometries(),
+    );
+    // No geometry is loaded yet
+    if (box.isEmpty()) {
+      return { min: -1000, max: 1000 };
+    }
+    return { min: Math.floor(box.min.z), max: Math.ceil(box.max.z) };
   }
 
   /**

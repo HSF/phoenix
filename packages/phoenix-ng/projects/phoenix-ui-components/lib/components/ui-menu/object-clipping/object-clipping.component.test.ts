@@ -13,6 +13,8 @@ describe('ObjectClippingComponent', () => {
     rotateStartAngleClipping: jest.fn(),
     rotateOpeningAngleClipping: jest.fn(),
     setClipping: jest.fn(),
+    setZClipping: jest.fn(),
+    getZClippingRange: jest.fn(() => ({ min: 0, max: 20000 })),
   };
 
   const mockEventDisplay = {
@@ -27,6 +29,9 @@ describe('ObjectClippingComponent', () => {
       openingClippingAngle: {
         onUpdate: jest.fn(),
       },
+      zClippingEnabled: { onUpdate: jest.fn() },
+      zClippingPosition: { onUpdate: jest.fn() },
+      zClippingFlipped: { onUpdate: jest.fn() },
     }),
   };
 
@@ -80,5 +85,30 @@ describe('ObjectClippingComponent', () => {
     expect(
       mockEventDisplay.getUIManager().rotateOpeningAngleClipping,
     ).toHaveBeenCalledWith(sliderValue);
+  });
+
+  it('should control Z clipping', () => {
+    const change = new MatCheckboxChange();
+    change.checked = true;
+
+    // Starts in the middle of the geometry
+    component.toggleZClipping(change);
+    expect(mockUIManager.setZClipping).toHaveBeenLastCalledWith(
+      true,
+      10000,
+      false,
+    );
+
+    component.changeZClippingPosition(15000);
+    component.toggleZClippingFlip(change);
+    expect(mockUIManager.setZClipping).toHaveBeenLastCalledWith(
+      true,
+      15000,
+      true,
+    );
+
+    // A cleared number input is ignored
+    component.changeZClippingPosition(NaN);
+    expect(component.zClippingPosition).toBe(15000);
   });
 });

@@ -72,12 +72,72 @@
       (change)="changeOpeningClippingAngle(openingAngleInput.valueAsNumber)"
     />
   </button>
+
+  <button
+    mat-menu-item
+    (click)="
+      $event.stopPropagation(); zCheckbox._inputElement.nativeElement.click()
+    "
+  >
+    <mat-checkbox
+      #zCheckbox
+      [checked]="zClippingEnabled"
+      (click)="$event.stopPropagation()"
+      (change)="toggleZClipping($event)"
+    >
+      Z Clipping Enabled
+    </mat-checkbox>
+  </button>
+  <div class="angle-label">Z Position</div>
+  <button
+    class="slider-btn"
+    mat-menu-item
+    (click)="$event.stopPropagation()"
+    (focus)="zSlider.focus()"
+  >
+    <mat-slider [min]="zRange.min" [max]="zRange.max" step="1" thumbLabel>
+      <input
+        #zSlider
+        matSliderThumb
+        [value]="zClippingPosition ?? 0"
+        (valueChange)="changeZClippingPosition($event)"
+      />
+    </mat-slider>
+    <input
+      #zInput
+      class="angle-input"
+      type="number"
+      [min]="zRange.min"
+      [max]="zRange.max"
+      step="1"
+      [value]="zClippingPosition ?? 0"
+      (click)="$event.stopPropagation()"
+      (keydown)="$event.stopPropagation()"
+      (change)="changeZClippingPosition(zInput.valueAsNumber)"
+    />
+  </button>
+  <button
+    mat-menu-item
+    (click)="
+      $event.stopPropagation(); flipCheckbox._inputElement.nativeElement.click()
+    "
+  >
+    <mat-checkbox
+      #flipCheckbox
+      [checked]="zClippingFlipped"
+      (click)="$event.stopPropagation()"
+      (change)="toggleZClippingFlip($event)"
+    >
+      Flip Z side
+    </mat-checkbox>
+  </button>
 </mat-menu>
 
 <app-menu-toggle
   [matMenuTriggerFor]="menu"
   tooltip="Geometry clipping"
   icon="clipping"
-  [active]="clippingEnabled"
+  [active]="clippingEnabled || zClippingEnabled"
+  (click)="updateZRange()"
 >
 </app-menu-toggle>
